@@ -24,7 +24,7 @@ body:
     attributes:
       label: SandBase CLI version
       description: Paste the installed package version or the exact npx command you ran.
-      placeholder: "@sandbaseai/cli@0.1.14"
+      placeholder: "@sandbaseai/cli@0.3.11"
     validations:
       required: true
   - type: input

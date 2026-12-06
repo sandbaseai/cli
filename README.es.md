@@ -151,7 +151,6 @@ Si SandBase te ahorra tiempo de configuración, [dale una estrella al proyecto](
 
 ## Guía práctica
 
-- [Claude Code y Codex: descubre, comprueba el precio y ejecuta modelos o API](https://github.com/sandbaseai/cli/discussions/50)
 - [Registro MCP oficial](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 
 ## Licencia

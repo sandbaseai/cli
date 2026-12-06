@@ -148,7 +148,6 @@ Wenn SandBase dir Einrichtungszeit spart, [gib dem Projekt einen Star](https://g
 
 ## Praktische Anleitung
 
-- [Claude Code und Codex: entdecken, Preis prüfen und ausführen](https://github.com/sandbaseai/cli/discussions/53)
 - [Offizielle MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 
 ## Lizenz

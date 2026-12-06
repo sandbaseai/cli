@@ -65,9 +65,9 @@ npx -y @sandbaseai/cli@latest catalog --json
 
 每个 GitHub 发布版都会随包公布自己的 SHA-256，可据此校验并固定到某个确切版本。
 
-项目已进入[官方 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)，并被[中国独立开发者项目（程序员版）](https://github.com/1c7/chinese-independent-developer/blob/master/pages/README-Programmer-Edition.md#sandbase---github)独立收录。
+项目已进入[官方 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)，并被[中国独立开发者项目（程序员版）](https://github.com/1c7/chinese-independent-developer/blob/master/.github/pages/README-Programmer-Edition.md#sandbase---github)独立收录。
 
-查看[中文项目页](https://sandbaseai.github.io/cli/zh/)和[中文工作流指南](https://github.com/sandbaseai/cli/discussions/48)。如果 SandBase CLI 对你有帮助，请[给仓库一个 Star](https://github.com/sandbaseai/cli)，让更多开发者发现它。
+查看[中文项目页](https://sandbaseai.github.io/cli/zh/)和[Claude Code 接入指南](https://www.sandbase.ai/zh-CN/guides/mcp-claude)。如果 SandBase CLI 对你有帮助，请[给仓库一个 Star](https://github.com/sandbaseai/cli)，让更多开发者发现它。
 
 就这样。你的 Agent 现在能访问一切。
 
@@ -75,7 +75,6 @@ npx -y @sandbaseai/cli@latest catalog --json
 
 - **[SandBase Harness](https://github.com/sandbaseai/sandbase-harness)** — 自托管 Agent Runtime，提供持久会话、沙箱隔离、审批、审计与回放。
 - **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — 可安装 Skills，覆盖研究、社交情报、营销和商业工作流。
-- **[SandBase for Codex](https://github.com/sandbaseai/sandbase-codex-plugin)** — 官方 Codex 插件，封装 SandBase MCP 桥接器和引导式 Agent Skill。
 
 ---
 
@@ -316,11 +315,9 @@ npx -y @sandbaseai/cli@latest connect
 - [文档](https://www.sandbase.ai/docs/)
 - [官方 MCP Registry 收录](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 - [Glama MCP Connector 收录](https://glama.ai/mcp/connectors/io.github.sandbaseai/cli)
-- [官方 Registry 社区技术展示](https://github.com/modelcontextprotocol/registry/discussions/1584)
-- 六工具实战指南：[中文](https://github.com/sandbaseai/cli/discussions/48) · [English](https://github.com/sandbaseai/cli/discussions/47)
-- [VaultPlane MCP 目录收录](https://www.vaultplane.com/server/sandbase-cli)
+- 客户端接入指南：[Claude Code](https://www.sandbase.ai/zh-CN/guides/mcp-claude) · [Codex](https://www.sandbase.ai/guides/mcp-codex) · [Cursor](https://www.sandbase.ai/guides/mcp-cursor)
 - [AIMCP 目录收录](https://www.aimcp.info/zh/g/522d366e-114b-4d90-9f1a-552b4b3a9c86)
-- [中国独立开发者项目（程序员版）收录](https://github.com/1c7/chinese-independent-developer/blob/master/pages/README-Programmer-Edition.md#sandbase---github)
+- [中国独立开发者项目（程序员版）收录](https://github.com/1c7/chinese-independent-developer/blob/master/.github/pages/README-Programmer-Edition.md#sandbase---github)
 - [npm 包](https://www.npmjs.com/package/@sandbaseai/cli)
 - [控制台](https://sandbase.ai/console)
 
