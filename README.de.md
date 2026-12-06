@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Gib deinem KI-Agenten Superkräfte. Ein Befehl. 2.000+ KI-Modelle und APIs.</strong>
+    <strong>Gib deinem KI-Agenten Superkräfte. Ein Befehl. 2.900+ KI-Modelle und APIs.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | Deutsch | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 Dein KI-Coding-Assistent ist schlau, aber in einer Box gefangen. Er kann nicht im Web suchen, Social Media prüfen, Bilder generieren oder Echtzeitdaten abrufen — es sei denn, du verbindest jede API selbst.
 
-**SandBase ändert das.** Ein Befehl verbindet deinen Agenten mit 2.000+ KI-Modellen und APIs über das [MCP](https://modelcontextprotocol.io). Keine API-Keys verwalten. Kein Konfigurationsaufwand.
+**SandBase ändert das.** Ein Befehl verbindet deinen Agenten mit 2.900+ KI-Modellen und APIs über das [MCP](https://modelcontextprotocol.io). Keine API-Keys verwalten. Kein Konfigurationsaufwand.
 
 Füge diese Zeile in deinen Agent ein, er übernimmt den Rest: Er liest die Skill, führt `connect` selbst aus und bittet dich nur, die Anmeldung im Browser zu bestätigen:
 
@@ -118,7 +118,7 @@ sandbase catalog --json               # Unterstützte Clients auflisten
 
 | Tool | Zweck |
 |------|-------|
-| `sandbase_discover` | 2.000+ Modelle und APIs durchsuchen |
+| `sandbase_discover` | 2.900+ Modelle und APIs durchsuchen |
 | `sandbase_inspect` | Schema, Preise und Vorlage abrufen |
 | `sandbase_run` | Modell oder API ausführen |
 | `sandbase_run_get` | Status asynchroner Aufgaben abfragen |
@@ -148,7 +148,6 @@ Wenn SandBase dir Einrichtungszeit spart, [gib dem Projekt einen Star](https://g
 
 ## Praktische Anleitung
 
-- [Claude Code und Codex: entdecken, Preis prüfen und ausführen](https://github.com/sandbaseai/cli/discussions/53)
 - [Offizielle MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 
 ## Lizenz

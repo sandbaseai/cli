@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>AI 에이전트에 초능력을. 한 줄 명령어로 2,000개 이상의 AI 모델과 API.</strong>
+    <strong>AI 에이전트에 초능력을. 한 줄 명령어로 2,900개 이상의 AI 모델과 API.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | 한국어 | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 AI 코딩 어시스턴트는 똑똑하지만 상자 안에 갇혀 있습니다. 웹 검색, SNS 확인, 이미지 생성, 실시간 데이터 접근 — 직접 각 API를 연결하지 않으면 불가능합니다.
 
-**SandBase가 이를 바꿉니다.** 한 줄 명령어로 에이전트를 2,000개 이상의 AI 모델과 API에 [MCP](https://modelcontextprotocol.io)를 통해 연결합니다. API 키 관리 불필요. 설정 고민 없음.
+**SandBase가 이를 바꿉니다.** 한 줄 명령어로 에이전트를 2,900개 이상의 AI 모델과 API에 [MCP](https://modelcontextprotocol.io)를 통해 연결합니다. API 키 관리 불필요. 설정 고민 없음.
 
 이 한 줄을 에이전트에 붙여넣으면 Skill을 읽고 `connect`까지 직접 실행합니다. 브라우저 로그인만 승인해 주세요:
 
@@ -123,7 +123,7 @@ sandbase catalog --json               # 지원 클라이언트 목록
 
 | 도구 | 용도 |
 |------|------|
-| `sandbase_discover` | 2,000+ AI 모델 및 API 검색 |
+| `sandbase_discover` | 2,900+ AI 모델 및 API 검색 |
 | `sandbase_inspect` | 입력 스키마, 가격, 실행 템플릿 확인 |
 | `sandbase_run` | 모델 또는 API 실행 |
 | `sandbase_run_get` | 비동기 작업 상태/결과 조회 |
@@ -153,7 +153,6 @@ SandBase로 설정 시간을 절약했다면 [프로젝트에 Star를 남겨 주
 
 ## 실전 가이드
 
-- [Claude Code·Codex: 모델/API 탐색, 가격 확인, 실행](https://github.com/sandbaseai/cli/discussions/51)
 - [공식 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 
 ## 라이선스

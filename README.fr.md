@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Donnez des super-pouvoirs à votre agent IA. Une commande. 2 000+ modèles IA et APIs.</strong>
+    <strong>Donnez des super-pouvoirs à votre agent IA. Une commande. 2 900+ modèles IA et APIs.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | Français | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 Votre assistant de codage IA est intelligent, mais il est enfermé dans une boîte. Il ne peut pas chercher sur le web, consulter les réseaux sociaux, générer des images ou accéder aux données en temps réel — sauf si vous connectez chaque API vous-même.
 
-**SandBase change la donne.** Une commande connecte votre agent à 2 000+ modèles IA et APIs via le [MCP](https://modelcontextprotocol.io). Pas de clés API à gérer. Pas de prise de tête.
+**SandBase change la donne.** Une commande connecte votre agent à 2 900+ modèles IA et APIs via le [MCP](https://modelcontextprotocol.io). Pas de clés API à gérer. Pas de prise de tête.
 
 Collez cette ligne dans votre agent, il fait le reste : il lit la Skill, exécute `connect` et vous demande seulement d’approuver la connexion dans le navigateur :
 
@@ -118,7 +118,7 @@ sandbase catalog --json               # Lister les clients
 
 | Outil | Usage |
 |-------|-------|
-| `sandbase_discover` | Rechercher parmi 2 000+ modèles et APIs |
+| `sandbase_discover` | Rechercher parmi 2 900+ modèles et APIs |
 | `sandbase_inspect` | Obtenir le schéma, les prix et le modèle d'exécution |
 | `sandbase_run` | Exécuter un modèle ou une API |
 | `sandbase_run_get` | Vérifier le statut des tâches asynchrones |
@@ -148,7 +148,6 @@ Si SandBase vous fait gagner du temps de configuration, [ajoutez une étoile au 
 
 ## Guide pratique
 
-- [Claude Code et Codex : découvrir, vérifier le prix, puis exécuter](https://github.com/sandbaseai/cli/discussions/52)
 - [Registre MCP officiel](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 
 ## Licence

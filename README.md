@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Give your AI agent superpowers. One line. 2,000+ AI models and APIs. 100 free data API calls a day, then pay per call from one balance.</strong>
+    <strong>Give your AI agent superpowers. One line. 2,900+ AI models and APIs. 100 free data API calls a day, then pay per call from one balance.</strong>
   </p>
   <p align="center">
     English | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sandbaseai/cli/main/.github/assets/sandbase-cli-hero.webp" alt="SandBase CLI connects AI clients to 2,000+ AI models and APIs" width="100%">
+  <img src="https://raw.githubusercontent.com/sandbaseai/cli/main/.github/assets/sandbase-cli-hero.webp" alt="SandBase CLI connects AI clients to 2,900+ AI models and APIs" width="100%">
 </p>
 
 ---
@@ -57,7 +57,6 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase connect
 ```
 
-See the [Homebrew launch announcement and macOS/Linux CI evidence](https://github.com/sandbaseai/cli/discussions/55).
 
 Approve the browser authorization once; each supported client can then discover,
 inspect, and run available SandBase models and APIs through the local MCP bridge.
@@ -113,24 +112,21 @@ AI agents and automated installers can use the concise
 
 - **[SandBase Harness](https://github.com/sandbaseai/sandbase-harness)** — self-hosted agent runtime with persistent sessions, sandbox isolation, approvals, audit, and replay.
 - **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — installable Skills for research, social intelligence, marketing, and business workflows.
-- **[SandBase for Codex](https://github.com/sandbaseai/sandbase-codex-plugin)** — official Codex plugin packaging the SandBase MCP bridge and guided Agent Skill; its required HOL security scan passes on `main`.
 
 Discover the authenticated remote bridge in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli),
-read its [Registry community showcase](https://github.com/modelcontextprotocol/registry/discussions/1584), or find it through
-[Chinese Independent Developer](https://github.com/1c7/chinese-independent-developer/blob/master/pages/README-Programmer-Edition.md#sandbase---github),
+or find it through
+[Chinese Independent Developer](https://github.com/1c7/chinese-independent-developer/blob/master/.github/pages/README-Programmer-Edition.md#sandbase---github),
 [Awesome MCP](https://github.com/AlexMili/Awesome-MCP#ai-agents--memory),
 [Glama](https://glama.ai/mcp/connectors/io.github.sandbaseai/cli),
 [TensorBlock MCP Index](https://tensorblock.co/mcp/servers/github-sandbaseai-cli-c4e113db),
 [MCPRepository](https://mcprepository.com/sandbaseai/cli),
-[VaultPlane](https://www.vaultplane.com/server/sandbase-cli),
 [AIMCP](https://www.aimcp.info/en/g/522d366e-114b-4d90-9f1a-552b4b3a9c86),
 [MCP Server Hub](https://mcpserver.dev/s/sandbase-cli_r2sjd4x),
 [MCP Server Spot](https://www.mcpserverspot.com/servers/sandbase-cli), or the
 [Awesome AI API Proxy](https://github.com/howardpen9/awesome-ai-api-proxy#global-gateways--aggregators).
 External maintainers have merged SandBase into
-[Awesome Codex CLI](https://github.com/milisp/awesome-codex-cli/pull/110),
-[Awesome Agent Skills](https://github.com/junminhong/awesome-agent-skills/pull/39), and
-[Awesome MCP Server](https://github.com/AIAnytime/Awesome-MCP-Server/pull/70).
+[Awesome Agent Skills](https://github.com/junminhong/awesome-agent-skills) and
+[Awesome MCP Server](https://github.com/AIAnytime/Awesome-MCP-Server).
 The Hermes integration is independently listed in the
 [Hermes Atlas](https://github.com/ksimback/hermes-ecosystem) ecosystem catalog and as beta in
 [Awesome Hermes Agent](https://github.com/0xNyk/awesome-hermes-agent#integrations--bridges).
@@ -139,8 +135,7 @@ verified [`sandbase` Agent Skill from skills.sh](https://www.skills.sh/sandbasea
 the [`sandbaseai/cli/sandbase` listing on SkillsCat](https://skills.cat/skills/sandbaseai/cli/sandbase),
 the [`sandbaseai/cli/sandbase` listing on skills.re](https://skills.re/skills/sandbaseai/cli/sandbase),
 the [93/100 verified SandBase listing on vSkill](https://verified-skill.com/skills/sandbaseai/cli/sandbase),
-the [security-audited SandBase listing on Skillstore](https://skillstore.io/skills/sandbaseai-sandbase),
-or the versioned [`sandbaseai/sandbase` snapshot on Agent Skill Hub](https://agentskillhub.dev/u/sandbaseai/sk/sandbase).
+or the [security-audited SandBase listing on Skillstore](https://skillstore.io/skills/sandbaseai-sandbase).
 
 ---
 
@@ -176,8 +171,8 @@ you want to run. Catalog entries, schemas, pricing, latency, and availability
 can change, so use the tool response from the current session rather than a
 static example.
 
-See the [complete Claude Code and Codex walkthrough](https://github.com/sandbaseai/cli/discussions/47)
-or the [Chinese workflow guide](https://github.com/sandbaseai/cli/discussions/48). For a live
+See the [Claude Code](https://www.sandbase.ai/guides/mcp-claude) and [Codex](https://www.sandbase.ai/guides/mcp-codex)
+setup guides. For a live
 catalog example, read the [GitHub connector discover-and-inspect dogfooding note](https://github.com/sandbaseai/cli/discussions/57).
 
 ---
@@ -283,7 +278,7 @@ The integration is independently listed by
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │   Your Agent    │  MCP    │  Local Bridge │  HTTPS  │    SandBase API     │
-│  (Cursor, etc.) │────────▶│  (on-demand)  │────────▶│ 2,000+ models/APIs │
+│  (Cursor, etc.) │────────▶│  (on-demand)  │────────▶│ 2,900+ models/APIs │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -345,7 +340,7 @@ Sync tools (LLMs, most data APIs) return their result directly; async tools (ima
 
 | Tool | Purpose |
 |------|---------|
-| `sandbase_discover` | Search all 2,000+ available AI models and APIs — free |
+| `sandbase_discover` | Search all 2,900+ available AI models and APIs — free |
 | `sandbase_inspect` | Get input schema, current price, and a ready-to-run template — free |
 | `sandbase_run` | Execute a model or API endpoint — eligible data APIs: 100 free calls/day per organization, then paid per call; models: paid per call |
 | `sandbase_run_get` | Poll status/result of an async run (video gen, etc.) — free |
@@ -395,11 +390,10 @@ If SandBase saves you setup time, [star the repository](https://github.com/sandb
 
 - [SandBase Platform](https://sandbase.ai)
 - [Documentation](https://www.sandbase.ai/docs/)
-- [CLI setup guide](https://www.sandbase.ai/docs/setup/cli)
+- [CLI setup guide](https://www.sandbase.ai/docs/setup/)
 - CLI deep dive: [English](https://blog.sandbase.ai/sandbase-cli-mcp-bridge-25-ai-clients/) · [中文](https://blog.sandbase.ai/zh-CN/sandbase-cli-mcp-bridge-25-ai-clients/)
-- Six-tool practical workflow: [English](https://github.com/sandbaseai/cli/discussions/47) · [中文](https://github.com/sandbaseai/cli/discussions/48)
+- Client guides: [Claude Code](https://www.sandbase.ai/guides/mcp-claude) · [Codex](https://www.sandbase.ai/guides/mcp-codex) · [Cursor](https://www.sandbase.ai/guides/mcp-cursor)
 - [npm Package](https://www.npmjs.com/package/@sandbaseai/cli)
-- [Official Codex Plugin](https://github.com/sandbaseai/sandbase-codex-plugin)
 - [Dashboard](https://sandbase.ai/console)
 
 ## Community
@@ -411,8 +405,6 @@ If SandBase saves you setup time, [star the repository](https://github.com/sandb
 
 Community-curated listings:
 
-- [Official Registry community showcase](https://github.com/modelcontextprotocol/registry/discussions/1584)
-- [VaultPlane MCP directory](https://www.vaultplane.com/server/sandbase-cli)
 - [AIMCP directory](https://www.aimcp.info/en/g/522d366e-114b-4d90-9f1a-552b4b3a9c86)
 - [Awesome MCP](https://github.com/AlexMili/Awesome-MCP)
 - [Awesome AI API Proxy](https://github.com/howardpen9/awesome-ai-api-proxy)
@@ -423,7 +415,6 @@ Community-curated listings:
 - [Awesome MCP Server](https://github.com/AIAnytime/Awesome-MCP-Server)
 - [Awesome Agent Cortex](https://github.com/0xNyk/awesome-agent-cortex)
 - [Awesome AI Agent Tools](https://github.com/michielhdoteth/awesome-ai-agent-tools)
-- [Awesome Codex CLI](https://github.com/milisp/awesome-codex-cli)
 
 ## License
 

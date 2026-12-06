@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Dale superpoderes a tu agente de IA. Un comando. 2,000+ modelos y API de IA.</strong>
+    <strong>Dale superpoderes a tu agente de IA. Un comando. 2,900+ modelos y API de IA.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | Español | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 Tu asistente de codificación IA es inteligente, pero está atrapado en una caja. No puede buscar en la web, revisar redes sociales, generar imágenes ni acceder a datos en tiempo real — a menos que conectes cada API manualmente.
 
-**SandBase cambia eso.** Un comando conecta tu agente a 2,000+ modelos y API de IA a través del [MCP](https://modelcontextprotocol.io). Sin gestionar claves API. Sin dolores de cabeza de configuración.
+**SandBase cambia eso.** Un comando conecta tu agente a 2,900+ modelos y API de IA a través del [MCP](https://modelcontextprotocol.io). Sin gestionar claves API. Sin dolores de cabeza de configuración.
 
 Pega esta línea en tu agente y se encarga del resto: lee la Skill, ejecuta `connect` y solo te pide aprobar el inicio de sesión en el navegador:
 
@@ -121,7 +121,7 @@ sandbase catalog --json               # Listar clientes soportados
 
 | Herramienta | Propósito |
 |-------------|-----------|
-| `sandbase_discover` | Buscar entre 2,000+ modelos y API de IA |
+| `sandbase_discover` | Buscar entre 2,900+ modelos y API de IA |
 | `sandbase_inspect` | Obtener esquema, precios y plantilla |
 | `sandbase_run` | Ejecutar un modelo o API |
 | `sandbase_run_get` | Consultar estado de tareas asíncronas |
@@ -151,7 +151,6 @@ Si SandBase te ahorra tiempo de configuración, [dale una estrella al proyecto](
 
 ## Guía práctica
 
-- [Claude Code y Codex: descubre, comprueba el precio y ejecuta modelos o API](https://github.com/sandbaseai/cli/discussions/50)
 - [Registro MCP oficial](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 
 ## Licencia
