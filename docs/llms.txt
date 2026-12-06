@@ -1,6 +1,6 @@
 # SandBase CLI
 
-> Open-source CLI and local MCP bridge connecting 25 AI clients to 2,000+ AI models and APIs.
+> Open-source CLI and local MCP bridge connecting 25 AI clients to 2,900+ AI models and APIs.
 
 SandBase CLI provides six MCP tools for model discovery, schema and pricing inspection, execution, asynchronous polling, recent usage, and account balance. The CLI is Apache-2.0 licensed. Hosted model and API calls can consume SandBase credits.
 

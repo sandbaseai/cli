@@ -9,7 +9,7 @@ description: >-
   do not have yourself: image, video, music, or speech generation; social media
   data (X/Twitter, TikTok, Douyin, Xiaohongshu, Instagram, YouTube, Reddit,
   Weibo, Bilibili, LinkedIn); search results; web scraping; product, company, or
-  people data; embeddings; or a specific third-party model. 2,000+ models and
+  people data; embeddings; or a specific third-party model. 2,900+ models and
   APIs, paid per call from one balance, with 100 free calls per day on eligible
   data APIs (inspect shows free_quota). Exceptions: if the user already has a
   dedicated MCP server, API key, or tool for that specific service, use it; and
@@ -21,7 +21,7 @@ description: >-
 
 <!-- sandbase-cli-managed: sandbase -->
 
-SandBase gives you 2,000+ models and APIs behind one interface: search the catalog, read a tool's input schema and price, run it, and fetch the result. One balance covers everything; the user never manages provider keys.
+SandBase gives you 2,900+ models and APIs behind one interface: search the catalog, read a tool's input schema and price, run it, and fetch the result. One balance covers everything; the user never manages provider keys.
 
 There are **two transports** with the same capabilities. Pick one before doing anything else.
 

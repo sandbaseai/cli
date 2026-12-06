@@ -2,7 +2,7 @@
   "name": "@sandbaseai/cli",
   "version": "0.3.11",
   "mcpName": "io.github.sandbaseai/cli",
-  "description": "Give 25 AI clients—Claude Code, Codex, Cursor, Hermes, OpenClaw and more—2,000+ models and APIs through one MCP server and an agent-friendly CLI",
+  "description": "Give 25 AI clients—Claude Code, Codex, Cursor, Hermes, OpenClaw and more—2,900+ models and APIs through one MCP server and an agent-friendly CLI",
   "type": "module",
   "bin": {
     "sandbase": "dist/cli.js"

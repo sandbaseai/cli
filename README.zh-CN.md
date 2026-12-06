@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>让你的 AI 助手拥有超能力。一行命令，2,000+ AI 模型与 API。</strong>
+    <strong>让你的 AI 助手拥有超能力。一行命令，2,900+ AI 模型与 API。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | 中文 | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -196,7 +196,7 @@ npx -y @sandbaseai/cli@latest unregister --client hermes
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │   你的 Agent    │  MCP    │  本地 Bridge  │  HTTPS  │    SandBase API     │
-│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 2,000+ 模型/API    │
+│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 2,900+ 模型/API    │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -265,7 +265,7 @@ sandbase balance
 
 | 工具 | 用途 |
 |------|------|
-| `sandbase_discover` | 搜索全部 2,000+ 可用 AI 模型与 API |
+| `sandbase_discover` | 搜索全部 2,900+ 可用 AI 模型与 API |
 | `sandbase_inspect` | 获取输入参数、定价和调用模板 |
 | `sandbase_run` | 执行模型或 API |
 | `sandbase_run_get` | 轮询异步任务状态/结果（视频生成等） |
