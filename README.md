@@ -292,7 +292,7 @@ The integration is independently listed by
 
 ## Install, upgrade and troubleshoot
 
-A one-off `npx ... connect` does not permanently install the `sandbase` command. Prefix subsequent commands with `npx -y @sandbaseai/cli@latest`, or install it globally:
+A one-off `npx ... connect` does not install the `sandbase` command. Before running more commands, install it once. Each `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command (more on slow networks or registry mirrors):
 
 ```sh
 npm install -g @sandbaseai/cli@latest

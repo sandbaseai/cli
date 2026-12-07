@@ -217,7 +217,7 @@ npx -y @sandbaseai/cli@latest unregister --client hermes
 
 ## 安装、升级与排错
 
-仅运行一次 `npx ... connect` 不会永久安装 `sandbase` 命令。后续命令也可以加上 `npx -y @sandbaseai/cli@latest` 前缀，或者安装到本地：
+仅运行一次 `npx ... connect` 不会安装 `sandbase` 命令。要继续运行其他命令，先安装一次。每次用 `npx -y @sandbaseai/cli@latest …` 都会先查询 npm 源，每条命令多等几秒（网络慢或用镜像时更久）：
 
 ```sh
 npm install -g @sandbaseai/cli@latest
