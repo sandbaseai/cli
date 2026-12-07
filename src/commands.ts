@@ -339,7 +339,7 @@ export async function doctor(client: ConnectClient = "auto", store: CredentialSt
     if (target === "openclaw") {
       const [credential, mcp, skill] = await Promise.all([store.get("openclaw"), inspectOpenClawMcp(openClawRunner), inspectOpenClawSkill(openClawRunner, openClawReadbackVerifier)]);
       const mcpReady = mcp.status === "already_configured"; const skillReady = skill.status === "already_installed";
-      console.log(`openclaw: status=${credential && mcpReady && skillReady ? "configured" : "failed"}, credential=${credential ? "present" : "missing"}, mcp=${mcp.status}, skill=${skill.status}, invocation=mcp_chat, verification=read_back, next_step=${mcpReady && skillReady ? "Restart OpenClaw, then make a natural-language request that needs SandBase." : `${mcp.message} ${skill.message}`}`);
+      console.log(`openclaw: status=${credential && mcpReady && skillReady ? "configured" : "failed"}, credential=${credential ? "present" : "missing"}, mcp=${mcp.status}, skill=${skill.status}, invocation=mcp_chat, verification=read_back, next_step=${mcpReady && skillReady ? "Restart OpenClaw, then make a natural-language request that needs SandBase." : steps(mcp.message, skill.message)}`);
       healthy = healthy && !!credential && mcpReady && skillReady;
       continue;
     }
@@ -362,7 +362,7 @@ export async function doctor(client: ConnectClient = "auto", store: CredentialSt
         const skillMissing = native.status === "confirmation_required";
         const ready = (mcpReady || skillReady) && (mcpReady || mcpMissing) && (skillReady || skillMissing);
         const status = ready ? "configured" : inspection.state === "conflict" || inspection.state === "confirmation_required" || native.status === "confirmation_required" ? "confirmation_required" : "failed";
-        console.log(`${target}: status=${status}, credential=${credential ? "present" : "missing"}, mcp=${mcpMissing ? "not_configured" : inspection.state}, skill=${native.status}, verification=read_back, next_step=${inspection.detail} ${native.message}`);
+        console.log(`${target}: status=${status}, credential=${credential ? "present" : "missing"}, mcp=${mcpMissing ? "not_configured" : inspection.state}, skill=${native.status}, verification=read_back, next_step=${steps(inspection.detail, native.message)}`);
         healthy = healthy && detect(target).installed && ready; continue;
       }
       const ready=inspection.state==="configured"&&!!credential; console.log(`${target}: status=${ready?"configured":inspection.state==="conflict"||inspection.state==="confirmation_required"?"confirmation_required":"failed"}, credential=${credential?"present":"missing"}, mcp=${inspection.state}, verification=read_back, next_step=${inspection.detail}`); healthy=healthy&&detect(target).installed&&ready; continue;
@@ -383,7 +383,22 @@ export async function doctor(client: ConnectClient = "auto", store: CredentialSt
     healthy = healthy && detected.installed && !!credential && configured && !["missing", "modified"].includes(skill);
   }
   if (!(await probeStoredCredentials(targets, store))) healthy = false;
+  await printDoctorSummary(targets, store);
   return healthy;
+}
+/** Joins next-step fragments into sentences: "configuration is missing" + "Skills CLI …" → "Configuration is missing. Skills CLI …". */
+function steps(...parts: (string | undefined)[]): string {
+  return parts.map(part => (part ?? "").trim()).filter(Boolean).map(part => part.charAt(0).toUpperCase() + part.slice(1)).map(part => /[.!?]$/.test(part) ? part : `${part}.`).join(" ");
+}
+/** One plain-language line (stderr) at the end of `doctor` when a client is not signed in, so a person knows what to run. */
+async function printDoctorSummary(targets: Client[], store: CredentialStore): Promise<void> {
+  const unconnected: Client[] = [];
+  for (const target of targets) { try { if (!(await store.get(target))?.credential) unconnected.push(target); } catch { unconnected.push(target); } }
+  if (!unconnected.length) return;
+  const list = unconnected.join(", ");
+  // stderr keeps the per-client key=value lines on stdout as the machine-readable contract.
+  if (unconnected.length === targets.length) console.error(`Summary: SandBase is not connected on this machine yet. Run \`npx -y @sandbaseai/cli@latest connect\` to sign in once in the browser and set up ${list}.`);
+  else console.error(`Summary: not connected yet: ${list}. Run \`npx -y @sandbaseai/cli@latest connect --client <client>\` for each, then restart that app.`);
 }
 
 /**
