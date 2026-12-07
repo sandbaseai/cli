@@ -44,5 +44,5 @@ export async function updateNotice(env = process.env, fetchImpl: typeof fetch = 
     try { await atomicWrite(cachePath(env), JSON.stringify({ checkedAt: now, ...(latest ? { latest } : {}) }) + "\n", 0o600); } catch { /* read-only home */ }
   }
   if (!latest || compareVersions(latest, current) <= 0) return undefined;
-  return `Update available: @sandbaseai/cli ${current} → ${latest}. Run \`npx -y @sandbaseai/cli@latest setup\` (or \`npm install -g @sandbaseai/cli@latest && sandbase setup\`) to update the CLI, the local MCP bridge, and the SandBase Skill. Latest Skill: ${SKILL_URL}`;
+  return `Update available: @sandbaseai/cli ${current} → ${latest}. Run \`npm install -g @sandbaseai/cli@latest && sandbase setup\` (or \`npx -y @sandbaseai/cli@latest setup\` if you run it through npx) to update the CLI, the local MCP bridge, and the SandBase Skill. Latest Skill: ${SKILL_URL}`;
 }

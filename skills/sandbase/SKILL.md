@@ -87,7 +87,7 @@ Do this when setup is needed after checking the user's existing connection in §
    - It opens the browser for sign-in (new users get an account in the same step). Tell the user to approve it. If there is no browser, it prints a URL — show that URL to the user.
    - It waits for the approval, so give the command a timeout of at least 5 minutes. If your shell cannot wait that long, ask the user to run the same command in their own terminal.
    - Never ask the user to paste an API key into the chat.
-3. When it reports the client as configured, tell the user to start a new session (or restart the app) so the `sandbase_*` tools load. Until then, use the CLI right away: `npx -y @sandbaseai/cli@latest discover -q "<what you need>"` (§3).
+3. When it reports the client as configured, tell the user to start a new session (or restart the app) so the `sandbase_*` tools load. Until then, use the CLI right away: install it once (§3), then run `sandbase discover -q "<what you need>"`.
 4. Keep this Skill installed. `connect` saves it for supported clients; if yours is not covered, save https://www.sandbase.ai/SKILL.md to your skills directory and enable it so it loads in future sessions.
 
 ---
@@ -148,12 +148,25 @@ Any other value means still in progress: keep polling. Statuses are lowercase. M
 ## 3. Transport B — CLI (fallback)
 
 ```sh
-sandbase --version || npx -y @sandbaseai/cli@latest --version
+sandbase --version || ~/.sandbase/cli/node_modules/.bin/sandbase --version
 ```
 
-If `sandbase` is not installed, prefix every command with `npx -y @sandbaseai/cli@latest` (or install it: `npm install -g @sandbaseai/cli@latest`).
+If neither works, **install the CLI once** (a few seconds), then run plain `sandbase …` commands:
 
-**Update without looping.** The website Skill and npm package can be released at different times; a version mismatch alone does not mean a working connection is broken. If the CLI prints "Update available" or diagnostics report an outdated bridge, run `npx -y @sandbaseai/cli@latest setup` once to refresh managed local components, then verify discovery/inspection again.
+```sh
+npm install -g @sandbaseai/cli@latest
+```
+
+If the global install fails (for example `EACCES` without admin rights), do not use `sudo`. Install into the user's home instead and call it by path:
+
+```sh
+npm install --prefix ~/.sandbase/cli @sandbaseai/cli@latest
+~/.sandbase/cli/node_modules/.bin/sandbase --version   # use this path in place of `sandbase` below
+```
+
+Do not run a series of commands through `npx -y @sandbaseai/cli@latest …`: every npx call first asks the npm registry for the latest version, which adds seconds per command and much more on slow networks or registry mirrors. Use npx only for a one-off command (such as `connect`) or when neither install is possible.
+
+**Update without looping.** The website Skill and npm package can be released at different times; a version mismatch alone does not mean a working connection is broken. If the CLI prints "Update available" or diagnostics report an outdated bridge, re-run the install command you used (`npm install -g @sandbaseai/cli@latest`, or the `--prefix ~/.sandbase/cli` form), then run `sandbase setup` once to refresh managed local components, and verify discovery/inspection again.
 
 Do not repeatedly run setup to make version labels match, downgrade a newer Skill, or overwrite user edits. If the latest package and website still differ, keep the working connection and report the mismatch only if it blocks the task.
 

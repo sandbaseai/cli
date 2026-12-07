@@ -76,13 +76,16 @@ Source: https://github.com/sandbaseai/cli
 
 ## Use the terminal directly
 
-`npx` does not permanently install the executable. Continue using the full prefix:
+`npx` does not install the executable, and every `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command. Install it once, then use plain `sandbase` commands:
 
 ```sh
-npx -y @sandbaseai/cli@latest discover -q "Twitter posts" -t api
-npx -y @sandbaseai/cli@latest inspect sandbase_twitter_web_search_timeline
+npm install -g @sandbaseai/cli@latest
+sandbase discover -q "Twitter posts" -t api
+sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
-These commands inspect the catalog without starting a run. Review current inputs and prices before executing work. To get a persistent `sandbase` command, install with `npm install -g @sandbaseai/cli@latest` or Homebrew. Do not mix installation methods. After an upgrade, run `sandbase setup`, then `sandbase doctor --client <client-id>` and restart your client.
+Without permission for a global install, use `npm install --prefix ~/.sandbase/cli @sandbaseai/cli@latest` and run `~/.sandbase/cli/node_modules/.bin/sandbase`.
+
+These commands inspect the catalog without starting a run. Review current inputs and prices before executing work. Homebrew (`brew install sandbaseai/tap/sandbaseai-cli`) also installs a persistent `sandbase` command. Do not mix installation methods. After an upgrade, run `sandbase setup`, then `sandbase doctor --client <client-id>` and restart your client.
 
 For website, API and agent instructions, use [Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart). SDKs and HTTP examples live in [sandbaseai/sandbase](https://github.com/sandbaseai/sandbase).
