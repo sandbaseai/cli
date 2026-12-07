@@ -21,6 +21,20 @@ test("doctor uses the packaged sandbase entry point for every client", async () 
   }
 });
 
+test("doctor on a machine with no sign-in ends with a plain next step on stderr", async () => {
+  for (const client of ["claude-code", "kiro-cli", "openclaw"] as const) {
+    const root = await mkdtemp(join(tmpdir(), `sandbase-doctor-summary-${client}-`));
+    const result = spawnSync(process.execPath, [cli, "doctor", "--client", client], {
+      encoding: "utf8",
+      env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), PWD: root, SANDBASE_HOME: join(root, ".sandbase"), SANDBASE_DOCTOR_NETWORK: "0" },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, new RegExp(`Summary: SandBase is not connected on this machine yet\\. Run \`npx -y @sandbaseai/cli@latest connect\` .*${client}`));
+    assert.doesNotMatch(result.stdout, /Summary:/);
+    assert.doesNotMatch(result.stdout, /real-client matrix/);
+    assert.doesNotMatch(result.stdout, /is missing [A-Z]/, "next-step fragments are joined as sentences");
+  }
+});
 test("unregister uses the packaged sandbase entry point for every client", async () => {
   for (const client of clients) {
     const root = await mkdtemp(join(tmpdir(), `sandbase-unregister-${client}-`));
