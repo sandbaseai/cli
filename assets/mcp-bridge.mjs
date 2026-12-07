@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
 // 3. The API is reached only at api.sandbase.ai (the single API host); a
 //    transport failure keeps the server usable via the offline responder.
 const allowedClients = new Set(["codex", "claude-code", "cursor", "gemini-cli", "hermes", "openclaw", "opencode", "qwen-code", "windsurf", "cursor-cli", "kimi-cli", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "warp", "claude-desktop", "cowork", "antigravity", "trae", "qoder", "workbuddy", "pi"]);
-const BILLING_URL = "https://www.sandbase.ai/console/billing";
+const BILLING_URL = "https://www.sandbase.ai/console/billing/credits";
 const RECONNECT = "npx -y @sandbaseai/cli@latest connect";
 const KEYS_URL = "https://www.sandbase.ai/console/keys";
 const SPENDING_LIMIT = `This SandBase key reached the spending limit set on it. Stop and tell the user: topping up does not lift it; they can raise or remove the limit at ${KEYS_URL}, then retry.`;

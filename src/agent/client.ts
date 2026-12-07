@@ -20,7 +20,7 @@ export class SandBaseError extends Error {
 }
 
 export function webUrl(env = process.env): string { return (env.SANDBASE_WEB_URL || "https://www.sandbase.ai").replace(/\/+$/, ""); }
-export function billingUrl(env = process.env): string { return `${webUrl(env)}/console/billing`; }
+export function billingUrl(env = process.env): string { return `${webUrl(env)}/console/billing/credits`; }
 export function keysUrl(env = process.env): string { return `${webUrl(env)}/console/keys`; }
 export const CONNECT_COMMAND = "npx -y @sandbaseai/cli@latest connect";
 export function spendingLimitHint(env = process.env): string { return `Stop and tell the user: this key's spending limit is reached. Topping up does not lift it; they can raise or remove the limit at ${keysUrl(env)}, then retry.`; }
