@@ -12,7 +12,7 @@ requiring separate provider API keys.
 
 ## Verify before installing
 
-This read-only command prints the 25 supported client targets. It does not open
+This read-only command prints the 26 supported client targets. It does not open
 a browser or change local configuration:
 
 ```sh

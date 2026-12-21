@@ -193,7 +193,7 @@ catalog example, read the [GitHub connector discover-and-inspect dogfooding note
 
 ---
 
-## Supported Clients (25 Targets)
+## Supported Clients (26 Targets)
 
 Works with every major AI coding tool:
 
@@ -207,7 +207,7 @@ Works with every major AI coding tool:
 | Gemini CLI | |
 | Amp | |
 | Warp | |
-| OpenCode, Qwen Code, Kimi CLI | |
+| OpenCode, Qwen Code, Kimi CLI, MiniMax Code | |
 | Hermes, OpenClaw | |
 
 Preview the complete compatibility catalog without signing in or changing any files:

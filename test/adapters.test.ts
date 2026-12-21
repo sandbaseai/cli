@@ -9,9 +9,9 @@ import { pathToFileURL } from "node:url";
 import { FileCredentialStore } from "../src/credentials/store.js";
 import type { Client } from "../src/types.js";
 
-for (const client of ["codex","claude-code","cursor","hermes"] as Client[]) test(`${client} adapter preserves complex config and is idempotent`, async () => {
-  const home=await mkdtemp(join(tmpdir(),"sandbase-adapter-")); const env={HOME:home,CODEX_HOME:join(home,".codex"),HERMES_HOME:join(home,".hermes")};
-  const path = client === "codex" ? join(env.CODEX_HOME,"config.toml") : client === "claude-code" ? join(home,".claude.json") : client === "cursor" ? join(home,".cursor","mcp.json") : join(env.HERMES_HOME,"config.yaml");
+for (const client of ["codex","claude-code","cursor","hermes","minimax-code"] as Client[]) test(`${client} adapter preserves complex config and is idempotent`, async () => {
+  const home=await mkdtemp(join(tmpdir(),"sandbase-adapter-")); const env={HOME:home,CODEX_HOME:join(home,".codex"),HERMES_HOME:join(home,".hermes"),MINIMAX_DATA_DIR:join(home,".minimax")};
+  const path = client === "codex" ? join(env.CODEX_HOME,"config.toml") : client === "claude-code" ? join(home,".claude.json") : client === "cursor" ? join(home,".cursor","mcp.json") : client === "minimax-code" ? join(env.MINIMAX_DATA_DIR,"mcp.json") : join(env.HERMES_HOME,"config.yaml");
   await mkdir(join(path,".."),{recursive:true}); const original = client === "codex" ? 'model = "gpt"\n[mcp_servers.other]\ncommand="x"\n' : client === "hermes" ? 'model: test\nother:\n  nested: true\n' : JSON.stringify({theme:"dark",mcpServers:{other:{command:"x",args:["a b"]}}},null,2)+"\n";
   await writeFile(path,original); const one=await configure(client,"/sandbase-mcp-bridge.mjs",env); const first=await readFile(path,"utf8"); const two=await configure(client,"/sandbase-mcp-bridge.mjs",env); assert.equal(two.changed,false); assert.equal(await readFile(path,"utf8"),first); assert.equal(await isConfigured(client,env),true); assert.ok(first.includes("other") || first.includes("model")); assert.equal(first.includes("credential"),false);
   assert.equal(await unregister(client,env),true); const removed=await readFile(path,"utf8"); assert.ok(!removed.includes("safe bridge")); assert.ok(removed.includes("other") || removed.includes("model")); await rollback(one); assert.equal(await readFile(path,"utf8"),original);
@@ -97,4 +97,29 @@ test("Codex refuses altered managed blocks during validation and unregister", as
   const home=await mkdtemp(join(tmpdir(),"sandbase-codex-owned-")); const env={HOME:home,CODEX_HOME:join(home,".codex")}; const path=join(env.CODEX_HOME,"config.toml"); await mkdir(env.CODEX_HOME,{recursive:true});
   const altered='# >>> sandbase managed >>>\n[mcp_servers.sandbase]\ncommand = "node"\nargs = ["unexpected", "--client", "codex"]\nenv = { SANDBASE_CLI_MANAGED = "1" }\n# <<< sandbase managed <<<\n'; await writeFile(path,altered);
   assert.equal(await isConfigured("codex",env),false); assert.equal(await unregister("codex",env),false); assert.equal(await readFile(path,"utf8"),altered); await assert.rejects(configure("codex","/bridge",env),/invalid/);
+});
+
+test("minimax-code resolves MINIMAX_DATA_DIR, MAVIS_DATA_DIR, and ~/.minimax and leaves foreign sandbase entries untouched", async () => {
+  const { configPath } = await import("../src/paths.js");
+  const { inspectSkill, installSkill, removeSkill, skillPath } = await import("../src/skills.js");
+  const home = await mkdtemp(join(tmpdir(), "sandbase-mcode-"));
+  const primary = join(home, "custom-minimax");
+  const legacy = join(home, "legacy-mavis");
+  assert.equal(configPath("minimax-code", { HOME: home, MINIMAX_DATA_DIR: primary, MAVIS_DATA_DIR: legacy }), join(primary, "mcp.json"));
+  assert.equal(configPath("minimax-code", { HOME: home, MAVIS_DATA_DIR: legacy }), join(legacy, "mcp.json"));
+  assert.equal(configPath("minimax-code", { HOME: home }), join(home, ".minimax", "mcp.json"));
+  assert.equal(skillPath("minimax-code", { HOME: home, MINIMAX_DATA_DIR: primary }), join(primary, "skills", "sandbase", "SKILL.md"));
+
+  const env = { HOME: home, MINIMAX_DATA_DIR: primary, SANDBASE_HOME: join(home, ".sandbase") };
+  await mkdir(primary, { recursive: true });
+  const foreign = JSON.stringify({ mcpServers: { sandbase: { command: "other" }, peer: { command: "keep" } } }, null, 2) + "\n";
+  await writeFile(join(primary, "mcp.json"), foreign);
+  await assert.rejects(configure("minimax-code", "/sandbase-mcp-bridge.mjs", env), /invalid/);
+  assert.equal(await readFile(join(primary, "mcp.json"), "utf8"), foreign);
+
+  const skillRes = await installSkill("minimax-code", env);
+  assert.equal(skillRes.state, "configured");
+  assert.equal(await inspectSkill("minimax-code", env), "installed");
+  assert.equal(await removeSkill("minimax-code", env), true);
+  assert.equal(await inspectSkill("minimax-code", env), "missing");
 });
