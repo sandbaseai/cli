@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>让你的 AI 助手拥有超能力。一行命令，2,900+ AI 模型与 API。</strong>
+    <strong>用 SandBase CLI 和 MCP 连接 26 个 AI 客户端，搜索 3,900+ 个模型与 API，查看参数、价格和运行结果。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | 中文 | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -44,6 +44,14 @@ set up https://www.sandbase.ai/SKILL.md
 npx -y @sandbaseai/cli@latest connect
 ```
 
+**使用 MiniMax Code 或无浏览器的终端？** 如果 npm 仍提供 0.3.14，请安装 [v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)。本机无法打开浏览器时，在可信设备上打开终端显示的授权链接。
+
+```sh
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase --version
+sandbase connect --client minimax-code
+```
+
 在 macOS 或 Linux 上使用官方 Homebrew Formula：
 
 ```sh
@@ -51,14 +59,14 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase connect
 ```
 
-想先验证兼容性、暂不登录也不修改本地配置？运行只读目录命令，确认当前版本支持的 25 个客户端：
+想先验证兼容性、暂不登录也不修改本地配置？运行只读目录命令，查看 npm 当前版本支持的客户端：
 
 ```sh
 npx -y @sandbaseai/cli@latest catalog --json
 ```
 
 <p align="center">
-  <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp" alt="SandBase CLI 只读目录审计显示 25 个客户端目标" width="49%"></a>
+  <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp" alt="SandBase CLI 只读目录审计显示 26 个客户端目标" width="49%"></a>
   <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/doctor-readback-3c86ac73e463.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/doctor-readback-3c86ac73e463.webp" alt="SandBase CLI doctor 对空白隔离配置按预期安全失败" width="49%"></a>
 </p>
 <p align="center"><sub>证据：不写配置的目录审计，以及针对空白隔离配置的受限 doctor 检查。</sub></p>
@@ -113,7 +121,7 @@ npx -y @sandbaseai/cli@latest catalog --json
 
 ---
 
-## 支持的客户端（25 个目标）
+## 支持的客户端（26 个目标）
 
 兼容所有主流 AI 编程工具：
 
@@ -127,7 +135,7 @@ npx -y @sandbaseai/cli@latest catalog --json
 | Gemini CLI | |
 | Amp | |
 | Warp | |
-| OpenCode、Qwen Code、Kimi CLI | |
+| OpenCode、Qwen Code、Kimi CLI、MiniMax Code | |
 | Hermes、OpenClaw | |
 
 无需登录或修改任何文件，即可预览完整兼容性目录：
@@ -195,7 +203,7 @@ npx -y @sandbaseai/cli@latest unregister --client hermes
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │   你的 Agent    │  MCP    │  本地 Bridge  │  HTTPS  │    SandBase API     │
-│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 2,900+ 模型/API    │
+│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 3,900+ 模型/API    │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -264,7 +272,7 @@ sandbase balance
 
 | 工具 | 用途 |
 |------|------|
-| `sandbase_discover` | 搜索全部 2,900+ 可用 AI 模型与 API |
+| `sandbase_discover` | 搜索全部 3,900+ 可用 AI 模型与 API |
 | `sandbase_inspect` | 获取输入参数、定价和调用模板 |
 | `sandbase_run` | 执行模型或 API |
 | `sandbase_run_get` | 轮询异步任务状态/结果（视频生成等） |

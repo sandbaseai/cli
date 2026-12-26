@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Dale superpoderes a tu agente de IA. Un comando. 2,900+ modelos y API de IA.</strong>
+    <strong>Dale superpoderes a tu agente de IA. Un comando. 3,900+ modelos y API de IA.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | Español | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 Tu asistente de codificación IA es inteligente, pero está atrapado en una caja. No puede buscar en la web, revisar redes sociales, generar imágenes ni acceder a datos en tiempo real — a menos que conectes cada API manualmente.
 
-**SandBase cambia eso.** Un comando conecta tu agente a 2,900+ modelos y API de IA a través del [MCP](https://modelcontextprotocol.io). Sin gestionar claves API. Sin dolores de cabeza de configuración.
+**SandBase cambia eso.** Un comando conecta tu agente a 3,900+ modelos y API de IA a través del [MCP](https://modelcontextprotocol.io). Sin gestionar claves API. Sin dolores de cabeza de configuración.
 
 Pega esta línea en tu agente y se encarga del resto: lee la Skill, ejecuta `connect` y solo te pide aprobar el inicio de sesión en el navegador:
 
@@ -72,20 +72,27 @@ El catálogo, los precios, la latencia y la disponibilidad pueden cambiar. Usa l
 
 ---
 
-## Clientes compatibles (25 destinos)
+## Clientes compatibles (26 destinos)
 
 | Configuración automática | Configuración manual |
 |--------------------------|---------------------|
 | Cursor, Claude Code, Codex | ChatGPT |
 | Kiro IDE, Kiro CLI, Windsurf | Claude Desktop |
 | Gemini CLI, Amp, Warp | |
-| OpenCode, Qwen Code, Kimi CLI | |
+| OpenCode, Qwen Code, Kimi CLI, MiniMax Code | |
 | Hermes, OpenClaw | |
 
-¿Quieres comprobar la compatibilidad antes de iniciar sesión o modificar la configuración local? Ejecuta el catálogo de solo lectura para verificar los 25 clientes compatibles:
+¿Quieres comprobar la compatibilidad antes de iniciar sesión o modificar la configuración local? Ejecuta el catálogo de solo lectura para verificar los clientes compatibles:
 
 ```sh
 npx -y @sandbaseai/cli@latest catalog --json
+```
+
+[MiniMax Code · v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)
+
+```sh
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase connect --client minimax-code
 ```
 
 Cada versión de GitHub publica su propio SHA-256, así que puedes fijar y verificar una compilación exacta.
@@ -121,7 +128,7 @@ sandbase catalog --json               # Listar clientes soportados
 
 | Herramienta | Propósito |
 |-------------|-----------|
-| `sandbase_discover` | Buscar entre 2,900+ modelos y API de IA |
+| `sandbase_discover` | Buscar entre 3,900+ modelos y API de IA |
 | `sandbase_inspect` | Obtener esquema, precios y plantilla |
 | `sandbase_run` | Ejecutar un modelo o API |
 | `sandbase_run_get` | Consultar estado de tareas asíncronas |

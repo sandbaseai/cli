@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>AI 에이전트에 초능력을. 한 줄 명령어로 2,900개 이상의 AI 모델과 API.</strong>
+    <strong>AI 에이전트에 초능력을. 한 줄 명령어로 3,900개 이상의 AI 모델과 API.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | 한국어 | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 AI 코딩 어시스턴트는 똑똑하지만 상자 안에 갇혀 있습니다. 웹 검색, SNS 확인, 이미지 생성, 실시간 데이터 접근 — 직접 각 API를 연결하지 않으면 불가능합니다.
 
-**SandBase가 이를 바꿉니다.** 한 줄 명령어로 에이전트를 2,900개 이상의 AI 모델과 API에 [MCP](https://modelcontextprotocol.io)를 통해 연결합니다. API 키 관리 불필요. 설정 고민 없음.
+**SandBase가 이를 바꿉니다.** 한 줄 명령어로 에이전트를 3,900개 이상의 AI 모델과 API에 [MCP](https://modelcontextprotocol.io)를 통해 연결합니다. API 키 관리 불필요. 설정 고민 없음.
 
 이 한 줄을 에이전트에 붙여넣으면 Skill을 읽고 `connect`까지 직접 실행합니다. 브라우저 로그인만 승인해 주세요:
 
@@ -72,20 +72,27 @@ sandbase connect
 
 ---
 
-## 지원 클라이언트 (25개 대상)
+## 지원 클라이언트 (26개 대상)
 
 | 자동 설정 | 수동 설정 |
 |----------|----------|
 | Cursor, Claude Code, Codex | ChatGPT |
 | Kiro IDE, Kiro CLI, Windsurf | Claude Desktop |
 | Gemini CLI, Amp, Warp | |
-| OpenCode, Qwen Code, Kimi CLI | |
+| OpenCode, Qwen Code, Kimi CLI, MiniMax Code | |
 | Hermes, OpenClaw | |
 
-로그인하거나 로컬 설정을 변경하지 않고 먼저 호환성만 확인하려면 읽기 전용 카탈로그 명령으로 현재 지원되는 25개 클라이언트를 확인하세요:
+로그인하거나 로컬 설정을 변경하지 않고 먼저 호환성만 확인하려면 읽기 전용 카탈로그 명령으로 현재 지원되는 클라이언트를 확인하세요:
 
 ```sh
 npx -y @sandbaseai/cli@latest catalog --json
+```
+
+[MiniMax Code · v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)
+
+```sh
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase connect --client minimax-code
 ```
 
 모든 GitHub 릴리스는 SHA-256을 함께 게시하므로 특정 버전에 고정해 검증할 수 있습니다.
@@ -123,7 +130,7 @@ sandbase catalog --json               # 지원 클라이언트 목록
 
 | 도구 | 용도 |
 |------|------|
-| `sandbase_discover` | 2,900+ AI 모델 및 API 검색 |
+| `sandbase_discover` | 3,900+ AI 모델 및 API 검색 |
 | `sandbase_inspect` | 입력 스키마, 가격, 실행 템플릿 확인 |
 | `sandbase_run` | 모델 또는 API 실행 |
 | `sandbase_run_get` | 비동기 작업 상태/결과 조회 |

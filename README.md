@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Give your AI agent superpowers. One line. 2,900+ AI models and APIs. 100 free data API calls a day, then pay per call from one balance.</strong>
+    <strong>SandBase CLI and MCP server for 26 AI clients. Search 3,900+ models and APIs, inspect prices, and track runs from your terminal.</strong>
   </p>
   <p align="center">
     English | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sandbaseai/cli/main/.github/assets/sandbase-cli-hero.webp" alt="SandBase CLI connects AI clients to 2,900+ AI models and APIs" width="100%">
+  <img src="https://raw.githubusercontent.com/sandbaseai/cli/main/.github/assets/sandbase-cli-hero.webp" alt="SandBase CLI connects AI clients to 3,900+ AI models and APIs" width="100%">
 </p>
 
 ---
@@ -50,6 +50,14 @@ It reads the SandBase Skill, runs `connect` itself, and asks you to approve one 
 npx -y @sandbaseai/cli@latest connect
 ```
 
+**Using MiniMax Code or a headless terminal?** Use [v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15) if npm still reports 0.3.14. Open the printed authorization link on a trusted device if the browser does not launch.
+
+```sh
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase --version
+sandbase connect --client minimax-code
+```
+
 Or install the official Homebrew formula on macOS or Linux:
 
 ```sh
@@ -62,11 +70,10 @@ Approve the browser authorization once; each supported client can then discover,
 inspect, and run available SandBase models and APIs through the local MCP bridge.
 Start a new session afterwards so the `sandbase_*` tools load.
 
-Every GitHub release publishes its own SHA-256 next to the tarball, so you can pin
-and verify an exact build instead of tracking `latest`:
+To verify v0.3.15 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
 
 ```sh
-V=$(npm view @sandbaseai/cli version)
+V=0.3.15
 curl -fL -O "https://github.com/sandbaseai/cli/releases/download/v$V/sandbaseai-cli-$V.tgz"
 shasum -a 256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
 npx -y "./sandbaseai-cli-$V.tgz" connect
@@ -80,7 +87,7 @@ npx -y @sandbaseai/cli@latest catalog --json
 ```
 
 <p align="center">
-  <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp" alt="Read-only SandBase CLI catalog audit showing 25 client targets" width="49%"></a>
+  <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp" alt="Read-only SandBase CLI catalog audit showing 26 client targets" width="49%"></a>
   <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/doctor-readback-3c86ac73e463.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/doctor-readback-3c86ac73e463.webp" alt="SandBase CLI doctor failing closed for an empty isolated profile" width="49%"></a>
 </p>
 <p align="center"><sub>A no-write catalog audit and a bounded doctor check against an empty isolated profile.</sub></p>
@@ -278,7 +285,7 @@ The integration is independently listed by
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │   Your Agent    │  MCP    │  Local Bridge │  HTTPS  │    SandBase API     │
-│  (Cursor, etc.) │────────▶│  (on-demand)  │────────▶│ 2,900+ models/APIs │
+│  (Cursor, etc.) │────────▶│  (on-demand)  │────────▶│ 3,900+ models/APIs │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -340,7 +347,7 @@ Sync tools (LLMs, most data APIs) return their result directly; async tools (ima
 
 | Tool | Purpose |
 |------|---------|
-| `sandbase_discover` | Search all 2,900+ available AI models and APIs — free |
+| `sandbase_discover` | Search all 3,900+ available AI models and APIs — free |
 | `sandbase_inspect` | Get input schema, current price, and a ready-to-run template — free |
 | `sandbase_run` | Execute a model or API endpoint — eligible data APIs: 100 free calls/day per organization, then paid per call; models: paid per call |
 | `sandbase_run_get` | Poll status/result of an async run (video gen, etc.) — free |
