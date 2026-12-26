@@ -31,10 +31,10 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase connect
 ```
 
-For MiniMax Code, run v0.3.16 with Node.js 20 or newer:
+For MiniMax Code, run v0.3.17 with Node.js 20 or newer:
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase connect --client minimax-code
 ```
 

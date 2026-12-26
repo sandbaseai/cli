@@ -47,13 +47,13 @@ set up https://www.sandbase.ai/SKILL.md
 It reads the SandBase Skill, runs `connect` itself, and asks you to approve one browser sign-in. Prefer to drive it yourself:
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase --version
 sandbase catalog --json
 sandbase connect
 ```
 
-**Want to connect just one client?** Replace the final command above with the following example for MiniMax Code. If no browser opens, use the printed link on a trusted device. [GitHub v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16) includes the latest setup fixes. npm may serve an earlier version.
+**Want to connect just one client?** Replace the final command above with the following example for MiniMax Code. If no browser opens, use the printed link on a trusted device. [GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) includes the latest setup fixes. npm may serve an earlier version.
 
 ```sh
 sandbase connect --client minimax-code
@@ -75,14 +75,15 @@ Approve the browser authorization once; each supported client can then discover,
 inspect, and run available SandBase models and APIs through the local MCP bridge.
 Start a new session afterwards so the `sandbase_*` tools load.
 
-To verify v0.3.16 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
+To verify v0.3.17 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
 
 ```sh
-V=0.3.16
+V=0.3.17
 curl -fL -O "https://github.com/sandbaseai/cli/releases/download/v$V/sandbaseai-cli-$V.tgz"
 openssl dgst -sha256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
-npx -y "./sandbaseai-cli-$V.tgz" connect
 ```
+
+Only after the digest matches, run `npm install -g "./sandbaseai-cli-$V.tgz"` and check `sandbase --version`.
 
 Want to inspect compatibility before signing in or changing configuration? The
 client catalog is a read-only command — it writes nothing and needs no account:
@@ -307,7 +308,7 @@ The integration is independently listed by
 A one-off `npx ... connect` does not install the `sandbase` command. Before running more commands, install it once. Each `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command (more on slow networks or registry mirrors):
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase connect
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline

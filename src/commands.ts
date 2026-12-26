@@ -401,8 +401,8 @@ async function printDoctorSummary(targets: Client[], store: CredentialStore): Pr
     console.error(`Summary: No sign-in for ${list}. Run \`sandbase connect --client ${list}\` to connect this client. If using npx, use the same version that ran doctor.`);
     return;
   }
-  if (unconnected.length === targets.length) console.error(`Summary: SandBase is not connected on this machine yet. Run \`npx -y @sandbaseai/cli@latest connect\` to sign in once in the browser and set up ${list}.`);
-  else console.error(`Summary: not connected yet: ${list}. Run \`npx -y @sandbaseai/cli@latest connect --client <client>\` for each, then restart that app.`);
+  if (unconnected.length === targets.length) console.error(`Summary: SandBase is not connected on this machine yet. Run \`sandbase connect\` to sign in once in the browser and set up ${list}.`);
+  else console.error(`Summary: not connected yet: ${list}. Run \`sandbase connect --client <client>\` for each, then restart that app.`);
 }
 
 /**
@@ -413,7 +413,7 @@ async function printDoctorSummary(targets: Client[], store: CredentialStore): Pr
 async function probeStoredCredentials(targets: Client[], store: CredentialStore, env = process.env): Promise<boolean> {
   if (env.SANDBASE_DOCTOR_NETWORK === "0") return true;
   let ok = true;
-  if (await inspectBridge() === "invalid") { console.log("bridge: status=outdated, next_step=The local MCP bridge is from another CLI version. Run `npx -y @sandbaseai/cli@latest setup` to refresh it and the SandBase Skill, then restart your AI client."); ok = false; }
+  if (await inspectBridge() === "invalid") { console.log("bridge: status=outdated, next_step=The local MCP bridge is from another CLI version. Run `sandbase setup` to refresh it and the SandBase Skill, then restart your AI client."); ok = false; }
   const seen = new Set<string>();
   for (const target of targets) {
     let record: CredentialRecord | undefined;
@@ -432,13 +432,15 @@ const refreshableSkillClients: Client[] = ["claude-code", "cursor", "hermes", "k
  * sign-in — the shared MCP bridge and every SandBase-owned Skill copy — then
  * verify connectivity. User-modified Skills are never overwritten.
  */
-export async function setup(store: CredentialStore = new FileCredentialStore(), log: (line: string) => void = console.log): Promise<boolean> {
+export async function setup(store: CredentialStore = new FileCredentialStore(), log: (line: string) => void = console.log, target: ConnectClient = "auto"): Promise<boolean> {
   let healthy = true;
   const connected: Client[] = [];
-  for (const client of clients) { try { const record = await store.get(client); if (record?.credential) connected.push(client); } catch { /* unreadable store is reported below */ } }
+  for (const client of target === "auto" ? clients : [target]) { try { const record = await store.get(client); if (record?.credential) connected.push(client); } catch { /* unreadable store is reported below */ } }
   if (connected.length) { const bridge = await installBridge(); log(`bridge: status=${bridge.changed ? "updated" : "current"}, path=${bridge.path}`); }
-  else log(`bridge: status=skipped, next_step=No connected client yet. Run \`npx -y @sandbaseai/cli@latest connect\` to sign in once in the browser.`);
+  else if (target !== "auto") log(`bridge: status=skipped, next_step=Run sandbase connect --client ${target} to sign in.`);
+  else log(`bridge: status=skipped, next_step=No connected client yet. Run \`sandbase connect\` to sign in once in the browser.`);
   for (const client of refreshableSkillClients) {
+    if (target !== "auto" && target !== client) continue;
     const state = await inspectSkill(client);
     if (state === "installed") { try { const result = await installSkill(client); log(`${client}: skill=${result.changed ? "updated" : "current"}`); } catch (error) { healthy = false; log(`${client}: skill=failed, reason=${safeFailure(error)}`); } }
     else if (state === "modified") log(`${client}: skill=modified, next_step=A locally edited SandBase Skill was left untouched; replace it with https://www.sandbase.ai/skill.md if you want the latest guidance.`);

@@ -3,7 +3,7 @@
   "name": "io.github.sandbaseai/cli",
   "title": "SandBase",
   "description": "Search 3,900+ models and APIs, inspect prices and run tasks through SandBase MCP.",
-  "version": "0.3.16",
+  "version": "0.3.17",
   "repository": {
     "url": "https://github.com/sandbaseai/cli",
     "source": "github"
@@ -26,7 +26,7 @@
     {
       "registryType": "npm",
       "identifier": "@sandbaseai/cli",
-      "version": "0.3.16",
+      "version": "0.3.17",
       "packageArguments": [
         {
           "type": "positional",
