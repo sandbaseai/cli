@@ -129,7 +129,7 @@
     :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent), transparent 35%); outline-offset: 3px; }
     @media (max-width: 820px) {
       .shell { width: min(calc(100% - 28px), var(--max)); }
-      .nav-links a:not(:last-child) { display: none; }
+      .nav-links a:not(:last-child):not([lang]) { display: none; }
       .hero { min-height: auto; grid-template-columns: 1fr; padding-block: 54px 70px; }
       h1 { font-size: clamp(3rem, 14vw, 4.7rem); }
       .hero-media { order: -1; }
@@ -141,10 +141,19 @@
     @media (prefers-reduced-motion: no-preference) {
       .button { transition: transform 160ms ease, border-color 160ms ease; }
     }
+    #install select, #install button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
+    #install select { width: 100%; margin: 12px 0; }
+    #install button { margin-top: 8px; background: var(--accent); color: var(--accent-text); }
+    #install button:hover { border-color: currentColor; }
+    #install .client-panel { min-width: 0; }
+    #install label { font-weight: 700; }
+    #steps .command { margin-top: 16px; }
+    @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 26 个 AI 客户端与 3,900+ AI 模型和 API 的开源 MCP 桥接器。"}
   </script>
+  <script defer src="../assets/setup.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要内容</a>
@@ -188,14 +197,47 @@
     <section id="install" class="shell">
       <div class="intro">
         <h2>连接你已经在用的 AI 客户端。</h2>
-        <p>使用 Node.js 20 或更高版本，安装 v0.3.16，无需登录即可查看客户端列表。确认后运行 <code>sandbase connect</code>。只连接 MiniMax Code 时，使用 <code>sandbase connect --client minimax-code</code>。</p>
+        <p>使用 Node.js 20+ 安装 v0.3.16，无需登录即可列出客户端。只连接 MiniMax Code 时运行 <code>sandbase connect --client minimax-code</code>。</p>
       </div>
       <div class="install-grid">
-        <pre class="command"><code>npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+        <div><pre class="command"><code>npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
 sandbase --version
-sandbase catalog --json</code></pre>
-        <aside class="client-panel"><strong>26</strong><p>支持 Codex、Claude Code、Cursor、MiniMax Code、Windsurf、Gemini CLI 等客户端。</p></aside>
+sandbase catalog --json</code></pre></div>
+        <aside class="client-panel">
+          <label for="client">只连接一个客户端</label>
+          <select id="client" disabled>
+            <option value="">选择客户端</option>
+            <option value="codex" data-delivery="adapter">Codex</option>
+            <option value="claude-code" data-delivery="adapter">Claude Code</option>
+            <option value="cursor" data-delivery="adapter">Cursor</option>
+            <option value="windsurf" data-delivery="adapter">Windsurf</option>
+            <option value="gemini-cli" data-delivery="adapter">Gemini CLI</option>
+            <option value="opencode" data-delivery="adapter">OpenCode</option>
+            <option value="hermes" data-delivery="adapter">Hermes</option>
+            <option value="openclaw" data-delivery="adapter">OpenClaw</option>
+            <option value="cursor-cli" data-delivery="adapter">Cursor CLI</option>
+            <option value="warp" data-delivery="adapter">Warp</option>
+            <option value="kimi-cli" data-delivery="adapter">Kimi CLI</option>
+            <option value="minimax-code" data-delivery="adapter">MiniMax Code</option>
+            <option value="qwen-code" data-delivery="adapter">Qwen Code</option>
+            <option value="kiro" data-delivery="adapter">Kiro IDE</option>
+            <option value="kiro-cli" data-delivery="adapter">Kiro CLI</option>
+            <option value="amp" data-delivery="adapter">Amp</option>
+            <option value="crush" data-delivery="adapter">Crush</option>
+            <option value="iflow-cli" data-delivery="adapter">iFlow CLI (legacy)</option>
+            <option value="antigravity" data-delivery="prompt">Antigravity</option>
+            <option value="trae" data-delivery="prompt">Trae</option>
+            <option value="qoder" data-delivery="prompt">Qoder</option>
+            <option value="workbuddy" data-delivery="prompt">WorkBuddy</option>
+            <option value="pi" data-delivery="prompt">Pi</option>
+            <option value="claude-desktop" data-delivery="desktop_import">Claude Desktop</option>
+            <option value="cowork" data-delivery="desktop_import">Cowork</option>
+            <option value="chatgpt" data-delivery="remote_workspace">ChatGPT</option>
+          </select>
+          <p><a href="https://github.com/sandbaseai/cli">CLI 安装指南</a></p>
+        </aside>
       </div>
+      <div id="steps" aria-live="polite"></div>
       <p>如果下载超时，请在可信网络中下载<a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.16">发行包</a>，核对 SHA-256 后运行 <code>npm install -g ./sandbaseai-cli-0.3.16.tgz</code>。</p>
       <p>只想查看兼容性？用 <code>npx -y @sandbaseai/cli@latest catalog --json</code> 查看 npm 版本的客户端列表。MiniMax Code 需要 v0.3.15 或更高版本。</p>
     </section>
@@ -231,7 +273,7 @@ sandbase catalog --json</code></pre>
       <div class="final">
         <h2>让你的 Agent 使用更丰富的模型和 API。</h2>
         <p>安装 SandBase CLI，然后选择需要连接的客户端。</p>
-        <a class="button primary" href="https://github.com/sandbaseai/cli#quick-start">查看快速开始</a>
+        <a class="button primary" href="#install">查看快速开始</a>
       </div>
     </section>
   </main>

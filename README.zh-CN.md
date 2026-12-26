@@ -53,6 +53,8 @@ sandbase connect
 sandbase connect --client minimax-code
 ```
 
+[选择客户端并复制对应命令](https://sandbaseai.github.io/cli/zh/#install)。Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安装前请用 `brew info sandbaseai/tap/sandbaseai-cli` 核对。
+
 在 macOS 或 Linux 上使用官方 Homebrew Formula：
 
 ```sh

@@ -12,3 +12,13 @@ test("catalog is the stable unique 26-client authority with 18/5/2/1 delivery cl
   assert.deepEqual({auto:chatgpt.autoEligible,auth:chatgpt.localAuthorization,install:chatgpt.installScriptEligible},{auto:false,auth:true,install:true});
   assert.deepEqual(JSON.parse(stableCatalog()).clients, clientCatalog);
 });
+
+test("both setup pages offer the catalog's exact client IDs and delivery methods", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const path of ["docs/index.html", "docs/zh/index.html"]) {
+    const html = await readFile(path, "utf8");
+    const options = [...html.matchAll(/<option value="([^"]+)" data-delivery="([^"]+)">([^<]+)<\/option>/g)];
+    assert.deepEqual(options.map(match => match.slice(1)), clientCatalog.map(c => [c.id, c.delivery, c.label]));
+    assert.doesNotMatch(html, /cli#quick-start/);
+  }
+});
