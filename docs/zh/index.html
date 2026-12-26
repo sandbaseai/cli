@@ -149,6 +149,9 @@
     #install label { font-weight: 700; }
     #steps .command { margin-top: 16px; }
     @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
+    #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
+    #resume summary { cursor: pointer; font-weight: 700; }
+    #resume .command { white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 26 个 AI 客户端与 3,900+ AI 模型和 API 的开源 MCP 桥接器。"}
@@ -238,7 +241,18 @@ sandbase catalog --json</code></pre></div>
         </aside>
       </div>
       <div id="steps" aria-live="polite"></div>
-      <p>如果下载超时，请在可信网络中下载<a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.17">发行包</a>，核对 SHA-256 后运行 <code>npm install -g ./sandbaseai-cli-0.3.17.tgz</code>。</p>
+      <details id="resume">
+        <summary>下载卡住或没有管理员权限？在 macOS 或 Linux 上安装</summary>
+        <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
+        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz</code></pre>
+        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.17">v0.3.17 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
+        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.17.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "c80b644dc07885d1b4f14e5297b1bd1a820c52129a307e99c828a9bd3019bfef") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.17.tgz &amp;&amp;
+"$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
+        <p>应显示 0.3.17。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
+        <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
+sandbase --version</code></pre>
+      </details>
       <p>只想查看兼容性？用 <code>npx -y @sandbaseai/cli@latest catalog --json</code> 查看 npm 版本的客户端列表。MiniMax Code 需要 v0.3.15 或更高版本。</p>
 
       <h3 id="inspect">如何在调用 API 前查看价格？</h3>
