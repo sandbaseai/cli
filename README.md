@@ -396,6 +396,10 @@ If SandBase saves you setup time, [star the repository](https://github.com/sandb
 - [npm Package](https://www.npmjs.com/package/@sandbaseai/cli)
 - [Dashboard](https://sandbase.ai/console)
 
+## Adding a client
+
+[Request a client](https://github.com/sandbaseai/cli/issues/new?template=feature-request.yml) with a link to its MCP configuration docs, or [follow the adapter checklist](CONTRIBUTING.md#adding-a-client) to contribute support. For model or API requests, use the [SandBase catalog](https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml).
+
 ## Community
 
 - [Ask a question or share what you built](https://github.com/sandbaseai/cli/discussions)
