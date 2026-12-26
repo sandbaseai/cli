@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Gib deinem KI-Agenten Superkräfte. Ein Befehl. 2.900+ KI-Modelle und APIs.</strong>
+    <strong>Gib deinem KI-Agenten Superkräfte. Ein Befehl. 3.900+ KI-Modelle und APIs.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | Deutsch | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 Dein KI-Coding-Assistent ist schlau, aber in einer Box gefangen. Er kann nicht im Web suchen, Social Media prüfen, Bilder generieren oder Echtzeitdaten abrufen — es sei denn, du verbindest jede API selbst.
 
-**SandBase ändert das.** Ein Befehl verbindet deinen Agenten mit 2.900+ KI-Modellen und APIs über das [MCP](https://modelcontextprotocol.io). Keine API-Keys verwalten. Kein Konfigurationsaufwand.
+**SandBase ändert das.** Ein Befehl verbindet deinen Agenten mit 3.900+ KI-Modellen und APIs über das [MCP](https://modelcontextprotocol.io). Keine API-Keys verwalten. Kein Konfigurationsaufwand.
 
 Füge diese Zeile in deinen Agent ein, er übernimmt den Rest: Er liest die Skill, führt `connect` selbst aus und bittet dich nur, die Anmeldung im Browser zu bestätigen:
 
@@ -72,20 +72,27 @@ Katalog, Preise, Latenz und Verfügbarkeit können sich ändern. Verwende daher 
 
 ---
 
-## Unterstützte Clients (25 Ziele)
+## Unterstützte Clients (26 Ziele)
 
 | Automatische Konfiguration | Manuelle Konfiguration |
 |---------------------------|----------------------|
 | Cursor, Claude Code, Codex | ChatGPT |
 | Kiro IDE, Kiro CLI, Windsurf | Claude Desktop |
 | Gemini CLI, Amp, Warp | |
-| OpenCode, Qwen Code, Kimi CLI | |
+| OpenCode, Qwen Code, Kimi CLI, MiniMax Code | |
 | Hermes, OpenClaw | |
 
-Möchtest du die Kompatibilität prüfen, bevor du dich anmeldest oder lokale Konfigurationen änderst? Mit dem schreibgeschützten Katalogbefehl kannst du die 25 unterstützten Clients überprüfen:
+Möchtest du die Kompatibilität prüfen, bevor du dich anmeldest oder lokale Konfigurationen änderst? Mit dem schreibgeschützten Katalogbefehl kannst du die unterstützten Clients überprüfen:
 
 ```sh
 npx -y @sandbaseai/cli@latest catalog --json
+```
+
+[MiniMax Code · v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)
+
+```sh
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase connect --client minimax-code
 ```
 
 Jedes GitHub-Release veröffentlicht seinen eigenen SHA-256, sodass du einen exakten Build pinnen und prüfen kannst.
@@ -118,7 +125,7 @@ sandbase catalog --json               # Unterstützte Clients auflisten
 
 | Tool | Zweck |
 |------|-------|
-| `sandbase_discover` | 2.900+ Modelle und APIs durchsuchen |
+| `sandbase_discover` | 3.900+ Modelle und APIs durchsuchen |
 | `sandbase_inspect` | Schema, Preise und Vorlage abrufen |
 | `sandbase_run` | Modell oder API ausführen |
 | `sandbase_run_get` | Status asynchroner Aufgaben abfragen |

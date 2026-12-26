@@ -1,8 +1,8 @@
 # SandBase CLI
 
-> Open-source CLI and local MCP bridge connecting 25 AI clients to 2,900+ AI models and APIs.
+> Open-source CLI and local MCP bridge connecting 26 AI clients to 3,900+ AI models and APIs.
 
-SandBase CLI provides six MCP tools for model discovery, schema and pricing inspection, execution, asynchronous polling, recent usage, and account balance. The CLI is Apache-2.0 licensed. Hosted model and API calls can consume SandBase credits.
+SandBase CLI provides seven MCP tools for model discovery, schema and pricing inspection, execution, asynchronous polling, recent usage, account balance, and Agent Service cancellation. The CLI is Apache-2.0 licensed. Hosted model and API calls can consume SandBase credits.
 
 ## Official links
 
@@ -31,10 +31,11 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase connect
 ```
 
-Or run it with npx:
+For MiniMax Code, run v0.3.15 with Node.js 20 or newer:
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase connect --client minimax-code
 ```
 
 For reproducible installation and the published SHA-256 checksum, follow the installation instructions linked above.

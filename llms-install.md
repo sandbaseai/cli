@@ -1,18 +1,18 @@
 # Install SandBase CLI
 
 SandBase CLI is an open-source onboarding tool and local stdio MCP bridge. It
-connects supported AI clients to the SandBase catalog of 2,900+ models and APIs without
+connects supported AI clients to the SandBase catalog of 3,900+ models and APIs without
 requiring separate provider API keys.
 
 ## Requirements
 
 - Node.js 20 or newer
-- A graphical browser for the one-time authorization flow
+- Access to a browser for one-time approval. On a headless host, open the printed link on a trusted device.
 - A supported AI client for MCP setup, or a SandBase API key for standalone terminal use
 
 ## Verify before installing
 
-This read-only command prints the 26 supported client targets. It does not open
+This read-only command lists the targets in the current npm package. GitHub v0.3.15 adds MiniMax Code as the 26th target. It does not open
 a browser or change local configuration:
 
 ```sh
@@ -34,10 +34,12 @@ SHA-256 before installation.
 
 ## Connect a client
 
-Alternatively, run the published npm CLI without a global installation:
+For all 26 targets, including `minimax-code`, install the GitHub release below instead of using Homebrew. Replace `<client-id>` with one ID from that list.
 
 ```sh
-npx -y @sandbaseai/cli@latest connect --client <client-id>
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase catalog --json
+sandbase connect --client <client-id>
 ```
 
 For an offline integrity check, compare the tarball against the SHA-256 published
@@ -55,7 +57,7 @@ permissions and adds only the SandBase-owned MCP entry.
 ## Verify
 
 ```sh
-npx -y @sandbaseai/cli@latest doctor --client <client-id>
+sandbase doctor --client <client-id>
 ```
 
 Restart the target client after a successful connection so it reloads its MCP
@@ -66,7 +68,7 @@ configuration. The client should then expose these SandBase tools:
 ## Remove the managed entry
 
 ```sh
-npx -y @sandbaseai/cli@latest unregister --client <client-id>
+sandbase unregister --client <client-id>
 ```
 
 This removes only the SandBase-owned configuration. It leaves unrelated and

@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>AIエージェントに超能力を。1コマンドで2,900以上のAIモデルとAPI。</strong>
+    <strong>AIエージェントに超能力を。1コマンドで3,900以上のAIモデルとAPI。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | 日本語 | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -23,7 +23,7 @@
 
 あなたのAIコーディングアシスタントは優秀ですが、箱の中に閉じ込められています。Web検索もSNS確認も画像生成もリアルタイムデータ取得も — 自分で各APIを接続しない限りできません。
 
-**SandBaseがそれを変えます。** 1コマンドで、[Model Context Protocol](https://modelcontextprotocol.io)を通じてエージェントを2,900以上のAIモデルとAPIに接続。APIキー管理不要。設定の手間なし。
+**SandBaseがそれを変えます。** 1コマンドで、[Model Context Protocol](https://modelcontextprotocol.io)を通じてエージェントを3,900以上のAIモデルとAPIに接続。APIキー管理不要。設定の手間なし。
 
 この 1 行をエージェントに渡すと、Skill を読み込み `connect` まで自分で実行します。ブラウザでの承認だけお願いします：
 
@@ -88,7 +88,7 @@ sandbase connect
 
 ---
 
-## 対応クライアント（25ターゲット）
+## 対応クライアント（26ターゲット）
 
 すべての主要AIコーディングツールで動作：
 
@@ -102,13 +102,20 @@ sandbase connect
 | Gemini CLI | |
 | Amp | |
 | Warp | |
-| OpenCode、Qwen Code、Kimi CLI | |
+| OpenCode、Qwen Code、Kimi CLI、MiniMax Code | |
 | Hermes、OpenClaw | |
 
 サインインやファイル変更なしで、完全な互換性カタログを確認できます：
 
 ```sh
 npx -y @sandbaseai/cli@latest catalog --json
+```
+
+[MiniMax Code · v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)
+
+```sh
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+sandbase connect --client minimax-code
 ```
 
 各 GitHub リリースには SHA-256 が併記されており、特定バージョンに固定して検証できます。
@@ -128,7 +135,7 @@ npx -y @sandbaseai/cli@latest connect --client cursor
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │  あなたのAgent  │  MCP    │ ローカルBridge │  HTTPS  │    SandBase API     │
-│  (Cursorなど)   │────────▶│ (オンデマンド) │────────▶│ 2,900+ モデル/API  │
+│  (Cursorなど)   │────────▶│ (オンデマンド) │────────▶│ 3,900+ モデル/API  │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -163,7 +170,7 @@ sandbase catalog --json               # 対応クライアント一覧
 
 | ツール | 用途 |
 |--------|------|
-| `sandbase_discover` | 2,900以上の利用可能なモデルとAPIを検索 |
+| `sandbase_discover` | 3,900以上の利用可能なモデルとAPIを検索 |
 | `sandbase_inspect` | 入力スキーマ、料金、実行テンプレートを取得 |
 | `sandbase_run` | モデルまたはAPIエンドポイントを実行 |
 | `sandbase_run_get` | 非同期タスクのステータス/結果をポーリング |
