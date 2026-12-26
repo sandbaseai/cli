@@ -12,6 +12,16 @@ const manifest = require('./package.json');
 if (manifest.name !== '@sandbaseai/cli' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version ?? '')) {
   throw new Error('package identity must use the @sandbaseai/cli name and a valid SemVer version');
 }
+const server = require('./server.json');
+const skill = require('./skills/sandbase/skill.json');
+const skillVersion = require('node:fs').readFileSync('skills/sandbase/SKILL.md', 'utf8').match(/^version: (\S+)$/m)?.[1];
+const registryPackage = server.packages.find(p => p.registryType === 'npm' && p.identifier === manifest.name);
+for (const [source, version] of Object.entries({
+  'server.json': server.version, 'MCP npm package': registryPackage?.version,
+  'skill.json': skill.version, 'SKILL.md': skillVersion,
+})) {
+  if (version !== manifest.version) throw new Error(`${source} version ${version} must match package.json ${manifest.version}`);
+}
 if (Object.keys(manifest.bin ?? {}).length !== 1 || manifest.bin?.sandbase !== 'dist/cli.js') {
   throw new Error('package must expose only the sandbase bin at dist/cli.js');
 }

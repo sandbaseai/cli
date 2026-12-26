@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.sandbaseai/cli",
   "title": "SandBase",
-  "description": "Connect MCP clients to 2,900+ AI models without managing provider API keys.",
-  "version": "0.3.15",
+  "description": "Search 3,900+ models and APIs, inspect prices and run tasks through SandBase MCP.",
+  "version": "0.3.16",
   "repository": {
     "url": "https://github.com/sandbaseai/cli",
     "source": "github"
@@ -26,7 +26,7 @@
     {
       "registryType": "npm",
       "identifier": "@sandbaseai/cli",
-      "version": "0.3.15",
+      "version": "0.3.16",
       "packageArguments": [
         {
           "type": "positional",
