@@ -376,7 +376,7 @@ export async function doctor(client: ConnectClient = "auto", store: CredentialSt
       continue;
     }
     const credential = await store.get(target); const profile = clientProfiles[target]; const configured = profile.mode === "auto" ? await isConfigured(target) : !!credential; const detected = detect(target); const skill = await inspectSkill(target);
-    const capability = nativeCapabilities[target]; const skillDetail = skill === "installed" ? skillInvocation(target) : skill === "fallback" ? skillFallback(target) : skill === "unsupported" ? "No native SandBase Skill is available for this client." : skill === "modified" ? "Managed native Skill is missing or modified; it was left untouched." : capabilityRegistry[target].nextStep;
+    const capability = nativeCapabilities[target]; const skillDetail = skill === "missing" && !configured && !credential ? `Run sandbase connect --client ${target} to sign in and configure this client.` : skill === "installed" ? skillInvocation(target) : skill === "fallback" ? skillFallback(target) : skill === "unsupported" ? "No native SandBase Skill is available for this client." : skill === "modified" ? "Managed native Skill is missing or modified; it was left untouched." : capabilityRegistry[target].nextStep;
     const references = await sharedSkillReferences();
     const status: RuntimeStatus = configured && !!credential && skill === "installed" ? "configured" : "failed";
     console.log(`${target}: status=${status}, mcp=${configured ? "configured" : "not_configured"}, skill=${skill}, invocation=${capability.invocation}, verification=${capability.verification}, shared_skill_references=${references.join(",") || "none"}, next_step=${skillDetail}`);
@@ -397,6 +397,10 @@ async function printDoctorSummary(targets: Client[], store: CredentialStore): Pr
   if (!unconnected.length) return;
   const list = unconnected.join(", ");
   // stderr keeps the per-client key=value lines on stdout as the machine-readable contract.
+  if (targets.length === 1) {
+    console.error(`Summary: No sign-in for ${list}. Run \`sandbase connect --client ${list}\` to connect this client. If using npx, use the same version that ran doctor.`);
+    return;
+  }
   if (unconnected.length === targets.length) console.error(`Summary: SandBase is not connected on this machine yet. Run \`npx -y @sandbaseai/cli@latest connect\` to sign in once in the browser and set up ${list}.`);
   else console.error(`Summary: not connected yet: ${list}. Run \`npx -y @sandbaseai/cli@latest connect --client <client>\` for each, then restart that app.`);
 }

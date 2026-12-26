@@ -9,6 +9,7 @@ import { cliVersion } from "./agent/update.js";
 if (Number(process.versions.node.split(".")[0]) < 20) { console.error("SandBase CLI requires Node.js 20 or newer. Upgrade Node.js and retry."); process.exit(1); }
 const [command, ...args] = process.argv.slice(2);
 const usage = `Usage:
+  sandbase catalog --json                      List supported clients without signing in or changing files
   sandbase connect [--client <client>|auto]     Sign in once in the browser and configure your AI clients
   sandbase setup                                Refresh the local MCP bridge and SandBase Skill after an update, then test connectivity
   sandbase doctor [--client <client>]           Check local configuration and make one real round trip to SandBase
@@ -23,6 +24,9 @@ if (command === "--version" || command === "-v" || command === "version") { cons
 if (!command || command === "--help" || command === "-h" || command === "help") { console.log(usage); process.exit(command ? 0 : 2); }
 if (isAgentCommand(command)) { process.exitCode = await runAgentCommand(command, args); }
 else {
+  if (["connect", "doctor", "unregister"].includes(command) && args[0]?.startsWith("--client=")) {
+    args.splice(0, 1, "--client", args[0].slice("--client=".length));
+  }
   const at = args.indexOf("--client"); const value = at >= 0 ? args[at + 1] : undefined;
   const client: ConnectClient | undefined = value === undefined || value === "auto" ? "auto" : isClient(value) ? value : undefined;
   const bridgeClient: BridgeClient | undefined = value !== undefined && isBridgeClient(value) ? value : undefined;
@@ -32,7 +36,7 @@ else {
     if (!bridgeClient || at !== 0 || args.length !== 2) { console.error(`Usage: sandbase mcp-bridge --client <${bridgeClients.join("|")}>`); process.exit(2); }
   } else if (command === "setup") {
     // --client/--email are accepted for parity with agent setup instructions; the CLI never asks for them.
-  } else if (!client || !["connect", "doctor", "unregister"].includes(command) || (at >= 0 && !value)) { console.error(`Usage: sandbase <connect|doctor|unregister> [--client <${clientList()}|auto>]\nRun \`sandbase --help\` for agent commands (discover, inspect, run, runs, balance, keys).`); process.exit(2); }
+  } else if (!client || !["connect", "doctor", "unregister"].includes(command) || (args.length !== 0 && (at !== 0 || args.length !== 2 || !value))) { console.error(`Usage: sandbase <connect|doctor|unregister> [--client <${clientList()}|auto>]\nRun \`sandbase --help\` for agent commands (discover, inspect, run, runs, balance, keys).`); process.exit(2); }
   const controller = new AbortController(); const signals = ["SIGINT", "SIGTERM"] as const; const abort = () => controller.abort(); for (const signal of signals) process.once(signal, abort);
   try {
     if (command === "catalog") process.stdout.write(stableCatalog());

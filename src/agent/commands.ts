@@ -453,7 +453,7 @@ async function keys(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: P
     if (out.json) out.data({ removed: true }); else out.print("Removed the stored API key.");
     return 0;
   }
-  throw new SandBaseError("USAGE", "Use `sandbase keys add -k <key>`, `sandbase keys list`, or `sandbase keys remove`.");
+  throw new SandBaseError("USAGE", "Use `sandbase keys add -k -`, `sandbase keys list`, or `sandbase keys remove`.");
 }
 
 export async function runAgentCommand(command: AgentCommand, argv: string[], deps: AgentDeps = {}): Promise<number> {
