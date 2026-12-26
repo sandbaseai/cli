@@ -41,14 +41,15 @@ set up https://www.sandbase.ai/SKILL.md
 想自己动手：
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+sandbase --version
+sandbase catalog --json
+sandbase connect
 ```
 
-**使用 MiniMax Code 或无浏览器的终端？** 如果 npm 仍提供 0.3.14，请安装 [v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)。本机无法打开浏览器时，在可信设备上打开终端显示的授权链接。
+**只连接一个客户端？** 以 MiniMax Code 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16) 已包含最新诊断修复，npm 可能仍提供旧版。
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
-sandbase --version
 sandbase connect --client minimax-code
 ```
 
@@ -59,10 +60,10 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase connect
 ```
 
-想先验证兼容性、暂不登录也不修改本地配置？运行只读目录命令，查看 npm 当前版本支持的客户端：
+想先验证兼容性、暂不登录也不修改本地配置？运行只读目录命令，查看本机已安装版本支持的客户端：
 
 ```sh
-npx -y @sandbaseai/cli@latest catalog --json
+sandbase catalog --json
 ```
 
 <p align="center">
@@ -141,15 +142,15 @@ npx -y @sandbaseai/cli@latest catalog --json
 无需登录或修改任何文件，即可预览完整兼容性目录：
 
 ```sh
-npx -y @sandbaseai/cli@latest catalog --json
+sandbase catalog --json
 ```
 
 ```sh
 # 一次连接所有检测到的客户端
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 
 # 或者指定某个客户端
-npx -y @sandbaseai/cli@latest connect --client cursor
+sandbase connect --client cursor
 ```
 
 ### OpenClaw 快速开始
@@ -157,8 +158,8 @@ npx -y @sandbaseai/cli@latest connect --client cursor
 直接指定 OpenClaw，并在使用前让 CLI 回读验证由 SandBase 管理的 MCP 服务与 Skill：
 
 ```sh
-npx -y @sandbaseai/cli@latest connect --client openclaw
-npx -y @sandbaseai/cli@latest doctor --client openclaw
+sandbase connect --client openclaw
+sandbase doctor --client openclaw
 ```
 
 当 `doctor` 确认凭证、MCP bridge 和 Skill 均已配置后，重启 OpenClaw，
@@ -167,7 +168,7 @@ SandBase 管理、但同样名为 `sandbase` 的 MCP 服务，安装器会保持
 以后若要移除由 SandBase 管理的 MCP 条目和本地凭证：
 
 ```sh
-npx -y @sandbaseai/cli@latest unregister --client openclaw
+sandbase unregister --client openclaw
 ```
 
 OpenClaw 目前没有受支持的 Skill 移除命令，因此 `unregister` 会明确报告这一限制，
@@ -178,8 +179,8 @@ OpenClaw 目前没有受支持的 Skill 移除命令，因此 `unregister` 会�
 SandBase 可以在同一次授权事务中安装由它管理的 Hermes Skill 和本地 MCP 条目：
 
 ```sh
-npx -y @sandbaseai/cli@latest connect --client hermes
-npx -y @sandbaseai/cli@latest doctor --client hermes
+sandbase connect --client hermes
+sandbase doctor --client hermes
 ```
 
 `doctor` 会验证所有权明确的本地凭证、MCP 条目与 Skill。随后重启 Hermes，
@@ -189,7 +190,7 @@ npx -y @sandbaseai/cli@latest doctor --client hermes
 共用的 bridge：
 
 ```sh
-npx -y @sandbaseai/cli@latest unregister --client hermes
+sandbase unregister --client hermes
 ```
 
 该集成已被独立收录于
@@ -228,7 +229,7 @@ npx -y @sandbaseai/cli@latest unregister --client hermes
 仅运行一次 `npx ... connect` 不会安装 `sandbase` 命令。要继续运行其他命令，先安装一次。每次用 `npx -y @sandbaseai/cli@latest …` 都会先查询 npm 源，每条命令多等几秒（网络慢或用镜像时更久）：
 
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
 sandbase connect
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
@@ -306,7 +307,7 @@ discover → inspect → run
 ## 开始使用
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 ```
 
 然后让你的 Agent 做一些它以前做不到的事。

@@ -188,13 +188,15 @@
     <section id="install" class="shell">
       <div class="intro">
         <h2>连接你已经在用的 AI 客户端。</h2>
-        <p>使用 Node.js 20 或更高版本，安装 v0.3.15，无需登录即可查看客户端列表。确认后运行 <code>sandbase connect</code>。只连接 MiniMax Code 时，使用 <code>sandbase connect --client minimax-code</code>。</p>
+        <p>使用 Node.js 20 或更高版本，安装 v0.3.16，无需登录即可查看客户端列表。确认后运行 <code>sandbase connect</code>。只连接 MiniMax Code 时，使用 <code>sandbase connect --client minimax-code</code>。</p>
       </div>
       <div class="install-grid">
-        <pre class="command"><code>npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+        <pre class="command"><code>npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+sandbase --version
 sandbase catalog --json</code></pre>
         <aside class="client-panel"><strong>26</strong><p>支持 Codex、Claude Code、Cursor、MiniMax Code、Windsurf、Gemini CLI 等客户端。</p></aside>
       </div>
+      <p>如果下载超时，请在可信网络中下载<a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.16">发行包</a>，核对 SHA-256 后运行 <code>npm install -g ./sandbaseai-cli-0.3.16.tgz</code>。</p>
       <p>只想查看兼容性？用 <code>npx -y @sandbaseai/cli@latest catalog --json</code> 查看 npm 版本的客户端列表。MiniMax Code 需要 v0.3.15 或更高版本。</p>
     </section>
     <section id="tools" class="shell">
