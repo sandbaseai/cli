@@ -53,13 +53,15 @@ sandbase catalog --json
 sandbase connect
 ```
 
-**Want to connect just one client?** Replace the final command above with the following example for MiniMax Code. If no browser opens, use the printed link on a trusted device. [GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) includes the latest setup fixes. npm may serve an earlier version.
+**Want to connect just one client?** Replace the final command above with the following example for [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install). If no browser opens, use the printed link on a trusted device. [GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) includes the latest setup fixes. npm may serve an earlier version.
 
 ```sh
 sandbase connect --client minimax-code
 ```
 
 [Choose your client and copy its setup commands](https://sandbaseai.github.io/cli/#install). Homebrew can lag behind GitHub releases. Check `brew info sandbaseai/tap/sandbaseai-cli` before installing if you need MiniMax Code (v0.3.15+).
+
+[Resume an interrupted download or install without sudo on macOS or Linux](https://sandbaseai.github.io/cli/#resume).
 
 [Check an API price without running it](https://sandbaseai.github.io/cli/#inspect) or [browse the offline catalog without a key](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
 
