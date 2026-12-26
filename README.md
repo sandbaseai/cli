@@ -59,6 +59,8 @@ sandbase connect
 sandbase connect --client minimax-code
 ```
 
+[Choose your client and copy its setup commands](https://sandbaseai.github.io/cli/#install). Homebrew can lag behind GitHub releases. Check `brew info sandbaseai/tap/sandbaseai-cli` before installing if you need MiniMax Code (v0.3.15+).
+
 Or install the official Homebrew formula on macOS or Linux:
 
 ```sh

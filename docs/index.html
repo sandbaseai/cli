@@ -162,7 +162,7 @@
 
     @media (max-width: 820px) {
       .shell { width: min(calc(100% - 28px), var(--max)); }
-      .nav-links a:not(:last-child) { display: none; }
+      .nav-links a:not(:last-child):not([lang]) { display: none; }
       .hero { min-height: auto; grid-template-columns: 1fr; padding-block: 54px 70px; }
       h1 { font-size: clamp(3rem, 14vw, 4.7rem); }
       .hero-media { order: -1; }
@@ -178,10 +178,19 @@
       .hero-media { animation: arrive 620ms 90ms ease-out both; }
       @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
     }
+    #install select, #install button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
+    #install select { width: 100%; margin: 12px 0; }
+    #install button { margin-top: 8px; background: var(--accent); color: var(--accent-text); }
+    #install button:hover { border-color: currentColor; }
+    #install .client-panel { min-width: 0; }
+    #install label { font-weight: 700; }
+    #steps .command { margin-top: 16px; }
+    @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 26 AI clients and 3,900+ AI models and APIs."}
   </script>
+  <script defer src="assets/setup.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -230,14 +239,47 @@
       <div class="intro">
         <p class="eyebrow">Setup with Node.js 20+</p>
         <h2>Connect the tools you already use.</h2>
-        <p>Install v0.3.16 and check the client list without signing in. Run <code>sandbase connect</code> when ready. For MiniMax Code alone, use <code>sandbase connect --client minimax-code</code>.</p>
+        <p>Install v0.3.16 with Node.js 20+ and list supported clients without signing in. To connect just MiniMax Code, run <code>sandbase connect --client minimax-code</code>.</p>
       </div>
       <div class="install-grid">
-        <pre class="command"><code>npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+        <div><pre class="command"><code>npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
 sandbase --version
-sandbase catalog --json</code></pre>
-        <aside class="client-panel"><strong>26</strong><p>AI clients, including Claude Code, Codex, Cursor, MiniMax Code, Windsurf, and Gemini CLI.</p></aside>
+sandbase catalog --json</code></pre></div>
+        <aside class="client-panel">
+          <label for="client">Connect one client</label>
+          <select id="client" disabled>
+            <option value="">Choose a client</option>
+            <option value="codex" data-delivery="adapter">Codex</option>
+            <option value="claude-code" data-delivery="adapter">Claude Code</option>
+            <option value="cursor" data-delivery="adapter">Cursor</option>
+            <option value="windsurf" data-delivery="adapter">Windsurf</option>
+            <option value="gemini-cli" data-delivery="adapter">Gemini CLI</option>
+            <option value="opencode" data-delivery="adapter">OpenCode</option>
+            <option value="hermes" data-delivery="adapter">Hermes</option>
+            <option value="openclaw" data-delivery="adapter">OpenClaw</option>
+            <option value="cursor-cli" data-delivery="adapter">Cursor CLI</option>
+            <option value="warp" data-delivery="adapter">Warp</option>
+            <option value="kimi-cli" data-delivery="adapter">Kimi CLI</option>
+            <option value="minimax-code" data-delivery="adapter">MiniMax Code</option>
+            <option value="qwen-code" data-delivery="adapter">Qwen Code</option>
+            <option value="kiro" data-delivery="adapter">Kiro IDE</option>
+            <option value="kiro-cli" data-delivery="adapter">Kiro CLI</option>
+            <option value="amp" data-delivery="adapter">Amp</option>
+            <option value="crush" data-delivery="adapter">Crush</option>
+            <option value="iflow-cli" data-delivery="adapter">iFlow CLI (legacy)</option>
+            <option value="antigravity" data-delivery="prompt">Antigravity</option>
+            <option value="trae" data-delivery="prompt">Trae</option>
+            <option value="qoder" data-delivery="prompt">Qoder</option>
+            <option value="workbuddy" data-delivery="prompt">WorkBuddy</option>
+            <option value="pi" data-delivery="prompt">Pi</option>
+            <option value="claude-desktop" data-delivery="desktop_import">Claude Desktop</option>
+            <option value="cowork" data-delivery="desktop_import">Cowork</option>
+            <option value="chatgpt" data-delivery="remote_workspace">ChatGPT</option>
+          </select>
+          <p><a href="https://github.com/sandbaseai/cli">CLI setup guide</a></p>
+        </aside>
       </div>
+      <div id="steps" aria-live="polite"></div>
       <p>Download timed out? Get the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.16">release archive</a> on a trusted network, verify its SHA-256 and run <code>npm install -g ./sandbaseai-cli-0.3.16.tgz</code>.</p>
       <p>Just checking compatibility? Run <code>npx -y @sandbaseai/cli@latest catalog --json</code> for the npm version’s list. MiniMax Code requires v0.3.15 or newer.</p>
     </section>
@@ -278,7 +320,7 @@ sandbase catalog --json</code></pre>
       <div class="final">
         <h2>Give your agent a wider model toolbox.</h2>
         <p>Install SandBase CLI and choose your client.</p>
-        <a class="button primary" href="https://github.com/sandbaseai/cli#quick-start">Start with SandBase CLI</a>
+        <a class="button primary" href="#install">Start with SandBase CLI</a>
       </div>
     </section>
   </main>

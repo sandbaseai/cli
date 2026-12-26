@@ -1,0 +1,58 @@
+(() => {
+  const zh = document.documentElement.lang.startsWith("zh");
+  const t = (en, cn) => zh ? cn : en;
+  const client = document.querySelector("#client");
+  const steps = document.querySelector("#steps");
+
+  function addCopy(pre, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-live", "polite");
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        button.textContent = t("Copied", "已复制");
+      } catch {
+        window.getSelection().selectAllChildren(pre);
+        button.textContent = t("Selected — copy manually", "已选中，请手动复制");
+      }
+      setTimeout(() => { button.textContent = label; }, 3000);
+    };
+    pre.after(button);
+  }
+
+  function update() {
+    steps.replaceChildren();
+    const option = client.selectedOptions[0];
+    if (!option?.value) return;
+    const id = option.value;
+    const hints = {
+      adapter: t("Complete any browser sign-in, then restart the client.", "按提示完成浏览器登录，再重启客户端。"),
+      prompt: t("Paste the generated prompt into your client.", "将生成的提示词粘贴到客户端。"),
+      desktop_import: t("Follow the desktop import instructions, then restart the app.", "按提示手动导入配置，再重启桌面应用。"),
+      remote_workspace: t("Set up MCP in an eligible ChatGPT workspace. Verify the tools in ChatGPT.", "请在支持 MCP 的 ChatGPT 工作区手动配置，并在 ChatGPT 中确认工具可用。"),
+      warp: t("Use /agent-add-mcp in Warp and follow the instructions.", "在 Warp 中使用 /agent-add-mcp 并按提示操作。"),
+      "iflow-cli": t("For existing installations only. The vendor discontinued iFlow CLI.", "仅适用于已有安装，厂商已停止维护 iFlow CLI。")
+    };
+    const hint = document.createElement("p");
+    hint.textContent = hints[id] || hints[option.dataset.delivery];
+    steps.append(hint);
+    function command(action, label) {
+      const pre = document.createElement("pre");
+      pre.className = "command";
+      pre.textContent = "sandbase " + action + " --client " + id;
+      steps.append(pre);
+      addCopy(pre, label);
+    }
+    command("connect", t("Copy setup command", "复制连接命令"));
+    if (option.dataset.delivery === "adapter") {
+      command("doctor", t("Copy diagnostics command", "复制诊断命令"));
+    }
+  }
+
+  addCopy(document.querySelector("#install pre"), t("Copy install and checks", "复制安装和检查命令"));
+  client.disabled = false;
+  client.addEventListener("change", update);
+  update();
+})();
