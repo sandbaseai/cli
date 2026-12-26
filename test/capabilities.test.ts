@@ -61,6 +61,12 @@ test("implemented A, B, C and Warp batches enter automatic configuration with fi
   assert.equal(capabilityRegistry.warp.implementation, "implemented");
   assert.equal(capabilityRegistry.warp.installer.mcp, "adapter");
   assert.equal(capabilityRegistry.warp.evidence.kind, "first_party");
+  assert.equal(nativeCapabilities["minimax-code"].mcpMode, "auto");
+  assert.equal(nativeCapabilities["minimax-code"].skillMode, "client_skill");
+  assert.equal(capabilityRegistry["minimax-code"].implementation, "implemented");
+  assert.equal(capabilityRegistry["minimax-code"].installer.mcp, "adapter");
+  assert.equal(capabilityRegistry["minimax-code"].installer.skill, "private");
+  assert.equal(capabilityRegistry["minimax-code"].evidence.kind, "first_party");
 });
 
 test("an unavailable OpenClaw Skill fails before authorization", async () => {

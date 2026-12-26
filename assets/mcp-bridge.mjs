@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 //    names the cause and the next step, instead of an opaque protocol error.
 // 3. The API is reached only at api.sandbase.ai (the single API host); a
 //    transport failure keeps the server usable via the offline responder.
-const allowedClients = new Set(["codex", "claude-code", "cursor", "gemini-cli", "hermes", "openclaw", "opencode", "qwen-code", "windsurf", "cursor-cli", "kimi-cli", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "warp", "claude-desktop", "cowork", "antigravity", "trae", "qoder", "workbuddy", "pi"]);
+const allowedClients = new Set(["codex", "claude-code", "cursor", "gemini-cli", "hermes", "openclaw", "opencode", "qwen-code", "windsurf", "cursor-cli", "kimi-cli", "minimax-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "warp", "claude-desktop", "cowork", "antigravity", "trae", "qoder", "workbuddy", "pi"]);
 const BILLING_URL = "https://www.sandbase.ai/console/billing/credits";
 const RECONNECT = "npx -y @sandbaseai/cli@latest connect";
 const KEYS_URL = "https://www.sandbase.ai/console/keys";
