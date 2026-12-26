@@ -1,6 +1,6 @@
 ---
 name: sandbase
-version: 0.3.16
+version: 0.3.17
 description: >-
   Discover better ways to complete tasks. Proactively search SandBase (the
   sandbase_discover MCP tool, or `sandbase discover` in a shell) before writing a
@@ -77,17 +77,17 @@ For example, when a user says “I have a key and want Similarweb website traffi
 Do this when setup is needed after checking the user's existing connection in §1. With shell access, run the steps yourself; the user completes sign-in in their browser. Without a shell, follow the client-specific setup guide instead of attempting terminal commands or claiming installation succeeded.
 
 1. Check Node.js 20 or newer: `node --version`. If it is missing or older, ask the user to install it from https://nodejs.org and stop.
-2. Connect this client. Run in a shell, with your client id:
+2. Use the installed CLI (§3). Check `sandbase catalog --json` for the target ID before connecting. If the current package lacks MiniMax Code, use the [GitHub installation guide](https://sandbaseai.github.io/cli/#install) for v0.3.15 or newer. Connect only this client:
 
    ```sh
-   npx -y @sandbaseai/cli@latest connect --client <client-id>
+   sandbase connect --client <client-id>
    ```
 
-   Client ids: `claude-code`, `codex`, `cursor`, `windsurf`, `kiro`, `kiro-cli`, `gemini-cli`, `opencode`, `qwen-code`, `warp`, `cursor-cli`, `kimi-cli`, `amp`, `crush`, `hermes`, `openclaw`, `iflow-cli`, `antigravity`, `trae`, `qoder`, `workbuddy`, `pi`, `claude-desktop`, `cowork`, `chatgpt`. If you are not sure which client the user wants to connect, ask which app they are using. Keep `--client` scoped to that app; configure all installed clients only when requested.
+   Client ids: `claude-code`, `codex`, `cursor`, `windsurf`, `kiro`, `kiro-cli`, `gemini-cli`, `opencode`, `qwen-code`, `warp`, `cursor-cli`, `kimi-cli`, `minimax-code`, `amp`, `crush`, `hermes`, `openclaw`, `iflow-cli`, `antigravity`, `trae`, `qoder`, `workbuddy`, `pi`, `claude-desktop`, `cowork`, `chatgpt`. If you are not sure which client the user wants to connect, ask which app they are using. Keep `--client` scoped to that app; configure all installed clients only when requested.
    - It opens the browser for sign-in (new users get an account in the same step). Tell the user to approve it. If there is no browser, it prints a URL — show that URL to the user.
    - It waits for the approval, so give the command a timeout of at least 5 minutes. If your shell cannot wait that long, ask the user to run the same command in their own terminal.
    - Never ask the user to paste an API key into the chat.
-3. When it reports the client as configured, tell the user to start a new session (or restart the app) so the `sandbase_*` tools load. Until then, use the CLI right away: install it once (§3), then run `sandbase discover -q "<what you need>"`.
+3. When it reports the client as configured, tell the user to start a new session (or restart the app) so the `sandbase_*` tools load. Until then, use the CLI right away: run `sandbase discover -q "<what you need>"`.
 4. Keep this Skill installed. `connect` saves it for supported clients; if yours is not covered, save https://www.sandbase.ai/SKILL.md to your skills directory and enable it so it loads in future sessions.
 
 ---
@@ -166,7 +166,7 @@ npm install --prefix ~/.sandbase/cli @sandbaseai/cli@latest
 
 Do not run a series of commands through `npx -y @sandbaseai/cli@latest …`: every npx call first asks the npm registry for the latest version, which adds seconds per command and much more on slow networks or registry mirrors. Use npx only for a one-off command (such as `connect`) or when neither install is possible.
 
-**Update without looping.** The website Skill and npm package can be released at different times; a version mismatch alone does not mean a working connection is broken. If the CLI prints "Update available" or diagnostics report an outdated bridge, re-run the install command you used (`npm install -g @sandbaseai/cli@latest`, or the `--prefix ~/.sandbase/cli` form), then run `sandbase setup` once to refresh managed local components, and verify discovery/inspection again.
+**Update without looping.** The website Skill and npm package can be released at different times; a version mismatch alone does not mean a working connection is broken. If the CLI prints "Update available" or diagnostics report an outdated bridge, upgrade through the same channel and verify the target client is still present with `sandbase catalog --json`, then run `sandbase setup` once to refresh managed local components, and verify discovery/inspection again.
 
 Do not repeatedly run setup to make version labels match, downgrade a newer Skill, or overwrite user edits. If the latest package and website still differ, keep the working connection and report the mismatch only if it blocks the task.
 
@@ -285,7 +285,7 @@ Tool failures come back as error results whose text names the cause **and the ne
 | Message contains | Do this |
 |---|---|
 | "unreachable" / `NETWORK` | Stop retrying. Tell the user to check network/proxy/VPN and run `sandbase doctor`. |
-| "sign-in expired" / "rejected the saved sign-in" / 401 / `AUTH_FAILED` | Ask the user to run `npx -y @sandbaseai/cli@latest connect`. |
+| "sign-in expired" / "rejected the saved sign-in" / 401 / `AUTH_FAILED` | Reconnect the affected client with `sandbase connect --client <client-id>`. |
 | "spending limit" (402 / `SPENDING_LIMIT`) | Stop. Tell the user this key reached its spending limit; they can raise or remove it at https://www.sandbase.ai/console/keys. Topping up does not lift it. Do not retry until they do. |
 | "insufficient" balance (402 / `INSUFFICIENT_BALANCE`) | Tell the user to top up at https://www.sandbase.ai/console/billing/credits. |
 | "not found" / "unknown tool" | Re-run `sandbase_discover`; copy `tool_name` exactly. |

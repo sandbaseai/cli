@@ -34,7 +34,7 @@ set up https://www.sandbase.ai/SKILL.md
 Wenn du es selbst machen willst:
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase --version
 sandbase catalog --json
 sandbase connect
@@ -91,7 +91,7 @@ Möchtest du die Kompatibilität prüfen, bevor du dich anmeldest oder lokale Ko
 sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16)
+[MiniMax Code · v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17)
 
 ```sh
 sandbase connect --client minimax-code

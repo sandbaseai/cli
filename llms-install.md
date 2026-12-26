@@ -12,7 +12,7 @@ requiring separate provider API keys.
 
 ## Verify before installing
 
-This read-only command lists the targets in the current npm package. GitHub v0.3.16 includes MiniMax Code as the 26th target. It does not open
+This read-only command lists the targets in the current npm package. GitHub v0.3.17 includes MiniMax Code as the 26th target. It does not open
 a browser or change local configuration:
 
 ```sh
@@ -29,21 +29,20 @@ sandbase catalog --json
 sandbase connect --client <client-id>
 ```
 
-The formula installs the latest release archive and verifies its published
-SHA-256 before installation.
+The formula verifies the archive pinned by the tap. Check `brew info sandbaseai/tap/sandbaseai-cli` first because the tap can lag behind GitHub.
 
 ## Connect a client
 
 For all 26 targets, including `minimax-code`, install the GitHub release below instead of using Homebrew. Replace `<client-id>` with one ID from that list.
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase catalog --json
 sandbase connect --client <client-id>
 ```
 
 For an offline integrity check, compare the tarball against the SHA-256 published
-on its [release page](https://github.com/sandbaseai/cli/releases/latest).
+on its [release page](https://github.com/sandbaseai/cli/releases/tag/v0.3.17).
 
 Common client IDs include `codex`, `claude-code`, `cursor`, `gemini-cli`,
 `windsurf`, and `opencode`. To configure every supported client detected on the
@@ -81,12 +80,12 @@ Source: https://github.com/sandbaseai/cli
 `npx` does not install the executable, and every `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command. Install it once, then use plain `sandbase` commands:
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
-Without permission for a global install, use `npm install --prefix ~/.sandbase/cli https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz` and run `~/.sandbase/cli/node_modules/.bin/sandbase`.
+Without permission for a global install, use `npm install --prefix ~/.sandbase/cli https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz` and run `~/.sandbase/cli/node_modules/.bin/sandbase`.
 
 These commands inspect the catalog without starting a run. Review current inputs and prices before executing work. Homebrew (`brew install sandbaseai/tap/sandbaseai-cli`) also installs a persistent `sandbase` command. Do not mix installation methods. After an upgrade, run `sandbase setup`, then `sandbase doctor --client <client-id>` and restart your client.
 

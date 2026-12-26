@@ -22,3 +22,11 @@ test("both setup pages offer the catalog's exact client IDs and delivery methods
     assert.doesNotMatch(html, /cli#quick-start/);
   }
 });
+
+test("the bundled Skill lists exactly the supported client IDs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const skill = await readFile("skills/sandbase/SKILL.md", "utf8");
+  const ids = skill.match(/Client ids: (.+?)\./)?.[1];
+  assert.ok(ids);
+  assert.deepEqual(ids.split(", ").map(id => id.replaceAll("`", "")).sort(), [...clients].sort());
+});

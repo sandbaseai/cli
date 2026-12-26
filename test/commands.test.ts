@@ -254,3 +254,31 @@ test("invalid client flags never fall back to auto", async () => {
     }
   }
 });
+
+test("onboarding help exits before any setup or sign-in", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-help-"));
+  const env = { HOME: root, SANDBASE_HOME: root, PATH: root };
+  for (const command of ["connect", "doctor", "unregister", "setup", "catalog"]) {
+    const result = spawnSync(process.execPath, [cli, command, "--help"], { encoding: "utf8", env, timeout: 5000 });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.startsWith("Usage: sandbase " + command));
+    assert.doesNotMatch(result.stdout, /bridge: status=|next_step=/);
+    assert.equal(result.stderr, "");
+  }
+  const { readdir } = await import("node:fs/promises");
+  assert.deepEqual(await readdir(root), []);
+});
+
+test("setup rejects invalid scope before refresh and keeps the selected client in the next step", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-setup-scope-"));
+  const env = { HOME: root, SANDBASE_HOME: root, MINIMAX_DATA_DIR: root, PATH: root };
+  for (const args of [["--dry-run"], ["--clinet", "codex"], ["--client", "unknown"], ["--client=codex", "--client=cursor"], ["--client"]]) {
+    const result = spawnSync(process.execPath, [cli, "setup", ...args], { env, encoding: "utf8" });
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+  }
+  const result = spawnSync(process.execPath, [cli, "setup", "--client=minimax-code"], { env, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /sandbase connect --client minimax-code/);
+  assert.doesNotMatch(result.stdout, /@latest/);
+});

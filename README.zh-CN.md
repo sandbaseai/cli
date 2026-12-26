@@ -41,13 +41,13 @@ set up https://www.sandbase.ai/SKILL.md
 想自己动手：
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase --version
 sandbase catalog --json
 sandbase connect
 ```
 
-**只连接一个客户端？** 以 MiniMax Code 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16) 已包含最新诊断修复，npm 可能仍提供旧版。
+**只连接一个客户端？** 以 MiniMax Code 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) 已包含最新诊断修复，npm 可能仍提供旧版。
 
 ```sh
 sandbase connect --client minimax-code
@@ -233,7 +233,7 @@ sandbase unregister --client hermes
 仅运行一次 `npx ... connect` 不会安装 `sandbase` 命令。要继续运行其他命令，先安装一次。每次用 `npx -y @sandbaseai/cli@latest …` 都会先查询 npm 源，每条命令多等几秒（网络慢或用镜像时更久）：
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase connect
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
