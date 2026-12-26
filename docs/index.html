@@ -186,6 +186,9 @@
     #install label { font-weight: 700; }
     #steps .command { margin-top: 16px; }
     @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
+    #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
+    #resume summary { cursor: pointer; font-weight: 700; }
+    #resume .command { white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 26 AI clients and 3,900+ AI models and APIs."}
@@ -280,7 +283,18 @@ sandbase catalog --json</code></pre></div>
         </aside>
       </div>
       <div id="steps" aria-live="polite"></div>
-      <p>Download timed out? Get the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.17">release archive</a> on a trusted network, verify its SHA-256 and run <code>npm install -g ./sandbaseai-cli-0.3.17.tgz</code>.</p>
+      <details id="resume">
+        <summary>Download stalled or permission denied? Install without sudo on macOS or Linux</summary>
+        <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
+        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz</code></pre>
+        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.17">v0.3.17 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
+        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.17.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "c80b644dc07885d1b4f14e5297b1bd1a820c52129a307e99c828a9bd3019bfef") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.17.tgz &amp;&amp;
+"$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
+        <p>Expect 0.3.17. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
+        <pre class="command" data-copy="Copy session settings"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
+sandbase --version</code></pre>
+      </details>
       <p>Just checking compatibility? Run <code>npx -y @sandbaseai/cli@latest catalog --json</code> for the npm version’s list. MiniMax Code requires v0.3.15 or newer.</p>
 
       <h3 id="inspect">How do I check an API price before running it?</h3>

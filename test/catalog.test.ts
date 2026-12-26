@@ -30,3 +30,24 @@ test("the bundled Skill lists exactly the supported client IDs", async () => {
   assert.ok(ids);
   assert.deepEqual(ids.split(", ").map(id => id.replaceAll("`", "")).sort(), [...clients].sort());
 });
+
+test("both recovery guides pin the same archive and verify it before local installation", async () => {
+  const { readFile } = await import("node:fs/promises");
+  let previous: string[] | undefined;
+  for (const path of ["docs/index.html", "docs/zh/index.html"]) {
+    const page = await readFile(path, "utf8");
+    const version = page.match(/npm install -g https:\/\/github\.com\/sandbaseai\/cli\/releases\/download\/v(\d+\.\d+\.\d+)\//)?.[1];
+    assert.ok(version);
+    const archive = `sandbaseai-cli-${version}.tgz`;
+    const commands = [...page.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
+    assert.equal(commands.length, 3);
+    const [download, install, session] = commands as [string, string, string];
+    assert.ok(download.includes("-C -") && download.endsWith(`/v${version}/${archive}`));
+    assert.ok(install.includes(`readFileSync("${archive}")`));
+    assert.match(install, /digest\("hex"\) !== "[a-f0-9]{64}".* &amp;&amp;\nnpm install --prefix/);
+    assert.ok(install.includes(`./${archive} &amp;&amp;`));
+    assert.ok(session.includes('export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"'));
+    if (previous) assert.deepEqual(commands, previous);
+    previous = commands;
+  }
+});

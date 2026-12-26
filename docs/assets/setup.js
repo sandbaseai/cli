@@ -52,6 +52,9 @@
   }
 
   addCopy(document.querySelector("#install pre"), t("Copy install and checks", "复制安装和检查命令"));
+  for (const block of document.querySelectorAll("#resume pre[data-copy]")) {
+    addCopy(block, block.dataset.copy);
+  }
   const example = document.querySelector("#inspect-example");
   if (example) addCopy(example, t("Copy discovery and inspection commands", "复制查找和检查命令"));
   client.disabled = false;
