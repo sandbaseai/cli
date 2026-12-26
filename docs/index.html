@@ -282,6 +282,13 @@ sandbase catalog --json</code></pre></div>
       <div id="steps" aria-live="polite"></div>
       <p>Download timed out? Get the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.16">release archive</a> on a trusted network, verify its SHA-256 and run <code>npm install -g ./sandbaseai-cli-0.3.16.tgz</code>.</p>
       <p>Just checking compatibility? Run <code>npx -y @sandbaseai/cli@latest catalog --json</code> for the npm version’s list. MiniMax Code requires v0.3.15 or newer.</p>
+
+      <h3 id="inspect">How do I check an API price before running it?</h3>
+      <p>After signing in, search for Exa and inspect the web search API. These commands show the required inputs and current price without executing a search.</p>
+      <pre class="command" id="inspect-example"><code>sandbase discover -q "exa search" -t api -l 3
+sandbase inspect exa/search</code></pre>
+      <p>The model ID <code>exa/search</code> and MCP tool name <code>sandbase_exa_search</code> refer to the same API. The <code>sandbase catalog --json</code> command lists supported clients.</p>
+      <p>No account yet? <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json">View the Exa Search snapshot</a> or <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">browse the catalog offline with Python</a>.</p>
     </section>
 
     <section id="tools" class="shell">

@@ -240,6 +240,13 @@ sandbase catalog --json</code></pre></div>
       <div id="steps" aria-live="polite"></div>
       <p>如果下载超时，请在可信网络中下载<a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.16">发行包</a>，核对 SHA-256 后运行 <code>npm install -g ./sandbaseai-cli-0.3.16.tgz</code>。</p>
       <p>只想查看兼容性？用 <code>npx -y @sandbaseai/cli@latest catalog --json</code> 查看 npm 版本的客户端列表。MiniMax Code 需要 v0.3.15 或更高版本。</p>
+
+      <h3 id="inspect">如何在调用 API 前查看价格？</h3>
+      <p>登录后，先查找 Exa，再查看网页搜索 API 的必填参数和当前价格。这两条命令不会执行网页搜索。</p>
+      <pre class="command" id="inspect-example"><code>sandbase discover -q "exa search" -t api -l 3
+sandbase inspect exa/search</code></pre>
+      <p>模型 ID <code>exa/search</code> 和 MCP 工具名 <code>sandbase_exa_search</code> 指向同一个接口。 <code>sandbase catalog --json</code> 列出的是支持的客户端。</p>
+      <p>还没注册？ <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json">查看 Exa Search 参数快照</a> 或 <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">用 Python 离线查目录</a>。</p>
     </section>
     <section id="tools" class="shell">
       <div class="intro">

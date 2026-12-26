@@ -39,3 +39,14 @@ sandbase connect --client minimax-code
 ```
 
 For reproducible installation and the published SHA-256 checksum, follow the installation instructions linked above.
+
+## Check an API price before execution
+
+`sandbase catalog --json` lists supported AI clients without signing in. To search models and APIs after authentication, use discovery and inspection.
+
+```sh
+sandbase discover -q "exa search" -t api -l 3
+sandbase inspect exa/search
+```
+
+The model ID `exa/search` and tool name `sandbase_exa_search` identify the same API. Inspection reads the price and input schema without executing a search. For a snapshot without credentials, [read the offline catalog](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
