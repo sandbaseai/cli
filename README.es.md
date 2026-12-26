@@ -34,7 +34,10 @@ set up https://www.sandbase.ai/SKILL.md
 Si prefieres hacerlo tú:
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+sandbase --version
+sandbase catalog --json
+sandbase connect
 ```
 
 O instala la fórmula oficial de Homebrew en macOS o Linux:
@@ -85,13 +88,12 @@ El catálogo, los precios, la latencia y la disponibilidad pueden cambiar. Usa l
 ¿Quieres comprobar la compatibilidad antes de iniciar sesión o modificar la configuración local? Ejecuta el catálogo de solo lectura para verificar los clientes compatibles:
 
 ```sh
-npx -y @sandbaseai/cli@latest catalog --json
+sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)
+[MiniMax Code · v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16)
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
 sandbase connect --client minimax-code
 ```
 
@@ -99,10 +101,10 @@ Cada versión de GitHub publica su propio SHA-256, así que puedes fijar y verif
 
 ```sh
 # Conectar todos los clientes detectados
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 
 # O uno específico
-npx -y @sandbaseai/cli@latest connect --client cursor
+sandbase connect --client cursor
 ```
 
 ---
@@ -149,7 +151,7 @@ sandbase catalog --json               # Listar clientes soportados
 ## Comenzar
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 ```
 
 **[Crear cuenta →](https://sandbase.ai)**

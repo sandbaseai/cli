@@ -34,7 +34,10 @@ set up https://www.sandbase.ai/SKILL.md
 自分で実行する場合：
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+sandbase --version
+sandbase catalog --json
+sandbase connect
 ```
 
 macOS または Linux では、公式 Homebrew Formula も利用できます：
@@ -108,13 +111,12 @@ sandbase connect
 サインインやファイル変更なしで、完全な互換性カタログを確認できます：
 
 ```sh
-npx -y @sandbaseai/cli@latest catalog --json
+sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)
+[MiniMax Code · v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16)
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
 sandbase connect --client minimax-code
 ```
 
@@ -122,10 +124,10 @@ sandbase connect --client minimax-code
 
 ```sh
 # 検出されたすべてのクライアントを一度に接続
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 
 # 特定のクライアントを指定
-npx -y @sandbaseai/cli@latest connect --client cursor
+sandbase connect --client cursor
 ```
 
 ---
@@ -204,7 +206,7 @@ discover → inspect → run
 ## 始めよう
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 ```
 
 そして、エージェントに今までできなかったことを頼んでみてください。

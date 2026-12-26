@@ -12,7 +12,7 @@ requiring separate provider API keys.
 
 ## Verify before installing
 
-This read-only command lists the targets in the current npm package. GitHub v0.3.15 adds MiniMax Code as the 26th target. It does not open
+This read-only command lists the targets in the current npm package. GitHub v0.3.16 includes MiniMax Code as the 26th target. It does not open
 a browser or change local configuration:
 
 ```sh
@@ -37,7 +37,7 @@ SHA-256 before installation.
 For all 26 targets, including `minimax-code`, install the GitHub release below instead of using Homebrew. Replace `<client-id>` with one ID from that list.
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
 sandbase catalog --json
 sandbase connect --client <client-id>
 ```
@@ -81,12 +81,12 @@ Source: https://github.com/sandbaseai/cli
 `npx` does not install the executable, and every `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command. Install it once, then use plain `sandbase` commands:
 
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
-Without permission for a global install, use `npm install --prefix ~/.sandbase/cli @sandbaseai/cli@latest` and run `~/.sandbase/cli/node_modules/.bin/sandbase`.
+Without permission for a global install, use `npm install --prefix ~/.sandbase/cli https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz` and run `~/.sandbase/cli/node_modules/.bin/sandbase`.
 
 These commands inspect the catalog without starting a run. Review current inputs and prices before executing work. Homebrew (`brew install sandbaseai/tap/sandbaseai-cli`) also installs a persistent `sandbase` command. Do not mix installation methods. After an upgrade, run `sandbase setup`, then `sandbase doctor --client <client-id>` and restart your client.
 

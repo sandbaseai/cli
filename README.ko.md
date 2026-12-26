@@ -34,7 +34,10 @@ set up https://www.sandbase.ai/SKILL.md
 직접 실행하려면:
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+sandbase --version
+sandbase catalog --json
+sandbase connect
 ```
 
 macOS 또는 Linux에서는 공식 Homebrew Formula로 설치할 수도 있습니다.
@@ -85,13 +88,12 @@ sandbase connect
 로그인하거나 로컬 설정을 변경하지 않고 먼저 호환성만 확인하려면 읽기 전용 카탈로그 명령으로 현재 지원되는 클라이언트를 확인하세요:
 
 ```sh
-npx -y @sandbaseai/cli@latest catalog --json
+sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15)
+[MiniMax Code · v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16)
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
 sandbase connect --client minimax-code
 ```
 
@@ -99,10 +101,10 @@ sandbase connect --client minimax-code
 
 ```sh
 # 감지된 모든 클라이언트 한번에 연결
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 
 # 특정 클라이언트 지정
-npx -y @sandbaseai/cli@latest connect --client cursor
+sandbase connect --client cursor
 ```
 
 ---
@@ -151,7 +153,7 @@ sandbase catalog --json               # 지원 클라이언트 목록
 ## 시작하기
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 ```
 
 **[계정 만들기 →](https://sandbase.ai)**

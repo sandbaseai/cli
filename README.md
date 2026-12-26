@@ -47,14 +47,15 @@ set up https://www.sandbase.ai/SKILL.md
 It reads the SandBase Skill, runs `connect` itself, and asks you to approve one browser sign-in. Prefer to drive it yourself:
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
+sandbase --version
+sandbase catalog --json
+sandbase connect
 ```
 
-**Using MiniMax Code or a headless terminal?** Use [v0.3.15](https://github.com/sandbaseai/cli/releases/tag/v0.3.15) if npm still reports 0.3.14. Open the printed authorization link on a trusted device if the browser does not launch.
+**Want to connect just one client?** Replace the final command above with the following example for MiniMax Code. If no browser opens, use the printed link on a trusted device. [GitHub v0.3.16](https://github.com/sandbaseai/cli/releases/tag/v0.3.16) includes the latest setup fixes. npm may serve an earlier version.
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.15/sandbaseai-cli-0.3.15.tgz
-sandbase --version
 sandbase connect --client minimax-code
 ```
 
@@ -70,12 +71,12 @@ Approve the browser authorization once; each supported client can then discover,
 inspect, and run available SandBase models and APIs through the local MCP bridge.
 Start a new session afterwards so the `sandbase_*` tools load.
 
-To verify v0.3.15 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
+To verify v0.3.16 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
 
 ```sh
-V=0.3.15
+V=0.3.16
 curl -fL -O "https://github.com/sandbaseai/cli/releases/download/v$V/sandbaseai-cli-$V.tgz"
-shasum -a 256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
+openssl dgst -sha256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
 npx -y "./sandbaseai-cli-$V.tgz" connect
 ```
 
@@ -83,7 +84,7 @@ Want to inspect compatibility before signing in or changing configuration? The
 client catalog is a read-only command — it writes nothing and needs no account:
 
 ```sh
-npx -y @sandbaseai/cli@latest catalog --json
+sandbase catalog --json
 ```
 
 <p align="center">
@@ -220,15 +221,15 @@ Works with every major AI coding tool:
 Preview the complete compatibility catalog without signing in or changing any files:
 
 ```sh
-npx -y @sandbaseai/cli@latest catalog --json
+sandbase catalog --json
 ```
 
 ```sh
 # Connect all detected clients at once
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 
 # Or target one specific client
-npx -y @sandbaseai/cli@latest connect --client cursor
+sandbase connect --client cursor
 ```
 
 ### OpenClaw quickstart
@@ -237,8 +238,8 @@ Target OpenClaw directly, then ask the CLI to read back the managed MCP server
 and SandBase Skill before you rely on them:
 
 ```sh
-npx -y @sandbaseai/cli@latest connect --client openclaw
-npx -y @sandbaseai/cli@latest doctor --client openclaw
+sandbase connect --client openclaw
+sandbase doctor --client openclaw
 ```
 
 After `doctor` reports the credential, MCP bridge, and Skill as configured,
@@ -248,7 +249,7 @@ leaves it untouched instead of overwriting it. To remove the managed MCP entry
 and local credential later:
 
 ```sh
-npx -y @sandbaseai/cli@latest unregister --client openclaw
+sandbase unregister --client openclaw
 ```
 
 OpenClaw currently exposes no supported Skill removal command, so `unregister`
@@ -260,8 +261,8 @@ SandBase can install both its managed Hermes Skill and local MCP entry in one
 authorization transaction:
 
 ```sh
-npx -y @sandbaseai/cli@latest connect --client hermes
-npx -y @sandbaseai/cli@latest doctor --client hermes
+sandbase connect --client hermes
+sandbase doctor --client hermes
 ```
 
 `doctor` verifies the owned local credential, MCP entry, and Skill. Restart
@@ -271,7 +272,7 @@ SandBase Skill or MCP tools. A pre-existing, non-SandBase MCP entry named
 Skill, and local credential while retaining the shared bridge for other clients:
 
 ```sh
-npx -y @sandbaseai/cli@latest unregister --client hermes
+sandbase unregister --client hermes
 ```
 
 The integration is independently listed by
@@ -302,7 +303,7 @@ The integration is independently listed by
 A one-off `npx ... connect` does not install the `sandbase` command. Before running more commands, install it once. Each `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command (more on slow networks or registry mirrors):
 
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.16/sandbaseai-cli-0.3.16.tgz
 sandbase connect
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
@@ -382,7 +383,7 @@ discover → inspect → run
 ## Get Started
 
 ```sh
-npx -y @sandbaseai/cli@latest connect
+sandbase connect
 ```
 
 Then ask your agent to do something it couldn't before.
