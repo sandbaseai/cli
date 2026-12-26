@@ -23,6 +23,13 @@ npm run audit:package
 
 The package audit verifies the exact files that would be included in the npm tarball. Run it whenever a change affects build output, package metadata, or release configuration.
 
+## Adding a client
+
+1. Link to the client's official documentation for detection, configuration paths and supported MCP transports. Document any environment overrides and their precedence.
+2. Register the client in `src/catalog.ts` and `src/clients.ts`. For local MCP clients, check the allowlist in `assets/mcp-bridge.mjs` and path resolution in `src/paths.ts`.
+3. Test with a temporary home directory. Cover a clean install, a repeated install, a conflicting user entry and removal. Verify that unrelated entries survive and that a conflict leaves the original file unchanged.
+4. Update the supported clients in `README.md` and `llms-install.md`. In your PR, identify the client version and OS you tested and distinguish hands-on checks from fixture tests.
+
 ## Pull requests
 
 A useful pull request includes:
