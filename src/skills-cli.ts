@@ -250,7 +250,17 @@ export function validateSandbaseSkillRelease(release: typeof sandbaseSkillReleas
 }
 
 export const systemSkillsRunner: SkillsCommandRunner = async (args) => new Promise(resolve => {
-  const child = spawn("npx", ["-y", "skills", ...args], { stdio: ["ignore", "pipe", "pipe"] });
+  // The read-only version probe can otherwise wait minutes for npm retries.
+  // Leave installation and removal uninterrupted.
+  const versionProbe = args.length === 1 && args[0] === "--version";
+  const offline = process.env.npm_config_offline === "true" ? ["--offline"] : [];
+  const child = spawn("npx", [...offline, "-y", "skills", ...args], {
+    stdio: ["ignore", "pipe", "pipe"],
+    ...(versionProbe ? {
+      timeout: 15_000,
+      env: { ...process.env, npm_config_fetch_retries: "0", npm_config_fetch_timeout: "12000" },
+    } : {}),
+  });
   let stdout = ""; let stderr = "";
   child.stdout.on("data", data => { stdout += String(data); });
   child.stderr.on("data", data => { stderr += String(data); });

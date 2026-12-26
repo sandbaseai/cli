@@ -70,7 +70,7 @@ export async function resolveEndpoint(options: { client?: string } = {}, env = p
     const record = records[client];
     if (usable(record, client)) return { credential: record.credential, url: override || validMcpUrl(record.mcpUrl) || DEFAULT_MCP_URL, source: `client:${client}` };
   }
-  throw new SandBaseError("AUTH_REQUIRED", "No SandBase credential found on this machine.", `Run \`${CONNECT_COMMAND}\` (browser sign-in, nothing to paste), or create an API key at ${keysUrl(env)} and run \`sandbase keys add -k <key>\` (or set SANDBASE_API_KEY).`);
+  throw new SandBaseError("AUTH_REQUIRED", "No SandBase credential found on this machine.", `Run \`${CONNECT_COMMAND}\` (browser sign-in, nothing to paste), or create an API key at ${keysUrl(env)} and pipe it to \`sandbase keys add -k -\` (or set SANDBASE_API_KEY).`);
 }
 
 /** True when the request provably never reached the server, so resending it elsewhere cannot duplicate work. */

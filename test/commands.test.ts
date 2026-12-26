@@ -14,7 +14,7 @@ test("doctor uses the packaged sandbase entry point for every client", async () 
     const root = await mkdtemp(join(tmpdir(), `sandbase-doctor-${client}-`));
     const result = spawnSync(process.execPath, [cli, "doctor", "--client", client], {
       encoding: "utf8",
-      env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), PWD: root, SANDBASE_HOME: join(root, ".sandbase") },
+      env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), MINIMAX_DATA_DIR: join(root, ".minimax"), PWD: root, SANDBASE_HOME: join(root, ".sandbase") },
     });
     assert.equal(result.status, 1);
     assert.match(result.stdout, new RegExp(`^${client}:`));
@@ -22,14 +22,18 @@ test("doctor uses the packaged sandbase entry point for every client", async () 
 });
 
 test("doctor on a machine with no sign-in ends with a plain next step on stderr", async () => {
-  for (const client of ["claude-code", "kiro-cli", "openclaw"] as const) {
+  for (const client of ["claude-code", "kiro-cli", "openclaw", "minimax-code"] as const) {
     const root = await mkdtemp(join(tmpdir(), `sandbase-doctor-summary-${client}-`));
     const result = spawnSync(process.execPath, [cli, "doctor", "--client", client], {
       encoding: "utf8",
-      env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), PWD: root, SANDBASE_HOME: join(root, ".sandbase"), SANDBASE_DOCTOR_NETWORK: "0" },
+      env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), MINIMAX_DATA_DIR: join(root, ".minimax"), PWD: root, SANDBASE_HOME: join(root, ".sandbase"), SANDBASE_DOCTOR_NETWORK: "0" },
     });
     assert.equal(result.status, 1);
-    assert.match(result.stderr, new RegExp(`Summary: SandBase is not connected on this machine yet\\. Run \`npx -y @sandbaseai/cli@latest connect\` .*${client}`));
+    assert.ok(result.stderr.includes(`sandbase connect --client ${client}`));
+    if (client === "minimax-code") {
+      assert.match(result.stdout, /next_step=Run sandbase connect --client minimax-code/);
+      assert.doesNotMatch(result.stdout, /Restart MiniMax Code/);
+    }
     assert.doesNotMatch(result.stdout, /Summary:/);
     assert.doesNotMatch(result.stdout, /real-client matrix/);
     assert.doesNotMatch(result.stdout, /is missing [A-Z]/, "next-step fragments are joined as sentences");
@@ -40,7 +44,7 @@ test("unregister uses the packaged sandbase entry point for every client", async
     const root = await mkdtemp(join(tmpdir(), `sandbase-unregister-${client}-`));
     const result = spawnSync(process.execPath, [cli, "unregister", "--client", client], {
       encoding: "utf8",
-      env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), PWD: root, SANDBASE_HOME: join(root, ".sandbase") },
+      env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), MINIMAX_DATA_DIR: join(root, ".minimax"), PWD: root, SANDBASE_HOME: join(root, ".sandbase") },
     });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, new RegExp(`^(?:Removed local SandBase |${client}: )`));
@@ -221,4 +225,32 @@ test("A1 unregister restores managed configuration when credential removal fails
 
 test("module B unregister restores managed configuration when credential removal fails", async () => {
   const root=await mkdtemp(join(tmpdir(),"sandbase-b-unregister-rollback-")),config=join(root,".cursor","mcp.json"),bridge=join(root,".sandbase","bin","sandbase-mcp-bridge.mjs");await mkdir(join(config,".."),{recursive:true});const original=JSON.stringify({theme:"dark",mcpServers:{sandbase:{command:"node",args:[bridge,"--client","cursor-cli"]}}},null,2)+"\n";await writeFile(config,original);const previous={HOME:process.env.HOME,SANDBASE_HOME:process.env.SANDBASE_HOME,PWD:process.env.PWD};process.env.HOME=root;process.env.SANDBASE_HOME=join(root,".sandbase");process.env.PWD=join(root,"project");const credential={credential:"test-secret",credentialId:"key",keyPrefix:"sk-cli-ab",client:"cursor-cli" as const,scope:["mcp:invoke"],mcpUrl:"https://example.test/v1/mcp",createdAt:"now"};const store={get:async()=>credential,save:async()=>{},remove:async()=>{throw new Error("credential store unavailable")}};const runner=async(_client:string,args:readonly string[])=>({code:0,stdout:args[1]==="list"?"no servers":"supported",stderr:""});try{await assert.rejects(unregister("cursor-cli",store as never,()=>({installed:true,detail:"fixture"}),undefined,undefined,undefined,undefined,undefined,runner as never),/credential store unavailable/);assert.equal(await readFile(config,"utf8"),original);}finally{for(const[key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
+});
+
+test("doctor accepts --client=value without switching to auto", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-doctor-equals-"));
+  const result = spawnSync(process.execPath, [cli, "doctor", "--client=minimax-code"], {
+    encoding: "utf8",
+    env: { ...process.env, HOME: root, SANDBASE_HOME: root, MINIMAX_DATA_DIR: root },
+  });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout.trim().split("\n").length, 1);
+  assert.match(result.stdout, /^minimax-code:/);
+});
+
+test("help advertises the read-only client catalog", () => {
+  const result = spawnSync(process.execPath, [cli, "--help"], { encoding: "utf8" });
+  assert.match(result.stdout, /sandbase catalog --json/);
+});
+
+test("invalid client flags never fall back to auto", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-invalid-client-"));
+  const env = { ...process.env, HOME: root, SANDBASE_HOME: root, PATH: root, SANDBASE_API_URL: "http://127.0.0.1:1" };
+  for (const command of ["connect", "unregister", "doctor"]) {
+    for (const args of [["--clinet", "cursor"], ["--client="], ["--client", "cursor", "--client", "codex"]]) {
+      const result = spawnSync(process.execPath, [cli, command, ...args], { encoding: "utf8", env, cwd: root, timeout: 5000 });
+      assert.equal(result.status, 2);
+      assert.match(result.stderr, /Usage:/);
+    }
+  }
 });
