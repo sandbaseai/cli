@@ -58,6 +58,46 @@
   const example = document.querySelector("#inspect-example");
   if (example) addCopy(example, t("Copy discovery and inspection commands", "复制查找和检查命令"));
   client.disabled = false;
-  client.addEventListener("change", update);
-  update();
+  const recovery = document.querySelector("#resume");
+  const sections = new Set(["#main", "#workflow", "#install", "#resume", "#inspect", "#tools"]);
+  const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
+    .map(link => ({ link, base: link.href }));
+
+  function syncLanguageLinks() {
+    // Carry only known setup choices across languages, never arbitrary query strings.
+    for (const { link, base } of languageLinks) {
+      const next = new URL(base);
+      if (client.value) next.searchParams.set("client", client.value);
+      if (sections.has(location.hash)) next.hash = location.hash;
+      link.href = next.href;
+    }
+  }
+
+  function restoreLocation() {
+    const id = new URLSearchParams(location.search).get("client");
+    client.value = [...client.options].some(option => option.value === id) ? id : "";
+    if (recovery && location.hash === "#resume") recovery.open = true;
+    update();
+    syncLanguageLinks();
+  }
+
+  client.addEventListener("change", () => {
+    const url = new URL(location.href);
+    if (client.value) {
+      url.searchParams.set("client", client.value);
+      url.hash = "#install";
+    } else {
+      url.searchParams.delete("client");
+    }
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      history.replaceState(history.state, "", url);
+    }
+    update();
+    syncLanguageLinks();
+  });
+  window.addEventListener("hashchange", restoreLocation);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) restoreLocation();
+  });
+  restoreLocation();
 })();

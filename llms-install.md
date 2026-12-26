@@ -31,6 +31,8 @@ sandbase connect --client <client-id>
 
 The formula verifies the archive pinned by the tap. Check `brew info sandbaseai/tap/sandbaseai-cli` first because the tap can lag behind GitHub.
 
+If the download stalls or a global install fails with EACCES, follow the [verified user-directory installation steps for macOS and Linux](https://sandbaseai.github.io/cli/#resume).
+
 ## Connect a client
 
 For all 26 targets, including `minimax-code`, install the GitHub release below instead of using Homebrew. Replace `<client-id>` with one ID from that list.

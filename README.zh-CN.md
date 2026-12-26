@@ -47,13 +47,15 @@ sandbase catalog --json
 sandbase connect
 ```
 
-**只连接一个客户端？** 以 MiniMax Code 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) 已包含最新诊断修复，npm 可能仍提供旧版。
+**只连接一个客户端？** 以 [MiniMax Code](https://sandbaseai.github.io/cli/zh/?client=minimax-code#install) 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) 已包含最新诊断修复，npm 可能仍提供旧版。
 
 ```sh
 sandbase connect --client minimax-code
 ```
 
 [选择客户端并复制对应命令](https://sandbaseai.github.io/cli/zh/#install)。Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安装前请用 `brew info sandbaseai/tap/sandbaseai-cli` 核对。
+
+[在 macOS 或 Linux 上断点续传或免管理员权限安装](https://sandbaseai.github.io/cli/zh/#resume)。
 
 [调用前查看 API 价格](https://sandbaseai.github.io/cli/zh/#inspect)，也可[不使用密钥离线浏览目录](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md)。
 
