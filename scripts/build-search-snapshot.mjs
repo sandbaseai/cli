@@ -11,7 +11,7 @@ if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(gen
   throw new Error("Expected a complete SandBase catalog snapshot");
 }
 const outputs = await preparePrices(join(dirname(process.argv[2]), "text-prices.json"), generated_at);
-const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "record"];
+const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "required_inputs", "record"];
 const rows = models.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
 // Bind the description array to this exact ordered snapshot across deployments.
 const revision = createHash("sha256").update(JSON.stringify(rows)).digest("hex");
@@ -63,14 +63,14 @@ for (const path of ["catalog", "zh/catalog"]) {
     }).slice(0, 2);
     const exa = rows.find(row => row.name === "exa/search");
     if (tag === "web-search" && exa && !selected.includes(exa)) selected.push(exa);
-    for (const { name, type, record, vendor, price } of selected) {
+    for (const { name, type, record, vendor, price, required_inputs } of selected) {
       if (!/^[a-zA-Z0-9._:/-]+$/.test(name) || !/^[a-z]+$/.test(type) ||
           !/^catalog\/models\/[a-zA-Z0-9._~/-]+\.json$/.test(record) || record.includes("..")) {
         throw new Error("Unexpected example path");
       }
       const schema = "https://github.com/sandbaseai/sandbase/blob/main/" + record;
       const inspect = "../?model=" + encodeURIComponent(name) + "#inspect";
-      const info = encodeURIComponent(JSON.stringify({ vendor, price }));
+      const info = encodeURIComponent(JSON.stringify({ vendor, price, required_inputs }));
       lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}">${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
     }
   }

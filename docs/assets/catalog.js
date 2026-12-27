@@ -140,6 +140,10 @@
     row.append(id);
     if (safe) row.append(copyButton(t("Copy ID", "复制 ID"), id, item.name));
     row.append(element("div", label));
+    const required = item.required_inputs;
+    if (Array.isArray(required) && required.length && required.every(key => typeof key === "string" && key)) {
+      row.append(element("div", t("Required inputs: ", "必填参数：") + required.join(", ")));
+    }
     if (/^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..")) {
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
@@ -258,9 +262,9 @@
       const name = row.querySelector("code").textContent;
       const text = name.toLowerCase() + " " + row.dataset.tag;
       if (!terms.every(term => text.includes(term)) || nodes.has(name) || !row.dataset.info) continue;
-      const { vendor, price } = JSON.parse(decodeURIComponent(row.dataset.info));
+      const { vendor, price, required_inputs } = JSON.parse(decodeURIComponent(row.dataset.info));
       const record = row.querySelector("a").href.slice(repo.length);
-      nodes.set(name, { name, type: row.dataset.type, vendor, price, record });
+      nodes.set(name, { name, type: row.dataset.type, vendor, price, required_inputs, record });
     }
     const examples = comparePrices([...nodes.values()]);
     if (!examples.length) return;
