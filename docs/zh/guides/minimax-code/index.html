@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/minimax-code/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/minimax-code/">
 <link rel="stylesheet" href="../../../assets/guide.css">
-<script defer src="../../../assets/setup.js?v=7"></script>
+<script defer src="../../../assets/setup.js?v=9"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/minimax-code/">
 <link rel="icon" href="../../../assets/icon-96.webp">
 <meta property="og:type" content="website">
@@ -33,29 +33,32 @@
 <main>
 <p class="label">MCP 接入指南</p>
 <h1>在 MiniMax Code 中使用 SandBase</h1>
+<nav aria-label="本页导航"><a href="#compatibility">安装检查</a> · <a href="#sign-in">登录</a> · <a href="#verify">验证连接</a> · <a href="#missing-tools">工具缺失</a> · <a href="#explore">免登录试用</a></nav>
 <p>MiniMax Code 需要 SandBase CLI 0.3.15 或更新版本。若目录中找不到该客户端，请通过原安装渠道升级。</p>
-<h2>1. 安装并检查版本</h2>
+<h2 id="compatibility">1. 安装并检查版本</h2>
 <p>需要 Node.js 20 或更新版本。已通过 Homebrew 安装时跳过第一行。最后一行只列出支持的客户端，无需登录。</p>
 <pre data-copy="复制安装与检查命令"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version
 sandbase catalog --json</code></pre>
 <p>在列表中查找 <code>minimax-code</code>。下载中断时，macOS 和 Linux 用户可尝试<a data-model-link href="../../?client=minimax-code#resume">断点续传并校验安装包</a>。</p>
-<h2>2. 只连接 MiniMax Code</h2>
+<h2 id="sign-in">2. 只连接 MiniMax Code</h2>
 <pre data-copy="复制连接命令"><code>sandbase connect --client minimax-code</code></pre>
 <p>请本人在浏览器中确认授权。若终端无法启动浏览器，保持命令运行，在可信设备上打开终端显示的链接。不要转发授权链接。</p>
 <p>默认配置文件为 <code>~/.minimax/mcp.json</code>。在同一个终端环境中重启 <code>mcode</code>，新建会话，让 MiniMax Code 列出可用的 SandBase MCP 工具。</p>
-<h2>3. 验证连接</h2>
+<h2 id="verify">3. 验证连接</h2>
 <p>下面的命令会连接 SandBase 检查配置。</p>
 <pre data-copy="复制诊断命令"><code>sandbase doctor --client minimax-code</code></pre>
 <p>诊断通过后，将下面的提示词发给 MiniMax Code。</p>
 <blockquote id="inspection-prompt" data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
 <p id="return-to-price" hidden><a data-model-link href="../../?client=minimax-code#inspect">返回当前模型的查价命令</a></p>
 <p>预期得到参数说明和价格。实际执行搜索可能扣费。</p>
-<p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>，或<a href="../../free-models/">查找免费模型并排查 HTTP 402</a>。</p>
-<h2>工具没有出现怎么办？</h2>
+<h2 id="missing-tools">工具没有出现怎么办？</h2>
 <p>配置目录优先使用 <code>MINIMAX_DATA_DIR</code>，其次是 <code>MAVIS_DATA_DIR</code>。两者都未设置时才使用默认目录。</p>
 <p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client minimax-code</code> 刷新配置，再重启 MiniMax Code。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
+<h2 id="explore">免登录查看 API 参数</h2>
+<p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>，或<a href="../../free-models/">查找免费模型并排查 HTTP 402</a>。</p>
 <p><a data-model-link href="../../?client=minimax-code#preview">免登录试填 Exa Search 参数</a></p>
-<footer><a data-model-link href="../../?client=minimax-code#install">返回 MiniMax Code 安装步骤</a><a href="https://github.com/sandbaseai/cli">GitHub 源码</a></footer>
+<p><a href="../../api-key/#http-401">排查 API Key 错误与 HTTP 401</a></p>
+<footer><a data-model-link href="../../?client=minimax-code#install">返回 MiniMax Code 安装步骤</a> · <a href="https://github.com/sandbaseai/cli">GitHub 源码</a></footer>
 </main>
 </body></html>

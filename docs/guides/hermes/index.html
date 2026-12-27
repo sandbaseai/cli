@@ -7,7 +7,7 @@
 <meta name="description" content="Connect Hermes Agent to SandBase MCP and verify the local Skill. Locate config.yaml with HERMES_HOME, resolve server conflicts and check prices before a run.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="stylesheet" href="../../assets/guide.css">
-<script defer src="../../assets/setup.js?v=8"></script>
+<script defer src="../../assets/setup.js?v=9"></script>
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/hermes/">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/hermes/">
@@ -33,35 +33,37 @@
 <main>
 <p class="label">MCP setup guide</p>
 <h1>Connect Hermes to SandBase</h1>
+<nav aria-label="On this page"><a href="#compatibility">Compatibility</a> · <a href="#sign-in">Sign in</a> · <a href="#verify">Verify connection</a> · <a href="#missing-tools">Missing tools</a> · <a href="#unregister">Unregister</a> · <a href="#restore">Restore after upgrade</a> · <a href="#explore">Explore APIs</a></nav>
 <p>Run setup from the same environment you use to start Hermes Agent. Check the active profile before editing any files.</p>
 <pre><code>hermes --help</code></pre>
 <p>Confirm that the Hermes CLI is available. By default the adapter reads <code>~/.hermes/config.yaml</code> and manages <code>~/.hermes/skills/sandbase</code>. When <code>HERMES_HOME</code> is set, both paths start there instead.</p>
-<h2>1. Check compatibility</h2>
+<h2 id="compatibility">1. Check compatibility</h2>
 <p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line. The catalog lists supported clients without signing in.</p>
 <pre data-copy="Copy install and checks"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version
 sandbase catalog --json</code></pre>
 <p>Look for <code>hermes</code>. If installation stalls, <a data-model-link href="../../?client=hermes#resume">resume the download on macOS or Linux</a>.</p>
-<h2>2. Sign in for Hermes</h2>
+<h2 id="sign-in">2. Sign in for Hermes</h2>
 <pre data-copy="Copy sign-in command"><code>sandbase connect --client hermes</code></pre>
 <p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>
 <p>The connection prepares both the local MCP entry and the SandBase Skill. Restart Hermes and open a fresh session to check tool discovery.</p>
-<h2>3. Verify the connection</h2>
+<h2 id="verify">3. Verify the connection</h2>
 <pre data-copy="Copy connection check"><code>sandbase doctor --client hermes</code></pre>
 <p>After the connection check succeeds, try this request in Hermes.</p>
 <blockquote id="inspection-prompt" data-copy="Copy inspection prompt">Use sandbase_inspect to show the required inputs and current price for sandbase_exa_search. Do not execute the search.</blockquote>
 <p id="return-to-price" hidden><a data-model-link href="../../?client=hermes#inspect">Return to the price check for this model</a></p>
 <p>Expect a schema and price. Running the API separately can use credits.</p>
-<h2>If tools are missing</h2>
+<h2 id="missing-tools">If tools are missing</h2>
 <p>If the Skill is missing, compare <code>HERMES_HOME</code> in the setup shell and the Hermes process. If the YAML already defines an unrelated <code>sandbase</code> server, preserve it and resolve the name conflict before retrying.</p>
-<h2>What does unregister remove?</h2>
+<h2 id="unregister">What does unregister remove?</h2>
 <p><code>sandbase unregister --client hermes</code> removes the managed Hermes MCP entry, Skill and local credential. Other clients can keep using the shared bridge.</p>
-<h2>Restore after an upgrade</h2>
+<h2 id="restore">Restore after an upgrade</h2>
 <p>After an upgrade, run <code>sandbase setup --client hermes</code> with v0.3.17 or newer, then restart Hermes. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
-<h2>Explore APIs without signing in</h2>
+<h2 id="explore">Explore APIs without signing in</h2>
 <p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
 <p><a data-model-link href="../../?client=hermes#preview">Preview Exa Search input without signing in</a></p>
 <p><a href="../../catalog/">Browse model IDs and snapshot prices</a></p>
+<p><a href="../../api-key/#http-401">Troubleshoot API keys and HTTP 401</a></p>
 <footer><a data-model-link href="../../?client=hermes#install">Copy Hermes setup commands</a> · <a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
 </main>
 </body></html>

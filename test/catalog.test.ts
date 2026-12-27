@@ -789,3 +789,21 @@ test("estimate links use public URLs and discard unrelated parameters, including
     assert.equal(manual.value, copied);
   }
 });
+
+test("localized troubleshooting headings have matching deep links", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const guides = ["codex", "cursor", "claude-code", "minimax-code", "hermes", "openclaw"];
+  for (const path of ["api-key", "free-models", ...guides.map(id => "guides/" + id)]) {
+    const pairs = [];
+    for (const lang of ["", "zh/"]) {
+      const html = await readFile("docs/" + lang + path + "/index.html", "utf8");
+      const ids = [...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1]);
+      assert.ok(ids.length && new Set(ids).size === ids.length);
+      if (path.startsWith("guides/")) {
+        for (const id of ids) assert.ok(html.includes('href="#' + id + '"'));
+      }
+      pairs.push(ids);
+    }
+    assert.deepEqual(pairs[0], pairs[1], path);
+  }
+});
