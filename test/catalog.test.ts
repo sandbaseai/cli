@@ -954,23 +954,31 @@ test("estimate links use public URLs and discard unrelated parameters, including
     const manual = { hidden: true, value: "", select() {} };
     const field = (valueAsNumber: number) => ({ valueAsNumber, validity: { valid: true }, addEventListener() {} });
     const nodes = {
-      "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models: { "a/b:free": { tiers: [[0, 0, 0]] } } }) },
+      "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27T12:27:24Z", models: { "a/b:free": { tiers: [[0, 0, 0]] } } }) },
       input: field(20), output: field(0), filter: field(0), manual,
+      python: { textContent: "" }, "copy-estimate-python": { onclick: async () => {} },
+      "estimate-command-manual": { ...manual },
       language: { href: "file:///local/example.html" }, model: { ...field(0), add() {} },
       details: { hidden: true }, share: { addEventListener(_: string, fn: typeof click) { click = fn; } }
     };
     const navigator = { clipboard: { async writeText(value: string) { copied = value; } } };
     runInNewContext(script, {
-      URLSearchParams, URL, navigator, Option: class {}, location: { search: "?model=a/b:free&extra=private" },
+      URLSearchParams, URL, navigator, Option: class {}, location: { search: "?model=a/b:free&extra=private", hash: "#catalog=2020-01-01T00:00:00Z" },
       document: { documentElement: { lang }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
     });
     await click();
     const base = "https://sandbaseai.github.io/cli/" + (lang === "en" ? "" : "zh/");
-    assert.equal(copied, base + "text-cost/?model=a%2Fb%3Afree&input=20&output=0");
+    const link = base + "text-cost/?model=a%2Fb%3Afree&input=20&output=0#catalog=2026-12-27T12%3A27%3A24Z";
+    assert.equal(copied, link);
+    await nodes["copy-estimate-python"].onclick();
+    assert.equal(copied, "python3 examples/python/estimate_text.py '" + link + "'");
+    assert.equal(nodes.python.textContent, copied);
     navigator.clipboard.writeText = async () => { throw new Error("denied"); };
     await click();
     assert.equal(manual.hidden, false);
-    assert.equal(manual.value, copied);
+    assert.equal(manual.value, link);
+    await nodes["copy-estimate-python"].onclick();
+    assert.equal(nodes["estimate-command-manual"].value, copied);
   }
 });
 

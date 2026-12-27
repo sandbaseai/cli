@@ -94,7 +94,7 @@
     compareShare.disabled = !rows.length;
     if (rows.length) {
       get("offline-comparison").hidden = false;
-      get("compare-python").textContent = "python3 examples/python/estimate_text.py '" + shareUrl(true) + "'";
+      get("compare-python").textContent = offlineCommand(true);
     }
     note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
       t(" over the context limit", " 个超过上下文上限");
@@ -140,17 +140,26 @@
   const commandStatus = get("command-status");
   const commandManual = get("command-manual");
   get("copy-python").onclick = () => copyLink(true, commandStatus, commandManual, true);
+  const estimateStatus = get("estimate-command-status");
+  const estimateManual = get("estimate-command-manual");
+  get("copy-estimate-python").onclick = () => copyLink(false, estimateStatus, estimateManual, true);
   function shareUrl(comparing) {
     const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
     if (comparing) url.hash = comparisonHash(generated_at);
-    else url.searchParams.set("model", model.value);
+    else {
+      url.searchParams.set("model", model.value);
+      url.hash = "catalog=" + encodeURIComponent(generated_at);
+    }
     for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
     return url.href;
+  }
+  function offlineCommand(comparing) {
+    return "python3 examples/python/estimate_text.py '" + shareUrl(comparing) + "'";
   }
   async function copyLink(comparing, status, manual, command = false) {
     if (comparing ? !compare.open || compareShare.disabled : get("details").hidden) return;
     const current = ++revision;
-    const value = command ? get("compare-python").textContent : shareUrl(comparing);
+    const value = command ? offlineCommand(comparing) : shareUrl(comparing);
     try {
       await navigator.clipboard.writeText(value);
       if (current !== revision) return;
@@ -168,8 +177,8 @@
   function update() {
     renderComparison();
     revision++;
-    for (const label of [status, comparisonStatus, commandStatus]) label.textContent = "";
-    for (const field of [manual, comparisonManual, commandManual]) {
+    for (const label of [status, comparisonStatus, commandStatus, estimateStatus]) label.textContent = "";
+    for (const field of [manual, comparisonManual, commandManual, estimateManual]) {
       field.hidden = true;
       field.value = "";
     }
@@ -185,6 +194,7 @@
     get("language").href = link.href;
     get("details").hidden = true;
     get("estimate").textContent = "";
+    get("python").textContent = "";
     let error = "";
     if (!row) error = t("No supported text price. Choose a listed model.", "当前型号没有可用文本报价，请从列表选择。");
     else if (!get("input").validity.valid || !get("output").validity.valid)
@@ -199,7 +209,7 @@
     get("tier").textContent = t("From ", "输入达到 ") + threshold +
       t(" input tokens · USD per million tokens, input / output ", " token 的档位 · 每百万 token 输入 / 输出美元价 ") + inputRate + " / " + outputRate;
     get("inspect").href = "../?model=" + encodeURIComponent(id) + "#inspect";
-    get("python").textContent = "python3 examples/python/estimate_text.py " + id + " --input " + prompt + " --output " + output;
+    get("python").textContent = offlineCommand(false);
     get("details").hidden = false;
   }
   for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
