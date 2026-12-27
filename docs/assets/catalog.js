@@ -272,6 +272,32 @@
     samples.hidden = true;
   }
 
+  // Offer a correction only for a single insertion, deletion, substitution or swap.
+  function nearId(a, b) {
+    if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+    if (a.length > b.length) return nearId(b, a);
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+    return a.slice(i + 1) === b.slice(i + 1) ||
+      (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  }
+
+  function suggestId(words, type, onlyFree) {
+    const id = words[0];
+    if (words.length !== 1 || id.length > 160 || !id.includes("/")) return;
+    const prefix = id.slice(0, id.indexOf("/") + 1);
+    let suggestion;
+    for (const item of index.models) {
+      if ((type && item.type !== type) || (onlyFree && !item.name.endsWith(":free"))) continue;
+      const name = item.name.toLowerCase();
+      if (!name.startsWith(prefix) || !nearId(id, name)) continue;
+      if (suggestion) return;
+      suggestion = item.name;
+    }
+    return suggestion;
+  }
+
   function search() {
     // Do not remove a command the visitor is reading or copying.
     const panel = get("preview");
@@ -309,7 +335,14 @@
     emptyNotice = "";
     if (recover) recover.hidden = true;
     if (!matches.length) {
-      if (new Set(types).size > 1) {
+      const suggested = !excluded && suggestId(words, type, onlyFree);
+      if (suggested) {
+        offerRecovery(t("No matching ID. Check the spelling.", "没有匹配的型号，请检查拼写。"),
+          t("Search for ", "搜索 ") + suggested, () => {
+            get("query").value = suggested;
+            if (onlyFree) get("free").checked = true;
+          });
+      } else if (new Set(types).size > 1) {
         offerRecovery(t("These tasks require different types. Search for one task at a time.",
           "这些任务需要不同类型的模型，请分开搜索。"));
       } else if (type && types.length && types[0] !== type) {

@@ -272,6 +272,26 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.ok((nodes.get("notice") as Element).visible);
 
   const recovery = nodes.get("recover") as { hidden: boolean; onclick(event: object): Promise<void> };
+  for (const typo of ["exa/serch", "exa/searrch", "exa/seorch", "exa/saerch"]) {
+    query.value = typo;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 0);
+    assert.equal(recovery.hidden, false);
+    await recovery.onclick({ preventDefault() {} });
+    assert.equal(query.value, "exa/search");
+  }
+  items.push({ ...items[0]!, name: "exa/serrch" });
+  query.value = "exa/serch";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(recovery.hidden, true, "two nearby IDs should not produce one correction");
+  items.pop();
+  query.value = "demo/cht:free";
+  await lookup.onsubmit({ preventDefault() {} });
+  await recovery.onclick({ preventDefault() {} });
+  assert.equal(query.value, "demo/chat:free");
+  const freeFilter = nodes.get("free") as { checked: boolean };
+  assert.equal(freeFilter.checked, true);
+  freeFilter.checked = false;
   const selectedType = nodes.get("type") as Element;
   selectedType.value = "video";
   query.value = "图片放大";
