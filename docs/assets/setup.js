@@ -22,6 +22,13 @@
     pre.after(button);
   }
 
+  if (!client) {
+    for (const block of document.querySelectorAll("[data-copy]")) {
+      addCopy(block, block.dataset.copy);
+    }
+    return;
+  }
+
   function update() {
     steps.replaceChildren();
     const option = client.selectedOptions[0];

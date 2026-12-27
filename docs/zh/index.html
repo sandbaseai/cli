@@ -245,12 +245,12 @@ sandbase catalog --json</code></pre></div>
       <details id="resume">
         <summary>下载卡住或没有管理员权限？在 macOS 或 Linux 上安装</summary>
         <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
-        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz</code></pre>
-        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.17">v0.3.17 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
-        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.17.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "c80b644dc07885d1b4f14e5297b1bd1a820c52129a307e99c828a9bd3019bfef") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.17.tgz &amp;&amp;
+        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.18/sandbaseai-cli-0.3.18.tgz</code></pre>
+        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.18">v0.3.18 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
+        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.18.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "1888a90c3057175ba783841072ff4ad3df9b820224a2f793b220773165475025") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.18.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>应显示 0.3.17。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
+        <p>应显示 0.3.18。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
         <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
       </details>

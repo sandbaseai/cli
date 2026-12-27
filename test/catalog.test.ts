@@ -58,6 +58,9 @@ test("client guides are discoverable and include targeted setup and diagnosis", 
   for (const id of ["codex", "claude-code", "cursor", "minimax-code"]) {
     const path = "guides/" + id + "/";
     const guide = await readFile("docs/" + path + "index.html", "utf8");
+    assert.equal(guide.match(/data-copy=/g)?.length, 4);
+    assert.ok(guide.includes("../../assets/setup.js"));
+    assert.equal(guide.match(/offline-catalog\.md/g)?.length, 1);
     assert.ok(guide.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
     for (const action of ["connect", "doctor"]) assert.ok(guide.includes("sandbase " + action + " --client " + id));
     for (const page of ["index.html", "zh/index.html", "sitemap.xml", "llms.txt"]) {

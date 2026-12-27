@@ -91,7 +91,7 @@ Quer verificar a compatibilidade antes de entrar ou alterar a configuração loc
 sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17)
+[MiniMax Code · v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18)
 
 ```sh
 sandbase connect --client minimax-code
