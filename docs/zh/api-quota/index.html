@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>如何查询数据 API 免费额度和重置时间 | SandBase CLI</title>
+<meta name="description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/api-quota/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=9"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-quota/">
+<link rel="icon" href="../../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/zh/api-quota/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
+<meta property="og:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
+<meta property="og:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
+<meta name="twitter:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta name="twitter:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="en" href="../../api-quota/">English</a></header>
+<main>
+<p class="label">SandBase CLI</p>
+<h1>查询数据 API 免费次数和重置时间</h1>
+<p>SandBase 每个组织每天有 100 次免费调用机会，适用的数据 API 共用这份额度。调用前先查接口资格，再查组织剩余次数。下面两条命令都不会执行数据 API。</p>
+<p><a href="../#install">先配置 CLI 并登录（Node.js 20 或更高版本）</a></p>
+<h2>这个 API 适用免费额度吗？</h2>
+<p>以 Exa Search 为例。你可以替换为其他接口的 ID，见 <a href="../catalog/#filters=type=api">数据 API 目录</a>。</p>
+<pre data-copy="复制"><code>npx -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
+<p>查看 <code>pricing.free_quota</code> 的适用条件。如果没有这个字段，请先核实价格，不要假定本次调用免费。</p>
+<h2>今天还剩多少次？</h2>
+<pre data-copy="复制"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
+<p>在 <code>free_api_quota</code> 中查看剩余次数 <code>remaining</code>、每日上限 <code>daily_limit</code> 和下次重置时间 <code>resets_at</code>。每日 UTC 零点重置，即北京时间早上 8 点。</p>
+<h2>剩余次数为零怎么办？</h2>
+<p>继续调用可能产生费用。若只想免费使用，请等额度重置后再查。缺少计数信息表示额度未知。请勿公开完整的账户返回内容。</p>
+<h2>想找免费聊天模型？</h2>
+<p>以 <code>:free</code> 结尾的聊天模型另有使用限制。 <a href="../free-models/">查找免费 DeepSeek 模型</a></p>
+</main>
+</body></html>

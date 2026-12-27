@@ -1042,3 +1042,21 @@ test("localized troubleshooting headings have matching deep links", async () => 
     assert.deepEqual(pairs[0], pairs[1], path);
   }
 });
+
+test("data API quota guides distinguish eligibility from remaining calls without running a tool", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const lang of ["", "zh/"]) {
+    const guide = await readFile("docs/" + lang + "api-quota/index.html", "utf8");
+    assert.deepEqual([...guide.matchAll(/<pre data-copy="[^"]+"><code>(.*?)<\/code>/g)].map(m => m[1]), [
+      "npx -y @sandbaseai/cli@latest inspect exa/search --json",
+      "npx -y @sandbaseai/cli@latest balance --json",
+    ]);
+    for (const key of ["pricing.free_quota", "free_api_quota", "remaining", "daily_limit", "resets_at"]) {
+      assert.ok(guide.includes("<code>" + key + "</code>"));
+    }
+    for (const entry of ["", "catalog/", "free-models/"]) {
+      const page = await readFile("docs/" + lang + entry + "index.html", "utf8");
+      assert.ok(page.includes('href="' + (entry ? "../" : "") + 'api-quota/"'));
+    }
+  }
+});

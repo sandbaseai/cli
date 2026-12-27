@@ -65,6 +65,11 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [Model and API catalog](https://sandbaseai.github.io/cli/catalog/)
 - [模型与 API 目录](https://sandbaseai.github.io/cli/zh/catalog/)
 
+## Data API eligibility, remaining quota and daily reset
+
+- [English](https://sandbaseai.github.io/cli/api-quota/)
+- [中文](https://sandbaseai.github.io/cli/zh/api-quota/)
+
 ## Free model lookup and HTTP 402
 
 - [English](https://sandbaseai.github.io/cli/free-models/)

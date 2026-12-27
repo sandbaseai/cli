@@ -277,6 +277,8 @@ sandbase inspect exa/search
 
 #### 如何查看今天还剩多少次免费数据 API 调用？
 
+[查询 API 免费资格、剩余次数和重置时间](https://sandbaseai.github.io/cli/zh/api-quota/)
+
 运行 `sandbase balance --json`，查看 `free_api_quota.remaining`。这个额度由同一组织内适用的数据 API 共享，免费聊天模型另有规则。以下命令只显示剩余次数、每日上限和重置时间，适用于 Bash 和 Zsh。
 
 ```sh
