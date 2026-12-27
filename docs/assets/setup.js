@@ -115,6 +115,11 @@
     const command = document.querySelector("#model-command");
     command.textContent = "sandbase inspect " + model;
     addCopy(command, t("Copy inspection command", "复制查价命令"));
+    const offline = document.querySelector("#offline-command");
+    if (offline) {
+      offline.textContent = "python3 examples/python/import_catalog.py --show " + model + " --json";
+      addCopy(offline, t("Copy offline command", "复制离线命令"));
+    }
     modelCheck.hidden = false;
   }
   const example = document.querySelector("#inspect-example");
