@@ -4,7 +4,15 @@
   const get = id => document.getElementById(id);
   const source = "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json";
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
-  const aliases = { 网页搜索: "web-search", 网络搜索: "web-search",
+  const imageLookups = new Set(["bing/reverse-image", "google/lens", "alibaba-com/image-search", "channel3/image-search"]);
+  const aliases = {
+    "以图搜图": "reverse-image-search",
+    "反向搜图": "reverse-image-search",
+    "反向图片搜索": "reverse-image-search",
+    "识图搜索": "reverse-image-search",
+    "reverse image search": "reverse-image-search",
+    "visual search": "reverse-image-search",
+    网页搜索: "web-search", 网络搜索: "web-search",
     搜网页: "web-search", 搜索网页: "web-search", 联网搜索: "web-search", 聊天: "chat", 对话: "chat",
     文生图: "text-to-image", 图生图: "image-to-image", 文生视频: "text-to-video",
     图生视频: "image-to-video", 语音识别: "speech-to-text", 语音合成: "text-to-speech",
@@ -586,6 +594,8 @@
         continue;
       }
       const tags = item.tags.map(value => value.toLowerCase());
+      if (imageLookups.has(name)) tags.push("reverse-image-search");
+      if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
       const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
         text.includes(term.replaceAll("-", " ")));
