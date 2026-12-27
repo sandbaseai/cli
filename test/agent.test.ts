@@ -426,3 +426,25 @@ test("free model denials preserve the exact ID and do not recommend switching to
   const limited = await cli("inspect", ["demo/model:free", "-j"], env, fetch);
   assert.equal(JSON.parse(limited.out).error.code, "SPENDING_LIMIT");
 });
+
+test("inspect accepts one exact ID and offers snapshot recovery before sign-in", async () => {
+  const env = await home();
+  const { fetch, calls } = fakeFetch(() => toolResult({ name: "demo/x:free", inputSchema: {} }));
+  const help = await cli("inspect", ["--help"], env, fetch);
+  assert.equal(help.code, 0);
+  assert.match(help.out, /Usage: sandbase inspect/);
+  assert.match(help.out, /:free/);
+  assert.doesNotMatch(help.out, /sandbase upload/);
+  for (const args of [[], ["a", "b"], ["-n", "a", "b"], ["--name=a", "--name=b"], ["--bad"]]) {
+    const result = await cli("inspect", [...args, "-j"], env, fetch);
+    assert.equal(result.code, 2);
+    assert.equal(JSON.parse(result.out).error.code, "USAGE");
+  }
+  const missing = await cli("inspect", ["demo/x:free", "-j"], env, fetch);
+  assert.equal(missing.code, 1);
+  assert.match(JSON.parse(missing.out).error.hint, /connect.*sandbaseai.github.io\/cli\/catalog/);
+  assert.equal(calls.length, 0);
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  assert.equal((await cli("inspect", ["-n", "demo/x:free"], env, fetch)).code, 0);
+  assert.match(JSON.stringify(calls), /demo\/x:free/);
+});
