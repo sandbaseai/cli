@@ -151,6 +151,7 @@
     #install button:hover { border-color: currentColor; }
     #install .client-panel { min-width: 0; }
     #install label { font-weight: 700; }
+    #steps a { overflow-wrap: anywhere; }
     #steps .command { margin-top: 16px; }
     @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
     #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
@@ -160,7 +161,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 26 个 AI 客户端与 3,900+ AI 模型和 API 的开源 MCP 桥接器。"}
   </script>
-  <script defer src="../assets/setup.js?v=6"></script>
+  <script defer src="../assets/setup.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="#install">跳到安装步骤</a>
@@ -248,7 +249,7 @@ sandbase catalog --json</code></pre></div>
         </aside>
       </div>
       <div id="steps" aria-live="polite"></div>
-      <p>中文接入指南 · <a href="guides/codex/">Codex MCP</a> · <a href="guides/claude-code/">Claude Code MCP</a> · <a href="guides/cursor/">Cursor MCP</a> · <a href="guides/minimax-code/">MiniMax Code MCP</a></p>
+      <p>中文接入指南 · <a data-guide="codex" data-model-link href="guides/codex/">Codex MCP</a> · <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code MCP</a> · <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor MCP</a> · <a data-guide="minimax-code" data-model-link href="guides/minimax-code/">MiniMax Code MCP</a></p>
       <details id="resume">
         <summary>下载卡住或没有管理员权限？在 macOS 或 Linux 上安装</summary>
         <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>

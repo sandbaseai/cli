@@ -9,20 +9,20 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/claude-code/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/claude-code/">
 <link rel="stylesheet" href="../../../assets/guide.css">
-<script defer src="../../../assets/setup.js?v=4"></script>
+<script defer src="../../../assets/setup.js?v=7"></script>
 </head>
 <body>
-<header><a href="../../?client=claude-code#install">SandBase CLI</a><a lang="en" href="../../../guides/claude-code/">English</a></header>
+<header><a data-model-link href="../../?client=claude-code#install">SandBase CLI</a><a data-model-link lang="en" href="../../../guides/claude-code/">English</a></header>
 <main>
 <p class="label">MCP 接入指南</p>
 <h1>在 Claude Code 中使用 SandBase</h1>
-<p>本指南适用于终端里的 Claude Code。如果使用的是桌面应用，请改用 <a href="../../?client=claude-desktop#install">Claude Desktop 导入步骤</a>。</p>
+<p>本指南适用于终端里的 Claude Code。如果使用的是桌面应用，请改用 <a data-model-link href="../../?client=claude-desktop#install">Claude Desktop 导入步骤</a>。</p>
 <h2>1. 安装并检查版本</h2>
 <p>需要 Node.js 20 或更新版本。已通过 Homebrew 安装时跳过第一行。最后一行只列出支持的客户端，无需登录。</p>
 <pre data-copy="复制安装与检查命令"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version
 sandbase catalog --json</code></pre>
-<p>在列表中查找 <code>claude-code</code>。下载中断时，macOS 和 Linux 用户可尝试<a href="../../?client=claude-code#resume">断点续传并校验安装包</a>。</p>
+<p>在列表中查找 <code>claude-code</code>。下载中断时，macOS 和 Linux 用户可尝试<a data-model-link href="../../?client=claude-code#resume">断点续传并校验安装包</a>。</p>
 <h2>2. 只连接 Claude Code</h2>
 <pre data-copy="复制连接命令"><code>sandbase connect --client claude-code</code></pre>
 <p>请本人在浏览器中确认授权。若终端无法启动浏览器，保持命令运行，在可信设备上打开终端显示的链接。不要转发授权链接。</p>
@@ -31,12 +31,13 @@ sandbase catalog --json</code></pre>
 <p>下面的命令会连接 SandBase 检查配置。</p>
 <pre data-copy="复制诊断命令"><code>sandbase doctor --client claude-code</code></pre>
 <p>诊断通过后，将下面的提示词发给 Claude Code。</p>
-<blockquote data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
+<blockquote id="inspection-prompt" data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
+<p id="return-to-price" hidden><a data-model-link href="../../?client=claude-code#inspect">返回当前模型的查价命令</a></p>
 <p>预期得到参数说明和价格。实际执行搜索可能扣费。也可以<a href="../../free-models/">离线查找免费模型并排查 HTTP 402</a>。</p>
 <h2>工具没有出现怎么办？</h2>
 <p>确认打开的是安装时使用的系统账户。Claude Desktop 和 Claude Code 的配置不会自动互通。</p>
 <p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client claude-code</code> 刷新配置，再重启 Claude Code。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
-<p><a href="../../?client=claude-code#preview">免登录试填 Exa Search 参数</a></p>
-<footer><a href="../../?client=claude-code#install">返回 Claude Code 安装步骤</a><a href="https://github.com/sandbaseai/cli">GitHub 源码</a></footer>
+<p><a data-model-link href="../../?client=claude-code#preview">免登录试填 Exa Search 参数</a></p>
+<footer><a data-model-link href="../../?client=claude-code#install">返回 Claude Code 安装步骤</a><a href="https://github.com/sandbaseai/cli">GitHub 源码</a></footer>
 </main>
 </body></html>

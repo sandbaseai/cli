@@ -23,6 +23,29 @@
     return button;
   }
 
+  // Accept one public catalog ID, never arbitrary shell arguments.
+  const ids = new URLSearchParams(location.search).getAll("model");
+  const model = ids.length === 1 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(ids[0])
+    && ids[0].length <= 160 && !ids[0].split("/").some(part => part === "." || part === "..") ? ids[0] : "";
+
+  if (model) {
+    // Forward only the validated ID to local guide and setup links.
+    for (const link of document.querySelectorAll("a[data-model-link]")) {
+      const url = new URL(link.href);
+      if (url.origin !== location.origin) continue;
+      url.searchParams.set("model", model);
+      link.href = url.href;
+    }
+    const prompt = document.querySelector("#inspection-prompt");
+    if (prompt) {
+      prompt.textContent = t(
+        "Use sandbase_inspect to show the required inputs and current price for " + model + ". Do not run it.",
+        "请用 sandbase_inspect 查看 " + model + " 的必填参数与当前价格。不要执行调用。"
+      );
+      document.querySelector("#return-to-price").hidden = false;
+    }
+  }
+
   if (!client) {
     for (const block of document.querySelectorAll("[data-copy]")) {
       addCopy(block, block.dataset.copy);
@@ -53,11 +76,19 @@
       steps.append(pre);
       addCopy(pre, label);
     }
-    const guide = document.querySelector('a[href="guides/' + id + '/"]');
+    const guide = document.querySelector('a[data-guide="' + id + '"]');
     if (guide) {
       const link = guide.cloneNode(false);
       link.textContent = t("Setup and troubleshooting for ", "安装与排错 · ") + guide.textContent;
       steps.append(link);
+    }
+    if (model) {
+      const back = document.createElement("p");
+      const link = document.createElement("a");
+      link.href = "#inspect";
+      link.textContent = t("After setup, check pricing for ", "完成安装后查价 · ") + model;
+      back.append(link);
+      steps.append(back);
     }
     command("connect", t("Copy setup command", "复制连接命令"));
     if (option.dataset.delivery === "adapter") {
@@ -69,10 +100,6 @@
   for (const block of document.querySelectorAll("#resume pre[data-copy]")) {
     addCopy(block, block.dataset.copy);
   }
-  // Accept one public catalog ID, never arbitrary shell arguments.
-  const ids = new URLSearchParams(location.search).getAll("model");
-  const model = ids.length === 1 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(ids[0])
-    && ids[0].length <= 160 && !ids[0].split("/").some(part => part === "." || part === "..") ? ids[0] : "";
   const modelCheck = document.querySelector("#model-check");
   if (model && modelCheck) {
     const command = document.querySelector("#model-command");
