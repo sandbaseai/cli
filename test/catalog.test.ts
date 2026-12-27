@@ -286,6 +286,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["demo/audio", "text-to-speech"], ["demo/transcribe", "speech-to-text"], ["exa/search", "web-search"]] as const) {
     items.push({ name, vendor: "Demo", type: "api", tags: [tag], record: "catalog/models/demo/item.json" });
   }
+  const eligible = items.find(item => item.name === "exa/search")!;
+  Object.assign(eligible, { price: { free_quota: true } });
+  for (const term of ["free APIs", "免费 API", "免费接口", "free api exa", "免费API exa/search"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1, term);
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+    assert.match((nodes.get("notice") as Element).textContent, /sandbase balance/);
+  }
   for (const type of ["image", "video"]) {
     items.push({ ...items[0]!, type, name: "demo/" + type, tags: ["upscaling"] });
   }
