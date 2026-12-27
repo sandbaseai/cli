@@ -338,6 +338,11 @@
   get("file").onchange = async () => {
     const file = get("file").files[0];
     if (!file) return;
+    if (get("sharing")) {
+      get("sharing").hidden = true;
+      get("sharing").open = false;
+      get("share-output").replaceChildren();
+    }
     // A local selection supersedes even a remote response already being parsed.
     clearPreview();
     pending?.abort();
@@ -358,6 +363,7 @@
     } catch {
       index = null;
       get("file").value = "";
+      if (get("sharing")) get("sharing").hidden = false;
       get("notice").textContent = t("Choose catalog/index.json from the SandBase ZIP.", "请选择 SandBase 压缩包中的 catalog/index.json。");
     } finally {
       get("submit").disabled = false;
@@ -367,7 +373,10 @@
 
   async function submit(event, refresh = false) {
     event.preventDefault();
-    if (event.submitter?.value) get("query").value = event.submitter.value;
+    if (event.submitter?.value) {
+      get("query").value = event.submitter.value;
+      updateShare();
+    }
     if (index?.scope === "free" && !wantsFree()) {
       index = null;
       get("results").replaceChildren();
@@ -435,11 +444,63 @@
       }
     }
   }
+  const sharing = get("sharing");
+  function updateShare() {
+    if (!sharing?.open || sharing.hidden) return;
+    const output = get("share-output");
+    output.replaceChildren();
+    const q = get("query").value.trim();
+    const type = get("type").value;
+    const free = get("free").checked;
+    if (!q && !type && !free) {
+      output.textContent = t("Enter a keyword or choose a filter first.", "请先输入关键词或选择筛选条件。");
+      return;
+    }
+    if (q.length > 256) {
+      output.textContent = t("Shorten the search to 256 characters to share it.", "分享时请将关键词缩短到 256 个字符以内。");
+      return;
+    }
+    // Never forward the current query string, URL fragment or local file data.
+    const filters = new URLSearchParams();
+    if (q) filters.set("q", q);
+    if (type) filters.set("type", type);
+    if (free) filters.set("free", "1");
+    const fragment = "#filters=" + filters;
+    const link = new URL("./", location.href).href + fragment;
+    const code = element("code", link);
+    const other = element("a", t("Open in Chinese", "用英文打开"), (zh ? "../../catalog/" : "../zh/catalog/") + fragment);
+    output.append(code, element("br", ""), copyButton(t("Copy link", "复制链接"), code, t("Search filters", "搜索条件")), other);
+  }
+
   get("lookup").oninput = () => {
+    updateShare();
     if (pending && !index) preview();
     else clearPreview();
   };
   get("lookup").onsubmit = event => submit(event);
   get("refresh").onclick = event => submit(event, true);
   get("more").onclick = renderMore;
+
+  if (sharing && typeof location !== "undefined") {
+    sharing.hidden = false;
+    sharing.ontoggle = updateShare;
+    function restoreFilters() {
+      if (!location.hash.startsWith("#filters=") || get("file").files?.length) return;
+      const filters = new URLSearchParams(location.hash.slice(9));
+      const q = filters.get("q") || "";
+      const type = filters.get("type") || "";
+      const free = filters.get("free");
+      if (q.length > 256 || (!q.trim() && !type && !free) ||
+          (free !== null && free !== "1") ||
+          !Array.from(get("type").options).some(option => option.value === type) ||
+          [...filters.keys()].some(key => !["q", "type", "free"].includes(key) || filters.getAll(key).length !== 1)) return;
+      get("query").value = q;
+      get("type").value = type;
+      get("free").checked = free === "1";
+      updateShare();
+      get("lookup").requestSubmit();
+    }
+    window.addEventListener("hashchange", restoreFilters);
+    restoreFilters();
+  }
 })();
