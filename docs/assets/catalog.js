@@ -95,6 +95,8 @@
         ? t(" · Searching names and tags while descriptions load", " · 已搜索名称和标签，正在加载描述")
         : t(" · Descriptions unavailable. Search covers names and tags.", " · 描述未加载，仅搜索名称和标签。");
     }
+    get("refresh").textContent = index.scope === "summary"
+      ? t("Retry descriptions", "重新加载描述") : t("Refresh catalog", "刷新目录");
     get("refresh").hidden = index.scope === "summary" ? Boolean(pending) : !cached;
     if (cached) get("notice").textContent += t(" · Browser cache", " · 浏览器缓存");
     get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
@@ -192,7 +194,9 @@
   }
 
   async function download(url, compressed, signal, freeOnly = false, refresh = false) {
-    const response = await fetch(url, { credentials: "omit", cache: refresh ? "no-cache" : "default", signal });
+    const priority = url.endsWith("summary.json.gz") ? "high" :
+      url.endsWith("descriptions.json.gz") ? "low" : "auto";
+    const response = await fetch(url, { credentials: "omit", cache: refresh ? "no-cache" : "default", signal, priority });
     if (!response.ok) throw new Error();
     if (!compressed) {
       const data = await response.json();
@@ -265,7 +269,9 @@
         !Array.isArray(extra.descriptions) || extra.descriptions.length !== summary.count ||
         !extra.descriptions.every(text => typeof text === "string")) throw new Error();
     const models = summary.models.map((item, i) => ({ ...item, description: extra.descriptions[i] }));
-    return { data: { ...summary, models }, backup: true };
+    const data = { ...summary, models };
+    delete data.scope;
+    return { data, backup: true };
   }
 
   function showSummary(summary, fromCache) {
@@ -277,6 +283,14 @@
   }
 
   async function loadIndex(signal, freeOnly = false, refresh = false) {
+    if (refresh && index?.scope === "summary") {
+      try {
+        return await completeSummary(index, signal, true);
+      } catch {
+        if (signal.aborted) throw signal.reason;
+        // The published revision may have changed. Fetch a consistent pair below.
+      }
+    }
     if (!refresh && !freeOnly && canCache()) {
       let timer;
       const limit = new Promise(resolve => { timer = setTimeout(resolve, 350); });
@@ -335,7 +349,9 @@
       }
       const rows = download(assets + "search-summary.json.gz", true, signal, false, refresh);
       // Keep the summary usable even if the parallel request fails first.
-      const started = globalThis.navigator?.connection?.saveData ? null :
+      const connection = globalThis.navigator?.connection;
+      const constrained = connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
+      const started = constrained ? null :
         descriptions(signal, refresh).catch(() => null);
       const summary = validate(await rows);
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
@@ -470,6 +486,9 @@
         return;
       }
       index = null;
+      preview();
+      get("refresh").textContent = t("Retry search", "重新搜索");
+      get("refresh").hidden = false;
       get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
     } finally {
       clearTimeout(previewTimer);
@@ -514,7 +533,7 @@
     else clearPreview();
   };
   get("lookup").onsubmit = event => submit(event);
-  get("refresh").onclick = event => submit(event, true);
+  get("refresh").onclick = event => submit(event, Boolean(index));
   get("more").onclick = renderMore;
 
   if (sharing && typeof location !== "undefined") {
