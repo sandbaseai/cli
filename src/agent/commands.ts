@@ -223,17 +223,31 @@ async function client(values: { client?: string | undefined }, env: NodeJS.Proce
   return new SandBaseMCPClient(endpoint, fetchImpl, 120_000, env);
 }
 
-async function discover(argv: string[], out: Output, env: NodeJS.ProcessEnv, fetchImpl?: FetchLike): Promise<number> {
-  const { values, positionals } = parse(argv, { query: { type: "string", short: "q" }, type: { type: "string", short: "t" }, vendor: { type: "string" }, limit: { type: "string", short: "l" } });
+async function prepareDiscovery(argv: string[], env: NodeJS.ProcessEnv, fetchImpl?: FetchLike) {
+  let parsed;
+  try {
+    parsed = parse(argv, { query: { type: "string", short: "q" }, type: { type: "string", short: "t" }, vendor: { type: "string" }, limit: { type: "string", short: "l" } });
+  } catch {
+    throw new SandBaseError("USAGE", "Invalid discover arguments.", discoverUsage);
+  }
+  const { values, positionals } = parsed;
   const q = (values.query ?? positionals.join(" ")).trim();
   const limit = values.limit === undefined ? 10 : Number(values.limit);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new SandBaseError("USAGE", "--limit must be an integer between 1 and 100.");
-  if (!q && !values.type && !values.vendor) throw new SandBaseError("USAGE", "Describe what you need with -q.", 'Example: sandbase discover -q "twitter posts"  (short noun phrases work best; Chinese works too)');
-  const api = await client(values, env, fetchImpl);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new SandBaseError("USAGE", "--limit must be an integer between 1 and 100.", discoverUsage);
+  if (!q && !values.type?.trim() && !values.vendor?.trim()) throw new SandBaseError("USAGE", "Enter a task or filter by type or vendor.", discoverUsage);
+  return { q, limit, values, api: await client(values, env, fetchImpl) };
+}
+
+async function discover({ q, limit, values, api }: Awaited<ReturnType<typeof prepareDiscovery>>, out: Output): Promise<number> {
   const { data } = await api.tool("sandbase_discover", { ...(q ? { q } : {}), ...(values.type ? { type: values.type } : {}), ...(values.vendor ? { vendor: values.vendor } : {}), limit });
   const items = (Array.isArray(data.data) ? data.data : []) as Array<Record<string, unknown>>;
   if (out.json) { out.data(data); return 0; }
-  if (!items.length) { out.print(`No tools matched "${q}". Try a shorter noun phrase, a synonym, or filter with -t.`); printHints(out, data.hints, data.warnings); return 0; }
+  if (!items.length) {
+    out.print(q ? `No tools matched "${q}". Try fewer words or remove filters.` : "No tools matched these filters. Try a task such as web search.");
+    printHints(out, data.hints, data.warnings);
+    out.print(catalogHint);
+    return 0;
+  }
   const rows = items.map(item => [String(item.tool_name ?? item.name ?? item.id ?? ""), String(item.category ?? item.type ?? ""), String(item.vendor ?? item.vendor_slug ?? ""), formatPrice(item.pricing), truncate(String(item.description ?? ""), 60)]);
   out.print([`Found ${items.length} tool${items.length === 1 ? "" : "s"}${q ? ` for "${q}"` : ""}:`, "", table(["TOOL", "TYPE", "VENDOR", "PRICE", "DESCRIPTION"], rows), "", "Next: sandbase inspect <TOOL>   (input schema, exact price, and a ready-to-run command)"].join("\n"));
   printHints(out, data.hints, data.warnings);
@@ -269,6 +283,17 @@ function schemaRows(schema: unknown): { rows: string[][]; example: Record<string
 }
 
 const catalogHint = "Browse IDs and snapshot prices without signing in at https://sandbaseai.github.io/cli/catalog/";
+const discoverUsage = `Usage: sandbase discover [QUERY] [-q <text>] [-t <type>] [--vendor <slug>] [-l <limit>] [-j] [--client <client>]
+
+Search live models and APIs after signing in. Use a short task in English or Chinese.
+  sandbase discover "web search" -t api
+  sandbase discover -q "文生图" -l 5
+  sandbase discover --vendor exa --json
+
+Use --type for llm, api, multimodal, embedding or service.
+Set --limit from 1 to 100 (default 10). Use --query instead of a positional query.
+Next: sandbase inspect exa/search
+${catalogHint}`;
 const inspectUsage = `Usage: sandbase inspect <model_id|tool_name> [-j] [--client <client>]
        sandbase inspect --name <model_id|tool_name>
 
@@ -482,14 +507,15 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   const json = argv.includes("-j") || argv.includes("--json");
   const out = new Output(json, deps.out || (text => process.stdout.write(`${text}\n`)), deps.err || (text => process.stderr.write(`${text}\n`)));
   const timing = { sleep: deps.sleep || (ms => new Promise<void>(resolve => setTimeout(resolve, ms))), now: deps.now || Date.now };
-  if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : agentUsage); return 0; }
+  if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : command === "discover" ? discoverUsage : agentUsage); return 0; }
   let code: number;
   try {
+    const discovery = command === "discover" ? await prepareDiscovery(argv, env, deps.fetchImpl) : undefined;
     const inspection = command === "inspect" ? await prepareInspection(argv, env, deps.fetchImpl) : undefined;
     const pendingNotice = command === "keys" ? Promise.resolve(undefined) : updateNotice(env);
     const notice = async () => { const text = await Promise.race([pendingNotice, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2500).unref())]); if (text) out.notice(text); };
     if (json) await notice();
-    code = command === "discover" ? await discover(argv, out, env, deps.fetchImpl)
+    code = discovery ? await discover(discovery, out)
       : inspection ? await inspect(inspection, out)
       : command === "run" ? await run(argv, out, env, timing, deps.fetchImpl)
       : command === "runs" ? await runs(argv, out, env, timing, deps.fetchImpl)
@@ -499,7 +525,7 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
     if (!json) await notice();
   } catch (error) {
     const failure = error instanceof SandBaseError ? error : new SandBaseError("TOOL_ERROR", (error instanceof Error ? error.message : "Unknown failure").replace(/(?:sk|cln)-[A-Za-z0-9_-]+/g, "[REDACTED]"));
-    if (command === "inspect" && ["AUTH_REQUIRED", "NOT_FOUND"].includes(failure.code)) {
+    if ((command === "inspect" || command === "discover") && ["AUTH_REQUIRED", "NOT_FOUND"].includes(failure.code)) {
       out.error(new SandBaseError(failure.code, failure.message, [failure.hint, catalogHint].filter(Boolean).join(" "), failure.status, failure.runId));
     } else out.error(failure);
     code = failure.code === "USAGE" ? 2 : 1;
