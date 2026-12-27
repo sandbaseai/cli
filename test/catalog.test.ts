@@ -788,13 +788,14 @@ test("catalog shares only explicit filters and restores validated fragments", as
   let submissions = 0;
   let restore = () => {};
   const sharing = { open: false, hidden: true, ontoggle: () => {} };
+  const language = { href: "../zh/catalog/" };
   const query = { value: "网页搜索 + exa" };
   const type = { value: "api", options: [{value: ""}, {value: "api"}] };
   const free = { checked: false };
   const sort = { value: "call" };
   const links: {textContent: string, href: string}[] = [];
   const nodes: Record<string, object> = {
-    sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
+    language, sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
   runInNewContext(script, { location, URL, URLSearchParams,
@@ -819,6 +820,9 @@ test("catalog shares only explicit filters and restores validated fragments", as
   location.hash = shared.hash;
   query.value = type.value = "";
   restore();
+  assert.equal(language.href, "../zh/catalog/" + shared.hash);
+  sharing.ontoggle();
+  assert.equal(language.href, "../zh/catalog/" + shared.hash);
   assert.equal(query.value, "网页搜索 + exa");
   assert.equal(type.value, "api");
   assert.equal(sort.value, "call");
@@ -826,10 +830,15 @@ test("catalog shares only explicit filters and restores validated fragments", as
   for (const invalid of ["q=a&q=b", "sort=cheap", "sort=call&sort=input", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
     location.hash = "#filters=" + invalid;
     restore();
+    assert.equal(language.href, "../zh/catalog/");
   }
   assert.equal(submissions, 1);
   location.hash = "#filters=free=1";
   restore();
+  assert.equal(language.href, "../zh/catalog/#filters=free=1");
+  nodes.file = { files: [{}] };
+  restore();
+  assert.equal(language.href, "../zh/catalog/");
   assert.equal(free.checked, true);
   assert.equal(sort.value, "");
   assert.equal(submissions, 2);

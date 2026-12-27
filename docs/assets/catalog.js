@@ -377,6 +377,7 @@
     recover.hidden = false;
     recover.onclick = event => {
       change();
+      resetLanguage();
       updateShare();
       return submit(event);
     };
@@ -887,6 +888,7 @@
   get("file").onchange = async () => {
     const file = get("file").files[0];
     if (!file) return;
+    resetLanguage();
     if (recover) recover.hidden = true;
     if (get("request-model")) get("request-model").hidden = true;
     if (get("sharing")) {
@@ -931,6 +933,7 @@
     if (event.submitter?.value) {
       clearPreview();
       get("query").value = event.submitter.value;
+      resetLanguage();
       updateShare();
     }
     if (index?.scope === "free" && !wantsFree()) {
@@ -1032,6 +1035,12 @@
     }
   }
   const sharing = get("sharing");
+  const language = get("language");
+  const alternate = zh ? "../../catalog/" : "../zh/catalog/";
+  // Carry only validated public links across languages. Never add typed or local searches to history.
+  function resetLanguage() {
+    if (language) language.href = alternate;
+  }
   function updateShare() {
     if (!sharing?.open || sharing.hidden) return;
     const output = get("share-output");
@@ -1057,7 +1066,7 @@
     const fragment = "#filters=" + filters;
     const link = new URL("./", location.href).href + fragment;
     const code = element("code", link);
-    const other = element("a", t("Open in Chinese", "用英文打开"), (zh ? "../../catalog/" : "../zh/catalog/") + fragment);
+    const other = element("a", t("Open in Chinese", "用英文打开"), alternate + fragment);
     output.append(code, element("br", ""), copyButton(t("Copy link", "复制链接"), code, t("Search filters", "搜索条件")), other);
     // Use only the canonical host and URL-encoded filters in shell snippets.
     const path = zh ? "zh/" : "";
@@ -1072,6 +1081,7 @@
   }
 
   get("lookup").oninput = () => {
+    resetLanguage();
     if (recover) recover.hidden = true;
     updateShare();
     if (pending && !index) preview();
@@ -1085,6 +1095,7 @@
     sharing.hidden = false;
     sharing.ontoggle = updateShare;
     function restoreFilters() {
+      resetLanguage();
       if (!location.hash.startsWith("#filters=") || usingLocalFile()) return;
       const filters = new URLSearchParams(location.hash.slice(9));
       const q = filters.get("q") || "";
@@ -1102,6 +1113,7 @@
       get("free").checked = free === "1";
       updateShare();
       get("lookup").requestSubmit();
+      if (language) language.href = alternate + "#filters=" + filters;
     }
     window.addEventListener("hashchange", restoreFilters);
     restoreFilters();
