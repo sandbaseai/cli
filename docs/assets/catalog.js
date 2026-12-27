@@ -343,6 +343,10 @@
     }
     const validRecord = /^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..");
     if (validRecord) {
+      if (safe && !usingLocalFile()) {
+        const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, ".md#call-it");
+        row.append(element("a", t("Code examples", "调用示例"), repo + example), " · ");
+      }
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
     if (safe) {
