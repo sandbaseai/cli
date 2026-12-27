@@ -167,17 +167,22 @@ test("localized guide inspection keeps one model ID on local links only", async 
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const lang of ["en", "zh-CN"]) {
     for (const search of ["?model=deepseek%2Fchat%3Afree&other=ignored", "?model=x/y&model=a/b", "?model=a%2Fb%20x", ""]) {
+      const quota = { textContent: "original" };
+      const example = { textContent: "original" };
       const prompt = { textContent: "original" };
       const back = { hidden: true };
       const links = [{ href: "https://example.org/?client=codex#inspect" }, { href: "https://github.com/sandbaseai/cli" }];
       const document = {
         documentElement: { lang },
         getElementById: () => null,
-        querySelector: (s: string) => s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
+        querySelector: (s: string) => s === "#quota-command" ? quota : s === "#quota-example" ? example :
+          s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
         querySelectorAll: (s: string) => s === "a[data-model-link]" ? links : [],
       };
       runInNewContext(script, { document, URL, URLSearchParams, location: new URL("https://example.org/" + search) });
       const valid = search.startsWith("?model=deepseek");
+      assert.equal(quota.textContent, valid ? "npx -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" : "original");
+      assert.equal(example.textContent.includes("deepseek/chat:free"), valid);
       assert.equal(back.hidden, !valid);
       assert.equal(prompt.textContent.includes("deepseek/chat:free"), valid);
       const local = new URL(links[0]!.href);
@@ -289,6 +294,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
+    ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["sandbase inspect exa/search", "exa/search"],
     ["sandbase inspect --name exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
@@ -296,6 +303,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children[0]?.children[0]?.textContent, first);
+    if (first === "exa/search") {
+      assert.ok(results.children[0]?.children.some(child => child.href === "../api-quota/?model=exa%2Fsearch"));
+    }
     if (term === "speech to text" || term === "text to speech") assert.equal(results.children.length, 1);
   }
   assert.deepEqual(requests, ["https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/free.json",
@@ -1047,7 +1057,7 @@ test("data API quota guides distinguish eligibility from remaining calls without
   const { readFile } = await import("node:fs/promises");
   for (const lang of ["", "zh/"]) {
     const guide = await readFile("docs/" + lang + "api-quota/index.html", "utf8");
-    assert.deepEqual([...guide.matchAll(/<pre data-copy="[^"]+"><code>(.*?)<\/code>/g)].map(m => m[1]), [
+    assert.deepEqual([...guide.matchAll(/<pre data-copy="[^"]+"><code(?: id="quota-command")?>(.*?)<\/code>/g)].map(m => m[1]), [
       "npx -y @sandbaseai/cli@latest inspect exa/search --json",
       "npx -y @sandbaseai/cli@latest balance --json",
     ]);

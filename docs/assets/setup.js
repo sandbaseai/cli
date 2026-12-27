@@ -36,6 +36,14 @@
       url.searchParams.set("model", model);
       link.href = url.href;
     }
+    const quota = document.querySelector("#quota-command");
+    if (quota) {
+      quota.textContent = "npx -y @sandbaseai/cli@latest inspect " + model + " --json";
+      document.querySelector("#quota-example").textContent = t(
+        "Check " + model + " or choose a different ID from the ",
+        "当前查询 " + model + "。如需更换，请前往"
+      );
+    }
     const prompt = document.querySelector("#inspection-prompt");
     if (prompt) {
       prompt.textContent = t(

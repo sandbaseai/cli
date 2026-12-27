@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
 <link rel="stylesheet" href="../assets/guide.css">
-<script defer src="../assets/setup.js?v=9"></script>
+<script defer src="../assets/setup.js?v=10"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="icon" href="../assets/icon-96.webp">
 <meta property="og:type" content="website">
@@ -29,15 +29,15 @@
 <meta name="twitter:image:alt" content="SandBase CLI connects 26 AI clients to 4,500+ models and APIs through an open-source local MCP bridge.">
 </head>
 <body>
-<header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/api-quota/">中文</a></header>
+<header><a href="../">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/api-quota/">中文</a></header>
 <main>
 <p class="label">SandBase CLI</p>
 <h1>Check free data API calls and reset time</h1>
 <p>SandBase offers 100 free calls a day per organization across eligible data APIs. Before a request, check both the API and the shared counter. Neither command below runs a data API.</p>
-<p><a href="../#install">Set up the CLI and sign in with Node.js 20 or newer</a></p>
+<p><a data-model-link href="../#install">Set up the CLI and sign in with Node.js 20 or newer</a></p>
 <h2>Does this API qualify?</h2>
-<p>Use Exa Search as an example. Replace its ID with one from the <a href="../catalog/#filters=type=api">data API catalog</a>.</p>
-<pre data-copy="Copy"><code>npx -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
+<p><span id="quota-example">Use Exa Search as an example. Replace its ID with one from the </span><a href="../catalog/#filters=type=api">data API catalog</a>.</p>
+<pre data-copy="Copy"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
 <p>Look for <code>pricing.free_quota</code> and read its terms. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
 <h2>How many calls are left?</h2>
 <pre data-copy="Copy"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
