@@ -279,6 +279,8 @@ sandbase inspect exa/search
 
 [查询 API 免费资格、剩余次数和重置时间](https://sandbaseai.github.io/cli/zh/api-quota/)
 
+运行 `sandbase balance` 查看组织剩余次数和重置时间（v0.3.24 起）。[浏览适用额度的 API](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=free+API)。
+
 运行 `sandbase balance --json`，查看 `free_api_quota.remaining`。这个额度由同一组织内适用的数据 API 共享，免费聊天模型另有规则。以下命令只显示剩余次数、每日上限和重置时间，适用于 Bash 和 Zsh。
 
 ```sh

@@ -41,6 +41,7 @@
 <pre data-copy="复制"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
 <p>查看 <code>pricing.free_quota</code> 的适用条件。如果没有这个字段，请先核实价格，不要假定本次调用免费。</p>
 <h2>今天还剩多少次？</h2>
+<p>从 v0.3.24 起，已安装 CLI 的用户可直接运行 <code>sandbase balance</code> 查看组织剩余次数和重置时间。显示 unknown 时请先核实额度。需要 JSON 时可复制下方命令。</p>
 <pre data-copy="复制"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
 <p>在 <code>free_api_quota</code> 中查看剩余次数 <code>remaining</code>、每日上限 <code>daily_limit</code> 和下次重置时间 <code>resets_at</code>。每日 UTC 零点重置，即北京时间早上 8 点。</p>
 <h2>剩余次数为零怎么办？</h2>
