@@ -93,20 +93,14 @@ sandbase connect
 
 ## 対応クライアント（26ターゲット）
 
-すべての主要AIコーディングツールで動作：
+<!-- client-catalog -->
+クライアント名を選ぶと設定コマンドを確認できます。自動検出に対応するのは最初のグループのみです。
 
-| 自動設定 | 手動設定 |
-|---------|---------|
-| Cursor、Cursor CLI | ChatGPT |
-| Claude Code | Claude Desktop |
-| Codex | |
-| Kiro IDE、Kiro CLI | |
-| Windsurf | |
-| Gemini CLI | |
-| Amp | |
-| Warp | |
-| OpenCode、Qwen Code、Kimi CLI、MiniMax Code | |
-| Hermes、OpenClaw | |
+- **CLI アダプター (18)**  [Codex](https://sandbaseai.github.io/cli/?client=codex#install) · [Claude Code](https://sandbaseai.github.io/cli/?client=claude-code#install) · [Cursor](https://sandbaseai.github.io/cli/?client=cursor#install) · [Windsurf](https://sandbaseai.github.io/cli/?client=windsurf#install) · [Gemini CLI](https://sandbaseai.github.io/cli/?client=gemini-cli#install) · [OpenCode](https://sandbaseai.github.io/cli/?client=opencode#install) · [Hermes](https://sandbaseai.github.io/cli/?client=hermes#install) · [OpenClaw](https://sandbaseai.github.io/cli/?client=openclaw#install) · [Cursor CLI](https://sandbaseai.github.io/cli/?client=cursor-cli#install) · [Warp](https://sandbaseai.github.io/cli/?client=warp#install) · [Kimi CLI](https://sandbaseai.github.io/cli/?client=kimi-cli#install) · [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install) · [Qwen Code](https://sandbaseai.github.io/cli/?client=qwen-code#install) · [Kiro IDE](https://sandbaseai.github.io/cli/?client=kiro#install) · [Kiro CLI](https://sandbaseai.github.io/cli/?client=kiro-cli#install) · [Amp](https://sandbaseai.github.io/cli/?client=amp#install) · [Crush](https://sandbaseai.github.io/cli/?client=crush#install) · [iFlow CLI (legacy)](https://sandbaseai.github.io/cli/?client=iflow-cli#install) (既存のインストールのみ)
+- **生成されたプロンプトを貼り付ける (5)**  [Antigravity](https://sandbaseai.github.io/cli/?client=antigravity#install) · [Trae](https://sandbaseai.github.io/cli/?client=trae#install) · [Qoder](https://sandbaseai.github.io/cli/?client=qoder#install) · [WorkBuddy](https://sandbaseai.github.io/cli/?client=workbuddy#install) · [Pi](https://sandbaseai.github.io/cli/?client=pi#install)
+- **デスクトップ版の設定をインポートする (2)**  [Claude Desktop](https://sandbaseai.github.io/cli/?client=claude-desktop#install) · [Cowork](https://sandbaseai.github.io/cli/?client=cowork#install)
+- **対応するワークスペースで MCP を設定する (1)**  [ChatGPT](https://sandbaseai.github.io/cli/?client=chatgpt#install)
+<!-- /client-catalog -->
 
 サインインやファイル変更なしで、完全な互換性カタログを確認できます：
 

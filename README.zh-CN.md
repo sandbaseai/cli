@@ -135,20 +135,14 @@ sandbase catalog --json
 
 ## 支持的客户端（26 个目标）
 
-兼容所有主流 AI 编程工具：
+<!-- client-catalog -->
+点击客户端名称查看对应命令。只有第一组支持自动检测。
 
-| 自动配置 | 手动配置 |
-|---------|---------|
-| Cursor、Cursor CLI | ChatGPT |
-| Claude Code | Claude Desktop |
-| Codex | |
-| Kiro IDE、Kiro CLI | |
-| Windsurf | |
-| Gemini CLI | |
-| Amp | |
-| Warp | |
-| OpenCode、Qwen Code、Kimi CLI、MiniMax Code | |
-| Hermes、OpenClaw | |
+- **CLI 适配器 (18)**  [Codex](https://sandbaseai.github.io/cli/zh/?client=codex#install) · [Claude Code](https://sandbaseai.github.io/cli/zh/?client=claude-code#install) · [Cursor](https://sandbaseai.github.io/cli/zh/?client=cursor#install) · [Windsurf](https://sandbaseai.github.io/cli/zh/?client=windsurf#install) · [Gemini CLI](https://sandbaseai.github.io/cli/zh/?client=gemini-cli#install) · [OpenCode](https://sandbaseai.github.io/cli/zh/?client=opencode#install) · [Hermes](https://sandbaseai.github.io/cli/zh/?client=hermes#install) · [OpenClaw](https://sandbaseai.github.io/cli/zh/?client=openclaw#install) · [Cursor CLI](https://sandbaseai.github.io/cli/zh/?client=cursor-cli#install) · [Warp](https://sandbaseai.github.io/cli/zh/?client=warp#install) · [Kimi CLI](https://sandbaseai.github.io/cli/zh/?client=kimi-cli#install) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/?client=minimax-code#install) · [Qwen Code](https://sandbaseai.github.io/cli/zh/?client=qwen-code#install) · [Kiro IDE](https://sandbaseai.github.io/cli/zh/?client=kiro#install) · [Kiro CLI](https://sandbaseai.github.io/cli/zh/?client=kiro-cli#install) · [Amp](https://sandbaseai.github.io/cli/zh/?client=amp#install) · [Crush](https://sandbaseai.github.io/cli/zh/?client=crush#install) · [iFlow CLI (legacy)](https://sandbaseai.github.io/cli/zh/?client=iflow-cli#install) (仅限已有安装)
+- **粘贴生成的提示词 (5)**  [Antigravity](https://sandbaseai.github.io/cli/zh/?client=antigravity#install) · [Trae](https://sandbaseai.github.io/cli/zh/?client=trae#install) · [Qoder](https://sandbaseai.github.io/cli/zh/?client=qoder#install) · [WorkBuddy](https://sandbaseai.github.io/cli/zh/?client=workbuddy#install) · [Pi](https://sandbaseai.github.io/cli/zh/?client=pi#install)
+- **导入桌面端配置 (2)**  [Claude Desktop](https://sandbaseai.github.io/cli/zh/?client=claude-desktop#install) · [Cowork](https://sandbaseai.github.io/cli/zh/?client=cowork#install)
+- **在支持 MCP 的工作区中配置 (1)**  [ChatGPT](https://sandbaseai.github.io/cli/zh/?client=chatgpt#install)
+<!-- /client-catalog -->
 
 无需登录或修改任何文件，即可预览完整兼容性目录：
 
