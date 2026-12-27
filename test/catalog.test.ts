@@ -303,6 +303,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const snapshot = JSON.parse(gunzipSync(compressed).toString());
   const extra = JSON.parse(gunzipSync(descriptions).toString());
   assert.equal(extra.revision, snapshot.revision);
+  assert.equal(extra.generated_at, snapshot.generated_at);
+  for (const lang of ["", "zh/"]) {
+    const calculator = await readFile("docs/" + lang + "text-cost/index.html", "utf8");
+    const prices = JSON.parse(calculator.match(/id="text-prices">(.+?)<\/script>/)![1]!);
+    assert.equal(prices.generated_at, snapshot.generated_at);
+  }
   assert.equal(extra.descriptions.length, snapshot.models.length);
   snapshot.models.forEach((item: { description: string }, i: number) => {
     item.description = extra.descriptions[i];
@@ -693,11 +699,16 @@ test("both calculators share rates and apply whole-request input thresholds", as
       share: field(0), filter: field(0), input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
     };
+    const warning = { hidden: true, textContent: "" };
+    Object.assign(nodes, { "snapshot-warning": warning });
     const run = () => runInNewContext(script, {
-      URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b" },
+      URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b", hash: "#catalog=2026-12-26T01:00:00Z" },
       document: { documentElement: { lang }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
     });
     run();
+    assert.equal(warning.hidden, false);
+    assert.match(warning.textContent, /2026-12-26T01:00:00Z/);
+    assert.equal(new URL(nodes.language.href).hash, "#catalog=2026-12-26T01:00:00Z");
     assert.equal(nodes.estimate.textContent, "$0.0005");
     nodes.input.valueAsNumber = 99;
     run();

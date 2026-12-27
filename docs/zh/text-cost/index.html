@@ -57,6 +57,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <p class="label">价格快照 · <span id="date"></span></p>
 <h1>大模型文本请求费用计算器</h1>
 <p>选择模型，输入一次无缓存纯文本请求的 token 数。计算在浏览器中完成，无需密钥，不会调用模型。</p>
+<p id="snapshot-warning" hidden></p>
 <noscript>请启用 JavaScript 或查看下方 Python 指南。</noscript>
 <label for="filter">筛选模型（可选）</label>
 <input type="search" id="filter" autocomplete="off" spellcheck="false" placeholder="DeepSeek / Qwen / :free" aria-controls="model">
@@ -99,7 +100,20 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
   model.add(new Option(t("Choose a model", "选择模型"), ""));
   for (const id of Object.keys(models)) model.add(new Option(id, id));
   model.value = Object.hasOwn(models, initial) ? initial : "";
-  get("date").textContent = generated_at.slice(0, 10);
+  get("date").textContent = generated_at.replace("T", " ").replace(/Z$/, " UTC");
+  const catalog = new URLSearchParams((location.hash || "").slice(1)).get("catalog");
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(catalog) &&
+      Number.isFinite(Date.parse(catalog)) && catalog !== generated_at) {
+    const warning = get("snapshot-warning");
+    warning.hidden = false;
+    warning.textContent = t(
+      "The catalog used a different snapshot (" + catalog + "). This estimate uses the prices dated above. Check live prices before sending a request.",
+      "目录使用的是另一份快照（" + catalog + "）。本页按上方时间的价格估算，发送请求前请核对实时价格。"
+    );
+    const other = new URL(get("language").href);
+    other.hash = "catalog=" + catalog;
+    get("language").href = other.href;
+  }
   if (params.has("model")) {
     get("input").value = "1000";
     get("output").value = "200";
