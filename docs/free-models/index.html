@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find free DeepSeek models and diagnose HTTP 402 | SandBase</title>
+<meta name="description" content="List exact :free model IDs offline, preview a chat request without a key and check what to do if a free DeepSeek request returns HTTP 402.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/free-models/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
+<link rel="stylesheet" href="../assets/guide.css">
+<script defer src="../assets/setup.js?v=3"></script>
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/free-models/">中文</a></header>
+<main>
+<p class="label">Offline catalog</p>
+<h1>Find a free DeepSeek model</h1>
+<p>The examples below read local files and preview a request. They need no API key and send no chat data.</p>
+<h2>1. Find the exact model ID</h2>
+<p>Download the <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK and catalog ZIP</a>, extract it and open a terminal in the sandbase-main folder. Use Python 3.9 or newer.</p>
+<pre data-copy="Copy search command"><code>python3 examples/python/import_catalog.py --free-only --type llm --search deepseek</code></pre>
+<p>Look for an ID ending in <code>:free</code> such as <code>deepseek/deepseek-v4.1-flash:free</code>. Removing the suffix selects a different model that may cost money. If no results appear, refresh your snapshot before continuing.</p>
+<h2>2. Preview the chat request</h2>
+<pre data-copy="Copy preview command"><code>python3 examples/python/check_free_chat.py</code></pre>
+<p>Expect <code>Preview only</code>. This does not test account access. Before a live call, check the <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">current model price and terms</a> and your workspace eligibility. A live request can consume quota.</p>
+<h2>Why did a free request return HTTP 402?</h2>
+<p>A 402 alone does not identify the cause. Confirm the exact ID, including the suffix. If the terms match and access still fails, share only the UTC timestamp and request ID with support. Keep keys and full headers private.</p>
+<p>For 429, wait for the rate limit to reset. A 503 indicates temporary unavailability. Neither confirms account eligibility.</p>
+<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">Test one live request with Python</a><a href="../#inspect">Inspect API prices with the CLI</a></footer>
+</main>
+</body></html>

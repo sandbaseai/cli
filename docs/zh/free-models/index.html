@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek 免费模型查询与 HTTP 402 排查指南 | SandBase</title>
+<meta name="description" content="用 Python 离线查找以 :free 结尾的 DeepSeek 模型，无需密钥即可预览聊天请求。了解实时价格、账户资格与 HTTP 402、429、503 的排查方法。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/free-models/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=3"></script>
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="en" href="../../free-models/">English</a></header>
+<main>
+<p class="label">离线目录</p>
+<h1>查找 DeepSeek 免费模型</h1>
+<p>下面的命令只读取本地文件并预览请求，无需 API Key，也不会发送聊天数据。</p>
+<h2>1. 找到完整模型 ID</h2>
+<p>下载 <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK 与目录压缩包</a>，解压后在 sandbase-main 文件夹打开终端。需要 Python 3.9 或更新版本。</p>
+<pre data-copy="复制查询命令"><code>python3 examples/python/import_catalog.py --free-only --type llm --search deepseek</code></pre>
+<p>查找以 <code>:free</code> 结尾的 ID，例如 <code>deepseek/deepseek-v4.1-flash:free</code>。去掉后缀会选中另一个可能收费的型号。没有结果时，请先更新本地目录。</p>
+<h2>2. 预览聊天请求</h2>
+<pre data-copy="复制预览命令"><code>python3 examples/python/check_free_chat.py</code></pre>
+<p>应看到 <code>Preview only</code>。预览无法验证账户权限。实际调用前，请检查<a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">当前模型价格与条款</a>以及工作区资格。真实请求可能消耗配额。</p>
+<h2>免费模型返回 HTTP 402 怎么办？</h2>
+<p>单凭 402 无法判断原因。先确认完整 ID 和后缀。若符合使用条件仍然失败，只向支持团队提供 UTC 时间和请求 ID，不要发送密钥或完整请求头。</p>
+<p>遇到 429 请等待限流解除，503 表示服务暂时不可用。这两种状态都无法确认账户是否符合条件。</p>
+<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">用 Python 测试单次真实请求（英文）</a><a href="../#inspect">用 CLI 查询 API 价格</a></footer>
+</main>
+</body></html>
