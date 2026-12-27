@@ -311,7 +311,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       ...items[0], name: "demo/batch", required_inputs: ["targets"], record: "catalog/models/demo/batch.json"
     }]});
     return Response.json({name: "demo/batch", input_schema: {required: ["targets"], properties: {
-      targets: {type: "array", items: {type: "object", required: ["url"]}}
+      targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
   query.value = "demo/batch";
@@ -320,7 +320,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(fieldRequests.length, 1);
   await (fields[1] as unknown as { onclick(): Promise<void> }).onclick();
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
-  assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url/);
+  assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50/);
 
   const priced = [
     { name: "demo/single", price: { usd_from: 0.1, usd_to: 0.1 } },

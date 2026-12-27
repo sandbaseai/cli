@@ -125,8 +125,25 @@
     return field.type || "?";
   }
 
+  function inputLimits(field) {
+    const limits = [];
+    for (const [low, high, label] of [
+      ["minimum", "maximum", t("Value", "数值")],
+      ["minLength", "maxLength", t("Characters", "字符数")],
+      ["minItems", "maxItems", t("Items", "元素个数")],
+    ]) {
+      const a = field[low], b = field[high];
+      const min = Number.isFinite(a), max = Number.isFinite(b);
+      if (min || max) limits.push(label + " " + (min && max ? (a === b ? "= " + a : a + "–" + b)
+        : min ? "≥ " + a : "≤ " + b));
+    }
+    if (field.format) limits.push(t("Format ", "格式 ") + field.format);
+    if (field.pattern) limits.push(t("Pattern ", "匹配规则 ") + field.pattern);
+    return limits;
+  }
+
   function inputDetails(panel, item) {
-    const label = t("Load required input types", "加载必填参数类型");
+    const label = t("Load input types and limits", "加载必填参数类型和限制");
     const button = element("button", label);
     button.type = "button";
     const status = element("div", "");
@@ -159,10 +176,23 @@
             text += t(" · Requires one of ", " · 至少提供一组 ") +
               field.anyOf.map(option => option.required.join(" + ")).join(" / ");
           }
-          return element("p", text);
+          const line = element("p", [text, ...inputLimits(field)].join(" · "));
+          if (!Array.isArray(field.enum) || !field.enum.length) return line;
+          const values = field.enum.map(value => JSON.stringify(value)).join(", ");
+          const label = t("Allowed values", "允许值");
+          if (field.enum.length <= 6) {
+            line.textContent += " · " + label + " " + values;
+            return line;
+          }
+          const options = element("details", "");
+          options.append(element("summary", key + " · " + label + " (" + field.enum.length + ")"),
+            element("p", values));
+          const group = element("div", "");
+          group.append(line, options);
+          return group;
         });
-        status.replaceChildren(...rows, element("p", t("Check the full schema for allowed values and conditions.",
-          "允许值和条件限制请查看完整参数说明。")));
+        status.replaceChildren(...rows, element("p", t("Check the full schema for additional conditions.",
+          "其他条件限制请查看完整参数说明。")));
         button.hidden = true;
       } catch {
         status.textContent = t("Could not verify the fields. Open Schema and pricing or retry.",
