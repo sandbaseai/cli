@@ -7,7 +7,7 @@ import { access, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, resolve as resolvePath } from "node:path";
 import { parseArgs } from "node:util";
 import { atomicWrite } from "../fs-safe.js";
-import { CONNECT_COMMAND, describeNetworkFailure, httpError, keyFilePath, keysUrl, readStoredKey, resolveEndpoint, SandBaseError, SandBaseMCPClient, toolOutput, validMcpUrl, type FetchLike } from "./client.js";
+import { CONNECT_COMMAND, describeNetworkFailure, httpError, keyFilePath, keysUrl, normalizeApiKey, readStoredKey, resolveEndpoint, SandBaseError, SandBaseMCPClient, toolOutput, validMcpUrl, type FetchLike } from "./client.js";
 import { updateNotice } from "./update.js";
 
 export const agentCommands = ["discover", "inspect", "run", "runs", "upload", "balance", "keys"] as const;
@@ -453,6 +453,7 @@ async function keys(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: P
     // `-k -` (or no -k with piped stdin) keeps the key out of shell history, `ps`, and agent transcripts.
     const key = (values.key === "-" || (values.key === undefined && deps.stdin) ? await (deps.stdin ?? readStdin)() : values.key ?? "").trim();
     if (!key) throw new SandBaseError("USAGE", "Pass the API key on stdin (`sandbase keys add -k -`) or with -k.", `Create one at ${keysUrl(env)}. Never paste API keys into an AI chat.`);
+    normalizeApiKey(key);
     if (values.url && !validMcpUrl(values.url)) throw new SandBaseError("USAGE", "--url must be an http(s) URL ending in /v1/mcp.");
     await atomicWrite(keyFilePath(env), JSON.stringify({ key, ...(values.url ? { mcpUrl: values.url } : {}), addedAt: new Date().toISOString() }, null, 2) + "\n", 0o600);
     const masked = maskKey(key);
@@ -462,7 +463,7 @@ async function keys(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: P
   if (sub === "list") {
     parse(rest, {});
     const stored = await readStoredKey(env);
-    const entries = [...(env.SANDBASE_API_KEY ? [{ source: "env:SANDBASE_API_KEY", key: maskKey(env.SANDBASE_API_KEY), active: true }] : []), ...(stored ? [{ source: "keys", key: maskKey(stored.key), active: !env.SANDBASE_API_KEY }] : [])];
+    const entries = [...(env.SANDBASE_API_KEY ? [{ source: "env:SANDBASE_API_KEY", key: maskKey(normalizeApiKey(env.SANDBASE_API_KEY)), active: true }] : []), ...(stored ? [{ source: "keys", key: maskKey(normalizeApiKey(stored.key)), active: !env.SANDBASE_API_KEY }] : [])];
     if (out.json) { out.data({ keys: entries }); return 0; }
     out.print(entries.length ? table(["SOURCE", "KEY", "ACTIVE"], entries.map(entry => [entry.source, entry.key, entry.active ? "yes" : ""])) : `No API key stored. Connected clients from \`${CONNECT_COMMAND}\` are used automatically.`);
     return 0;

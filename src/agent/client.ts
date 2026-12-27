@@ -34,6 +34,15 @@ export function validMcpUrl(value: unknown): string | undefined {
 }
 
 export interface Endpoint { credential: string; url: string; source: string }
+export function normalizeApiKey(value: string): string {
+  const key = value.trim();
+  if (!/^[!-~]+$/.test(key)) {
+    throw new SandBaseError("USAGE", "Invalid API key. Provide only the key on one line without spaces or a Bearer prefix.",
+      "Check SANDBASE_API_KEY or replace the saved key with `sandbase keys add -k -`.");
+  }
+  return key;
+}
+
 export interface StoredKey { key: string; mcpUrl?: string; addedAt: string }
 export function keyFilePath(env = process.env): string { return join(sandbaseHome(env), "cli-key.json"); }
 export async function readStoredKey(env = process.env): Promise<StoredKey | undefined> {
@@ -54,11 +63,11 @@ function usable(record: CredentialRecord | undefined, client: Client): record is
 export async function resolveEndpoint(options: { client?: string } = {}, env = process.env): Promise<Endpoint> {
   const override = env.SANDBASE_MCP_URL ? validMcpUrl(env.SANDBASE_MCP_URL) : undefined;
   if (env.SANDBASE_MCP_URL && !override) throw new SandBaseError("USAGE", "SANDBASE_MCP_URL must be an http(s) URL ending in /v1/mcp.");
-  if (env.SANDBASE_API_KEY) return { credential: env.SANDBASE_API_KEY, url: override || DEFAULT_MCP_URL, source: "env:SANDBASE_API_KEY" };
+  if (env.SANDBASE_API_KEY) return { credential: normalizeApiKey(env.SANDBASE_API_KEY), url: override || DEFAULT_MCP_URL, source: "env:SANDBASE_API_KEY" };
   const wanted = options.client || env.SANDBASE_CLIENT;
   if (!wanted) {
     const stored = await readStoredKey(env);
-    if (stored) return { credential: stored.key, url: override || validMcpUrl(stored.mcpUrl) || DEFAULT_MCP_URL, source: "keys" };
+    if (stored) return { credential: normalizeApiKey(stored.key), url: override || validMcpUrl(stored.mcpUrl) || DEFAULT_MCP_URL, source: "keys" };
   }
   const records = await readCredentials(env);
   if (wanted) {
