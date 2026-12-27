@@ -41,7 +41,7 @@ node scripts/build-search-snapshot.mjs ../sandbase/catalog/index.json
 npm test
 ```
 
-Check the generated date and row count against the source index and commit `docs/assets/search-index.json.gz` and the generated task examples and embedded free subsets in both catalog HTML files with the source revision in the PR description. The backup is refreshed separately from the daily upstream build.
+Check the generated date and row count against the source index and commit both `docs/assets/search-*.json.gz` parts and the generated task examples and embedded free subsets in both catalog HTML files with the source revision in the PR description. The backup is refreshed separately from the daily upstream build.
 
 ## Pull requests
 

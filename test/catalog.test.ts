@@ -242,9 +242,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.ok((nodes.get("notice") as Element).visible);
 
-  const compressed = await readFile("docs/assets/search-index.json.gz");
+  const compressed = await readFile("docs/assets/search-summary.json.gz");
+  const descriptions = await readFile("docs/assets/search-descriptions.json.gz");
   const { gunzipSync } = await import("node:zlib");
   const snapshot = JSON.parse(gunzipSync(compressed).toString());
+  const extra = JSON.parse(gunzipSync(descriptions).toString());
+  assert.equal(extra.revision, snapshot.revision);
+  assert.equal(extra.descriptions.length, snapshot.models.length);
+  snapshot.models.forEach((item: { description: string }, i: number) => {
+    item.description = extra.descriptions[i];
+  });
   const freeRows = snapshot.models.filter((row: { name: string }) => row.name.endsWith(":free"));
   for (const lang of ["", "zh/"]) {
     const html = await readFile("docs/" + lang + "catalog/index.html", "utf8");
@@ -282,15 +289,35 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       ...context, Uint8Array, Response, Blob, DecompressionStream,
       fetch: async (url: string) => {
         downloads.push(url);
-        return downloads.length === 1 ? failure : new Response(new Uint8Array(compressed));
+        if (downloads.length === 1) return failure;
+        if (downloads.length === 2) return new Response(new Uint8Array(compressed));
+        return new Response(new Uint8Array(descriptions));
       }
     });
     query.value = "exa/search";
     await lookup.onsubmit({ preventDefault() {} });
-    assert.equal(downloads[1], "../../assets/search-index.json.gz");
+    assert.equal(downloads[1], "../../assets/search-summary.json.gz");
+    assert.equal(downloads[2], "../../assets/search-descriptions.json.gz");
+    assert.doesNotMatch((nodes.get("notice") as Element).textContent, /正在加载描述/);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
     assert.match((nodes.get("notice") as Element).textContent, /备用快照 \d{4}-/);
   }
+
+  // Never join descriptions from a different deployment, even with the same row count.
+  let partialNotice = "";
+  runInNewContext(script, {
+    ...context, Uint8Array, Response, Blob, DecompressionStream,
+    fetch: async (url: string) => {
+      if (url.endsWith("index.json")) throw new Error("offline");
+      if (url.endsWith("summary.json.gz")) return new Response(new Uint8Array(compressed));
+      partialNotice = (nodes.get("notice") as Element).textContent;
+      return Response.json({ ...extra, revision: "different" });
+    }
+  });
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.match(partialNotice, /正在加载描述/);
+  assert.match((nodes.get("notice") as Element).textContent, /描述未加载/);
+  assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
 
   const saved: { key?: string, value?: string } = {};
   const store = {
