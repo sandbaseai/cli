@@ -174,6 +174,10 @@ test("both browser catalogs are discoverable and use the same local search scrip
     const html = await readFile("docs/" + path + "index.html", "utf8");
     assert.ok(html.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
     assert.ok(html.includes("assets/catalog.js"));
+    const styles = await Promise.all(["guide", "catalog"].map(name => readFile("docs/assets/" + name + ".css", "utf8")));
+    assert.ok(html.includes('<style id="catalog-styles">\n' + styles.join("") + '</style>'),
+      "Regenerate inline styles with scripts/build-search-snapshot.mjs");
+    assert.doesNotMatch(html, /<link rel="stylesheet"/);
     for (const name of ["Python", "TypeScript", "Go"]) {
       assert.ok(html.includes("/sdk/" + name.toLowerCase() + '">' + name + ' SDK</a>'));
     }
@@ -439,6 +443,25 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await startPage();
     assert.equal(requests.length, before + 1);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+
+  for (const saveData of [false, true]) {
+    const delays: number[] = [];
+    runInNewContext(script, {
+      ...context, navigator: { connection: { saveData } },
+      setTimeout: (callback: () => void, ms: number) => {
+        delays.push(ms);
+        return setTimeout(callback, ms);
+      }
+    });
+    query.value = "exa/search";
+    const before = requests.length;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.ok(delays.includes(saveData ? 1200 : 300));
+    assert.equal(requests.length, before + 1, "fast upstream avoids a second download");
+    delays.length = 0;
+    await refresh.onclick({ preventDefault() {} });
+    assert.ok(delays.includes(1200));
   }
 
   let resolveRemote!: (value: unknown) => void;

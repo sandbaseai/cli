@@ -25,9 +25,15 @@ for (const [part, payload] of [["summary", { models: summaries }], ["description
 const free = rows.filter(row => row.name.endsWith(":free"));
 const json = JSON.stringify({ scope: "free", generated_at, count: free.length, models: free })
   .replaceAll("<", "\\u003c");
+// Inline the two small stylesheets to avoid blocking first paint on two requests.
+const styles = await Promise.all(["guide", "catalog"].map(name =>
+  readFile(new URL("../docs/assets/" + name + ".css", import.meta.url), "utf8")));
+const styleBlock = /<style id="catalog-styles">[\s\S]*?<\/style>/;
 for (const path of ["catalog", "zh/catalog"]) {
   const url = new URL("../docs/" + path + "/index.html", import.meta.url);
-  const page = await readFile(url, "utf8");
+  const template = await readFile(url, "utf8");
+  if (!styleBlock.test(template)) throw new Error("Missing catalog styles in " + path);
+  const page = template.replace(styleBlock, () => '<style id="catalog-styles">\n' + styles.join("") + '</style>');
   const tag = /<script type="application\/json" id="free-index">.*?<\/script>/s;
   if (!tag.test(page)) throw new Error("Missing free-index in " + path);
   const zh = path.startsWith("zh/");
