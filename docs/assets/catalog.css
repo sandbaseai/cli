@@ -10,3 +10,6 @@ button:disabled { opacity: .65; }
 li { border-top: 1px solid #bdd6ca; padding: 1rem 0; font-size: .95rem; }
 li code { font-weight: bold; font-size: 1.05rem; }
 li div { margin: .25rem 0; }
+.examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.examples button { margin: 0; padding: .4rem .7rem; color: #006346; background: #f4faf6; font-size: .92rem; }
+.examples button:hover { background: #dff2e7; }
