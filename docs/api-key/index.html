@@ -50,7 +50,9 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <h2 id="http-401">Still getting HTTP 401?</h2>
 <p>Check that the key is active in the intended workspace. Restart the app or notebook after updating its environment. For browser sign-in, clear any unintended key override first, then follow the <a href="../#install">client setup guide</a>.</p>
 <p>The SDKs read the key passed to the constructor or the process environment. CLI sign-in alone does not set it. Check your SDK example before retrying.</p>
-<p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md">Python SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md">TypeScript SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md">Go SDK authentication example</a></p>
+<h2 id="sdk">How can I check SDK authentication without running a model?</h2>
+<p>Run one check from the same terminal where you set the key. Each example only calls <code>GET /v1/models</code> and prints the number of language models returned. The optional live searches further down can consume quota.</p>
+<p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md#check-your-api-key">Python SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md#check-your-api-key">TypeScript SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#check-your-api-key">Go SDK authentication example</a></p>
 <p>For support, share the UTC time, HTTP status and request ID if available. Keep keys, headers and configuration files private.</p>
 </main>
 </body>

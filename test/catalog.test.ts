@@ -1065,6 +1065,12 @@ test("localized troubleshooting headings have matching deep links", async () => 
       const html = await readFile("docs/" + lang + path + "/index.html", "utf8");
       const ids = [...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1]);
       assert.ok(ids.length && new Set(ids).size === ids.length);
+      if (path === "api-key") {
+        assert.ok(ids.includes("sdk") && html.includes("GET /v1/models"));
+        for (const sdk of ["python", "go", "typescript"]) {
+          assert.ok(html.includes("/sdk/" + sdk + "/README.md#check-your-api-key"));
+        }
+      }
       if (path.startsWith("guides/")) {
         for (const id of ids) assert.ok(html.includes('href="#' + id + '"'));
       }

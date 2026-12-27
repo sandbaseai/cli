@@ -50,7 +50,9 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <h2 id="http-401">仍然收到 HTTP 401？</h2>
 <p>确认密钥在目标工作区仍有效。更新环境变量后，重新启动应用或笔记本内核。若使用浏览器登录，请先排除环境密钥覆盖，再按照<a href="../#install">客户端安装指南</a>重新连接。</p>
 <p>SDK 从构造参数或进程环境变量读取密钥。仅登录 CLI 不会为 SDK 设置密钥。重试前请核对对应示例。</p>
-<p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md">Python SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md">TypeScript SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md">Go SDK 身份验证示例</a></p>
+<h2 id="sdk">如何只读验证 SDK 密钥？</h2>
+<p>在配置密钥的同一终端运行下方示例。每个示例只请求 <code>GET /v1/models</code>，成功后显示返回的语言模型数量。后面的实际搜索示例可能消耗额度。</p>
+<p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md#check-your-api-key">Python SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md#check-your-api-key">TypeScript SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#check-your-api-key">Go SDK 身份验证示例</a></p>
 <p>需要帮助时，提供 UTC 时间、HTTP 状态码和可用的请求 ID。不要附上密钥、请求头或配置文件。</p>
 </main>
 </body>
