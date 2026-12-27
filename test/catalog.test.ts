@@ -360,6 +360,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const { gunzipSync } = await import("node:zlib");
   const snapshot = JSON.parse(gunzipSync(compressed).toString());
   const extra = JSON.parse(gunzipSync(descriptions).toString());
+  const inputs = JSON.parse(gunzipSync(await readFile("docs/assets/search-inputs.json.gz")).toString());
+  assert.equal(inputs.revision, snapshot.revision);
+  assert.equal(inputs.generated_at, snapshot.generated_at);
+  for (const row of snapshot.models) {
+    if (!row.required_inputs?.length) continue;
+    const [required, fields] = inputs.constraints[row.name];
+    assert.deepEqual(required, row.required_inputs);
+    assert.equal(fields.length, required.length);
+    assert.ok(fields.every((field: unknown) => field && typeof field === "object"));
+  }
   assert.deepEqual(snapshot.models.find((row: { name: string }) => row.name === "exa/search").required_inputs, ["query"]);
   assert.equal(extra.revision, snapshot.revision);
   assert.equal(extra.generated_at, snapshot.generated_at);

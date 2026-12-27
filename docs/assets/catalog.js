@@ -161,8 +161,53 @@
     });
     if (!response.ok) throw new Error();
     const record = await response.json();
-    if (record.name !== item.name) throw new Error();
+    if (record.name !== item.name ||
+        JSON.stringify(record.input_schema?.required) !== JSON.stringify(item.required_inputs)) throw new Error();
     return record.input_schema;
+  }
+
+  let inputSnapshot;
+  async function snapshotSchema(item, page) {
+    if (!inputSnapshot) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      inputSnapshot = download(assets + "search-inputs.json.gz", true, controller.signal)
+        .then(data => {
+          if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
+              !data.constraints) throw new Error("Input snapshot changed");
+          return data.constraints;
+        }).catch(error => {
+          inputSnapshot = null;
+          throw error;
+        }).finally(() => clearTimeout(timer));
+    }
+    const entries = await inputSnapshot;
+    const [required, fields] = entries[item.name];
+    if (JSON.stringify(required) !== JSON.stringify(item.required_inputs) ||
+        fields.length !== required.length) throw new Error("Input mismatch");
+    return { required, properties: Object.fromEntries(required.map((key, i) => [key, fields[i]])) };
+  }
+
+  async function loadSchema(item, signal) {
+    const page = get("samples")?.dataset;
+    const sample = sampleSchema(item);
+    if (sample) return { schema: sample, date: page.date };
+    const live = () => fetchSchema(item, signal).then(schema => ({ schema }));
+    if (!page?.revision || index?.generated_at !== page.generatedAt ||
+        (index.revision && index.revision !== page.revision)) return live();
+    const fallback = () => snapshotSchema(item, page).then(schema => ({ schema, date: page.date }));
+    if (inputSnapshot) return fallback().catch(live);
+    let start;
+    const ready = new Promise(resolve => { start = resolve; });
+    const timer = setTimeout(start, 1800);
+    try {
+      return await Promise.any([
+        live().catch(error => { start(); throw error; }),
+        ready.then(fallback)
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function inputDetails(panel, item) {
@@ -178,8 +223,7 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
       try {
-        const embedded = sampleSchema(item);
-        const schema = embedded ?? await fetchSchema(item, controller.signal);
+        const { schema, date } = await loadSchema(item, controller.signal);
         if (!Array.isArray(schema?.required) ||
             JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs)) throw new Error();
         const rows = schema.required.map(key => {
@@ -209,7 +253,7 @@
           group.append(line, options);
           return group;
         });
-        if (embedded) rows.push(element("p", t("Snapshot · ", "参数快照 · ") + get("samples").dataset.date));
+        if (date) rows.push(element("p", t("Snapshot · ", "参数快照 · ") + date));
         status.replaceChildren(...rows, element("p", t("Check the full schema for additional conditions.",
           "其他条件限制请查看完整参数说明。")));
         button.hidden = true;
@@ -218,6 +262,7 @@
           "未能核对字段，请查看「参数与价格」或重试。");
         button.disabled = false;
       } finally {
+        controller.abort();
         clearTimeout(timer);
       }
     };
