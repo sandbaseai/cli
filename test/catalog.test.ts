@@ -872,6 +872,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
       "a/b": { tiers: [[0, 1, 1], [100, 5, 5]], context: 101 },
       "c/d": { tiers: [[0, 2, 2]], context: 100 }
     } }) },
+    "compare-python": { textContent: "" }, "copy-python": { onclick: async () => {} },
     compare: { open: false }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
     output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
     filter: { value: "", addEventListener() {} }, share: { addEventListener() {} }
@@ -893,9 +894,13 @@ test("request comparison sorts by the active tier and excludes over-limit models
   await compareShare.onclick();
   assert.equal(copied, "https://sandbaseai.github.io/cli/text-cost/?input=101&output=0#compare&filter=a%2F&catalog=2026-12-27");
   assert.equal(new URL(nodes.language.href).hash, "#compare&filter=a%2F");
+  const expected = "python3 examples/python/estimate_text.py '" + copied + "'";
+  await nodes["copy-python"].onclick();
+  assert.equal(copied, expected);
   input.validity.valid = false;
   update();
   assert.ok(compareShare.disabled);
+  assert.equal(nodes["compare-python"].textContent, "");
   assert.deepEqual(ids(), []);
 });
 
