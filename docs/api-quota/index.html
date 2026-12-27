@@ -46,6 +46,13 @@
 <p>In <code>free_api_quota</code>, read <code>remaining</code> for calls left, <code>daily_limit</code> for the daily allowance and <code>resets_at</code> for the next reset. The daily reset is at midnight UTC.</p>
 <h2>What if the counter is zero?</h2>
 <p>Further calls may be billed. Wait until the reset and check again to avoid charges. A missing counter means the quota is unknown. Keep the full account response private.</p>
+<h2 id="examples">Which data APIs have a free allowance?</h2>
+<p>These examples come from the catalog snapshot. Open the code examples to see required inputs, or browse by platform. Verify eligibility and remaining calls before use.</p>
+<ul>
+<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/douyin/app-v3/one-video-by-share-url.md">Douyin video details</a> · requires <code>share_url</code> · <a href="../catalog/#filters=q=Douyin+free+API">Browse Douyin APIs</a></li>
+<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/tiktok/app-v3/general-search-result.md">TikTok search</a> · requires <code>keyword</code> · <a href="../catalog/#filters=q=TikTok+free+API">Browse TikTok APIs</a></li>
+<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/youtube/web-v2/channel-videos.md">YouTube channel videos</a> · requires <code>channel_id</code> · <a href="../catalog/#filters=q=YouTube+free+API">Browse YouTube APIs</a></li>
+</ul>
 <h2>Looking for free chat instead?</h2>
 <p>Chat models ending in <code>:free</code> have separate limits. <a href="../free-models/">Find free DeepSeek models</a></p>
 </main>

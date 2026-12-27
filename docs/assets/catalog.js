@@ -425,20 +425,30 @@
   }
 
   // Keep query interpretation and ranking aligned with import_catalog.py.
+  const platforms = {
+    抖音: "douyin", 微博: "weibo", 知乎: "zhihu", 快手: "kuaishou",
+    哔哩哔哩: "bilibili", b站: "bilibili", 油管: "youtube", 推特: "twitter"
+  };
   function parseQuery(input) {
     const tokens = inspectionQuery(input).toLowerCase().split(/\s+/).filter(Boolean);
     let quotaApi = false;
-    if (["免费api", "免费接口", "免费额度"].includes(tokens[0])) {
+    for (const [i, token] of tokens.entries()) {
+      if (["免费api", "免费接口", "免费额度"].includes(token)) {
+        tokens.splice(i, 1);
+      } else if (["free", "免费"].includes(token) && ["api", "apis", "接口"].includes(tokens[i + 1])) {
+        tokens.splice(i, 2);
+      } else {
+        const platform = Object.keys(platforms).find(key => token === key + "免费api" || token === "免费api" + key);
+        if (!platform) continue;
+        tokens[i] = platform;
+      }
       quotaApi = true;
-      tokens.shift();
-    } else if (["free", "免费"].includes(tokens[0]) && ["api", "apis", "接口"].includes(tokens[1])) {
-      quotaApi = true;
-      tokens.splice(0, 2);
+      break;
     }
     const keywords = [];
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i];
+      const token = Object.hasOwn(platforms, tokens[i]) ? platforms[tokens[i]] : tokens[i];
       if (token.startsWith("免费") && Object.hasOwn(aliases, token.slice(2))) {
         free = true;
         keywords.push(token.slice(2));
@@ -556,10 +566,14 @@
     const onlyFree = free || get("free").checked;
     const phrase = terms.join(" ");
     const tag = terms.join("-");
+    // A platform name like Threads can also appear in another vendor's description.
+    const vendorOnly = quotaApi && query && index.models.some(item =>
+      item.type === "api" && item.vendor?.toLowerCase() === query);
     const groups = [[], [], [], []];
     for (const item of index.models) {
       if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
       if (quotaApi && item.price?.free_quota !== true) continue;
+      if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
       if (types.some(kind => kind !== item.type)) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
