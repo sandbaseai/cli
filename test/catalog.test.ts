@@ -132,6 +132,8 @@ test("both landing pages keep the requested model separate from the Exa walkthro
   for (const path of ["docs/index.html", "docs/zh/index.html"]) {
     const html = await readFile(path, "utf8");
     assert.ok(html.includes('id="model-check" hidden'));
+    assert.ok(html.indexOf('id="offline-command"') > html.indexOf('id="model-command"'));
+    assert.ok(html.indexOf('id="offline-command"') < html.indexOf('id="preview"'));
     assert.ok(html.indexOf('id="model-command"') > html.indexOf('id="inspect"'));
     assert.ok(html.indexOf('id="model-command"') < html.indexOf('id="preview"'));
   }
