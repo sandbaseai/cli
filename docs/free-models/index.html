@@ -22,8 +22,14 @@
 <pre data-copy="Copy search command"><code>python3 examples/python/import_catalog.py --free-only --type llm --search deepseek</code></pre>
 <p>Look for an ID ending in <code>:free</code> such as <code>deepseek/deepseek-v4.1-flash:free</code>. Removing the suffix selects a different model that may cost money. If no results appear, refresh your snapshot before continuing.</p>
 <h2>2. Preview the chat request</h2>
-<pre data-copy="Copy preview command"><code>python3 examples/python/check_free_chat.py</code></pre>
-<p>Expect <code>Preview only</code>. This does not test account access. Before a live call, check the <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">current model price and terms</a> and your workspace eligibility. A live request can consume quota.</p>
+<p>Choose one command matching the full ID from step 1. Check that the preview prints the same ID.</p>
+<h3>Flash-1214</h3>
+<p><a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free">View pricing</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash-1214%3Afree#inspect">Check price with the CLI after signing in</a></p>
+<pre data-copy="Copy Flash-1214 preview"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash-1214:free</code></pre>
+<h3>Flash</h3>
+<p><a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">View pricing</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">Check price with the CLI after signing in</a></p>
+<pre data-copy="Copy Flash preview"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash:free</code></pre>
+<p><code>Preview only</code> confirms a local preview. It does not test account access. Check pricing, terms and workspace eligibility for the selected ID before a live request, which may consume quota.</p>
 <h2 id="status">3. Read the diagnostic result</h2>
 <p>Check <code>status</code> and <code>result</code> in your terminal. Follow <code>next_step</code> if present. You do not need to paste a response here.</p>
 <ul>
@@ -43,6 +49,6 @@
 <p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
 <h3 id="reply">How do I know the check succeeded?</h3>
 <p>The fixed arithmetic question should return <code>42</code>. A stream also needs a final <code>[DONE]</code> marker. Look for <code>verified</code> for this request. On <code>network_error</code>, check connectivity and request history. A timeout cannot tell you whether the server received the request.</p>
-<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">Test one live request with Python</a><a href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">Inspect API prices with the CLI</a></footer>
+<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">Test one live request with Python</a></footer>
 </main>
 </body></html>
