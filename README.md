@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>SandBase CLI and MCP server for 26 AI clients. Search 3,900+ models and APIs, inspect prices, and track runs from your terminal.</strong>
+    <strong>SandBase CLI and MCP server for 26 AI clients. Search 4,500+ models and APIs, inspect prices, and track runs from your terminal.</strong>
   </p>
   <p align="center">
     English | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sandbaseai/cli/main/.github/assets/sandbase-cli-hero.webp" alt="SandBase CLI connects AI clients to 3,900+ AI models and APIs" width="100%">
+  <img src="https://raw.githubusercontent.com/sandbaseai/cli/main/.github/assets/sandbase-cli-hero.webp" alt="SandBase CLI connects AI clients to 4,500+ AI models and APIs" width="100%">
 </p>
 
 ---
@@ -25,6 +25,8 @@
 ## Start here
 
 **Try it without installing anything or getting an API key.** [Search models and APIs](https://sandbaseai.github.io/cli/catalog/) or [estimate a Qwen text request](https://sandbaseai.github.io/cli/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000). Change the input from 32,000 to 8,000 tokens to compare costs. The calculator uses a price snapshot and makes no model calls.
+
+[Try Exa web search](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch). Under `exa/search`, expand **Input types and inspection commands** and select **Load input types and limits** to verify that `query` is a required string. If you’re signed in to the CLI, copy `sandbase inspect exa/search` to check live pricing without running a search.
 
 Local CLI and MCP setup requires **Node.js 20 or newer**. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.
 
@@ -300,7 +302,7 @@ The integration is independently listed by
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │   Your Agent    │  MCP    │  Local Bridge │  HTTPS  │    SandBase API     │
-│  (Cursor, etc.) │────────▶│  (on-demand)  │────────▶│ 3,900+ models/APIs │
+│  (Cursor, etc.) │────────▶│  (on-demand)  │────────▶│ 4,500+ models/APIs │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -396,7 +398,7 @@ Sync tools (LLMs, most data APIs) return their result directly; async tools (ima
 
 | Tool | Purpose |
 |------|---------|
-| `sandbase_discover` | Search all 3,900+ available AI models and APIs — free |
+| `sandbase_discover` | Search all 4,500+ available AI models and APIs — free |
 | `sandbase_inspect` | Get input schema, current price, and a ready-to-run template — free |
 | `sandbase_run` | Execute a model or API endpoint — eligible data APIs: 100 free calls/day per organization, then paid per call; models: paid per call |
 | `sandbase_run_get` | Poll status/result of an async run (video gen, etc.) — free |
