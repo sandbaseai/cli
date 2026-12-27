@@ -239,6 +239,23 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.ok((nodes.get("notice") as Element).visible);
 
+  const compressed = await readFile("docs/assets/search-index.json.gz");
+  for (const failure of [new Response(null, { status: 503 }), Response.json({ models: [] }), new Response("{")]) {
+    const downloads: string[] = [];
+    runInNewContext(script, {
+      ...context, Uint8Array, Response, Blob, DecompressionStream,
+      fetch: async (url: string) => {
+        downloads.push(url);
+        return downloads.length === 1 ? failure : new Response(new Uint8Array(compressed));
+      }
+    });
+    query.value = "exa/search";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(downloads[1], "../../assets/search-index.json.gz");
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+    assert.match((nodes.get("notice") as Element).textContent, /备用快照 \d{4}-/);
+  }
+
   let resolveRemote!: (value: unknown) => void;
   const remote = new Promise(resolve => { resolveRemote = resolve; });
   const file = { files: [{ text: async () => JSON.stringify({

@@ -11,7 +11,7 @@
 <link rel="icon" href="../assets/icon-96.webp" type="image/webp">
 <link rel="stylesheet" href="../assets/guide.css">
 <link rel="stylesheet" href="../assets/catalog.css?v=3">
-<script defer src="../assets/catalog.js?v=3"></script>
+<script defer src="../assets/catalog.js?v=4"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/catalog/">中文</a></header>
@@ -28,7 +28,7 @@
 <button id="submit">Search catalog</button>
 <div class="examples"><button type="submit" value="free chat">free chat</button><button type="submit" value="text-to-image">text-to-image</button><button type="submit" value="image-to-video">image-to-video</button><button type="submit" value="text-to-speech">text-to-speech</button><button type="submit" value="web search">web search</button></div>
 </form>
-<p>The first search downloads the public index from GitHub. Keywords stay in your browser. No model runs. Check live pricing and eligibility before use.</p>
+<p>Search loads the public index on demand. A slow or unavailable connection to GitHub can trigger a dated backup snapshot. Keywords stay in your browser. No model runs. Check live pricing and eligibility before use.</p>
 <p role="status" id="notice" tabindex="-1"></p>
 <a id="edit" hidden href="#query">Edit search</a>
 <details><summary>Use a local catalog/index.json instead</summary>

@@ -10,6 +10,7 @@
     聊天模型: "chat", 对话模型: "chat", 文字转语音: "text-to-speech", 语音转文字: "speech-to-text",
     音乐生成: "text-to-music", 图片编辑: "image-editing" };
   let index, matches, shown;
+  let backup = false;
 
   function element(tag, text, href) {
     const node = document.createElement(tag);
@@ -41,8 +42,9 @@
     }
     get("more").hidden = shown >= matches.length;
     get("notice").textContent = matches.length
-      ? t("Showing ", "已显示 ") + shown + " / " + matches.length + t(" · Snapshot ", " · 快照 ") + index.generated_at
+      ? t("Showing ", "已显示 ") + shown + " / " + matches.length
       : t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
+    get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
   }
 
   // Keep query interpretation and ranking aligned with import_catalog.py.
@@ -101,11 +103,47 @@
   }
 
   function validate(data) {
-    if (!Array.isArray(data?.models) || !data.models.length || typeof data.generated_at !== "string" ||
+    if (!Array.isArray(data?.models) || !data.models.length ||
+        (data.count !== undefined && data.count !== data.models.length) || typeof data.generated_at !== "string" ||
         !data.models.every(item => typeof item?.name === "string" && Array.isArray(item.tags) && item.tags.every(tag => typeof tag === "string") &&
           typeof item.record === "string" && typeof item.type === "string" && typeof item.vendor === "string" &&
           (!item.display_name || typeof item.display_name === "string"))) throw new Error();
     return data;
+  }
+
+  async function download(url, compressed, signal) {
+    const response = await fetch(url, { credentials: "omit", signal });
+    if (!response.ok) throw new Error();
+    if (!compressed) return validate(await response.json());
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    // Some hosts already decode .gz assets via Content-Encoding.
+    const stream = new Blob([bytes]).stream();
+    const decoded = bytes[0] === 0x1f && bytes[1] === 0x8b
+      ? stream.pipeThrough(new DecompressionStream("gzip")) : stream;
+    return validate(await new Response(decoded).json());
+  }
+
+  async function loadIndex(signal) {
+    // Start the same-site copy only after a slow response or a failed validation.
+    let start;
+    const ready = new Promise(resolve => { start = resolve; });
+    const delay = setTimeout(start, 2500);
+    signal.addEventListener("abort", start, { once: true });
+    const primary = download(source, false, signal).then(
+      data => ({ data, backup: false }),
+      error => { start(); throw error; }
+    );
+    const fallback = ready.then(async () => {
+      if (signal.aborted) throw signal.reason;
+      const url = zh ? "../../assets/search-index.json.gz" : "../assets/search-index.json.gz";
+      return { data: await download(url, true, signal), backup: true };
+    });
+    try {
+      return await Promise.any([primary, fallback]);
+    } finally {
+      clearTimeout(delay);
+      signal.removeEventListener("abort", start);
+    }
   }
 
   let pending;
@@ -130,6 +168,7 @@
     get("notice").textContent = t("Reading local catalog…", "正在读取本地目录…");
     revealStatus();
     try {
+      backup = false;
       index = validate(JSON.parse(await file.text()));
       search();
     } catch {
@@ -158,11 +197,11 @@
     pending = request;
     const timer = setTimeout(() => request.abort(), 25000);
     try {
-      const response = await fetch(source, { credentials: "omit", signal: request.signal });
-      if (!response.ok) throw new Error();
-      const data = await response.json();
+      const result = await loadIndex(request.signal);
       if (pending !== request) return;
-      index = validate(data);
+      request.abort();
+      backup = result.backup;
+      index = result.data;
       search();
     } catch {
       if (pending !== request) return;
