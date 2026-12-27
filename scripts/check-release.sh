@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+get() { curl -fsSL --max-time 40 --retry 3 "$1"; }
+echo "Checking GitHub release and archive"
+get https://api.github.com/repos/sandbaseai/cli/releases/latest > release.json
+tag=$(jq -er .tag_name release.json)
+[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+version=${tag#v}
+url="https://github.com/sandbaseai/cli/releases/download/$tag/sandbaseai-cli-$version.tgz"
+get "$url" > cli.tgz
+hash=$(shasum -a 256 cli.tgz | cut -d' ' -f1)
+echo "Checking npm latest against $version"
+export npm_config_registry=https://registry.npmjs.org npm_config_cache="$work/cache"
+test "$(npm view @sandbaseai/cli@latest version)" = "$version"
+npx -y @sandbaseai/cli@latest --version | grep -Fx "$version"
+npx -y @sandbaseai/cli@latest catalog --json | jq -e 'any(.. | objects; .id == "minimax-code")'
+echo "Checking MCP Registry"
+get 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli' |
+  jq -e --arg v "$version" 'any(.servers[].server; .name == "io.github.sandbaseai/cli" and .version == $v)'
+echo "Checking Homebrew URL and SHA-256"
+get https://raw.githubusercontent.com/sandbaseai/homebrew-tap/main/Formula/sandbaseai-cli.rb > formula
+grep -Fx "  url \"$url\"" formula
+grep -Fx "  sha256 \"$hash\"" formula

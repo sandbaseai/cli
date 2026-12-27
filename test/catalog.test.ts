@@ -36,7 +36,8 @@ test("both recovery guides pin the same archive and verify it before local insta
   let previous: string[] | undefined;
   for (const path of ["docs/index.html", "docs/zh/index.html"]) {
     const page = await readFile(path, "utf8");
-    const version = page.match(/npm install -g https:\/\/github\.com\/sandbaseai\/cli\/releases\/download\/v(\d+\.\d+\.\d+)\//)?.[1];
+    assert.ok(page.includes("npm install -g @sandbaseai/cli@latest"));
+    const version = page.match(/releases\/tag\/v(\d+\.\d+\.\d+)/)?.[1];
     assert.ok(version);
     const archive = `sandbaseai-cli-${version}.tgz`;
     const commands = [...page.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
@@ -49,5 +50,18 @@ test("both recovery guides pin the same archive and verify it before local insta
     assert.ok(session.includes('export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"'));
     if (previous) assert.deepEqual(commands, previous);
     previous = commands;
+  }
+});
+
+test("client guides are discoverable and include targeted setup and diagnosis", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const id of ["codex", "claude-code", "cursor", "minimax-code"]) {
+    const path = "guides/" + id + "/";
+    const guide = await readFile("docs/" + path + "index.html", "utf8");
+    assert.ok(guide.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
+    for (const action of ["connect", "doctor"]) assert.ok(guide.includes("sandbase " + action + " --client " + id));
+    for (const page of ["index.html", "zh/index.html", "sitemap.xml", "llms.txt"]) {
+      assert.ok((await readFile("docs/" + page, "utf8")).includes(path), page + " missing " + id);
+    }
   }
 });
