@@ -35,7 +35,8 @@ sandbase catalog --json</code></pre>
 <p>诊断通过后，将下面的提示词发给 Hermes。</p>
 <blockquote id="inspection-prompt" data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
 <p id="return-to-price" hidden><a data-model-link href="../../?client=hermes#inspect">返回当前模型的查价命令</a></p>
-<p>预期得到参数说明和价格。实际执行搜索可能扣费。也可以<a href="../../free-models/">离线查找免费模型并排查 HTTP 402</a>。</p>
+<p>预期得到参数说明和价格。实际执行搜索可能扣费。</p>
+<p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>，或<a href="../../free-models/">查找免费模型并排查 HTTP 402</a>。</p>
 <h2>工具没有出现怎么办？</h2>
 <p>如果找不到 Skill，请比较安装终端和 Hermes 进程使用的 <code>HERMES_HOME</code>。如果 YAML 里已有其他来源的 <code>sandbase</code> 服务，请保留原配置并先处理命名冲突。</p>
 <h2>取消连接会移除什么？</h2>

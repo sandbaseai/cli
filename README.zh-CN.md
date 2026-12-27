@@ -58,7 +58,7 @@ sandbase connect --client minimax-code
 
 [在 macOS 或 Linux 上断点续传或免管理员权限安装](https://sandbaseai.github.io/cli/zh/#resume)。
 
-[调用前查看 API 价格](https://sandbaseai.github.io/cli/zh/#inspect)，也可[不使用密钥离线浏览目录](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md)。
+[调用前查看 API 价格](https://sandbaseai.github.io/cli/zh/#inspect)，也可[不使用密钥离线浏览目录](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md)。
 
 在 macOS 或 Linux 上使用官方 Homebrew Formula：
 
