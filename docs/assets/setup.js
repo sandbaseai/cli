@@ -20,6 +20,7 @@
       setTimeout(() => { button.textContent = label; }, 3000);
     };
     pre.after(button);
+    return button;
   }
 
   if (!client) {
@@ -70,9 +71,27 @@
   }
   const example = document.querySelector("#inspect-example");
   if (example) addCopy(example, t("Copy discovery and inspection commands", "复制查找和检查命令"));
+  const input = document.querySelector("#query-input");
+  if (input) {
+    const output = document.querySelector("#query-json");
+    const error = document.querySelector("#query-error");
+    const label = t("Copy input JSON", "复制输入 JSON");
+    const copy = addCopy(output, label);
+    function preview() {
+      const empty = !input.value.trim();
+      input.setAttribute("aria-invalid", String(empty));
+      error.textContent = empty ? t("Enter a query to preview JSON.", "请输入搜索内容以预览 JSON。") : "";
+      output.hidden = copy.hidden = empty;
+      copy.textContent = label;
+      output.textContent = empty ? "" : JSON.stringify({ query: input.value });
+    }
+    input.addEventListener("input", preview);
+    document.querySelector("#query-editor").hidden = false;
+    preview();
+  }
   client.disabled = false;
   const recovery = document.querySelector("#resume");
-  const sections = new Set(["#main", "#workflow", "#install", "#resume", "#inspect", "#tools"]);
+  const sections = new Set(["#main", "#workflow", "#install", "#resume", "#inspect", "#preview", "#tools"]);
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
