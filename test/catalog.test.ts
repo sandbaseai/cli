@@ -480,8 +480,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await new Promise(resolve => setTimeout(resolve, 10));
   }
   assert.match((nodes.get("notice") as Element).textContent, /正在加载描述/);
+  const visibleRow = results.children[0];
+  assert.ok(visibleRow);
   sendDescriptions(Response.json({ ...extra, revision: "different" }));
   await searching;
+  assert.equal(results.children[0], visibleRow);
   assert.match((nodes.get("notice") as Element).textContent, /描述未加载/);
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
 
@@ -493,6 +496,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   // Replace the global fetch used by the existing page without reloading it.
   Object.assign(retryContext, { fetch: retryFetch });
   await retry.onclick({ preventDefault() {} });
+  assert.equal(results.children[0], visibleRow);
   assert.deepEqual(parallel, ["../../assets/search-descriptions.json.gz"]);
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /描述未加载/);
 
