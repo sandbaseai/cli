@@ -16,21 +16,26 @@ function Invoke-RestMethod($Method, $Uri, $Headers, $TimeoutSec, $MaximumRedirec
     }
     'response body'
 }
-foreach ($page in 'docs/api-key/index.html','docs/zh/api-key/index.html') {
-    $html = Get-Content -Raw -Encoding UTF8 $page
-    $section = ($html -split '<h2 id="powershell">')[1] -split '<h2 ' | Select-Object -First 1
-    $blocks = [regex]::Matches($section, '(?s)<pre [^>]*><code>(.*?)</code></pre>')
-    if ($blocks.Count -ne 2) { throw $page }
-    $setup, $check = $blocks | ForEach-Object {
-        [scriptblock]::Create([Net.WebUtility]::HtmlDecode($_.Groups[1].Value))
+$previous = $env:SANDBASE_API_KEY
+try {
+    foreach ($page in 'docs/api-key/index.html','docs/zh/api-key/index.html') {
+        $html = Get-Content -Raw -Encoding UTF8 $page
+        $section = ($html -split '<h2 id="powershell">')[1] -split '<h2 ' | Select-Object -First 1
+        $blocks = [regex]::Matches($section, '(?s)<pre [^>]*><code>(.*?)</code></pre>')
+        if ($blocks.Count -ne 2) { throw $page }
+        $setup, $check = $blocks | ForEach-Object {
+            [scriptblock]::Create([Net.WebUtility]::HtmlDecode($_.Groups[1].Value))
+        }
+        $script:calls = 0
+        $script:failure = $false
+        $env:SANDBASE_API_KEY = $null
+        if ((& $check) -ne 'Set SANDBASE_API_KEY first' -or $script:calls) { throw 'Missing key' }
+        if ((& $setup) -or $env:SANDBASE_API_KEY -cne 'fixture-only') { throw 'Prompt failed' }
+        if ((& $check) -ne 'Model list accessible' -or $script:calls -ne 1) { throw 'Read failed' }
+        $script:failure = $true
+        if ((& $check) -ne 'HTTP 401' -or $script:calls -ne 2) { throw 'Status lost' }
+        Remove-Item Env:SANDBASE_API_KEY
     }
-    $script:calls = 0
-    $script:failure = $false
-    $env:SANDBASE_API_KEY = $null
-    if ((& $check) -ne 'Set SANDBASE_API_KEY first' -or $script:calls) { throw 'Missing key' }
-    if ((& $setup) -or $env:SANDBASE_API_KEY -cne 'fixture-only') { throw 'Prompt failed' }
-    if ((& $check) -ne 'Model list accessible' -or $script:calls -ne 1) { throw 'Read failed' }
-    $script:failure = $true
-    if ((& $check) -ne 'HTTP 401' -or $script:calls -ne 2) { throw 'Status lost' }
-    Remove-Item Env:SANDBASE_API_KEY
+} finally {
+    $env:SANDBASE_API_KEY = $previous
 }

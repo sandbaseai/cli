@@ -44,7 +44,7 @@
 npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <h2 id="format">密钥缺失或格式错误怎么办？</h2>
 <p>只输入单行原始密钥，去掉 <code>Bearer</code> 前缀、引号和中间的空格。CLI v0.3.22 会清理首尾空白。请勿把密钥粘贴到聊天或公开 Issue 中。</p>
-<h2 id="shell">在 PowerShell、Bash 或 Zsh 中设置 SANDBASE_API_KEY</h2>
+<h2 id="shell">在 Bash 或 Zsh 中设置 SANDBASE_API_KEY</h2>
 <p>如果 macOS 终端提示 <code>read: -p: no coprocess</code>，请用下面的命令。单独运行这一行，按提示粘贴密钥并回车。输入时不会显示字符。请从当前终端启动程序。</p>
 <pre data-copy="复制输入命令"><code>printf 'SandBase API key: ' &gt;&amp;2 &amp;&amp; IFS= read -rs SANDBASE_API_KEY &amp;&amp; printf '\n' &gt;&amp;2 &amp;&amp; export SANDBASE_API_KEY</code></pre>
 <p>用完后，在此终端运行 <code>unset SANDBASE_API_KEY</code> 即可移除环境变量。</p>

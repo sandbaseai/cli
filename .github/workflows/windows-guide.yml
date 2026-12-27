@@ -10,13 +10,13 @@ permissions:
 jobs:
   examples:
     runs-on: windows-latest
-    strategy:
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Exercise both translations with a mock model list
-        shell: ${{ matrix.shell }}
+      - name: Check Windows PowerShell
+        shell: powershell
+        run: ./scripts/test-windows-guide.ps1
+      - name: Check PowerShell Core
+        shell: pwsh
         run: ./scripts/test-windows-guide.ps1
