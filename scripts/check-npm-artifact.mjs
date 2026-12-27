@@ -34,8 +34,10 @@ export async function verify(version, { fetchImpl = fetch, delay = sleep } = {})
       return;
     } catch (error) {
       if (!(error instanceof TemporaryFailure) || attempt >= 30) throw error;
-      console.warn(error.message + " (attempt " + attempt + "/30), retrying in 10s");
-      await delay(10000);
+      // Metadata and the tarball can reach the registry several minutes apart.
+      const seconds = attempt <= 12 ? 10 : 30;
+      console.warn(error.message + " (attempt " + attempt + "/30), retrying in " + seconds + "s");
+      await delay(seconds * 1000);
     }
   }
 }
