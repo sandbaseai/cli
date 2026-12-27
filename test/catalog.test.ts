@@ -78,6 +78,11 @@ test("free model guides expose offline checks in both languages", async () => {
     assert.ok(guide.includes("--free-only --type llm --search deepseek"));
     assert.ok(guide.includes("check_free_chat.py"));
     assert.ok(!guide.includes("--send"));
+    for (const id of ["http-401", "http-402", "http-429", "http-503", "reply"]) {
+      assert.ok(guide.includes('href="#' + id + '"'));
+      assert.ok(guide.includes('id="' + id + '"'));
+    }
+    assert.ok(guide.includes("deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect"));
     assert.ok((await readFile("docs/" + lang + "index.html", "utf8")).includes('href="free-models/"'));
     assert.ok((await readFile("docs/sitemap.xml", "utf8")).includes("/cli/" + path));
   }
@@ -137,6 +142,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const links = [{ href: "https://example.org/?client=codex#inspect" }, { href: "https://github.com/sandbaseai/cli" }];
       const document = {
         documentElement: { lang },
+        getElementById: () => null,
         querySelector: (s: string) => s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
         querySelectorAll: (s: string) => s === "a[data-model-link]" ? links : [],
       };
