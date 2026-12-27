@@ -391,19 +391,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   runInNewContext(script, { ...context, fetch: async (url: string) => {
     fieldRequests.push(url);
     if (url.endsWith("/index.json")) return Response.json({generated_at: "now", models: [{
-      ...items[0], name: "demo/batch", required_inputs: ["targets"], record: "catalog/models/demo/batch.json"
+      ...items[0], name: "demo/batch", required_inputs: ["targets", "cookie"], record: "catalog/models/demo/batch.json"
     }]});
-    return Response.json({name: "demo/batch", input_schema: {required: ["targets"], properties: {
+    return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie"], properties: {
+      cookie: {type: "string"},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
   query.value = "demo/batch";
   await lookup.onsubmit({ preventDefault() {} });
+  assert.ok(results.children[0]!.children.some(child => child.textContent.includes("会话 Cookie")));
   const fields = results.children[0]!.children.at(-1)!.children;
   assert.equal(fieldRequests.length, 1);
   await (fields[1] as unknown as { onclick(): Promise<void> }).onclick();
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
-  assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50/);
+  assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
 
   const priced = [
     { name: "demo/single", price: { usd_from: 0.1, usd_to: 0.1 } },

@@ -251,7 +251,13 @@
             text += t(" · Requires one of ", " · 至少提供一组 ") +
               field.anyOf.map(option => option.required.join(" + ")).join(" / ");
           }
-          const line = element("p", [text, ...inputLimits(field)].join(" · "));
+          const parts = [text, ...inputLimits(field)];
+          if (field.type === "array") {
+            parts.push(t("Use JSON brackets [ ] even for one item", "只有一项也要用 JSON 方括号 [ ]"));
+          } else if (field.type === "object") {
+            parts.push(t("Use a JSON object { } without surrounding quotes", "用 JSON 对象 { }，外层不要加引号"));
+          }
+          const line = element("p", parts.join(" · "));
           if (!Array.isArray(field.enum) || !field.enum.length) return line;
           const values = field.enum.map(value => JSON.stringify(value)).join(", ");
           const label = t("Allowed values", "允许值");
@@ -348,6 +354,10 @@
     const required = item.required_inputs;
     if (Array.isArray(required) && required.length && required.every(key => typeof key === "string" && key)) {
       row.append(element("div", t("Required inputs: ", "必填参数：") + required.join(", ")));
+      if (required.includes("cookie")) {
+        row.append(element("div", t("This API requires a private session cookie. Keep it out of searches, chats, command history and issues. Inspect the schema without sharing it.",
+          "此接口需要私密的会话 Cookie。查看参数结构无需提供 Cookie，请勿将它粘贴到搜索框、聊天、命令历史或公开问题中。")));
+      }
     }
     if (!usingLocalFile() && imageLookups.has(item.name)) {
       const hints = {
