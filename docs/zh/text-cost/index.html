@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大模型文本请求费用计算器 | SandBase</title>
-<meta name="description" content="按输入和输出 token 数估算大模型纯文本请求费用。查看长上下文分档价格、输入输出费用明细和 Python 离线计算命令。">
+<meta name="description" content="按输入和输出 token 数估算大模型纯文本请求费用。按单次费用比较模型，查看长上下文分档价格、输入输出费用明细和 Python 离线计算命令。">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/text-cost/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/text-cost/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/text-cost/">
@@ -30,6 +30,12 @@ label{display:block;font-weight:650;margin-top:1rem}
 [hidden]{display:none}input,select{display:block;width:100%;padding:.65rem;font:inherit;border:1px solid #547963;border-radius:.5rem;color:inherit;background:white}
 .counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 0}
+#compare{margin-top:1rem;border-block:1px solid #bed2c7}
+#compare summary{padding:.8rem 0;cursor:pointer;color:#006346;font-weight:700}
+#ranking{padding-left:2rem}
+#ranking li{padding:.5rem 0;border-top:1px solid #bed2c7}
+#ranking button{margin:0;padding:.35rem 0;border:0;text-align:left;overflow-wrap:anywhere;max-width:100%}
+#more{margin:1rem 0}
 #estimate{display:block;font-size:2rem;font-weight:700;color:#005139}
 #error{color:#8a2719}section p{margin:.45rem 0}
 </style>
@@ -39,7 +45,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <meta property="og:url" content="https://sandbaseai.github.io/cli/zh/text-cost/">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="大模型文本请求费用计算器 | SandBase">
-<meta property="og:description" content="按输入和输出 token 数估算大模型纯文本请求费用。查看长上下文分档价格、输入输出费用明细和 Python 离线计算命令。">
+<meta property="og:description" content="按输入和输出 token 数估算大模型纯文本请求费用。按单次费用比较模型，查看长上下文分档价格、输入输出费用明细和 Python 离线计算命令。">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
 <meta property="og:image:type" content="image/webp">
 <meta property="og:image:width" content="1731">
@@ -47,7 +53,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <meta property="og:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="大模型文本请求费用计算器 | SandBase">
-<meta name="twitter:description" content="按输入和输出 token 数估算大模型纯文本请求费用。查看长上下文分档价格、输入输出费用明细和 Python 离线计算命令。">
+<meta name="twitter:description" content="按输入和输出 token 数估算大模型纯文本请求费用。按单次费用比较模型，查看长上下文分档价格、输入输出费用明细和 Python 离线计算命令。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
 <meta name="twitter:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
 </head>
@@ -67,7 +73,14 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <label>输入 token<input required id="input" type="number" inputmode="numeric" min="1" max="100000000" value="32000"></label>
 <label>输出 token<input required id="output" type="number" inputmode="numeric" min="0" max="100000000" value="1000"></label>
 </div>
-<section aria-live="polite">
+<details id="compare">
+<summary>按单次请求费用比较模型</summary>
+<p>按上方筛选条件和 token 数估算未缓存文本费用，从低到高排列。选择模型可查看分档和明细。</p>
+<p id="coverage" role="status"></p>
+<ol id="ranking"></ol>
+<button id="more" type="button" hidden>显示更多模型</button>
+</details>
+<section id="result" tabindex="-1" aria-live="polite">
 <strong>单次请求估算（美元）</strong>
 <span id="estimate"></span><p id="error"></p>
 <div id="details" hidden>
@@ -131,6 +144,75 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
     const fraction = digits.slice(-12).replace(/0+$/, "");
     return "$" + digits.slice(0, -12) + (fraction ? "." + fraction : "");
   }
+  function quote(row, prompt, output) {
+    const [threshold, inputRate, outputRate] = row.tiers.filter(tier => tier[0] <= prompt).at(-1);
+    const a = cost(prompt, inputRate);
+    const b = cost(output, outputRate);
+    return { threshold, inputRate, outputRate, a, b, total: a + b };
+  }
+
+  const compare = get("compare");
+  if (location.hash === "#compare") compare.open = true;
+  compare.ontoggle = renderComparison;
+  function renderComparison() {
+    if (!compare.open) return;
+    const list = get("ranking");
+    const note = get("coverage");
+    const more = get("more");
+    list.replaceChildren();
+    more.hidden = true;
+    if (!get("input").validity.valid || !get("output").validity.valid) {
+      note.textContent = t("Enter valid token counts above.", "请先填写有效的 token 数。");
+      return;
+    }
+    const prompt = get("input").valueAsNumber;
+    const output = get("output").valueAsNumber;
+    const query = get("filter").value.trim().toLowerCase();
+    let skipped = 0;
+    const rows = [];
+    for (const [id, row] of Object.entries(models)) {
+      if (!id.toLowerCase().includes(query)) continue;
+      if (row.context && prompt + output > row.context) {
+        skipped++;
+        continue;
+      }
+      rows.push({ id, context: row.context, ...quote(row, prompt, output) });
+    }
+    rows.sort((a, b) => a.total === b.total ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+      : a.total < b.total ? -1 : 1);
+    note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
+      t(" over the context limit", " 个超过上下文上限");
+    let shown = 0;
+    function appendPage() {
+      for (const row of rows.slice(shown, shown + 10)) {
+        const item = document.createElement("li");
+        const select = document.createElement("button");
+        select.type = "button";
+        select.textContent = row.id;
+        select.onclick = () => {
+          model.value = row.id;
+          compare.open = false;
+          update();
+          get("result").focus();
+        };
+        const amount = document.createElement("strong");
+        amount.textContent = usd(row.total);
+        item.append(select, amount);
+        if (!row.context) item.append(t(" · Context unknown", " · 上下文上限未知"));
+        if (row.id.endsWith(":free")) item.append(t(" · Verify free eligibility", " · 请核实免费资格"));
+        list.append(item);
+        shown++;
+      }
+      more.hidden = shown === rows.length;
+    }
+    more.onclick = () => {
+      const next = shown;
+      appendPage();
+      list.children[next]?.querySelector("button").focus();
+    };
+    appendPage();
+  }
+
   const share = get("share");
   const manual = get("manual");
   const status = get("status");
@@ -155,6 +237,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
     }
   });
   function update() {
+    renderComparison();
     revision++;
     status.textContent = "";
     manual.hidden = true;
@@ -178,9 +261,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
       error = t("Input and output exceed the catalog context limit of ", "输入和输出总数超过目录上下文上限 ") + row.context + " tokens";
     get("error").textContent = error;
     if (error) return;
-    const [threshold, inputRate, outputRate] = row.tiers.filter(tier => tier[0] <= prompt).at(-1);
-    const a = cost(prompt, inputRate);
-    const b = cost(output, outputRate);
+    const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
     get("estimate").textContent = usd(a + b);
     get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
     get("tier").textContent = t("From ", "输入达到 ") + threshold +

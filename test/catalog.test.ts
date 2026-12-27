@@ -850,6 +850,46 @@ test("both calculators share rates and apply whole-request input thresholds", as
   }
 });
 
+test("request comparison sorts by the active tier and excludes over-limit models", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/text-cost.js", "utf8");
+  class Node {
+    children: Node[] = [];
+    textContent = "";
+    append(...items: Node[]) { this.children.push(...items); }
+    replaceChildren() { this.children = []; }
+  }
+  let update!: () => void;
+  const ranking = new Node();
+  const input = { valueAsNumber: 99, validity: { valid: true },
+    addEventListener(_: string, fn: () => void) { update = fn; } };
+  const nodes = {
+    "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models: {
+      "a/b": { tiers: [[0, 1, 1], [100, 5, 5]], context: 101 },
+      "c/d": { tiers: [[0, 2, 2]], context: 100 }
+    } }) },
+    compare: { open: false }, ranking, input, language: { href: "https://example.org/" },
+    output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
+    filter: { value: "", addEventListener() {} }, share: { addEventListener() {} }
+  };
+  runInNewContext(script, { URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b", hash: "#compare" },
+    document: { documentElement: { lang: "en" }, createElement: () => new Node(),
+      getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
+  const ids = () => ranking.children.map(item => item.children[0]!.textContent);
+  assert.deepEqual(ids(), ["a/b", "c/d"]);
+  input.valueAsNumber = 100;
+  update();
+  assert.deepEqual(ids(), ["c/d", "a/b"]);
+  assert.equal(ranking.children[1]!.children[1]!.textContent, "$0.0005");
+  input.valueAsNumber = 101;
+  update();
+  assert.deepEqual(ids(), ["a/b"]);
+  input.validity.valid = false;
+  update();
+  assert.deepEqual(ids(), []);
+});
+
 test("every sitemap page has reciprocal language links and a localized share preview", async () => {
   const { readFile, readdir } = await import("node:fs/promises");
   const root = "https://sandbaseai.github.io/cli/";

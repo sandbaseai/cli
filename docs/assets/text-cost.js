@@ -40,6 +40,75 @@
     const fraction = digits.slice(-12).replace(/0+$/, "");
     return "$" + digits.slice(0, -12) + (fraction ? "." + fraction : "");
   }
+  function quote(row, prompt, output) {
+    const [threshold, inputRate, outputRate] = row.tiers.filter(tier => tier[0] <= prompt).at(-1);
+    const a = cost(prompt, inputRate);
+    const b = cost(output, outputRate);
+    return { threshold, inputRate, outputRate, a, b, total: a + b };
+  }
+
+  const compare = get("compare");
+  if (location.hash === "#compare") compare.open = true;
+  compare.ontoggle = renderComparison;
+  function renderComparison() {
+    if (!compare.open) return;
+    const list = get("ranking");
+    const note = get("coverage");
+    const more = get("more");
+    list.replaceChildren();
+    more.hidden = true;
+    if (!get("input").validity.valid || !get("output").validity.valid) {
+      note.textContent = t("Enter valid token counts above.", "请先填写有效的 token 数。");
+      return;
+    }
+    const prompt = get("input").valueAsNumber;
+    const output = get("output").valueAsNumber;
+    const query = get("filter").value.trim().toLowerCase();
+    let skipped = 0;
+    const rows = [];
+    for (const [id, row] of Object.entries(models)) {
+      if (!id.toLowerCase().includes(query)) continue;
+      if (row.context && prompt + output > row.context) {
+        skipped++;
+        continue;
+      }
+      rows.push({ id, context: row.context, ...quote(row, prompt, output) });
+    }
+    rows.sort((a, b) => a.total === b.total ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+      : a.total < b.total ? -1 : 1);
+    note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
+      t(" over the context limit", " 个超过上下文上限");
+    let shown = 0;
+    function appendPage() {
+      for (const row of rows.slice(shown, shown + 10)) {
+        const item = document.createElement("li");
+        const select = document.createElement("button");
+        select.type = "button";
+        select.textContent = row.id;
+        select.onclick = () => {
+          model.value = row.id;
+          compare.open = false;
+          update();
+          get("result").focus();
+        };
+        const amount = document.createElement("strong");
+        amount.textContent = usd(row.total);
+        item.append(select, amount);
+        if (!row.context) item.append(t(" · Context unknown", " · 上下文上限未知"));
+        if (row.id.endsWith(":free")) item.append(t(" · Verify free eligibility", " · 请核实免费资格"));
+        list.append(item);
+        shown++;
+      }
+      more.hidden = shown === rows.length;
+    }
+    more.onclick = () => {
+      const next = shown;
+      appendPage();
+      list.children[next]?.querySelector("button").focus();
+    };
+    appendPage();
+  }
+
   const share = get("share");
   const manual = get("manual");
   const status = get("status");
@@ -64,6 +133,7 @@
     }
   });
   function update() {
+    renderComparison();
     revision++;
     status.textContent = "";
     manual.hidden = true;
@@ -87,9 +157,7 @@
       error = t("Input and output exceed the catalog context limit of ", "输入和输出总数超过目录上下文上限 ") + row.context + " tokens";
     get("error").textContent = error;
     if (error) return;
-    const [threshold, inputRate, outputRate] = row.tiers.filter(tier => tier[0] <= prompt).at(-1);
-    const a = cost(prompt, inputRate);
-    const b = cost(output, outputRate);
+    const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
     get("estimate").textContent = usd(a + b);
     get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
     get("tier").textContent = t("From ", "输入达到 ") + threshold +
