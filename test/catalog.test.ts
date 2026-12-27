@@ -264,6 +264,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.ok((nodes.get("notice") as Element).visible);
 
+  const priced = [
+    { name: "demo/single", price: { usd_from: 0.1, usd_to: 0.1 } },
+    { name: "demo/range", price: { usd_from: 0.2, usd_to: 0.8 } },
+    { name: "demo/reference", price: { usd_reference: 0.04 } }
+  ].map(row => ({ ...items[0], ...row }));
+  runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: priced }) });
+  query.value = "demo";
+  await lookup.onsubmit({ preventDefault() {} });
+  const labels = results.children.map(row => row.children[2]?.textContent);
+  assert.deepEqual(labels, ["llm · Demo · 示例价格 $0.1", "llm · Demo · 示例价格 $0.2–$0.8", "llm · Demo · 参考价格 $0.04"]);
+
   const compressed = await readFile("docs/assets/search-summary.json.gz");
   const descriptions = await readFile("docs/assets/search-descriptions.json.gz");
   const { gunzipSync } = await import("node:zlib");
@@ -281,13 +292,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok(html.includes('data-revision="' + snapshot.revision + '"'));
     const examples = html.split("<!-- snapshot examples -->")[1]?.split("<!-- end examples -->")[0];
     assert.ok(examples?.includes('data-date="' + snapshot.generated_at.slice(0, 10) + '"'));
-    for (const tag of ["text-to-image", "image-to-video", "text-to-speech", "web-search"]) {
+    for (const tag of ["text-to-image", "image-to-video", "text-to-speech", "web-search", "chat", "speech-to-text", "text-to-video", "image-to-image", "text-to-music", "image-editing"]) {
       assert.ok(examples?.includes('data-tag="' + tag + '"'));
     }
     for (const line of examples!.split("\n").filter(value => value.startsWith("<p data-tag="))) {
       const id = line.match(/<code>([^<]+)<\/code>/)?.[1];
       const row = snapshot.models.find((item: { name: string }) => item.name === id);
       assert.ok(row && !row.name.endsWith(":free"));
+      const info = line.match(/data-info="([^"]+)"/)?.[1];
+      assert.ok(info);
+      assert.deepEqual(JSON.parse(decodeURIComponent(info)), { vendor: row.vendor, price: row.price });
       assert.ok(line.includes('data-type="' + row.type + '"'));
       assert.ok(line.includes("/blob/main/" + row.record + '"'));
       assert.ok(line.includes("?model=" + encodeURIComponent(row.name) + "#inspect"));

@@ -59,30 +59,41 @@
     return panel;
   }
 
+  function resultRow(item) {
+    const row = element("li", "");
+    const price = item.price || {};
+    const tokens = price.usd_per_million_tokens;
+    let label = item.type + " · " + item.vendor;
+    if (Number.isFinite(price.usd_per_call)) label += " · $" + price.usd_per_call + t(" per call", " / 次");
+    if (Number.isFinite(tokens?.input) && Number.isFinite(tokens?.output)) {
+      label += t(" · USD per million tokens, input / output ", " · 每百万 token 美元价，输入 / 输出 ") + tokens.input + " / " + tokens.output;
+    }
+    if (Number.isFinite(price.usd_from) && Number.isFinite(price.usd_to)) {
+      const range = price.usd_from === price.usd_to ? "$" + price.usd_from :
+        "$" + price.usd_from + "–$" + price.usd_to;
+      label += t(" · Example pricing: ", " · 示例价格 ") + range;
+    } else if (Number.isFinite(price.usd_reference)) {
+      label += t(" · Reference price: $", " · 参考价格 $") + price.usd_reference;
+    }
+    const id = element("code", item.name);
+    const safe = /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(item.name) &&
+      item.name.length <= 160 && !item.name.split("/").some(part => part === "." || part === "..");
+    row.append(id);
+    if (safe) row.append(copyButton(t("Copy ID", "复制 ID"), id, item.name));
+    row.append(element("div", label));
+    if (/^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..")) {
+      row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
+    }
+    if (safe) {
+      row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
+    }
+    if (safe) row.append(commands(item.name));
+    return row;
+  }
+
   function renderMore() {
     for (const item of matches.slice(shown, shown + 15)) {
-      const row = element("li", "");
-      const price = item.price || {};
-      const tokens = price.usd_per_million_tokens;
-      let label = item.type + " · " + item.vendor;
-      if (Number.isFinite(price.usd_per_call)) label += " · $" + price.usd_per_call + t(" per call", " / 次");
-      if (Number.isFinite(tokens?.input) && Number.isFinite(tokens?.output)) {
-        label += t(" · USD per million tokens, input / output ", " · 每百万 token 美元价，输入 / 输出 ") + tokens.input + " / " + tokens.output;
-      }
-      const id = element("code", item.name);
-      const safe = /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(item.name) &&
-        item.name.length <= 160 && !item.name.split("/").some(part => part === "." || part === "..");
-      row.append(id);
-      if (safe) row.append(copyButton(t("Copy ID", "复制 ID"), id, item.name));
-      row.append(element("div", label));
-      if (/^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..")) {
-        row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
-      }
-      if (safe) {
-        row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
-      }
-      if (safe) row.append(commands(item.name));
-      get("results").append(row);
+      get("results").append(resultRow(item));
       shown++;
     }
     get("more").hidden = shown >= matches.length;
@@ -139,21 +150,29 @@
     const type = get("type").value;
     const { terms } = parseQuery(get("query").value);
     if (wantsFree() || !terms.length || !samples?.dataset) return;
-    const nodes = [];
+    const nodes = new Map();
     for (const row of samples.querySelectorAll("[data-tag]")) {
       if (type && row.dataset.type !== type) continue;
-      const text = row.querySelector("code").textContent.toLowerCase() + " " + row.dataset.tag;
-      if (terms.every(term => text.includes(term))) nodes.push(row.cloneNode(true));
+      const name = row.querySelector("code").textContent;
+      const text = name.toLowerCase() + " " + row.dataset.tag;
+      if (!terms.every(term => text.includes(term)) || nodes.has(name) || !row.dataset.info) continue;
+      const { vendor, price } = JSON.parse(decodeURIComponent(row.dataset.info));
+      const record = row.querySelector("a").href.slice(repo.length);
+      nodes.set(name, resultRow({ name, type: row.dataset.type, vendor, price, record }));
     }
-    if (!nodes.length) return;
+    if (!nodes.size) return;
     const title = t("Matching examples only · ", "仅展示匹配示例 · ") + samples.dataset.date;
-    get("preview").replaceChildren(element("strong", title), ...nodes);
+    const list = element("ul", "");
+    list.append(...nodes.values());
+    get("preview").replaceChildren(element("strong", title), list);
     get("preview").hidden = false;
     samples.hidden = true;
   }
 
   function search() {
-    clearPreview();
+    // Do not remove a command the visitor is reading or copying.
+    const panel = get("preview");
+    if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) clearPreview();
     const type = get("type").value;
     const { words, terms, free } = parseQuery(get("query").value);
     const onlyFree = free || get("free").checked;
@@ -469,6 +488,7 @@
   async function submit(event, refresh = false) {
     event.preventDefault();
     if (event.submitter?.value) {
+      clearPreview();
       get("query").value = event.submitter.value;
       updateShare();
     }
@@ -509,14 +529,12 @@
         get("submit").disabled = false;
         if (index) search();
         else {
-          preview();
+          if (get("preview").hidden) preview();
           get("notice").textContent = t("Download stopped. Search again or open a local index.", "已停止下载。可重新搜索或打开本地索引。");
         }
       };
     }
-    const previewTimer = setTimeout(() => {
-      if (!refresh && !index && pending === request) preview();
-    }, 200);
+    if (!refresh && !index) preview();
     try {
       let result = await loadIndex(request.signal, !refresh && wantsFree(), refresh);
       if (pending !== request) return;
@@ -556,13 +574,12 @@
         return;
       }
       index = null;
-      preview();
+      if (get("preview").hidden) preview();
       get("refresh").textContent = t("Retry search", "重新搜索");
       get("refresh").hidden = false;
       get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
     } finally {
       if (cancel && (!pending || pending === request)) cancel.hidden = true;
-      clearTimeout(previewTimer);
       clearTimeout(timer);
       if (pending === request) {
         pending = null;

@@ -43,7 +43,13 @@ for (const path of ["catalog", "zh/catalog"]) {
     ["web-search", "Web search", "网页搜索"],
     ["text-to-image", "Text to image", "文生图"],
     ["image-to-video", "Image to video", "图生视频"],
-    ["text-to-speech", "Text to speech", "文字转语音"]
+    ["text-to-speech", "Text to speech", "文字转语音"],
+    ["speech-to-text", "Speech to text", "语音转文字"],
+    ["text-to-video", "Text to video", "文生视频"],
+    ["image-to-image", "Image to image", "图生图"],
+    ["text-to-music", "Text to music", "音乐生成"],
+    ["image-editing", "Image editing", "图片编辑"],
+    ["chat", "Chat", "聊天"]
   ];
   for (const [tag, en, cn] of tasks) {
     const seen = new Set();
@@ -54,14 +60,15 @@ for (const path of ["catalog", "zh/catalog"]) {
     }).slice(0, 2);
     const exa = rows.find(row => row.name === "exa/search");
     if (tag === "web-search" && exa && !selected.includes(exa)) selected.push(exa);
-    for (const { name, type, record } of selected) {
+    for (const { name, type, record, vendor, price } of selected) {
       if (!/^[a-zA-Z0-9._:/-]+$/.test(name) || !/^[a-z]+$/.test(type) ||
           !/^catalog\/models\/[a-zA-Z0-9._~/-]+\.json$/.test(record) || record.includes("..")) {
         throw new Error("Unexpected example path");
       }
       const schema = "https://github.com/sandbaseai/sandbase/blob/main/" + record;
       const inspect = "../?model=" + encodeURIComponent(name) + "#inspect";
-      lines.push(`<p data-tag="${tag}" data-type="${type}">${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
+      const info = encodeURIComponent(JSON.stringify({ vendor, price }));
+      lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}">${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
     }
   }
   lines.push("</details>");
