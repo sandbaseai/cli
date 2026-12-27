@@ -349,6 +349,9 @@
       row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
     }
     if (safe) {
+      if (item.type === "api" && !usingLocalFile()) {
+        row.append(" · ", element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
+      }
       const panel = commands(item, validRecord && Array.isArray(required) && required.length && !usingLocalFile());
       if (item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
@@ -411,8 +414,8 @@
 
   function inspectionQuery(input) {
     const value = input.trim();
-    const command = /^sandbase[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
-    const link = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?\?(?:client=[\w-]+&)?model=([^&#]+)(?:#inspect)?$/.exec(value);
+    const command = /^(?:sandbase|npx -y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    const link = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?(?:client=[\w-]+&)?model=([^&#]+)(?:#inspect)?$/.exec(value);
     if (!command && !link) return value;
     try {
       const id = command ? command[1] : decodeURIComponent(link[1]);
