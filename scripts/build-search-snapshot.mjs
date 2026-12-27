@@ -70,8 +70,23 @@ for (const path of ["catalog", "zh/catalog"]) {
       }
       const schema = "https://github.com/sandbaseai/sandbase/blob/main/" + record;
       const inspect = "../?model=" + encodeURIComponent(name) + "#inspect";
+      let fields = "";
+      if (required_inputs?.length) {
+        const path = join(dirname(process.argv[2]), "..", record);
+        const model = JSON.parse(await readFile(path, "utf8"));
+        const schema = model.input_schema;
+        if (model.name !== name || JSON.stringify(schema?.required) !== JSON.stringify(required_inputs)) {
+          throw new Error("Sample inputs differ from the index for " + name);
+        }
+        // Keep only the constraints rendered in the panel, without descriptions or examples.
+        const keys = ["type", "items", "required", "anyOf", "oneOf", "enum", "format", "pattern",
+          "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"];
+        const inputs = required_inputs.map(key => schema.properties[key]);
+        const encoded = encodeURIComponent(JSON.stringify(inputs, keys));
+        if (encoded.length <= 1024) fields = ` data-fields="${encoded}"`;
+      }
       const info = encodeURIComponent(JSON.stringify({ vendor, price, required_inputs }));
-      lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}">${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
+      lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}"${fields}>${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
     }
   }
   lines.push("</details>");
