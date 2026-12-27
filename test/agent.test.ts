@@ -107,6 +107,31 @@ test("run -w keeps waiting while files are transferred, drops stale hints, and a
   assert.match(text.out, /Status: completed/); assert.doesNotMatch(text.out, /still in progress|being transferred/);
 });
 
+test("discover help and invalid queries stay local and suggest the public catalog", async () => {
+  const env = await home();
+  const { fetch, calls } = fakeFetch(() => toolResult({ data: [] }));
+  for (const flag of ["-h", "--help"]) {
+    const help = await cli("discover", [flag], env, fetch);
+    assert.equal(help.code, 0);
+    assert.match(help.out, /Usage: sandbase discover/);
+    assert.match(help.out, /文生图/);
+    assert.doesNotMatch(help.out, /sandbase upload/);
+  }
+  for (const args of [[], ["-l", "101"], ["--vendor", " "], ["--bad"]]) {
+    const result = await cli("discover", [...args, "-j"], env, fetch);
+    assert.equal(result.code, 2);
+    assert.match(JSON.parse(result.out).error.hint, /Usage: sandbase discover/);
+  }
+  const guest = await cli("discover", ["web search", "-j"], env, fetch);
+  assert.equal(guest.code, 1);
+  assert.match(JSON.parse(guest.out).error.hint, /sandbaseai.github.io\/cli\/catalog/);
+  assert.equal(calls.length, 0);
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const none = await cli("discover", ["--vendor", "demo"], env, fetch);
+  assert.match(none.out, /No tools matched these filters/);
+  assert.match(none.out, /sandbaseai.github.io\/cli\/catalog/);
+});
+
 test("discover renders a table with price and next step; zero results show server hints", async () => {
   const env = await home(); await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
   const { fetch, calls } = fakeFetch(call => toolResult(call.params?.arguments && (call.params.arguments as { q?: string }).q === "none" ? { data: [], count: 0, hints: ["Try different keywords."] } : { data: [{ tool_name: "sandbase_flux", category: "multimodal", vendor: "BFL", pricing: { base_price: "0.0480" }, run_count: 12, description: "Text to image" }], count: 1 }));
