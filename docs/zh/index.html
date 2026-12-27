@@ -254,12 +254,12 @@ sandbase catalog --json</code></pre></div>
         <summary>遇到 E404、下载卡住或没有管理员权限？在 macOS 或 Linux 上安装</summary>
         <p>如果刚发布新版时 npm 下载 <code>cli-*.tgz</code> 返回 E404，请稍等几分钟再试，或按以下步骤从 GitHub 下载并校验安装包。</p>
         <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
-        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.22/sandbaseai-cli-0.3.22.tgz</code></pre>
-        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.22">v0.3.22 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
-        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.22.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "68186c761a3f4b11c766afb77c609a6a031e7b1d62038652140e19051cc406fb") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.22.tgz &amp;&amp;
+        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.23/sandbaseai-cli-0.3.23.tgz</code></pre>
+        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.23">v0.3.23 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
+        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.23.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "2f594ca949dc1b23003cb79d755909b21e3f23ec129e0a0d76e3e7729822d816") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.23.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>应显示 0.3.22。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
+        <p>应显示 0.3.23。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
         <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
       </details>
