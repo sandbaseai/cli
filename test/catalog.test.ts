@@ -312,6 +312,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   for (const type of ["image", "video"]) {
     items.push({ ...items[0]!, type, name: "demo/" + type, tags: ["upscaling"] });
   }
+  items.push({ ...eligible, name: "bing/reverse-image", tags: [] },
+    { ...eligible, name: "douyin/search/image-search", vendor: "visual search", tags: [] });
+  for (const term of ["以图搜图", "反向图片搜索", "reverse image search", "visual search"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1);
+    assert.equal(results.children[0]?.children[0]?.textContent, "bing/reverse-image");
+  }
+  items.splice(-2);
   for (const [term, first] of [["图片放大", "demo/image"], ["视频放大", "demo/video"],
     ["图片 放大", "demo/image"], ["upscale video", "demo/video"],
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
