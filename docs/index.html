@@ -293,12 +293,12 @@ sandbase catalog --json</code></pre></div>
         <summary>E404, stalled download or permission denied? Install without sudo on macOS or Linux</summary>
         <p>If npm returns E404 for a <code>cli-*.tgz</code> file just after a release, retry in a few minutes or use the verified GitHub download below.</p>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
-        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.19/sandbaseai-cli-0.3.19.tgz</code></pre>
-        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.19">v0.3.19 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
-        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.19.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "44dfd9fd3ae43824b06372959ae19974a287662436e84e97f98081e61155fb9b") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.19.tgz &amp;&amp;
+        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.20/sandbaseai-cli-0.3.20.tgz</code></pre>
+        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.20">v0.3.20 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
+        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.20.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "b1baf9bb459290c72aa0965c1f83e3974a8d54f507e02ecb4c4ff774e857b92f") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.20.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>Expect 0.3.19. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
+        <p>Expect 0.3.20. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
         <pre class="command" data-copy="Copy session settings"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
       </details>
