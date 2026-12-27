@@ -27,21 +27,22 @@ for (const [part, payload] of [["summary", { models: summaries }], ["description
 // Keep the fallback separate so browsing and ordinary searches never download it.
 const constraints = Object.create(null);
 const keys = ["type", "items", "required", "anyOf", "oneOf", "enum", "format", "pattern",
-  "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"];
+  "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"];
 for (const { name, required_inputs, record } of rows) {
-  if (!required_inputs?.length) continue;
+  const required = required_inputs ?? [];
   if (!/^catalog\/models\/[a-zA-Z0-9._~/-]+\.json$/.test(record) || record.includes("..")) {
     throw new Error("Invalid model path for " + name);
   }
   const path = join(dirname(process.argv[2]), "..", record);
   const model = JSON.parse(await readFile(path, "utf8"));
-  const schema = model.input_schema;
-  if (model.name !== name || JSON.stringify(schema?.required) !== JSON.stringify(required_inputs) ||
-      required_inputs.some(key => !schema.properties?.[key])) {
+  const schema = model.input_schema ?? {};
+  if (model.name !== name || JSON.stringify(schema.required ?? []) !== JSON.stringify(required) ||
+      required.some(key => !schema.properties?.[key])) {
     throw new Error("Required inputs differ from the index for " + name);
   }
-  const fields = required_inputs.map(key => schema.properties[key]);
-  constraints[name] = [required_inputs, JSON.parse(JSON.stringify(fields, keys))];
+  const fields = required.map(key => schema.properties[key]);
+  const optional = Object.entries(schema.properties ?? {}).filter(([key]) => !required.includes(key));
+  constraints[name] = JSON.parse(JSON.stringify([required, fields, optional], keys));
 }
 outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),
   gzipSync(JSON.stringify({ ...meta, constraints }), { level: 9 }));
@@ -95,7 +96,8 @@ for (const path of ["catalog", "zh/catalog"]) {
       let fields = "";
       if (required_inputs?.length) {
         const encoded = encodeURIComponent(JSON.stringify(constraints[name][1]));
-        if (encoded.length <= 1024) fields = ` data-fields="${encoded}"`;
+        const optional = encodeURIComponent(JSON.stringify(constraints[name][2]));
+        if (encoded.length <= 1024 && optional.length <= 2048) fields = ` data-fields="${encoded}" data-optional="${optional}"`;
       }
       const info = encodeURIComponent(JSON.stringify({ vendor, price, required_inputs }));
       lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}"${fields}>${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);

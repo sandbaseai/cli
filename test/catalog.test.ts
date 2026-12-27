@@ -394,7 +394,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       ...items[0], name: "demo/batch", required_inputs: ["targets", "cookie"], record: "catalog/models/demo/batch.json"
     }]});
     return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie"], properties: {
-      cookie: {type: "string"},
+      cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
@@ -406,6 +406,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await (fields[1] as unknown as { onclick(): Promise<void> }).onclick();
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
   assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
+
+  const optional = fields[2]!.children[2]!;
+  assert.match(optional.children[0]!.textContent, /其他参数/);
+  assert.match(optional.children[1]!.textContent, /duration.*0\.5.*2–10/);
 
   const priced = [
     { name: "demo/single", price: { usd_from: 0.1, usd_to: 0.1 } },
@@ -453,9 +457,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(inputs.revision, snapshot.revision);
   assert.equal(inputs.generated_at, snapshot.generated_at);
   for (const row of snapshot.models) {
-    if (!row.required_inputs?.length) continue;
-    const [required, fields] = inputs.constraints[row.name];
-    assert.deepEqual(required, row.required_inputs);
+    const [required, fields, others] = inputs.constraints[row.name];
+    assert.deepEqual(required, row.required_inputs ?? []);
+    for (const [key, field] of others) {
+      assert.ok(!required.includes(key) && field && typeof field === "object");
+    }
     assert.equal(fields.length, required.length);
     assert.ok(fields.every((field: unknown) => field && typeof field === "object"));
   }

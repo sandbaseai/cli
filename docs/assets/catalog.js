@@ -144,7 +144,19 @@
       ["minLength", "maxLength", t("Characters", "字符数")],
       ["minItems", "maxItems", t("Items", "元素个数")],
     ]) {
-      const a = field[low], b = field[high];
+      let a = field[low], b = field[high];
+      if (low === "minimum") {
+        const { exclusiveMinimum: left, exclusiveMaximum: right, multipleOf } = field;
+        if (Number.isFinite(left) && (!Number.isFinite(a) || left >= a)) {
+          limits.push(label + " > " + left);
+          a = undefined;
+        }
+        if (Number.isFinite(right) && (!Number.isFinite(b) || right <= b)) {
+          limits.push(label + " < " + right);
+          b = undefined;
+        }
+        if (Number.isFinite(multipleOf)) limits.push(t("Multiple of " + multipleOf, "必须是 " + multipleOf + " 的倍数"));
+      }
       const min = Number.isFinite(a), max = Number.isFinite(b);
       if (min || max) limits.push(label + " " + (min && max ? (a === b ? "= " + a : a + "–" + b)
         : min ? "≥ " + a : "≤ " + b));
@@ -160,9 +172,10 @@
     for (const row of samples.querySelectorAll("[data-fields]")) {
       if (row.querySelector("code").textContent !== item.name) continue;
       const { required_inputs: required } = JSON.parse(decodeURIComponent(row.dataset.info));
-      if (JSON.stringify(required) !== JSON.stringify(item.required_inputs)) return;
+      if (JSON.stringify(required) !== JSON.stringify(item.required_inputs ?? [])) return;
       const fields = JSON.parse(decodeURIComponent(row.dataset.fields));
-      return { required, properties: Object.fromEntries(required.map((key, i) => [key, fields[i]])) };
+      const optional = JSON.parse(decodeURIComponent(row.dataset.optional || "[]"));
+      return { required, properties: Object.fromEntries([...optional, ...required.map((key, i) => [key, fields[i]])]) };
     }
   }
 
@@ -174,8 +187,8 @@
     if (!response.ok) throw new Error();
     const record = await response.json();
     if (record.name !== item.name ||
-        JSON.stringify(record.input_schema?.required) !== JSON.stringify(item.required_inputs)) throw new Error();
-    return record.input_schema;
+        JSON.stringify(record.input_schema?.required ?? []) !== JSON.stringify(item.required_inputs ?? [])) throw new Error();
+    return { ...record.input_schema, required: record.input_schema?.required ?? [] };
   }
 
   let inputSnapshot;
@@ -184,7 +197,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=2", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -195,10 +208,10 @@
         }).finally(() => clearTimeout(timer));
     }
     const entries = await inputSnapshot;
-    const [required, fields] = entries[item.name];
-    if (JSON.stringify(required) !== JSON.stringify(item.required_inputs) ||
+    const [required, fields, optional = []] = entries[item.name];
+    if (JSON.stringify(required) !== JSON.stringify(item.required_inputs ?? []) ||
         fields.length !== required.length) throw new Error("Input mismatch");
-    return { required, properties: Object.fromEntries(required.map((key, i) => [key, fields[i]])) };
+    return { required, properties: Object.fromEntries([...optional, ...required.map((key, i) => [key, fields[i]])]) };
   }
 
   async function loadSchema(item, signal) {
@@ -224,7 +237,7 @@
   }
 
   function inputDetails(panel, item) {
-    const label = t("Load input types and limits", "加载必填参数类型和限制");
+    const label = t("Load input types and limits", "加载参数类型和限制");
     const button = element("button", label);
     button.type = "button";
     const status = element("div", "");
@@ -238,8 +251,8 @@
       try {
         const { schema, date } = await loadSchema(item, controller.signal);
         if (!Array.isArray(schema?.required) ||
-            JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs)) throw new Error();
-        const rows = schema.required.map(key => {
+            JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs ?? [])) throw new Error();
+        const renderField = key => {
           const field = schema.properties[key];
           let text = key + " · " + inputType(field);
           const nested = field.type === "array" ? field.items?.required : field.required;
@@ -257,21 +270,35 @@
           } else if (field.type === "object") {
             parts.push(t("Use a JSON object { } without surrounding quotes", "用 JSON 对象 { }，外层不要加引号"));
           }
+          if (field.type === "array" && field.items) {
+            for (const limit of inputLimits(field.items)) parts.push(t("Each item: ", "每项限制：") + limit);
+          }
           const line = element("p", parts.join(" · "));
-          if (!Array.isArray(field.enum) || !field.enum.length) return line;
-          const values = field.enum.map(value => JSON.stringify(value)).join(", ");
-          const label = t("Allowed values", "允许值");
-          if (field.enum.length <= 6) {
+          const choices = field.enum || field.items?.enum;
+          if (!Array.isArray(choices) || !choices.length) return line;
+          const values = choices.map(value => JSON.stringify(value)).join(", ");
+          const label = field.enum ? t("Allowed values", "允许值") : t("Allowed per item", "每项允许值");
+          if (choices.length <= 6) {
             line.textContent += " · " + label + " " + values;
             return line;
           }
           const options = element("details", "");
-          options.append(element("summary", key + " · " + label + " (" + field.enum.length + ")"),
+          options.append(element("summary", key + " · " + label + " (" + choices.length + ")"),
             element("p", values));
           const group = element("div", "");
           group.append(line, options);
           return group;
-        });
+        };
+        const rows = schema.required.map(renderField);
+        const others = Object.keys(schema.properties ?? {}).filter(key => !schema.required.includes(key));
+        if (others.length) {
+          const extra = element("details", "");
+          extra.open = !rows.length;
+          extra.append(element("summary", t("Other fields, including conditional inputs", "其他参数（含条件必填项）") + " (" + others.length + ")"),
+            ...others.map(renderField));
+          rows.push(extra);
+        }
+        if (!rows.length) rows.push(element("p", t("No fields listed. Check the full schema before calling.", "未列出参数，调用前请查看完整说明。")));
         if (date) rows.push(element("p", t("Snapshot · ", "参数快照 · ") + date));
         status.replaceChildren(...rows, element("p", t("Check the full schema for additional conditions.",
           "其他条件限制请查看完整参数说明。")));
@@ -387,7 +414,7 @@
       if (item.type === "api" && !usingLocalFile()) {
         row.append(" · ", element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
-      const panel = commands(item, validRecord && Array.isArray(required) && required.length && !usingLocalFile());
+      const panel = commands(item, validRecord && (required?.length || item.type === "api") && !usingLocalFile());
       if (item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = !usingLocalFile() && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
