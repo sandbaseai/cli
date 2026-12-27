@@ -186,7 +186,27 @@ export class SandBaseMCPClient {
   }
 
   async tool(name: string, args: Record<string, unknown> = {}): Promise<ToolOutput> {
-    return toolOutput(await this.rpc("tools/call", { name, arguments: args }), this.env);
+    try {
+      return toolOutput(await this.rpc("tools/call", { name, arguments: args }), this.env);
+    } catch (error) {
+      const free = (name === "sandbase_run" || name === "sandbase_inspect")
+        && typeof args.name === "string" && args.name.endsWith(":free");
+      if (!free || !(error instanceof SandBaseError)) throw error;
+      // A free model denial alone does not establish that a top-up will help.
+      const balance = error.code === "INSUFFICIENT_BALANCE" ||
+        (error.code === "TOOL_ERROR" && /insufficient (balance|credit|funds)|payment required/i.test(error.message));
+      if (balance && !/spending limit/i.test(error.message)) {
+        throw new SandBaseError(error.code, "The workspace could not access this :free model.",
+          "Keep the exact :free ID. Check current pricing and workspace eligibility. Share only the UTC time and request ID with support: https://sandbaseai.github.io/cli/free-models/#http-402",
+          error.status, error.runId);
+      }
+      if (error.status === 503) {
+        throw new SandBaseError(error.code, "Service unavailable (503).",
+          "Check run history before trying later with the same :free ID. This response does not establish balance eligibility.",
+          error.status, error.runId);
+      }
+      throw error;
+    }
   }
 }
 

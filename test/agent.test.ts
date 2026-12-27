@@ -402,3 +402,27 @@ test("Files lists what a run produced, not every URL inside data results", () =>
   assert.deepEqual(generatedFiles(tweets), []);
   assert.deepEqual(generatedFiles({ text: "see https://x.com" }), []);
 });
+
+test("free model denials preserve the exact ID and do not recommend switching to paid models", async () => {
+  const env = await home(); await connected(env);
+  for (const reply of [
+    { status: 402, body: '{"error":"insufficient credit"}' },
+    { status: 503, body: "Service unavailable" },
+    { body: { result: { isError: true, structuredContent: { error: { code: "insufficient_balance", message: "insufficient balance", hint: "Top up now" } } } } },
+    { body: { error: { code: -32603, message: "insufficient funds" } } },
+  ]) {
+    for (const command of ["run", "inspect"] as const) {
+      const { fetch, calls } = fakeFetch(() => reply);
+      const args = ["deepseek/demo:free", ...(command === "run" ? ["-i", "{}"] : []), "-j"];
+      const result = await cli(command, args, env, fetch);
+      assert.equal(result.code, 1);
+      assert.equal(calls.length, 1);
+      assert.match(result.out, /:free/);
+      assert.doesNotMatch(result.out, /top up|console\/billing/i);
+      assert.match(result.out, reply.status === 503 ? /run history/ : /eligibility/);
+    }
+  }
+  const { fetch } = fakeFetch(() => ({ status: 402, body: '{"error":"API key spending limit exceeded"}' }));
+  const limited = await cli("inspect", ["demo/model:free", "-j"], env, fetch);
+  assert.equal(JSON.parse(limited.out).error.code, "SPENDING_LIMIT");
+});
