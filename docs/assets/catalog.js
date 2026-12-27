@@ -349,6 +349,19 @@
     if (Array.isArray(required) && required.length && required.every(key => typeof key === "string" && key)) {
       row.append(element("div", t("Required inputs: ", "必填参数：") + required.join(", ")));
     }
+    if (!usingLocalFile() && imageLookups.has(item.name)) {
+      const hints = {
+        "alibaba-com/image-search": t("Send exactly one field. Use image_url for a public JPG or PNG up to 5 MB, or url for an Alibaba.com product link.",
+          "两个参数只能选一个。image_url 填公开的 JPG 或 PNG 图片网址（最大 5 MB），url 填 Alibaba.com 商品链接。"),
+        "channel3/image-search": t("Use a public product image URL in image_url on every page, including requests with page_token.",
+          "image_url 填公开的商品图片网址。用 page_token 翻页时也要传入。"),
+        "bing/reverse-image": t("Use a public image URL in image_url. Width and height must each be at most 4,000 pixels.",
+          "image_url 填公开的图片网址，图片宽和高均不得超过 4,000 像素。"),
+        "google/lens": t("Set url to a public image URL, not the page containing it.",
+          "url 填公开的图片直链，请勿填写图片所在的网页地址。")
+      };
+      row.append(element("div", hints[item.name]));
+    }
     const validRecord = /^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..");
     if (validRecord) {
       if (safe && !usingLocalFile()) {
