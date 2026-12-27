@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check your free data API quota | SandBase CLI</title>
+<meta name="description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/api-quota/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
+<link rel="stylesheet" href="../assets/guide.css">
+<script defer src="../assets/setup.js?v=9"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-quota/">
+<link rel="icon" href="../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/api-quota/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="How to check your free data API quota | SandBase CLI">
+<meta property="og:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
+<meta property="og:image:alt" content="SandBase CLI connects 26 AI clients to 4,500+ models and APIs through an open-source local MCP bridge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to check your free data API quota | SandBase CLI">
+<meta name="twitter:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta name="twitter:image:alt" content="SandBase CLI connects 26 AI clients to 4,500+ models and APIs through an open-source local MCP bridge.">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/api-quota/">中文</a></header>
+<main>
+<p class="label">SandBase CLI</p>
+<h1>Check free data API calls and reset time</h1>
+<p>SandBase offers 100 free calls a day per organization across eligible data APIs. Before a request, check both the API and the shared counter. Neither command below runs a data API.</p>
+<p><a href="../#install">Set up the CLI and sign in with Node.js 20 or newer</a></p>
+<h2>Does this API qualify?</h2>
+<p>Use Exa Search as an example. Replace its ID with one from the <a href="../catalog/#filters=type=api">data API catalog</a>.</p>
+<pre data-copy="Copy"><code>npx -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
+<p>Look for <code>pricing.free_quota</code> and read its terms. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
+<h2>How many calls are left?</h2>
+<pre data-copy="Copy"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
+<p>In <code>free_api_quota</code>, read <code>remaining</code> for calls left, <code>daily_limit</code> for the daily allowance and <code>resets_at</code> for the next reset. The daily reset is at midnight UTC.</p>
+<h2>What if the counter is zero?</h2>
+<p>Further calls may be billed. Wait until the reset and check again to avoid charges. A missing counter means the quota is unknown. Keep the full account response private.</p>
+<h2>Looking for free chat instead?</h2>
+<p>Chat models ending in <code>:free</code> have separate limits. <a href="../free-models/">Find free DeepSeek models</a></p>
+</main>
+</body></html>

@@ -352,6 +352,8 @@ Use `-t` to filter by `api`, `llm`, `multimodal`, `embedding` or `service`.
 
 #### How many free data API calls are left today?
 
+[Check API eligibility, remaining calls and reset time](https://sandbaseai.github.io/cli/api-quota/)
+
 Run `sandbase balance --json` and check `free_api_quota.remaining`. Eligible data APIs share this allowance across your organization. Free chat models have separate limits. In Bash or Zsh, use this filter to show just the remaining calls, daily limit and reset time.
 
 ```sh
