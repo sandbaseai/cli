@@ -94,3 +94,5 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 
 - [Fix API key errors and HTTP 401](https://sandbaseai.github.io/cli/api-key/)
 - [排查密钥错误与 HTTP 401](https://sandbaseai.github.io/cli/zh/api-key/)
+- [Test a SandBase API key with curl](https://sandbaseai.github.io/cli/api-key/#curl)
+- [使用 curl 验证 SandBase API 密钥](https://sandbaseai.github.io/cli/zh/api-key/#curl)
