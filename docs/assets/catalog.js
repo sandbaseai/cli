@@ -7,6 +7,7 @@
   const aliases = { 网页搜索: "web-search", 网络搜索: "web-search", 聊天: "chat", 对话: "chat",
     文生图: "text-to-image", 图生图: "image-to-image", 文生视频: "text-to-video",
     图生视频: "image-to-video", 语音识别: "speech-to-text", 语音合成: "text-to-speech",
+    聊天模型: "chat", 对话模型: "chat", 文字转语音: "text-to-speech", 语音转文字: "speech-to-text",
     音乐生成: "text-to-music", 图片编辑: "image-editing" };
   let index, matches, shown;
 
@@ -44,23 +45,56 @@
       : t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
   }
 
+  // Keep query interpretation and ranking aligned with import_catalog.py.
+  function parseQuery(input) {
+    const tokens = input.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = [];
+    let free = tokens.some(token => token.endsWith(":free"));
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      if (token.startsWith("免费") && Object.hasOwn(aliases, token.slice(2))) {
+        free = true;
+        words.push(token.slice(2));
+      } else if (["免费模型", "免费", ":free"].includes(token)) {
+        free = true;
+        if (token === "免费" && tokens[i + 1] === "模型") i++;
+      } else if (token === "free" && ["model", "models", "chat"].includes(tokens[i + 1])) {
+        free = true;
+        if (tokens[i + 1] !== "chat") i++;
+      } else {
+        words.push(token);
+      }
+    }
+    const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
+      : Object.hasOwn(aliases, word) ? aliases[word] : word);
+    return { words, terms, free };
+  }
+
   function search() {
-    const query = get("query").value.trim().toLowerCase();
     const type = get("type").value;
-    const free = get("free").checked || query.endsWith(":free") || /(^|\s)(免费|:free\b|free\s+(chat|models?\b))/.test(query);
-    const terms = query.replace(/(^|\s)免费(模型)?/g, " ").replace(/(^|\s)free\s+models?\b/g, " ")
-      .split(/\s+/).filter(word => word && !(free && ["free", ":free"].includes(word)))
-      .map(word => Object.hasOwn(aliases, word) ? aliases[word] : word);
-    const exact = [], rest = [];
+    const { words, terms, free } = parseQuery(get("query").value);
+    const onlyFree = free || get("free").checked;
+    const query = words.join(" ");
+    const phrase = terms.join(" ");
+    const tag = terms.join("-");
+    const groups = [[], [], [], []];
     for (const item of index.models) {
-      if (type && item.type !== type || free && !item.name.endsWith(":free")) continue;
+      if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
-      const text = [name, title, item.vendor, item.description, ...item.tags].join(" ").toLowerCase();
-      if (query === name || query === title) exact.push(item);
-      else if (terms.every(term => text.includes(term))) rest.push(item);
+      if (!query || query === name || query === title || (query === "sandbase_exa_search" && name === "exa/search")) {
+        groups[0].push(item);
+        continue;
+      }
+      const tags = item.tags.map(value => value.toLowerCase());
+      const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
+      const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
+        text.includes(term.replaceAll("-", " ")));
+      if (tags.includes(tag) || (all && terms.some(term => tags.includes(term)))) groups[1].push(item);
+      else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
+      else if (all) groups[3].push(item);
     }
-    matches = exact.concat(rest);
+    matches = groups.flat();
     shown = 0;
     get("results").replaceChildren();
     renderMore();
@@ -68,7 +102,7 @@
 
   function validate(data) {
     if (!Array.isArray(data?.models) || !data.models.length || typeof data.generated_at !== "string" ||
-        !data.models.every(item => typeof item?.name === "string" && Array.isArray(item.tags) &&
+        !data.models.every(item => typeof item?.name === "string" && Array.isArray(item.tags) && item.tags.every(tag => typeof tag === "string") &&
           typeof item.record === "string" && typeof item.type === "string" && typeof item.vendor === "string" &&
           (!item.display_name || typeof item.display_name === "string"))) throw new Error();
     return data;
@@ -98,6 +132,7 @@
   get("lookup").onsubmit = async event => {
     event.preventDefault();
     if (get("submit").disabled) return;
+    if (event.submitter?.value) get("query").value = event.submitter.value;
     if (index) return search();
     get("file").disabled = true;
     get("submit").disabled = true;

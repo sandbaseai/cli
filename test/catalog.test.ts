@@ -213,12 +213,22 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       return { ok: true, json: async () => ({ generated_at: "now", models: items }) };
     }
   });
-  for (const term of ["免费聊天", "free chat demo", "demo/chat:free"]) {
+  for (const term of ["免费聊天", "免费对话模型", "免费 模型", "free chat demo", "demo/chat:free"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1);
     assert.equal(results.children[0]?.children[0]?.textContent, "demo/chat:free");
     assert.equal(results.children[0]?.children.at(-1)?.href, "../?model=demo%2Fchat%3Afree#inspect");
+  }
+  for (const [name, tag] of [["demo/other", "mentions text-to-image"], ["demo/draw", "text-to-image"],
+    ["demo/audio", "text-to-speech"], ["exa/search", "web-search"]] as const) {
+    items.push({ name, vendor: "Demo", type: "api", tags: [tag], record: "catalog/models/demo/item.json" });
+  }
+  for (const [term, first] of [["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
+    ["sandbase_exa_search", "exa/search"]] as const) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children[0]?.children[0]?.textContent, first);
   }
   assert.deepEqual(requests, ["https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json"]);
 });
