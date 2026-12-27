@@ -280,9 +280,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const prices = [
     { usd_per_call: 1 }, { usd_per_call: 0 }, { usd_per_call: 1 }, { usd_reference: 0.01 },
     { usd_per_million_tokens: { input: 0.2, output: 4 } }, { usd_per_million_tokens: { input: 1, output: 0 } },
-    { usd_from: 0, usd_to: 3 }, { usd_per_call: -1 }, { usd_per_call: false }
+    { usd_from: 0, usd_to: 3 }, { usd_per_call: -1 }, { usd_per_call: false },
+    { usd_per_million_tokens: { input: 0, output: 0 }, usd_from: 0.04, usd_to: 0.04 },
   ];
   const units = prices.map((price, i) => ({ ...items[0], name: "demo/" + i, price }));
+  units[units.length - 1]!.type = "audio";
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: units }) });
   for (const [unit, ids] of [["call", [1, 0, 2]], ["input", [4, 5]], ["output", [5, 4]]] as const) {
     sort.value = unit;
@@ -293,6 +295,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   sort.value = "";
   await lookup.onsubmit({ preventDefault() {} });
   assert.equal(results.children.length, units.length);
+  assert.equal(results.children.at(-1)?.children[2]?.textContent, "audio · Demo · 示例价格 $0.04");
 
   const compressed = await readFile("docs/assets/search-summary.json.gz");
   const descriptions = await readFile("docs/assets/search-descriptions.json.gz");
