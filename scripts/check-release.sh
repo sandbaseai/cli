@@ -5,8 +5,7 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 get() { curl -fsSL --max-time 40 --retry 3 "$1"; }
 echo "Checking GitHub release and archive"
-get https://api.github.com/repos/sandbaseai/cli/releases/latest > release.json
-tag=$(jq -er .tag_name release.json)
+tag=${1:-$(get https://api.github.com/repos/sandbaseai/cli/releases/latest | jq -er .tag_name)}
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
 version=${tag#v}
 url="https://github.com/sandbaseai/cli/releases/download/$tag/sandbaseai-cli-$version.tgz"
