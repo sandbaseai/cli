@@ -1,0 +1,22 @@
+name: Windows API key guide
+on:
+  pull_request:
+    paths:
+      - 'docs/**/api-key/index.html'
+      - 'scripts/test-windows-guide.ps1'
+      - '.github/workflows/windows-guide.yml'
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Exercise both translations with a mock model list
+        shell: ${{ matrix.shell }}
+        run: ./scripts/test-windows-guide.ps1
