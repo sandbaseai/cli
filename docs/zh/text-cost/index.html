@@ -8,7 +8,23 @@
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/text-cost/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/text-cost/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/text-cost/">
-<link rel="stylesheet" href="../../assets/guide.css">
+<style id="guide">* { box-sizing: border-box; }
+body { max-width: 48rem; margin: auto; padding: 0 6% 4rem; box-sizing: content-box; color: #152e26; background: #f8fbf9; font: 1.08rem/1.65 system-ui,sans-serif; overflow-wrap: anywhere; }
+header,footer { padding: 1.4rem 0; font-size: .95rem; }
+header { display: flex; justify-content: space-between; border-bottom: 1px solid #bed2c7; }
+footer { margin-top: 3rem; border-top: 1px solid #bed2c7; }
+a,.label { color: #006346; font-weight: 650; text-underline-offset: .2em; }
+.label { margin: 3.4rem 0 .6rem; font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; }
+h1,h2 { line-height: 1.12; letter-spacing: -.035em; }
+h1 { margin: 0; font-size: clamp(2.3rem,7vw,4.25rem); }
+h2 { margin: 2.6rem 0 .6rem; font-size: 1.6rem; }
+pre { white-space: pre-wrap; padding: 1.3rem; border-radius: .85rem; color: #e7fcf3; background: #112a22; }
+code { font: .89em/1.65 ui-monospace,monospace; }
+blockquote { margin: 1.4rem 0; padding: .6rem 1.2rem; border-left: .25rem solid #008258; background: #e3f4ec; }
+button { display: block; min-height: 44px; margin: -.45rem 0 1.15rem; padding: .5rem .95rem; border: 1px solid #007451; border-radius: .6rem; background: #fff; color: #006346; font: 650 .95rem/1.4 system-ui,sans-serif; cursor: pointer; }
+button:hover { background: #e3f4ec; }
+button:focus-visible { outline: 3px solid #007451; outline-offset: 3px; }
+</style>
 <style>
 label{display:block;font-weight:650;margin-top:1rem}
 input,select{display:block;width:100%;padding:.65rem;font:inherit;border:1px solid #547963;border-radius:.5rem;color:inherit;background:white}
@@ -17,7 +33,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 #estimate{display:block;font-size:2rem;font-weight:700;color:#005139}
 #error{color:#8a2719}section p{margin:.45rem 0}
 </style>
-<script defer src="../../assets/text-cost.js"></script>
+<link rel="icon" href="data:,">
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a id="language" lang="en" href="../../text-cost/">English</a></header>
@@ -26,6 +42,8 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <h1>大模型文本请求费用计算器</h1>
 <p>选择模型，输入一次无缓存纯文本请求的 token 数。计算在浏览器中完成，无需密钥，不会调用模型。</p>
 <noscript>请启用 JavaScript 或查看下方 Python 指南。</noscript>
+<label for="filter">筛选模型（可选）</label>
+<input type="search" id="filter" autocomplete="off" spellcheck="false" placeholder="DeepSeek / Qwen / :free" aria-controls="model">
 <label for="model">模型 ID</label>
 <select id="model"></select>
 <div class="counts">
@@ -46,8 +64,86 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <h2>如何计算费用？</h2>
 <p>先按输入长度选取整次请求适用的价格档位。将输入和输出 token 数分别乘以对应的美元单价，相加后除以一百万。</p>
 <p>估算不含缓存读写、图片输出、单独计费的推理和账户调整。发送请求前请核对模型限制和实时价格。</p>
+<p>保存本页为 HTML 文件即可离线估算。重新访问网站可获取更新的价格快照。</p>
 </main>
 <footer><a href="../catalog/#filters=type=llm&sort=input">比较输入价格</a></footer>
 <script type="application/json" id="text-prices">{"generated_at":"2026-12-27T12:27:24Z","models":{"alibaba/qwen3-32b":{"tiers":[[0,0.16,0.64]],"context":131072},"alibaba/qwen3-vl-235b-a22b-instruct":{"tiers":[[0,0.4,1.6]],"context":131072},"alibaba/qwen3-vl-30b-a3b-instruct":{"tiers":[[0,0.13,0.52]],"context":131072},"alibaba/qwen3.5-35b-a3b":{"tiers":[[0,0.25,2]],"context":262144},"alibaba/qwen3.6-27b":{"tiers":[[0,0.6,3.6]],"context":262144},"alibaba/qwen3.6-plus":{"tiers":[[0,0.5,3],[256001,2,6]],"context":1000000},"alibaba/qwen3.7-flash":{"tiers":[[0,0.03,0.13],[32000,0.1,0.4],[256000,0.2,0.8]],"context":1000000},"alibaba/qwen3.7-max":{"tiers":[[0,2.5,7.5]],"context":1000000},"alibaba/qwen3.7-plus":{"tiers":[[0,0.4,1.6],[256000,1.2,4.8]],"context":1000000},"alibaba/qwen3.8-2.4t-a95b":{"tiers":[[0,2,6]],"context":1000000},"alibaba/qwen3.8-27b":{"tiers":[[0,0.5,3]],"context":1000000},"alibaba/qwen3.8-max":{"tiers":[[0,2,6]],"context":1000000},"alibaba/qwen3.8-max-0902":{"tiers":[[0,2,6]],"context":1000000},"alibaba/qwen3.8-max-prime":{"tiers":[[0,4,12]],"context":1000000},"alibaba/qwen3.8-omni-flash":{"tiers":[[0,0.15,0.47]],"context":1000000},"alibaba/qwen4-35b-a3b":{"tiers":[[0,0.06,0.36]],"context":1000000},"alibaba/qwen4-max":{"tiers":[[0,1.5,4.5]],"context":1000000},"anthropic/claude-fable-5":{"tiers":[[0,10,50]],"context":1000000},"anthropic/claude-fable-5.1":{"tiers":[[0,10,50]],"context":1000000},"anthropic/claude-fable-5.2":{"tiers":[[0,8,40]],"context":1000000},"anthropic/claude-haiku-4.5":{"tiers":[[0,1,5]],"context":200000},"anthropic/claude-haiku-5.5":{"tiers":[[0,0.1,0.5],[100000,0.5,2.5]],"context":1000000},"anthropic/claude-opus-4.5":{"tiers":[[0,5,25]],"context":200000},"anthropic/claude-opus-4.6":{"tiers":[[0,5,25]],"context":1000000},"anthropic/claude-opus-4.7":{"tiers":[[0,5,25]],"context":1000000},"anthropic/claude-opus-4.8":{"tiers":[[0,5,25]],"context":1000000},"anthropic/claude-opus-5":{"tiers":[[0,5,25]],"context":1000000},"anthropic/claude-opus-5.5":{"tiers":[[0,4,20]],"context":1000000},"anthropic/claude-opus-5.6":{"tiers":[[0,4,20]],"context":1000000},"anthropic/claude-sonnet-4.5":{"tiers":[[0,3,15]],"context":200000},"anthropic/claude-sonnet-4.6":{"tiers":[[0,3,15]],"context":1000000},"anthropic/claude-sonnet-5":{"tiers":[[0,2,10]],"context":1000000},"anthropic/claude-sonnet-5.5":{"tiers":[[0,2,10]],"context":1000000},"anthropic/claude-sonnet-5.6":{"tiers":[[0,2,10]],"context":1000000},"bytedance/seed-2.1-pro":{"tiers":[[0,0.890208,4.451039]],"context":1048576},"deepseek/deepseek-chat":{"tiers":[[0,0.3,1.2]],"context":1048576},"deepseek/deepseek-v3.2":{"tiers":[[0,0.252,0.378]],"context":131072},"deepseek/deepseek-v4-flash":{"tiers":[[0,0.3,1.2]],"context":1048576},"deepseek/deepseek-v4-flash-0731":{"tiers":[[0,0.3,1.2]],"context":1048576},"deepseek/deepseek-v4-flash-vision-exp":{"tiers":[[0,0.3,1.2]],"context":1048576},"deepseek/deepseek-v4-pro":{"tiers":[[0,1.32,3.96]],"context":1048576},"deepseek/deepseek-v4-pro-0813":{"tiers":[[0,1.32,3.96]],"context":1048576},"deepseek/deepseek-v4.1-flash":{"tiers":[[0,0.3,1.2]],"context":1048576},"deepseek/deepseek-v4.1-flash-1214":{"tiers":[[0,0.3,1.2]],"context":1048576},"deepseek/deepseek-v4.1-flash-1214:free":{"tiers":[[0,0,0]],"context":1048576},"deepseek/deepseek-v4.1-flash-economy":{"tiers":[[0,0.3,1.2]],"context":1048576},"deepseek/deepseek-v4.1-flash:free":{"tiers":[[0,0,0]],"context":1048576},"google/gemini-2.5-flash-lite":{"tiers":[[0,0.1,0.4]],"context":1048576},"google/gemini-3-flash-preview":{"tiers":[[0,0.5,3]],"context":1048576},"google/gemini-3-pro-image":{"tiers":[[0,2,12]],"context":65536},"google/gemini-3.1-flash-image":{"tiers":[[0,0.5,3]],"context":131072},"google/gemini-3.1-flash-lite":{"tiers":[[0,0.25,1.5]],"context":1048576},"google/gemini-3.1-flash-lite-preview":{"tiers":[[0,0.25,1.5]],"context":1048576},"google/gemini-3.1-pro-preview":{"tiers":[[0,2,12],[200000,4,18]],"context":1048576},"google/gemini-3.1-pro-preview-customtools":{"tiers":[[0,2,12],[200000,4,18]],"context":1048576},"google/gemini-3.5-flash":{"tiers":[[0,1.5,9]],"context":1048576},"google/gemini-3.5-flash-lite":{"tiers":[[0,0.3,2.5]],"context":1048576},"google/gemini-3.6-flash":{"tiers":[[0,1.5,7.5]],"context":1048576},"google/gemini-3.7-flash":{"tiers":[[0,1.5,7.5]],"context":1048576},"google/gemini-3.8-flash":{"tiers":[[0,1.5,7.5]],"context":1048576},"google/gemini-4-argon":{"tiers":[[0,4,20]],"context":1048576},"google/gemini-4-carbon":{"tiers":[[0,4,20]],"context":1048576},"google/gemini-4-hydrogen":{"tiers":[[0,1.5,7.5]],"context":1048576},"google/gemini-4-neon":{"tiers":[[0,3,15]],"context":1048576},"google/gemini-decision-1":{"tiers":[[0,0.1,0]],"context":262144},"google/gemini-decision-2":{"tiers":[[0,0.1,0]],"context":262144},"google/gemini-helium":{"tiers":[[0,1.5,7.5]],"context":1048576},"google/gemini-nano-banana-2.1":{"tiers":[[0,1.5,7.5]],"context":65536},"google/gemini-nano-banana-3":{"tiers":[[0,1.5,7.5]],"context":131072},"google/gemini-omni-1.2-flash":{"tiers":[[0,1.5,9]],"context":null},"google/gemma-4-26b-a4b-it":{"tiers":[[0,0.15,0.6]],"context":262144},"meta/llama-3.3-70b-instruct":{"tiers":[[0,0.1,0.32]],"context":131072},"meta/llama-guard-4-12b":{"tiers":[[0,0.18,0.18]],"context":163840},"minimax/minimax-m2.5":{"tiers":[[0,0.3,1.2]],"context":204800},"minimax/minimax-m2.7":{"tiers":[[0,0.3,1.2]],"context":204800},"minimax/minimax-m3":{"tiers":[[0,0.6,2.4],[512001,1.2,4.8]],"context":1000000},"minimax/minimax-m3.1-flash":{"tiers":[[0,0.15,0.6]],"context":1000000},"minimax/minimax-m4":{"tiers":[[0,0.8,3.1]],"context":1000000},"moonshotai/kimi-k2.5":{"tiers":[[0,0.6,3]],"context":262144},"moonshotai/kimi-k2.6":{"tiers":[[0,0.95,4]],"context":262144},"moonshotai/kimi-k3":{"tiers":[[0,3,15]],"context":1048576},"moonshotai/kimi-k3.1-pro":{"tiers":[[0,2,10]],"context":1048576},"openai/gpt-4.1":{"tiers":[[0,2,8]],"context":1047576},"openai/gpt-4.1-mini":{"tiers":[[0,0.4,1.6]],"context":1047576},"openai/gpt-4o":{"tiers":[[0,2.5,10]],"context":128000},"openai/gpt-4o-mini":{"tiers":[[0,0.15,0.6]],"context":128000},"openai/gpt-5.1":{"tiers":[[0,1.25,10]],"context":400000},"openai/gpt-5.2":{"tiers":[[0,1.75,14]],"context":400000},"openai/gpt-5.4":{"tiers":[[0,2.5,15],[272000,5,22.5]],"context":1050000},"openai/gpt-5.4-mini":{"tiers":[[0,0.75,4.5]],"context":400000},"openai/gpt-5.5":{"tiers":[[0,5,30],[272000,10,45]],"context":1050000},"openai/gpt-5.6-luna":{"tiers":[[0,0.2,1.2],[272000,0.4,1.8]],"context":1050000},"openai/gpt-5.6-sol":{"tiers":[[0,5,30],[272000,10,45]],"context":1050000},"openai/gpt-5.6-terra":{"tiers":[[0,2,12],[272000,4,18]],"context":1050000},"openai/gpt-6-astra":{"tiers":[[0,10,50],[272000,20,75]],"context":1050000},"openai/gpt-6-luna":{"tiers":[[0,0.1,0.5],[272000,0.2,0.75]],"context":1050000},"openai/gpt-6-sol":{"tiers":[[0,2,10],[272000,4,15]],"context":1050000},"openai/gpt-6.1-sol":{"tiers":[[0,2,10],[272000,4,15]],"context":1050000},"openai/gpt-6.1-terra":{"tiers":[[0,1,5],[272000,2,7.5]],"context":1050000},"openai/gpt-6.1-terra-pro":{"tiers":[[0,1,5],[272000,2,7.5]],"context":1050000},"openai/gpt-6.2-astra":{"tiers":[[0,8,40],[272000,16,60]],"context":1050000},"openai/gpt-6.2-astra-pro":{"tiers":[[0,8,40],[272000,16,60]],"context":1050000},"openai/gpt-6.2-sol":{"tiers":[[0,2,10],[272000,4,15]],"context":1050000},"openai/gpt-6.2-sol-pro":{"tiers":[[0,2,10],[272000,4,15]],"context":1050000},"openai/gpt-6.3-astra":{"tiers":[[0,8,40],[272000,16,60]],"context":1050000},"openai/gpt-oss-120b":{"tiers":[[0,0.039,0.18]],"context":131072},"stepfun/step-5":{"tiers":[[0,1,2.7]],"context":1000000},"stepfun/step-5-preview":{"tiers":[[0,1,2.7]],"context":1000000},"tencent/hy4":{"tiers":[[0,0.834,2.501]],"context":1048576},"tencent/hy4-flash":{"tiers":[[0,0.07,0.281]],"context":1048576},"tencent/hy4-preview":{"tiers":[[0,0.834,2.501]],"context":1048576},"tencent/hy4.1-flash":{"tiers":[[0,0.07,0.281]],"context":1048576},"typesafe/jev-1.13":{"tiers":[[0,0.042,0]],"context":32000},"typesafe/jev-1.14":{"tiers":[[0,0.042,0]],"context":32000},"typesafe/jev-1.16":{"tiers":[[0,0.042,0]],"context":32000},"x-ai/grok-4.3":{"tiers":[[0,1.25,2.5],[200000,2.5,5]],"context":1000000},"x-ai/grok-4.5":{"tiers":[[0,2,6],[200000,4,12]],"context":500000},"x-ai/grok-4.6":{"tiers":[[0,2,6],[200000,4,12]],"context":500000},"x-ai/grok-4.7":{"tiers":[[0,2,6],[200000,4,12]],"context":500000},"xiaomi/mimo-v2.6-flash":{"tiers":[[0,0.14,0.28]],"context":1050000},"xiaomi/mimo-v2.6-pro":{"tiers":[[0,0.435,0.87]],"context":1050000},"z-ai/glm-4.5-air":{"tiers":[[0,0.2,1.1]],"context":131072},"z-ai/glm-5.2":{"tiers":[[0,1.4,4.4]],"context":1048576},"z-ai/glm-5.3":{"tiers":[[0,1.4,4.4]],"context":1048576},"z-ai/glm-5.3-flash":{"tiers":[[0,0.15,0.5]],"context":1048576},"z-ai/glm-5.3-flashx":{"tiers":[[0,0.37,1.25]],"context":1048576},"z-ai/glm-5.4":{"tiers":[[0,1.4,4.4]],"context":1000000}}}</script>
+<script id="calculator">(() => {
+  const get = id => document.getElementById(id);
+  const zh = document.documentElement.lang.startsWith("zh");
+  const t = (en, cn) => zh ? cn : en;
+  const { generated_at, models } = JSON.parse(get("text-prices").textContent);
+  const model = get("model");
+  const params = new URLSearchParams(location.search);
+  const initial = params.get("model") ?? "alibaba/qwen3.7-flash";
+  model.add(new Option(t("Choose a model", "选择模型"), ""));
+  for (const id of Object.keys(models)) model.add(new Option(id, id));
+  model.value = Object.hasOwn(models, initial) ? initial : "";
+  get("date").textContent = generated_at.slice(0, 10);
+  if (params.has("model")) {
+    get("input").value = "1000";
+    get("output").value = "200";
+  }
+  for (const field of ["input", "output"]) {
+    if (params.has(field)) get(field).value = params.get(field);
+  }
+
+  // Rates have at most six decimal places in USD per million tokens.
+  function cost(tokens, rate) {
+    return BigInt(tokens) * BigInt(Math.round(rate * 1e6));
+  }
+  function usd(amount) {
+    const digits = String(amount).padStart(13, "0");
+    const fraction = digits.slice(-12).replace(/0+$/, "");
+    return "$" + digits.slice(0, -12) + (fraction ? "." + fraction : "");
+  }
+  function update() {
+    const id = model.value;
+    const row = models[id];
+    const prompt = get("input").valueAsNumber;
+    const output = get("output").valueAsNumber;
+    const link = new URL(get("language").href);
+    link.search = "";
+    link.searchParams.set("model", id);
+    for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
+    get("language").href = link.href;
+    get("details").hidden = true;
+    get("estimate").textContent = "";
+    let error = "";
+    if (!row) error = t("No supported text price. Choose a listed model.", "当前型号没有可用文本报价，请从列表选择。");
+    else if (!get("input").validity.valid || !get("output").validity.valid)
+      error = t("Enter whole token counts. Input must be positive and output may be zero.", "请填写整数。输入至少为 1，输出可为 0。");
+    else if (row.context && prompt + output > row.context)
+      error = t("Input and output exceed the catalog context limit of ", "输入和输出总数超过目录上下文上限 ") + row.context + " tokens";
+    get("error").textContent = error;
+    if (error) return;
+    const [threshold, inputRate, outputRate] = row.tiers.filter(tier => tier[0] <= prompt).at(-1);
+    const a = cost(prompt, inputRate);
+    const b = cost(output, outputRate);
+    get("estimate").textContent = usd(a + b);
+    get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
+    get("tier").textContent = t("From ", "输入达到 ") + threshold +
+      t(" input tokens · USD per million tokens, input / output ", " token 的档位 · 每百万 token 输入 / 输出美元价 ") + inputRate + " / " + outputRate;
+    get("inspect").href = "../?model=" + encodeURIComponent(id) + "#inspect";
+    get("python").textContent = "python3 examples/python/estimate_text.py " + id + " --input " + prompt + " --output " + output;
+    get("details").hidden = false;
+  }
+  for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
+  const filter = get("filter");
+  filter.addEventListener("input", () => {
+    const query = filter.value.trim().toLowerCase();
+    const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
+    const previous = model.value;
+    model.length = 1;
+    for (const id of ids) model.add(new Option(id, id));
+    model.options[0].text = ids.length
+      ? t("Choose a model", "选择模型") + " (" + ids.length + ")"
+      : t("No matches", "无匹配模型");
+    model.value = ids.length === 1 ? ids[0] : ids.includes(previous) ? previous : "";
+    update();
+  });
+  update();
+})();
+</script>
 </body>
 </html>

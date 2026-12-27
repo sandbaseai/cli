@@ -14,7 +14,14 @@ for (const [id, { tiers }] of Object.entries(data.models)) {
 const json = JSON.stringify(data).replaceAll("<", "\\u003c");
 for (const path of ["text-cost", "zh/text-cost"]) {
   const file = new URL("../docs/" + path + "/index.html", import.meta.url);
-  const html = await readFile(file, "utf8");
+  let html = await readFile(file, "utf8");
+  // Keep saved calculators usable without a network connection.
+  for (const [tag, id, asset] of [["style", "guide", "guide.css"], ["script", "calculator", "text-cost.js"]]) {
+    const source = await readFile(new URL("../docs/assets/" + asset, import.meta.url), "utf8");
+    const pattern = new RegExp('<' + tag + ' id="' + id + '">.*?</' + tag + '>', 's');
+    if (!pattern.test(html)) throw new Error("Missing " + id);
+    html = html.replace(pattern, () => '<' + tag + ' id="' + id + '">' + source + '</' + tag + '>');
+  }
   const block = /<script type="application\/json" id="text-prices">.*?<\/script>/s;
   if (!block.test(html)) throw new Error("Missing text price block");
   await writeFile(file, html.replace(block, () => '<script type="application/json" id="text-prices">' + json + '</script>'));
