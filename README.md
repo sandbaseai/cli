@@ -47,13 +47,13 @@ set up https://www.sandbase.ai/SKILL.md
 It reads the SandBase Skill, runs `connect` itself, and asks you to approve one browser sign-in. Prefer to drive it yourself:
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
+npm install -g @sandbaseai/cli@latest
 sandbase --version
 sandbase catalog --json
 sandbase connect
 ```
 
-**Want to connect just one client?** Replace the final command above with the following example for [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install). If no browser opens, use the printed link on a trusted device. [GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) includes the latest setup fixes. npm may serve an earlier version.
+**Want to connect just one client?** Replace the final command above with the following example for [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install). If no browser opens, use the printed link on a trusted device. [GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) includes the latest setup fixes.
 
 ```sh
 sandbase connect --client minimax-code
@@ -310,7 +310,7 @@ The integration is independently listed by
 A one-off `npx ... connect` does not install the `sandbase` command. Before running more commands, install it once. Each `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command (more on slow networks or registry mirrors):
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
+npm install -g @sandbaseai/cli@latest
 sandbase connect
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
@@ -468,6 +468,12 @@ Community-curated listings:
 - [Awesome MCP Server](https://github.com/AIAnytime/Awesome-MCP-Server)
 - [Awesome Agent Cortex](https://github.com/0xNyk/awesome-agent-cortex)
 - [Awesome AI Agent Tools](https://github.com/michielhdoteth/awesome-ai-agent-tools)
+
+## Community and roadmap
+
+Thanks to [ofri-peretz](https://github.com/sandbaseai/cli/pull/85) for fixing sign-in on hosts without a browser launcher and [SaladDay](https://github.com/sandbaseai/cli/pull/86) for adding MiniMax Code.
+
+Our next priorities are clearer first-run diagnostics and consistent releases across npm, MCP Registry and Homebrew. [Follow the project](https://github.com/sandbaseai/cli) or [report a client compatibility issue](https://github.com/sandbaseai/cli/issues/new).
 
 ## License
 

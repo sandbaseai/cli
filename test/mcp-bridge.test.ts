@@ -69,10 +69,13 @@ test("dist CLI mcp-bridge never falls back to another prompt client's credential
 test("dist CLI mcp-bridge still aborts on SIGTERM and then releases its signal listeners", async () => {
   const home = await mkdtemp(join(tmpdir(), "sandbase-bridge-sigterm-"));
   await new FileCredentialStore(home).save({ credential: "fixture-signal-credential", credentialId: "fixture-key", keyPrefix: "fixture-prefix", client: "pi", scope: ["mcp:invoke"], mcpUrl: "https://example.test/v1/mcp", createdAt: "fixture" });
-  const child = spawn(process.execPath, [join(process.cwd(), "dist", "cli.js"), "mcp-bridge", "--client", "pi"], { env: { ...process.env, SANDBASE_HOME: home }, stdio: ["pipe", "pipe", "pipe"] });
+  const mock = 'globalThis.fetch = async () => Response.json({jsonrpc:"2.0",id:1,result:{}})';
+  const child = spawn(process.execPath, ["--import", "data:text/javascript," + encodeURIComponent(mock), join(process.cwd(), "dist", "cli.js"), "mcp-bridge", "--client", "pi"], { env: { ...process.env, SANDBASE_HOME: home }, stdio: ["pipe", "pipe", "pipe"] });
   let timedOut = false; const timeout = setTimeout(() => { timedOut = true; child.kill("SIGKILL"); }, 3_000);
   await new Promise<void>((resolve, reject) => { child.once("spawn", resolve); child.once("error", reject); });
-  await new Promise(resolve => setTimeout(resolve, 200));
+  const ready = once(child.stdout, "data", { signal: AbortSignal.timeout(3000) });
+  child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) + "\n");
+  assert.equal(JSON.parse(String((await ready)[0])).id, 1);
   child.kill("SIGTERM");
   const [code, signal] = await once(child, "close") as [number | null, NodeJS.Signals | null]; clearTimeout(timeout);
   assert.equal(timedOut, false, "bridge did not exit after SIGTERM abort"); assert.equal(code, 0); assert.equal(signal, null);

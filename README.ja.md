@@ -34,7 +34,7 @@ set up https://www.sandbase.ai/SKILL.md
 自分で実行する場合：
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
+npm install -g @sandbaseai/cli@latest
 sandbase --version
 sandbase catalog --json
 sandbase connect

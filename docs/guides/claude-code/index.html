@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code MCP setup and troubleshooting | SandBase CLI</title>
+<meta name="description" content="Connect Claude Code to SandBase with npm, check ~/.claude.json, verify the MCP tools and inspect an API price before running a task.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/guides/claude-code/">
+<link rel="stylesheet" href="../../assets/guide.css">
+</head>
+<body>
+<header><a href="../../">SandBase CLI</a><a lang="zh-CN" href="../../zh/?client=claude-code#install">中文安装</a></header>
+<main>
+<p class="label">MCP setup guide</p>
+<h1>Connect Claude Code to SandBase</h1>
+<p>Claude Desktop and Claude Code use different setup flows. Use this guide for the terminal client.</p>
+<h2>1. Check compatibility</h2>
+<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line. The catalog lists supported clients without signing in.</p>
+<pre><code>npm install -g @sandbaseai/cli@latest
+sandbase --version
+sandbase catalog --json</code></pre>
+<p>Look for <code>claude-code</code>. If installation stalls, <a href="../../#resume">resume the download on macOS or Linux</a>.</p>
+<h2>2. Sign in for Claude Code</h2>
+<pre><code>sandbase connect --client claude-code</code></pre>
+<p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>
+<p>Default configuration file: <code>~/.claude.json</code>. Close your Claude Code session, start a new one and type /sandbase. You can also request a tool inspection directly.</p>
+<h2>3. Verify the connection</h2>
+<pre><code>sandbase doctor --client claude-code</code></pre>
+<p>After the connection check succeeds, try this request in Claude Code.</p>
+<blockquote>Use sandbase_inspect to show the required inputs and current price for sandbase_exa_search. Do not execute the search.</blockquote>
+<p>Expect a schema and price. Running the API separately can use credits. <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">Compare the offline Python catalog</a>.</p>
+<h2>If tools are missing</h2>
+<p>If you installed Claude Desktop instead, select Claude Desktop in the client picker and follow the desktop import instructions.</p>
+<p>After an upgrade, run <code>sandbase setup --client claude-code</code> with v0.3.17 or newer, then restart Claude Code. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<footer><a href="../../?client=claude-code#install">Copy Claude Code setup commands</a> · <a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
+</main>
+</body></html>

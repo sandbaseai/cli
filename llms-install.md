@@ -35,15 +35,15 @@ If the download stalls or a global install fails with EACCES, follow the [verifi
 
 ## Connect a client
 
-For all 26 targets, including `minimax-code`, install the GitHub release below instead of using Homebrew. Replace `<client-id>` with one ID from that list.
+For all 26 targets, including `minimax-code`, use npm or the Homebrew formula above. Choose one installation method. Replace `<client-id>` with one ID from that list.
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
+npm install -g @sandbaseai/cli@latest
 sandbase catalog --json
 sandbase connect --client <client-id>
 ```
 
-For an offline integrity check, compare the tarball against the SHA-256 published
+For the pinned GitHub fallback, compare the downloaded archive with the SHA-256 published
 on its [release page](https://github.com/sandbaseai/cli/releases/tag/v0.3.17).
 
 Common client IDs include `codex`, `claude-code`, `cursor`, `gemini-cli`,
@@ -82,12 +82,12 @@ Source: https://github.com/sandbaseai/cli
 `npx` does not install the executable, and every `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command. Install it once, then use plain `sandbase` commands:
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
+npm install -g @sandbaseai/cli@latest
 sandbase discover -q "Twitter posts" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
-Without permission for a global install, use `npm install --prefix ~/.sandbase/cli https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz` and run `~/.sandbase/cli/node_modules/.bin/sandbase`.
+Without permission for a global install, use `npm install --prefix ~/.sandbase/cli @sandbaseai/cli@latest` and run `~/.sandbase/cli/node_modules/.bin/sandbase`.
 
 These commands inspect the catalog without starting a run. Review current inputs and prices before executing work. Homebrew (`brew install sandbaseai/tap/sandbaseai-cli`) also installs a persistent `sandbase` command. Do not mix installation methods. After an upgrade, run `sandbase setup`, then `sandbase doctor --client <client-id>` and restart your client.
 

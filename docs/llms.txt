@@ -27,14 +27,14 @@ SandBase CLI provides seven MCP tools for model discovery, schema and pricing in
 ## Install
 
 ```sh
-brew install sandbaseai/tap/sandbaseai-cli
-sandbase connect
+npm install -g @sandbaseai/cli@latest
+sandbase --version
+sandbase catalog --json
 ```
 
-For MiniMax Code, run v0.3.17 with Node.js 20 or newer:
+After installation with Node.js 20+, connect a single client, for example MiniMax Code:
 
 ```sh
-npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
 sandbase connect --client minimax-code
 ```
 
@@ -50,3 +50,10 @@ sandbase inspect exa/search
 ```
 
 The model ID `exa/search` and tool name `sandbase_exa_search` identify the same API. Inspection reads the price and input schema without executing a search. For a snapshot without credentials, [read the offline catalog](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
+
+## Client setup guides
+
+- [Codex MCP setup](https://sandbaseai.github.io/cli/guides/codex/)
+- [Claude Code MCP setup](https://sandbaseai.github.io/cli/guides/claude-code/)
+- [Cursor MCP setup](https://sandbaseai.github.io/cli/guides/cursor/)
+- [MiniMax Code MCP setup](https://sandbaseai.github.io/cli/guides/minimax-code/)

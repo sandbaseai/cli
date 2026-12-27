@@ -242,10 +242,10 @@
       <div class="intro">
         <p class="eyebrow">Setup with Node.js 20+</p>
         <h2>Connect the tools you already use.</h2>
-        <p>Install v0.3.17 with Node.js 20+ and list supported clients without signing in. To connect just MiniMax Code, run <code>sandbase connect --client minimax-code</code>.</p>
+        <p>Install from npm with Node.js 20+ and list supported clients without signing in. To connect just MiniMax Code, run <code>sandbase connect --client minimax-code</code>.</p>
       </div>
       <div class="install-grid">
-        <div><pre class="command"><code>npm install -g https://github.com/sandbaseai/cli/releases/download/v0.3.17/sandbaseai-cli-0.3.17.tgz
+        <div><pre class="command"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version
 sandbase catalog --json</code></pre></div>
         <aside class="client-panel">
@@ -283,6 +283,7 @@ sandbase catalog --json</code></pre></div>
         </aside>
       </div>
       <div id="steps" aria-live="polite"></div>
+      <p>Setup guides · <a href="guides/codex/">Codex MCP</a> · <a href="guides/claude-code/">Claude Code MCP</a> · <a href="guides/cursor/">Cursor MCP</a> · <a href="guides/minimax-code/">MiniMax Code MCP</a></p>
       <details id="resume">
         <summary>Download stalled or permission denied? Install without sudo on macOS or Linux</summary>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
