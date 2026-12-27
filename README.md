@@ -341,7 +341,7 @@ sandbase catalog --json               # List all supported clients
 
 ### Agent Commands (shell transport, same capabilities as the MCP tools)
 
-Agents without MCP, or with a broken MCP session, use the same catalog from a shell. Credentials come from `connect` automatically (or `SANDBASE_API_KEY` / `sandbase keys add -k <key>`).
+Agents without MCP, or with a broken MCP session, use the same catalog from a shell. Credentials come from `connect` automatically (or `SANDBASE_API_KEY` / `sandbase keys add -k -`).
 
 #### Search and inspect without starting a run
 

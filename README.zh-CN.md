@@ -266,7 +266,7 @@ sandbase catalog --json               # 列出所有支持的客户端
 
 ### Agent 命令（Shell 通道，与 MCP 工具能力一致）
 
-没有 MCP、或 MCP 会话异常时，Agent 可以直接在 Shell 里使用同一套目录。凭据自动复用 `connect` 的浏览器登录结果（也可用 `SANDBASE_API_KEY` 或 `sandbase keys add -k <key>`）。
+没有 MCP、或 MCP 会话异常时，Agent 可以直接在 Shell 里使用同一套目录。凭据自动复用 `connect` 的浏览器登录结果（也可用 `SANDBASE_API_KEY` 或 `sandbase keys add -k -`）。
 
 #### 只查询参数和价格
 

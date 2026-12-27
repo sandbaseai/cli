@@ -448,3 +448,18 @@ test("inspect accepts one exact ID and offers snapshot recovery before sign-in",
   assert.equal((await cli("inspect", ["-n", "demo/x:free"], env, fetch)).code, 0);
   assert.match(JSON.stringify(calls), /demo\/x:free/);
 });
+
+test("malformed API keys never replace saved credentials or fall back to another identity", async () => {
+  const env = await home();
+  const fetch = fakeFetch(() => { throw new Error("unexpected network request"); }).fetch;
+  const saved = await cli("keys", ["add", "-k", " demo-original\r\n"], env, fetch);
+  assert.equal(saved.code, 0);
+  for (const key of ["demo\nsecond", "Bearer demo", "demo\u200bkey", "  "]) {
+    const invalid = await cli("keys", ["add", "-k", key], env, fetch);
+    assert.notEqual(invalid.code, 0);
+    assert.doesNotMatch(invalid.err + invalid.out, /demo|second/);
+    await assert.rejects(resolveEndpoint({}, { ...env, SANDBASE_API_KEY: key }), /Invalid API key/);
+    assert.equal((await resolveEndpoint({}, env)).credential, "demo-original");
+  }
+  assert.equal((await resolveEndpoint({}, { ...env, SANDBASE_API_KEY: " demo-env\r\n" })).credential, "demo-env");
+});
