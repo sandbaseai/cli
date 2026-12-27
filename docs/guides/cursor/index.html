@@ -32,6 +32,8 @@ sandbase catalog --json</code></pre>
 <h2>If tools are missing</h2>
 <p>If Cursor works in one folder only, check the project MCP settings for another server named sandbase. Keep your existing entries until you know which configuration is active.</p>
 <p>After an upgrade, run <code>sandbase setup --client cursor</code> with v0.3.17 or newer, then restart Cursor. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<h2>Explore APIs without signing in</h2>
+<p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
 <footer><a href="../../?client=cursor#install">Copy Cursor setup commands</a> · <a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
 </main>
 </body></html>
