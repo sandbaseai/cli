@@ -57,3 +57,8 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [Claude Code MCP setup](https://sandbaseai.github.io/cli/guides/claude-code/)
 - [Cursor MCP setup](https://sandbaseai.github.io/cli/guides/cursor/)
 - [MiniMax Code MCP setup](https://sandbaseai.github.io/cli/guides/minimax-code/)
+
+## Free model lookup and HTTP 402
+
+- [English](https://sandbaseai.github.io/cli/free-models/)
+- [中文](https://sandbaseai.github.io/cli/zh/free-models/)

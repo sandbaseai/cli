@@ -68,3 +68,17 @@ test("client guides are discoverable and include targeted setup and diagnosis", 
     }
   }
 });
+
+test("free model guides expose offline checks in both languages", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const lang of ["", "zh/"]) {
+    const path = lang + "free-models/";
+    const guide = await readFile("docs/" + path + "index.html", "utf8");
+    assert.ok(guide.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
+    assert.ok(guide.includes("--free-only --type llm --search deepseek"));
+    assert.ok(guide.includes("check_free_chat.py"));
+    assert.ok(!guide.includes("--send"));
+    assert.ok((await readFile("docs/" + lang + "index.html", "utf8")).includes('href="free-models/"'));
+    assert.ok((await readFile("docs/sitemap.xml", "utf8")).includes("/cli/" + path));
+  }
+});
