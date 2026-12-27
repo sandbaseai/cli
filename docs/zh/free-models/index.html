@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../../assets/guide.css">
-<script defer src="../../assets/setup.js?v=3"></script>
+<script defer src="../../assets/setup.js?v=8"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="en" href="../../free-models/">English</a></header>
@@ -24,9 +24,25 @@
 <h2>2. 预览聊天请求</h2>
 <pre data-copy="复制预览命令"><code>python3 examples/python/check_free_chat.py</code></pre>
 <p>应看到 <code>Preview only</code>。预览无法验证账户权限。实际调用前，请检查<a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">当前模型价格与条款</a>以及工作区资格。真实请求可能消耗配额。</p>
-<h2>免费模型返回 HTTP 402 怎么办？</h2>
-<p>单凭 402 无法判断原因。先确认完整 ID 和后缀。若符合使用条件仍然失败，只向支持团队提供 UTC 时间和请求 ID，不要发送密钥或完整请求头。</p>
-<p>遇到 429 请等待限流解除，503 表示服务暂时不可用。这两种状态都无法确认账户是否符合条件。</p>
-<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">用 Python 测试单次真实请求（英文）</a><a href="../#inspect">用 CLI 查询 API 价格</a></footer>
+<h2 id="status">3. 根据返回结果排查</h2>
+<p>先看诊断结果里的 <code>status</code> 和 <code>result</code>。如果有 <code>next_step</code>，可按提示继续。无需在这里粘贴任何信息。</p>
+<ul>
+<li><a href="#http-402">402 · 账户资格与模型 ID</a></li>
+<li><a href="#http-503">503 · 服务暂不可用</a></li>
+<li><a href="#http-429">429 · 请求限流</a></li>
+<li><a href="#http-401">401 · 密钥或工作区</a></li>
+<li><a href="#reply">200 或无状态码 · 核对回复</a></li>
+</ul>
+<h3 id="http-402">免费模型返回 HTTP 402 怎么办？</h3>
+<p>对照请求中的完整型号，确认末尾有 <code>:free</code>，再核对当前价格与工作区资格。单凭 402 无法确定原因。反馈问题无需先充值，只向支持团队提供 UTC 时间和请求 ID。不要公开密钥、完整请求头或原始响应。</p>
+<h3 id="http-503">503 表示需要充值吗？</h3>
+<p>503 表示本次请求时服务不可用，无法判断零余额账户是否符合条件。稍后再试时保留原有 <code>:free</code> 后缀，避免切换到付费型号。</p>
+<h3 id="http-429">429 时多久能重试？</h3>
+<p>等待限流窗口重置。如果响应提供 <code>Retry-After</code>，按它指定的时间等待，避免循环重试。</p>
+<h3 id="http-401">401 该查什么？</h3>
+<p>确认当前终端设置了有效的 <code>SANDBASE_API_KEY</code>，并核对密钥所属工作区。不要打印密钥。</p>
+<h3 id="reply">怎么判断请求成功？</h3>
+<p>固定算术题应返回 <code>42</code>，流式响应还需有 <code>[DONE]</code>。看到 <code>verified</code> 才说明本次验证通过。如果结果为 <code>network_error</code>，先查连接和请求记录。超时不代表服务端未收到请求。</p>
+<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">用 Python 测试单次真实请求（英文）</a><a href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">用 CLI 查询 API 价格</a></footer>
 </main>
 </body></html>

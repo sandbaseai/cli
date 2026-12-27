@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../assets/guide.css">
-<script defer src="../assets/setup.js?v=3"></script>
+<script defer src="../assets/setup.js?v=8"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/free-models/">中文</a></header>
@@ -24,9 +24,25 @@
 <h2>2. Preview the chat request</h2>
 <pre data-copy="Copy preview command"><code>python3 examples/python/check_free_chat.py</code></pre>
 <p>Expect <code>Preview only</code>. This does not test account access. Before a live call, check the <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">current model price and terms</a> and your workspace eligibility. A live request can consume quota.</p>
-<h2>Why did a free request return HTTP 402?</h2>
-<p>A 402 alone does not identify the cause. Confirm the exact ID, including the suffix. If the terms match and access still fails, share only the UTC timestamp and request ID with support. Keep keys and full headers private.</p>
-<p>For 429, wait for the rate limit to reset. A 503 indicates temporary unavailability. Neither confirms account eligibility.</p>
-<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">Test one live request with Python</a><a href="../#inspect">Inspect API prices with the CLI</a></footer>
+<h2 id="status">3. Read the diagnostic result</h2>
+<p>Check <code>status</code> and <code>result</code> in your terminal. Follow <code>next_step</code> if present. You do not need to paste a response here.</p>
+<ul>
+<li><a href="#http-402">402 · Eligibility and model ID</a></li>
+<li><a href="#http-503">503 · Service unavailable</a></li>
+<li><a href="#http-429">429 · Rate limit</a></li>
+<li><a href="#http-401">401 · API key or workspace</a></li>
+<li><a href="#reply">200 or no status · Verify the reply</a></li>
+</ul>
+<h3 id="http-402">Why did a free request return HTTP 402?</h3>
+<p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
+<h3 id="http-503">Does HTTP 503 mean I need credit?</h3>
+<p>The service was unavailable for this request. A 503 cannot establish zero-balance eligibility. When trying later, keep the original <code>:free</code> suffix to avoid switching to a paid model.</p>
+<h3 id="http-429">When can I retry after HTTP 429?</h3>
+<p>Wait for the rate limit to reset. If the response includes <code>Retry-After</code>, observe that delay. Avoid retry loops.</p>
+<h3 id="http-401">What should I check after HTTP 401?</h3>
+<p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
+<h3 id="reply">How do I know the check succeeded?</h3>
+<p>The fixed arithmetic question should return <code>42</code>. A stream also needs a final <code>[DONE]</code> marker. Look for <code>verified</code> for this request. On <code>network_error</code>, check connectivity and request history. A timeout cannot tell you whether the server received the request.</p>
+<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">Test one live request with Python</a><a href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">Inspect API prices with the CLI</a></footer>
 </main>
 </body></html>

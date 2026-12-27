@@ -46,6 +46,16 @@
     }
   }
 
+  if (!client && document.getElementById("status")) {
+    const alternate = document.querySelector("header a[lang]");
+    function syncStatus() {
+      const section = document.getElementById(location.hash.slice(1));
+      alternate.hash = section?.matches("h2, h3") ? location.hash : "";
+    }
+    window.addEventListener("hashchange", syncStatus);
+    syncStatus();
+  }
+
   if (!client) {
     for (const block of document.querySelectorAll("[data-copy]")) {
       addCopy(block, block.dataset.copy);
