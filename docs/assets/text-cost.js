@@ -70,6 +70,8 @@
     list.replaceChildren();
     more.hidden = true;
     compareShare.disabled = true;
+    get("offline-comparison").hidden = true;
+    get("compare-python").textContent = "";
     if (!get("input").validity.valid || !get("output").validity.valid) {
       note.textContent = t("Enter valid token counts above.", "请先填写有效的 token 数。");
       return;
@@ -90,6 +92,10 @@
     rows.sort((a, b) => a.total === b.total ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
       : a.total < b.total ? -1 : 1);
     compareShare.disabled = !rows.length;
+    if (rows.length) {
+      get("offline-comparison").hidden = false;
+      get("compare-python").textContent = "python3 examples/python/estimate_text.py '" + shareUrl(true) + "'";
+    }
     note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
       t(" over the context limit", " 个超过上下文上限");
     let shown = 0;
@@ -131,22 +137,30 @@
   const comparisonManual = get("compare-manual");
   share.addEventListener("click", () => copyLink(false, status, manual));
   compareShare.onclick = () => copyLink(true, comparisonStatus, comparisonManual);
-  async function copyLink(comparing, status, manual) {
-    if (comparing ? !compare.open || compareShare.disabled : get("details").hidden) return;
-    const current = ++revision;
+  const commandStatus = get("command-status");
+  const commandManual = get("command-manual");
+  get("copy-python").onclick = () => copyLink(true, commandStatus, commandManual, true);
+  function shareUrl(comparing) {
     const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
     if (comparing) url.hash = comparisonHash(generated_at);
     else url.searchParams.set("model", model.value);
     for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
+    return url.href;
+  }
+  async function copyLink(comparing, status, manual, command = false) {
+    if (comparing ? !compare.open || compareShare.disabled : get("details").hidden) return;
+    const current = ++revision;
+    const value = command ? get("compare-python").textContent : shareUrl(comparing);
     try {
-      await navigator.clipboard.writeText(url.href);
+      await navigator.clipboard.writeText(value);
       if (current !== revision) return;
       manual.hidden = true;
-      status.textContent = t("Link copied.", "链接已复制。");
+      status.textContent = command ? t("Command copied.", "命令已复制。") : t("Link copied.", "链接已复制。");
     } catch {
       if (current !== revision) return;
-      status.textContent = t("Copy the selected link manually.", "请手动复制选中的链接。");
-      manual.value = url.href;
+      status.textContent = command ? t("Copy the selected command manually.", "请手动复制选中的命令。")
+        : t("Copy the selected link manually.", "请手动复制选中的链接。");
+      manual.value = value;
       manual.hidden = false;
       manual.select();
     }
@@ -154,8 +168,8 @@
   function update() {
     renderComparison();
     revision++;
-    for (const label of [status, comparisonStatus]) label.textContent = "";
-    for (const field of [manual, comparisonManual]) {
+    for (const label of [status, comparisonStatus, commandStatus]) label.textContent = "";
+    for (const field of [manual, comparisonManual, commandManual]) {
       field.hidden = true;
       field.value = "";
     }
