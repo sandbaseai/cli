@@ -172,6 +172,9 @@ test("both browser catalogs are discoverable and use the same local search scrip
     const html = await readFile("docs/" + path + "index.html", "utf8");
     assert.ok(html.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
     assert.ok(html.includes("assets/catalog.js"));
+    for (const name of ["Python", "TypeScript", "Go"]) {
+      assert.ok(html.includes("/sdk/" + name.toLowerCase() + '">' + name + ' SDK</a>'));
+    }
     assert.ok((await readFile("docs/" + lang + "index.html", "utf8")).includes('href="catalog/"'));
     for (const file of ["sitemap.xml", "llms.txt"]) {
       assert.ok((await readFile("docs/" + file, "utf8")).includes("/cli/" + path));
