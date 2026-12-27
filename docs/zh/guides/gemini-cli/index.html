@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini CLI 接入 SandBase MCP 教程与故障排查</title>
+<meta name="description" content="在 Gemini CLI 中接入 SandBase MCP，检查 gemini 命令、用户级配置和项目冲突，诊断工具未出现的问题，并在调用 API 前查询价格。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/guides/gemini-cli/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/gemini-cli/">
+<link rel="stylesheet" href="../../../assets/guide.css">
+<script defer src="../../../assets/setup.js?v=9"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
+<link rel="icon" href="../../../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/zh/guides/gemini-cli/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Gemini CLI 接入 SandBase MCP 教程与故障排查">
+<meta property="og:description" content="在 Gemini CLI 中接入 SandBase MCP，检查 gemini 命令、用户级配置和项目冲突，诊断工具未出现的问题，并在调用 API 前查询价格。">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
+<meta property="og:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gemini CLI 接入 SandBase MCP 教程与故障排查">
+<meta name="twitter:description" content="在 Gemini CLI 中接入 SandBase MCP，检查 gemini 命令、用户级配置和项目冲突，诊断工具未出现的问题，并在调用 API 前查询价格。">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta name="twitter:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
+</head>
+<body>
+<header><a data-model-link href="../../?client=gemini-cli#install">SandBase CLI</a><a data-model-link lang="en" href="../../../guides/gemini-cli/">English</a></header>
+<main>
+<p class="label">MCP 接入指南</p>
+<h1>在 Gemini CLI 中使用 SandBase</h1>
+<nav aria-label="本页导航"><a href="#compatibility">安装检查</a> · <a href="#sign-in">登录</a> · <a href="#verify">验证连接</a> · <a href="#missing-tools">工具缺失</a> · <a href="#explore">免登录试用</a></nav>
+<p>本指南适用于终端中的 Gemini CLI。先运行 <code>gemini --version</code>。如果找不到命令，请先<a href="https://geminicli.com/docs/get-started/installation/">安装 Gemini CLI</a> 并重开终端。SandBase 使用的客户端名称是 <code>gemini-cli</code>。</p>
+<h2 id="compatibility">1. 安装并检查版本</h2>
+<p>需要 Node.js 20 或更新版本。已通过 Homebrew 安装时跳过第一行。最后一行只列出支持的客户端，无需登录。</p>
+<pre data-copy="复制安装与检查命令"><code>npm install -g @sandbaseai/cli@latest
+sandbase --version
+sandbase catalog --json</code></pre>
+<p>在列表中查找 <code>gemini-cli</code>。下载中断时，macOS 和 Linux 用户可尝试<a data-model-link href="../../?client=gemini-cli#resume">断点续传并校验安装包</a>。</p>
+<h2 id="sign-in">2. 只连接 Gemini CLI</h2>
+<pre data-copy="复制连接命令"><code>sandbase connect --client gemini-cli</code></pre>
+<p>请本人在浏览器中确认授权。若终端无法启动浏览器，保持命令运行，在可信设备上打开终端显示的链接。不要转发授权链接。</p>
+<p>SandBase 会尝试在用户范围注册 MCP 服务。重新启动 Gemini CLI，在终端运行 <code>gemini mcp list</code>，确认列表中有 <code>sandbase</code>。在交互会话中也可输入 <code>/mcp list</code> 查看连接状态。</p>
+<h2 id="verify">3. 验证连接</h2>
+<p>下面的命令会连接 SandBase 检查配置。</p>
+<pre data-copy="复制诊断命令"><code>sandbase doctor --client gemini-cli</code></pre>
+<p>诊断通过后，将下面的提示词发给 Gemini CLI。</p>
+<blockquote id="inspection-prompt" data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
+<p id="return-to-price" hidden><a data-model-link href="../../?client=gemini-cli#inspect">返回当前模型的查价命令</a></p>
+<p>预期得到参数说明和价格。实际执行搜索可能扣费。</p>
+<h2 id="missing-tools">工具没有出现怎么办？</h2>
+<p>如果提示不支持用户范围，运行 <code>gemini mcp add --help</code> 和 <code>gemini mcp remove --help</code>，确认两者都支持 <code>--scope</code>。如果仅在某个目录失败，检查项目的 <code>.gemini/settings.json</code> 是否已定义同名服务。遇到策略限制时，向管理员确认 <code>mcp.allowed</code> 和 <code>mcp.excluded</code>，请保留现有配置。参阅<a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI 的 MCP 配置说明</a>。</p>
+<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client gemini-cli</code> 刷新配置，再重启 Gemini CLI。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
+<h2 id="explore">免登录查看 API 参数</h2>
+<p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>，或<a href="../../free-models/">查找免费模型并排查 HTTP 402</a>。</p>
+<p><a data-model-link href="../../?client=gemini-cli#preview">免登录试填 Exa Search 参数</a></p>
+<p><a href="../../api-key/#http-401">排查 API Key 错误与 HTTP 401</a></p>
+<footer><a data-model-link href="../../?client=gemini-cli#install">返回 Gemini CLI 安装步骤</a> · <a href="https://github.com/sandbaseai/cli">GitHub 源码</a></footer>
+</main>
+</body></html>

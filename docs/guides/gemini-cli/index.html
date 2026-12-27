@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini CLI MCP setup and troubleshooting | SandBase CLI</title>
+<meta name="description" content="Connect Gemini CLI to SandBase MCP, check user scope and workspace conflicts, diagnose missing tools and inspect API pricing before running a task.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=9"></script>
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/gemini-cli/">
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
+<link rel="icon" href="../../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/guides/gemini-cli/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Gemini CLI MCP setup and troubleshooting | SandBase CLI">
+<meta property="og:description" content="Connect Gemini CLI to SandBase MCP, check user scope and workspace conflicts, diagnose missing tools and inspect API pricing before running a task.">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
+<meta property="og:image:alt" content="SandBase CLI connects 26 AI clients to 4,500+ models and APIs through an open-source local MCP bridge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gemini CLI MCP setup and troubleshooting | SandBase CLI">
+<meta name="twitter:description" content="Connect Gemini CLI to SandBase MCP, check user scope and workspace conflicts, diagnose missing tools and inspect API pricing before running a task.">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta name="twitter:image:alt" content="SandBase CLI connects 26 AI clients to 4,500+ models and APIs through an open-source local MCP bridge.">
+</head>
+<body>
+<header><a data-model-link href="../../?client=gemini-cli#install">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/gemini-cli/">中文指南</a></header>
+<main>
+<p class="label">MCP setup guide</p>
+<h1>Connect Gemini CLI to SandBase</h1>
+<nav aria-label="On this page"><a href="#compatibility">Compatibility</a> · <a href="#sign-in">Sign in</a> · <a href="#verify">Verify connection</a> · <a href="#missing-tools">Missing tools</a> · <a href="#explore">Explore APIs</a></nav>
+<p>This guide is for the terminal client. Run <code>gemini --version</code> first. If the command is missing, <a href="https://geminicli.com/docs/get-started/installation/">install Gemini CLI</a> and reopen the terminal. The SandBase client ID is <code>gemini-cli</code>.</p>
+<h2 id="compatibility">1. Check compatibility</h2>
+<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line. The catalog lists supported clients without signing in.</p>
+<pre data-copy="Copy install and checks"><code>npm install -g @sandbaseai/cli@latest
+sandbase --version
+sandbase catalog --json</code></pre>
+<p>Look for <code>gemini-cli</code>. If installation stalls, <a data-model-link href="../../?client=gemini-cli#resume">resume the download on macOS or Linux</a>.</p>
+<h2 id="sign-in">2. Sign in for Gemini CLI</h2>
+<pre data-copy="Copy sign-in command"><code>sandbase connect --client gemini-cli</code></pre>
+<p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>
+<p>SandBase requests user-level MCP registration. Restart Gemini CLI and run <code>gemini mcp list</code> in your terminal. Look for <code>sandbase</code>. In an interactive session, use <code>/mcp list</code> to check connection status.</p>
+<h2 id="verify">3. Verify the connection</h2>
+<pre data-copy="Copy connection check"><code>sandbase doctor --client gemini-cli</code></pre>
+<p>After the connection check succeeds, try this request in Gemini CLI.</p>
+<blockquote id="inspection-prompt" data-copy="Copy inspection prompt">Use sandbase_inspect to show the required inputs and current price for sandbase_exa_search. Do not execute the search.</blockquote>
+<p id="return-to-price" hidden><a data-model-link href="../../?client=gemini-cli#inspect">Return to the price check for this model</a></p>
+<p>Expect a schema and price. Running the API separately can use credits.</p>
+<h2 id="missing-tools">If tools are missing</h2>
+<p>For a user-scope error, check that <code>gemini mcp add --help</code> and <code>gemini mcp remove --help</code> both show <code>--scope</code>. If just one folder fails, check its <code>.gemini/settings.json</code> for another server named sandbase. If policy blocks access, ask your administrator about <code>mcp.allowed</code> and <code>mcp.excluded</code>. Preserve existing settings. See the <a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI MCP guide</a>.</p>
+<p>After an upgrade, run <code>sandbase setup --client gemini-cli</code> with v0.3.17 or newer, then restart Gemini CLI. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<h2 id="explore">Explore APIs without signing in</h2>
+<p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
+<p><a data-model-link href="../../?client=gemini-cli#preview">Preview Exa Search input without signing in</a></p>
+<p><a href="../../api-key/#http-401">Troubleshoot API keys and HTTP 401</a></p>
+<footer><a data-model-link href="../../?client=gemini-cli#install">Copy Gemini CLI setup commands</a> · <a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
+</main>
+</body></html>
