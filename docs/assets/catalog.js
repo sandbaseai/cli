@@ -170,7 +170,8 @@
   async function snapshotSchema(item, page) {
     if (!inputSnapshot) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
+      // Let download enforce the 25s idle deadline while bytes keep arriving.
+      const timer = setTimeout(() => controller.abort(), 90000);
       inputSnapshot = download(assets + "search-inputs.json.gz", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
