@@ -10,6 +10,15 @@
     聊天模型: "chat", 对话模型: "chat", 文字转语音: "text-to-speech", 语音转文字: "speech-to-text",
     音乐生成: "text-to-music", 图片编辑: "image-editing" };
   let index, matches, shown;
+  let priceNotice = "";
+
+  function comparePrices(rows) {
+    const unit = get("price-sort")?.value;
+    if (!unit) return rows;
+    const value = row => unit === "call" ? row.price?.usd_per_call : row.price?.usd_per_million_tokens?.[unit];
+    return rows.filter(row => Number.isFinite(value(row)) && value(row) >= 0)
+      .sort((a, b) => value(a) - value(b));
+  }
   let backup = false;
   let cached = false;
 
@@ -68,6 +77,11 @@
     if (Number.isFinite(tokens?.input) && Number.isFinite(tokens?.output)) {
       label += t(" · USD per million tokens, input / output ", " · 每百万 token 美元价，输入 / 输出 ") + tokens.input + " / " + tokens.output;
     }
+    if (Number.isFinite(tokens?.input) !== Number.isFinite(tokens?.output)) {
+      label += Number.isFinite(tokens?.input)
+        ? t(" · USD per million input tokens ", " · 每百万输入 token 美元价 ") + tokens.input
+        : t(" · USD per million output tokens ", " · 每百万输出 token 美元价 ") + tokens.output;
+    }
     if (Number.isFinite(price.usd_from) && Number.isFinite(price.usd_to)) {
       const range = price.usd_from === price.usd_to ? "$" + price.usd_from :
         "$" + price.usd_from + "–$" + price.usd_to;
@@ -106,6 +120,7 @@
         ? t(" · Searching names and tags while descriptions load", " · 已搜索名称和标签，正在加载描述")
         : t(" · Descriptions unavailable. Search covers names and tags.", " · 描述未加载，仅搜索名称和标签。");
     }
+    get("notice").textContent += priceNotice;
     get("refresh").textContent = index.scope === "summary"
       ? t("Retry descriptions", "重新加载描述") : t("Refresh catalog", "刷新目录");
     get("refresh").hidden = index.scope === "summary" ? Boolean(pending) : !(cached || (backup && index.scope !== "free"));
@@ -158,12 +173,13 @@
       if (!terms.every(term => text.includes(term)) || nodes.has(name) || !row.dataset.info) continue;
       const { vendor, price } = JSON.parse(decodeURIComponent(row.dataset.info));
       const record = row.querySelector("a").href.slice(repo.length);
-      nodes.set(name, resultRow({ name, type: row.dataset.type, vendor, price, record }));
+      nodes.set(name, { name, type: row.dataset.type, vendor, price, record });
     }
-    if (!nodes.size) return;
+    const examples = comparePrices([...nodes.values()]);
+    if (!examples.length) return;
     const title = t("Matching examples only · ", "仅展示匹配示例 · ") + samples.dataset.date;
     const list = element("ul", "");
-    list.append(...nodes.values());
+    list.append(...examples.map(resultRow));
     get("preview").replaceChildren(element("strong", title), list);
     get("preview").hidden = false;
     samples.hidden = true;
@@ -196,7 +212,11 @@
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
       else if (all) groups[3].push(item);
     }
-    matches = groups.flat();
+    const ranked = groups.flat();
+    matches = comparePrices(ranked);
+    const excluded = ranked.length - matches.length;
+    priceNotice = excluded ? t(" · Excluded " + excluded + " without the selected unit price",
+      " · 已排除 " + excluded + " 条缺少所选单价的记录") : "";
     shown = 0;
     get("results").replaceChildren();
     renderMore();
@@ -595,7 +615,8 @@
     const q = get("query").value.trim();
     const type = get("type").value;
     const free = get("free").checked;
-    if (!q && !type && !free) {
+    const sort = get("price-sort")?.value;
+    if (!q && !type && !free && !sort) {
       output.textContent = t("Enter a keyword or choose a filter first.", "请先输入关键词或选择筛选条件。");
       return;
     }
@@ -608,6 +629,7 @@
     if (q) filters.set("q", q);
     if (type) filters.set("type", type);
     if (free) filters.set("free", "1");
+    if (sort) filters.set("sort", sort);
     const fragment = "#filters=" + filters;
     const link = new URL("./", location.href).href + fragment;
     const code = element("code", link);
@@ -643,12 +665,15 @@
       const q = filters.get("q") || "";
       const type = filters.get("type") || "";
       const free = filters.get("free");
-      if (q.length > 256 || (!q.trim() && !type && !free) ||
+      const sort = filters.get("sort");
+      if (q.length > 256 || (!q.trim() && !type && !free && !sort) ||
+          (sort !== null && !["call", "input", "output"].includes(sort)) ||
           (free !== null && free !== "1") ||
           !Array.from(get("type").options).some(option => option.value === type) ||
-          [...filters.keys()].some(key => !["q", "type", "free"].includes(key) || filters.getAll(key).length !== 1)) return;
+          [...filters.keys()].some(key => !["q", "type", "free", "sort"].includes(key) || filters.getAll(key).length !== 1)) return;
       get("query").value = q;
       get("type").value = type;
+      if (get("price-sort")) get("price-sort").value = sort || "";
       get("free").checked = free === "1";
       updateShare();
       get("lookup").requestSubmit();

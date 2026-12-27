@@ -57,7 +57,7 @@ li div { margin: .25rem 0; }
 :is(#results, #preview) details p { margin-block: .5rem; }
 #share-output button { margin: .5rem 0; }
 </style>
-<script defer src="../assets/catalog.js?v=19"></script>
+<script defer src="../assets/catalog.js?v=20"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/catalog/">中文</a></header>
@@ -70,6 +70,9 @@ li div { margin: .25rem 0; }
 <input id="query" type="search" placeholder="Try exa/search, DeepSeek or text-to-image">
 <label for="type">Type</label>
 <select id="type"><option value="">All types</option><option value="llm">Language models</option><option value="api">Data APIs</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="embedding">Embedding</option></select>
+<label for="price-sort">Sort results</label>
+<select id="price-sort" aria-describedby="price-help"><option value="">Relevance (all pricing types)</option><option value="call">Lowest price per call</option><option value="input">Lowest price per million input tokens</option><option value="output">Lowest price per million output tokens</option></select>
+<small id="price-help">Price sorting includes only matching unit prices. It ignores estimates, examples and free quotas.</small>
 <label><input id="free" type="checkbox"> Only IDs ending in :free</label>
 <button id="submit">Search catalog</button>
 <div class="examples"><button type="submit" value="free chat">free chat</button><button type="submit" value="text-to-image">text-to-image</button><button type="submit" value="image-to-video">image-to-video</button><button type="submit" value="text-to-speech">text-to-speech</button><button type="submit" value="web-search">web search</button></div>
@@ -81,7 +84,7 @@ li div { margin: .25rem 0; }
 <button id="cancel-download" type="button" hidden>Stop download</button>
 <button id="refresh" type="button" hidden>Refresh catalog</button>
 <details id="sharing" hidden><summary>Create filter link</summary>
-<p>Links include keywords, type and the free filter. They reopen the public catalog, so results may change. Opened links may appear in browser history. Keep sensitive terms private.</p>
+<p>Links include keywords, type, price order and the free filter. They reopen the public catalog, so results may change. Opened links may appear in browser history. Keep sensitive terms private.</p>
 <div id="share-output" aria-live="polite"></div>
 </details>
 <details><summary>Use a local catalog/index.json instead</summary>
