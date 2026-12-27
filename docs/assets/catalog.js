@@ -270,6 +270,11 @@
     panel.append(button, status);
   }
 
+  function safeId(name) {
+    return /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(name) &&
+      name.length <= 160 && !name.split("/").some(part => part === "." || part === "..");
+  }
+
   function resultRow(item) {
     const row = element("li", "");
     const price = item.price || {};
@@ -292,8 +297,7 @@
       label += t(" · Reference price: $", " · 参考价格 $") + price.usd_reference;
     }
     const id = element("code", item.name);
-    const safe = /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(item.name) &&
-      item.name.length <= 160 && !item.name.split("/").some(part => part === "." || part === "..");
+    const safe = safeId(item.name);
     row.append(id);
     if (safe) row.append(copyButton(t("Copy ID", "复制 ID"), id, item.name));
     row.append(element("div", label));
@@ -359,9 +363,21 @@
     get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
   }
 
+  function inspectionQuery(input) {
+    const value = input.trim();
+    const command = /^sandbase[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    const link = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?\?(?:client=[\w-]+&)?model=([^&#]+)(?:#inspect)?$/.exec(value);
+    if (!command && !link) return value;
+    try {
+      const id = command ? command[1] : decodeURIComponent(link[1]);
+      if (safeId(id)) return id;
+    } catch { /* Leave malformed URI escapes as plain text. */ }
+    return value;
+  }
+
   // Keep query interpretation and ranking aligned with import_catalog.py.
   function parseQuery(input) {
-    const tokens = input.toLowerCase().split(/\s+/).filter(Boolean);
+    const tokens = inspectionQuery(input).toLowerCase().split(/\s+/).filter(Boolean);
     const keywords = [];
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
@@ -933,7 +949,7 @@
     if (!sharing?.open || sharing.hidden) return;
     const output = get("share-output");
     output.replaceChildren();
-    const q = get("query").value.trim();
+    const q = inspectionQuery(get("query").value);
     const type = get("type").value;
     const free = get("free").checked;
     const sort = get("price-sort")?.value;
