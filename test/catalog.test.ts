@@ -862,6 +862,9 @@ test("request comparison sorts by the active tier and excludes over-limit models
   }
   let update!: () => void;
   const ranking = new Node();
+  let copied = "";
+  const compareShare = { disabled: false, onclick: async () => {} };
+  const navigator = { clipboard: { async writeText(value: string) { copied = value; } } };
   const input = { valueAsNumber: 99, validity: { valid: true },
     addEventListener(_: string, fn: () => void) { update = fn; } };
   const nodes = {
@@ -869,11 +872,11 @@ test("request comparison sorts by the active tier and excludes over-limit models
       "a/b": { tiers: [[0, 1, 1], [100, 5, 5]], context: 101 },
       "c/d": { tiers: [[0, 2, 2]], context: 100 }
     } }) },
-    compare: { open: false }, ranking, input, language: { href: "https://example.org/" },
+    compare: { open: false }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
     output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
     filter: { value: "", addEventListener() {} }, share: { addEventListener() {} }
   };
-  runInNewContext(script, { URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b", hash: "#compare" },
+  runInNewContext(script, { URLSearchParams, URL, navigator, Option: class {}, location: { search: "?model=a/b&extra=private", hash: "#compare" },
     document: { documentElement: { lang: "en" }, createElement: () => new Node(),
       getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
   const ids = () => ranking.children.map(item => item.children[0]!.textContent);
@@ -885,8 +888,14 @@ test("request comparison sorts by the active tier and excludes over-limit models
   input.valueAsNumber = 101;
   update();
   assert.deepEqual(ids(), ["a/b"]);
+  nodes.filter.value = "A/";
+  update();
+  await compareShare.onclick();
+  assert.equal(copied, "https://sandbaseai.github.io/cli/text-cost/?input=101&output=0#compare&filter=a%2F&catalog=2026-12-27");
+  assert.equal(new URL(nodes.language.href).hash, "#compare&filter=a%2F");
   input.validity.valid = false;
   update();
+  assert.ok(compareShare.disabled);
   assert.deepEqual(ids(), []);
 });
 

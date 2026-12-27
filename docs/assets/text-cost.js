@@ -10,7 +10,8 @@
   for (const id of Object.keys(models)) model.add(new Option(id, id));
   model.value = Object.hasOwn(models, initial) ? initial : "";
   get("date").textContent = generated_at.replace("T", " ").replace(/Z$/, " UTC");
-  const catalog = new URLSearchParams((location.hash || "").slice(1)).get("catalog");
+  const fragment = new URLSearchParams((location.hash || "").slice(1));
+  const catalog = fragment.get("catalog");
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(catalog) &&
       Number.isFinite(Date.parse(catalog)) && catalog !== generated_at) {
     const warning = get("snapshot-warning");
@@ -48,8 +49,19 @@
   }
 
   const compare = get("compare");
-  if (location.hash === "#compare") compare.open = true;
-  compare.ontoggle = renderComparison;
+  const filter = get("filter");
+  const compareShare = get("compare-share");
+  const originalStamp = new URL(get("language").href).hash;
+  const requestedFilter = fragment.get("filter") || "";
+  if (fragment.has("compare")) compare.open = true;
+  function comparisonHash(stamp) {
+    const fields = new URLSearchParams();
+    const query = filter.value.trim().toLowerCase();
+    if (query && Object.keys(models).some(id => id.toLowerCase().includes(query))) fields.set("filter", query);
+    if (stamp) fields.set("catalog", stamp);
+    return "#compare" + (fields.toString() ? "&" + fields : "");
+  }
+  compare.ontoggle = update;
   function renderComparison() {
     if (!compare.open) return;
     const list = get("ranking");
@@ -57,6 +69,7 @@
     const more = get("more");
     list.replaceChildren();
     more.hidden = true;
+    compareShare.disabled = true;
     if (!get("input").validity.valid || !get("output").validity.valid) {
       note.textContent = t("Enter valid token counts above.", "请先填写有效的 token 数。");
       return;
@@ -76,6 +89,7 @@
     }
     rows.sort((a, b) => a.total === b.total ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
       : a.total < b.total ? -1 : 1);
+    compareShare.disabled = !rows.length;
     note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
       t(" over the context limit", " 个超过上下文上限");
     let shown = 0;
@@ -113,11 +127,16 @@
   const manual = get("manual");
   const status = get("status");
   let revision = 0;
-  share.addEventListener("click", async () => {
-    if (get("details").hidden) return;
+  const comparisonStatus = get("compare-status");
+  const comparisonManual = get("compare-manual");
+  share.addEventListener("click", () => copyLink(false, status, manual));
+  compareShare.onclick = () => copyLink(true, comparisonStatus, comparisonManual);
+  async function copyLink(comparing, status, manual) {
+    if (comparing ? !compare.open || compareShare.disabled : get("details").hidden) return;
     const current = ++revision;
     const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
-    url.searchParams.set("model", model.value);
+    if (comparing) url.hash = comparisonHash(generated_at);
+    else url.searchParams.set("model", model.value);
     for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
     try {
       await navigator.clipboard.writeText(url.href);
@@ -131,19 +150,22 @@
       manual.hidden = false;
       manual.select();
     }
-  });
+  }
   function update() {
     renderComparison();
     revision++;
-    status.textContent = "";
-    manual.hidden = true;
-    manual.value = "";
+    for (const label of [status, comparisonStatus]) label.textContent = "";
+    for (const field of [manual, comparisonManual]) {
+      field.hidden = true;
+      field.value = "";
+    }
     const id = model.value;
     const row = models[id];
     const prompt = get("input").valueAsNumber;
     const output = get("output").valueAsNumber;
     const link = new URL(get("language").href);
     link.search = "";
+    link.hash = compare.open ? comparisonHash(originalStamp ? catalog : null) : originalStamp;
     link.searchParams.set("model", id);
     for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
     get("language").href = link.href;
@@ -167,8 +189,7 @@
     get("details").hidden = false;
   }
   for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
-  const filter = get("filter");
-  filter.addEventListener("input", () => {
+  function applyFilter() {
     const query = filter.value.trim().toLowerCase();
     const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
     const previous = model.value;
@@ -179,6 +200,11 @@
       : t("No matches", "无匹配模型");
     model.value = ids.length === 1 ? ids[0] : ids.includes(previous) ? previous : "";
     update();
-  });
-  update();
+  }
+  filter.addEventListener("input", applyFilter);
+  if (compare.open && requestedFilter && requestedFilter.length <= 160 &&
+      fragment.getAll("filter").length === 1 && /^[A-Za-z0-9._:/-]+$/.test(requestedFilter)) {
+    filter.value = requestedFilter;
+    applyFilter();
+  } else update();
 })();
