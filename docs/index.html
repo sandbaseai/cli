@@ -290,7 +290,8 @@ sandbase catalog --json</code></pre></div>
       <div id="steps" aria-live="polite"></div>
       <p>Setup guides · <a data-guide="codex" data-model-link href="guides/codex/">Codex MCP</a> · <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code MCP</a> · <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor MCP</a> · <a data-guide="minimax-code" data-model-link href="guides/minimax-code/">MiniMax Code MCP</a></p>
       <details id="resume">
-        <summary>Download stalled or permission denied? Install without sudo on macOS or Linux</summary>
+        <summary>E404, stalled download or permission denied? Install without sudo on macOS or Linux</summary>
+        <p>If npm returns E404 for a <code>cli-*.tgz</code> file just after a release, retry in a few minutes or use the verified GitHub download below.</p>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
         <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.19/sandbaseai-cli-0.3.19.tgz</code></pre>
         <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.19">v0.3.19 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>

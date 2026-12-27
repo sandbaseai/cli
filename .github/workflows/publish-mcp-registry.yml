@@ -35,6 +35,15 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      # Use the workflow's verifier even when retrying an older release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.remote_only != true
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .release-tools
+          sparse-checkout: scripts
+          persist-credentials: false
+
       - name: Resolve and validate version
         id: version
         shell: bash
@@ -57,24 +66,7 @@ jobs:
               '.version = $version | del(.packages)' \
               server.json > server.tmp.json
           else
-            npm_version=""
-            for attempt in {1..30}; do
-              npm_version="$(npm view "@sandbaseai/cli@$version" version 2>/dev/null || true)"
-              if [ "$npm_version" = "$version" ]; then
-                break
-              fi
-              echo "Waiting for @sandbaseai/cli@$version to become available (attempt $attempt/30)"
-              sleep 10
-            done
-            if [ "$npm_version" != "$version" ]; then
-              echo "@sandbaseai/cli@$version is not available on npm" >&2
-              exit 1
-            fi
-            npm_mcp_name="$(npm view "@sandbaseai/cli@$version" mcpName)"
-            if [ "$npm_mcp_name" != "io.github.sandbaseai/cli" ]; then
-              echo "Published package does not contain the expected mcpName" >&2
-              exit 1
-            fi
+            node .release-tools/scripts/check-npm-artifact.mjs "$version"
             jq --arg version "$version" \
               '.version = $version | .packages |= map(.version = $version)' \
               server.json > server.tmp.json

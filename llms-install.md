@@ -31,7 +31,7 @@ sandbase connect --client <client-id>
 
 The formula verifies the archive pinned by the tap. Check `brew info sandbaseai/tap/sandbaseai-cli` first because the tap can lag behind GitHub.
 
-If the download stalls or a global install fails with EACCES, follow the [verified user-directory installation steps for macOS and Linux](https://sandbaseai.github.io/cli/#resume).
+If npm returns E404 for a `cli-*.tgz` file just after a release, retry in a few minutes. For immediate access, or if the download stalls or a global install fails with EACCES, follow the [verified user-directory installation steps for macOS and Linux](https://sandbaseai.github.io/cli/#resume).
 
 ## Connect a client
 
