@@ -488,3 +488,35 @@ test("malformed API keys never replace saved credentials or fall back to another
   }
   assert.equal((await resolveEndpoint({}, { ...env, SANDBASE_API_KEY: " demo-env\r\n" })).credential, "demo-env");
 });
+
+test("balance shows shared API calls, distinguishes zero from unknown and preserves JSON", async () => {
+  const env = await home();
+  const { fetch, calls } = fakeFetch(() => toolResult({}));
+  assert.match((await cli("balance", ["-h"], env, fetch)).out, /Usage: sandbase balance.*[\s\S]*free_api_quota.remaining/);
+  assert.equal(calls.length, 0);
+  await connected(env);
+  for (const remaining of [18, 0, undefined, -1, 101, "0"]) {
+    const account = { balance: "2.5", free_api_quota: { daily_limit: 100, remaining, resets_at: "2026-12-28T00:00:00Z" } };
+    const mock = fakeFetch(() => toolResult(account));
+    const result = await cli("balance", [], env, mock.fetch);
+    assert.equal(result.code, 0);
+    assert.match(result.out, /Balance: \$2.5 USD/);
+    assert.match(result.out, /resets 2026-12-28T00:00:00Z/);
+    assert.ok(result.out.includes(remaining === 18 || remaining === 0 ? remaining + " of 100 calls remaining" : "remaining unknown"));
+    assert.equal(result.out.includes("may be billed"), remaining === 0);
+    assert.deepEqual(JSON.parse((await cli("balance", ["--json"], env, mock.fetch)).out), JSON.parse(JSON.stringify(account)));
+  }
+  assert.doesNotMatch((await cli("balance", [], env, fetch)).out, /Free data API quota/);
+});
+
+test("inspect distinguishes shared allowance from remaining calls", async () => {
+  const env = await home();
+  await connected(env);
+  for (const limit of [50, 0, null]) {
+    const { fetch } = fakeFetch(() => toolResult({ pricing: { free_quota: { daily_limit: limit } } }));
+    const result = await cli("inspect", ["exa/search"], env, fetch);
+    assert.equal(result.code, 0);
+    assert.equal(result.out.includes("50 calls/day shared"), limit === 50);
+    assert.equal(result.out.includes("sandbase balance"), limit === 50);
+  }
+});
