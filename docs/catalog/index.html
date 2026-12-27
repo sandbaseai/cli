@@ -9,9 +9,54 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/catalog/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/catalog/">
 <link rel="icon" href="../assets/icon-96.webp" type="image/webp">
-<link rel="stylesheet" href="../assets/guide.css">
-<link rel="stylesheet" href="../assets/catalog.css?v=10">
-<script defer src="../assets/catalog.js?v=12"></script>
+<style id="catalog-styles">
+* { box-sizing: border-box; }
+body { max-width: 48rem; margin: auto; padding: 0 6% 4rem; box-sizing: content-box; color: #152e26; background: #f8fbf9; font: 1.08rem/1.65 system-ui,sans-serif; overflow-wrap: anywhere; }
+header,footer { padding: 1.4rem 0; font-size: .95rem; }
+header { display: flex; justify-content: space-between; border-bottom: 1px solid #bed2c7; }
+footer { margin-top: 3rem; border-top: 1px solid #bed2c7; }
+a,.label { color: #006346; font-weight: 650; text-underline-offset: .2em; }
+.label { margin: 3.4rem 0 .6rem; font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; }
+h1,h2 { line-height: 1.12; letter-spacing: -.035em; }
+h1 { margin: 0; font-size: clamp(2.3rem,7vw,4.25rem); }
+h2 { margin: 2.6rem 0 .6rem; font-size: 1.6rem; }
+pre { white-space: pre-wrap; padding: 1.3rem; border-radius: .85rem; color: #e7fcf3; background: #112a22; }
+code { font: .89em/1.65 ui-monospace,monospace; }
+blockquote { margin: 1.4rem 0; padding: .6rem 1.2rem; border-left: .25rem solid #008258; background: #e3f4ec; }
+button { display: block; min-height: 44px; margin: -.45rem 0 1.15rem; padding: .5rem .95rem; border: 1px solid #007451; border-radius: .6rem; background: #fff; color: #006346; font: 650 .95rem/1.4 system-ui,sans-serif; cursor: pointer; }
+button:hover { background: #e3f4ec; }
+button:focus-visible { outline: 3px solid #007451; outline-offset: 3px; }
+input[type=file] { max-width: 100%; }
+form { padding: 1.25rem; border: 1px solid #bdd6ca; border-radius: 1rem; background: white; }
+form label { display: block; font-weight: 600; }
+input,select { font: inherit; color: inherit; accent-color: #006346; }
+input[type=search],select { width: 100%; border: 1px solid #638878; border-radius: .45rem; padding: .5rem; margin: .3rem 0 .9rem; background: white; }
+form button,#more { background: #006346; color: white; margin: 1rem 0 0; }
+button[hidden] { display: none; }
+button:disabled { opacity: .65; }
+#results { list-style: none; padding: 0; }
+li { border-top: 1px solid #bdd6ca; padding: 1rem 0; font-size: .95rem; }
+li code { font-weight: bold; font-size: 1.05rem; }
+li div { margin: .25rem 0; }
+.examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.examples button { margin: 0; padding: .4rem .7rem; color: #006346; background: #f4faf6; font-size: .92rem; }
+.examples button:hover { background: #dff2e7; }
+#notice { scroll-margin-top: 1rem; font-weight: 600; }
+#edit:not([hidden]) { display: inline-block; margin-bottom: .75rem; }
+#query { scroll-margin-top: 4rem; }
+
+#refresh { margin: .25rem 0 1rem; }
+
+#samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid #bdd6ca; border-radius: .75rem; background: white; }
+#samples summary { cursor: pointer; font-weight: 600; }
+#samples p, #preview p { padding-top: .75rem; border-top: 1px solid #bdd6ca; margin: .75rem 0 0; }
+#results button { margin: .35rem 0; padding: .4rem .75rem; }
+#results > li > button { display: inline-block; margin-inline-start: .5rem; }
+#results summary { padding-block: .65rem; color: #006346; font-weight: 650; cursor: pointer; }
+#results details code { display: block; padding: .75rem; border-radius: .45rem; background: #e6f1ec; font-size: .92rem; }
+#results details p { margin-block: .5rem; }
+</style>
+<script defer src="../assets/catalog.js?v=13"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/catalog/">中文</a></header>

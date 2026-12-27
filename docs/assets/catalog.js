@@ -312,7 +312,10 @@
     }
     let start;
     const ready = new Promise(resolve => { start = resolve; });
-    const delay = setTimeout(start, freeOnly ? 800 : 1200);
+    // Give upstream a head start without delaying cold searches a full second.
+    // Refresh already has visible results. Respect explicit data-saving preferences.
+    const wait = refresh || globalThis.navigator?.connection?.saveData ? 1200 : 300;
+    const delay = setTimeout(start, freeOnly ? 800 : wait);
     signal.addEventListener("abort", start, { once: true });
     const url = freeOnly ? source.replace("index.json", "free.json") : source;
     const primary = download(url, false, signal, freeOnly, refresh).then(
