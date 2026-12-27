@@ -41,6 +41,7 @@
 <pre data-copy="Copy"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
 <p>Look for <code>pricing.free_quota</code> and read its terms. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
 <h2>How many calls are left?</h2>
+<p>With CLI v0.3.24 or later installed, run <code>sandbase balance</code> for remaining calls and the reset time. If usage is unknown, verify the allowance before calling an API. For JSON, use the command below.</p>
 <pre data-copy="Copy"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
 <p>In <code>free_api_quota</code>, read <code>remaining</code> for calls left, <code>daily_limit</code> for the daily allowance and <code>resets_at</code> for the next reset. The daily reset is at midnight UTC.</p>
 <h2>What if the counter is zero?</h2>

@@ -82,10 +82,10 @@ Approve the browser authorization once; each supported client can then discover,
 inspect, and run available SandBase models and APIs through the local MCP bridge.
 Start a new session afterwards so the `sandbase_*` tools load.
 
-To verify v0.3.23 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
+To verify v0.3.24 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
 
 ```sh
-V=0.3.23
+V=0.3.24
 curl -fL -O "https://github.com/sandbaseai/cli/releases/download/v$V/sandbaseai-cli-$V.tgz"
 openssl dgst -sha256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
 ```
@@ -353,6 +353,8 @@ Use `-t` to filter by `api`, `llm`, `multimodal`, `embedding` or `service`.
 #### How many free data API calls are left today?
 
 [Check API eligibility, remaining calls and reset time](https://sandbaseai.github.io/cli/api-quota/)
+
+Run `sandbase balance` to see remaining calls and reset time (v0.3.24 or later). [Browse APIs with a shared allowance](https://sandbaseai.github.io/cli/catalog/#filters=q=free+API).
 
 Run `sandbase balance --json` and check `free_api_quota.remaining`. Eligible data APIs share this allowance across your organization. Free chat models have separate limits. In Bash or Zsh, use this filter to show just the remaining calls, daily limit and reset time.
 
