@@ -279,6 +279,45 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.match((nodes.get("notice") as Element).textContent, /备用快照 \d{4}-/);
   }
 
+  const saved: { key?: string, value?: string } = {};
+  const store = {
+    async match() { return saved.value ? new Response(saved.value) : undefined; },
+    async put(key: string, response: Response) {
+      saved.key = key;
+      saved.value = await response.text();
+    }
+  };
+  const persistent = { ...context, Response, caches: { open: async () => store } };
+  const startPage = async () => {
+    runInNewContext(script, persistent);
+    await lookup.onsubmit({ preventDefault() {} });
+    await new Promise(resolve => setImmediate(resolve));
+  };
+  query.value = "private-query";
+  await startPage();
+  assert.equal(saved.key, "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json");
+  assert.ok(saved.value && !saved.value.includes(query.value));
+  const firstCount = requests.length;
+  query.value = "exa/search";
+  await startPage();
+  assert.equal(requests.length, firstCount);
+  assert.match((nodes.get("notice") as Element).textContent, /浏览器缓存/);
+  const refresh = nodes.get("refresh") as { onclick(event: { preventDefault(): void }): Promise<void> };
+  await refresh.onclick({ preventDefault() {} });
+  assert.equal(requests.length, firstCount + 1);
+  assert.doesNotMatch((nodes.get("notice") as Element).textContent, /浏览器缓存/);
+  await new Promise(resolve => setImmediate(resolve));
+  const entry = JSON.parse(saved.value);
+  for (const invalid of ["{", JSON.stringify({ ...entry, data: { models: [] } }),
+    JSON.stringify({ ...entry, saved: Date.now() - 720 * 60000 }),
+    JSON.stringify({ ...entry, backup: true, saved: Date.now() - 30 * 60000 })]) {
+    saved.value = invalid;
+    const before = requests.length;
+    await startPage();
+    assert.equal(requests.length, before + 1);
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+
   let resolveRemote!: (value: unknown) => void;
   const remote = new Promise(resolve => { resolveRemote = resolve; });
   const file = { files: [{ text: async () => JSON.stringify({
