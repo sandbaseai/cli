@@ -62,3 +62,10 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 
 - [English](https://sandbaseai.github.io/cli/free-models/)
 - [中文](https://sandbaseai.github.io/cli/zh/free-models/)
+
+## 中文客户端指南
+
+- [Codex 接入与排错](https://sandbaseai.github.io/cli/zh/guides/codex/)
+- [Claude Code 接入与排错](https://sandbaseai.github.io/cli/zh/guides/claude-code/)
+- [Cursor 接入与排错](https://sandbaseai.github.io/cli/zh/guides/cursor/)
+- [MiniMax Code 接入与排错](https://sandbaseai.github.io/cli/zh/guides/minimax-code/)
