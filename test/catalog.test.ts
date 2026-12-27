@@ -214,7 +214,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     AbortController, setTimeout, clearTimeout,
     fetch: async (url: string) => {
       requests.push(url);
-      return { ok: true, json: async () => ({ generated_at: "now", models: items }) };
+      return { ok: true, json: async () => url.endsWith("/free.json")
+        ? { generated_at: "now", scope: "free", count: 1, models: [items[1]] }
+        : { generated_at: "now", models: items } };
     }
   };
   runInNewContext(script, context);
@@ -235,11 +237,32 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children[0]?.children[0]?.textContent, first);
   }
-  assert.deepEqual(requests, ["https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json"]);
+  assert.deepEqual(requests, ["https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/free.json",
+    "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json"]);
 
   assert.ok((nodes.get("notice") as Element).visible);
 
   const compressed = await readFile("docs/assets/search-index.json.gz");
+  const { gunzipSync } = await import("node:zlib");
+  const snapshot = JSON.parse(gunzipSync(compressed).toString());
+  const freeRows = snapshot.models.filter((row: { name: string }) => row.name.endsWith(":free"));
+  for (const lang of ["", "zh/"]) {
+    const html = await readFile("docs/" + lang + "catalog/index.html", "utf8");
+    const json = html.match(/id="free-index">(.+?)<\/script>/)?.[1];
+    assert.ok(json);
+    assert.deepEqual(JSON.parse(json), { scope: "free", generated_at: snapshot.generated_at,
+      count: freeRows.length, models: freeRows });
+    const embedded = new Element();
+    embedded.textContent = json;
+    nodes.set("free-index", embedded);
+    runInNewContext(script, { ...context, fetch: async () => Response.json({
+      generated_at: "now", scope: "free", count: 2, models: items.slice(0, 2)
+    }) });
+    query.value = "免费模型";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.match((nodes.get("notice") as Element).textContent, /备用快照/);
+    assert.equal(results.children.length, Math.min(15, freeRows.length));
+  }
   for (const failure of [new Response(null, { status: 503 }), Response.json({ models: [] }), new Response("{")]) {
     const downloads: string[] = [];
     runInNewContext(script, {
