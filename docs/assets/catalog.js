@@ -104,14 +104,14 @@
     panel.append(element("summary", showInputs ? t("Input types and inspection commands", "参数类型与查价命令") :
       t("Inspection commands", "查看参数和查价命令")));
     if (showInputs) inputDetails(panel, item);
-    for (const [hint, text] of [
+    for (const [hint, text, label] of [
       [t("Offline · Run from the SandBase SDK repository root.", "离线查看参数 · 在 SandBase SDK 仓库根目录运行。"),
-        "python3 examples/python/import_catalog.py --show " + name + " --json"],
+        "python3 examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
       [t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
-        "sandbase inspect " + name],
+        "sandbase inspect " + name, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
-      panel.append(element("p", hint), code, copyButton(t("Copy command", "复制命令"), code, name));
+      panel.append(element("p", hint), code, copyButton(label, code, name));
     }
     return panel;
   }
@@ -418,7 +418,9 @@
     return { words, terms, free, types, query: keywords.join(" ") };
   }
 
+  let pendingId;
   function clearPreview() {
+    pendingId = null;
     get("preview").hidden = true;
     get("preview").replaceChildren();
     get("samples").hidden = false;
@@ -441,7 +443,18 @@
       nodes.set(name, { name, type: row.dataset.type, vendor, price, required_inputs, record });
     }
     const examples = comparePrices([...nodes.values()]);
-    if (!examples.length) return;
+    if (!examples.length) {
+      // Build read-only commands locally without implying a match or a price.
+      const name = inspectionQuery(get("query").value);
+      if (type || get("price-sort")?.value || !safeId(name)) return;
+      const title = element("strong", t("Unverified ID · ", "ID 尚未核实 · ") + name);
+      const panel = commands({ name }, false);
+      pendingId = { name, title };
+      get("preview").replaceChildren(title, panel);
+      get("preview").hidden = false;
+      samples.hidden = true;
+      return;
+    }
     const title = t("Matching examples only · ", "仅展示匹配示例 · ") + samples.dataset.date;
     const list = element("ul", "");
     list.append(...examples.map(resultRow));
@@ -504,6 +517,12 @@
       if (tags.includes(tag) || (all && direct)) groups[1].push(item);
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
       else if (all) groups[3].push(item);
+    }
+    if (pendingId) {
+      const { name, title } = pendingId;
+      const found = groups[0].some(item => item.name === name);
+      title.textContent = (found ? t("ID found in this snapshot · ", "快照中已找到此 ID · ")
+        : t("Exact ID missing from this snapshot · ", "此快照中没有该完整 ID · ")) + name;
     }
     const ranked = groups.flat();
     const previous = matches;
