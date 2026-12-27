@@ -271,8 +271,8 @@
     };
   }
 
-  function renderMore() {
-    for (const item of matches.slice(shown, shown + 15)) {
+  function renderUntil(limit) {
+    for (const item of matches.slice(shown, limit)) {
       get("results").append(resultRow(item));
       shown++;
     }
@@ -395,7 +395,7 @@
     return suggestion;
   }
 
-  function search() {
+  function search(keepPosition = false) {
     // Do not remove a command the visitor is reading or copying.
     const panel = get("preview");
     if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) clearPreview();
@@ -425,6 +425,7 @@
       else if (all) groups[3].push(item);
     }
     const ranked = groups.flat();
+    const previous = matches;
     matches = comparePrices(ranked);
     const excluded = ranked.length - matches.length;
     priceNotice = excluded ? t(" · Excluded " + excluded + " without the selected unit price",
@@ -460,9 +461,16 @@
           });
       }
     }
-    shown = 0;
-    get("results").replaceChildren();
-    renderMore();
+    // Descriptions can finish after the reader has expanded several pages.
+    // Only reuse rows from the same snapshot and in the same visible order.
+    const limit = keepPosition && shown ? Math.max(15, shown) : 15;
+    const unchanged = keepPosition && shown && matches.length >= shown &&
+      previous.slice(0, shown).every((item, i) => item.name === matches[i].name);
+    if (!unchanged) {
+      shown = 0;
+      get("results").replaceChildren();
+    }
+    renderUntil(limit);
   }
 
   function validate(data, freeOnly = false) {
@@ -792,7 +800,7 @@
         pending = null;
         cancel.hidden = true;
         get("submit").disabled = false;
-        if (index) search();
+        if (index) search(true);
         else {
           if (get("preview").hidden) preview();
           get("notice").textContent = t("Download stopped. Search again or open a local index.", "已停止下载。可重新搜索或打开本地索引。");
@@ -816,25 +824,28 @@
             (!Number.isFinite(incoming) || incoming <= current))) return;
       }
       if (refresh && index && Date.parse(index.generated_at) > Date.parse(result.data.generated_at)) {
-        search();
+        search(true);
         get("notice").textContent += t(" · Kept the newer cached snapshot.", " · 已保留日期较新的缓存快照。");
         return;
       }
+      const sameSnapshot = backup && index?.revision && index.revision === result.data.revision &&
+        index.generated_at === result.data.generated_at &&
+        (index.scope === "summary" || index.scope === result.data.scope);
       backup = result.backup;
       cached = Boolean(result.cached);
       if (!cached && result.data.scope !== "free" && canCache()) void remember(result);
       index = result.data;
-      search();
+      search(sameSnapshot);
     } catch {
       if (pending !== request) return;
       if (index?.scope === "summary") {
         get("submit").disabled = false;
         pending = null;
-        search();
+        search(true);
         return;
       }
       if (refresh && index) {
-        search();
+        search(true);
         get("notice").textContent += t(" · Refresh failed. Kept the cached results.", " · 刷新失败，已保留缓存结果。");
         return;
       }
@@ -900,7 +911,7 @@
   };
   get("lookup").onsubmit = event => submit(event);
   get("refresh").onclick = event => submit(event, Boolean(index));
-  get("more").onclick = renderMore;
+  get("more").onclick = () => renderUntil(shown + 15);
 
   if (sharing && typeof location !== "undefined") {
     sharing.hidden = false;
