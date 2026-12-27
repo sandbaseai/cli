@@ -1,6 +1,7 @@
 // From a fresh sandbaseai/sandbase checkout, run:
 // node scripts/build-search-snapshot.mjs ../sandbase/catalog/index.json
 import { readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 
 const { generated_at, count, models } = JSON.parse(await readFile(process.argv[2], "utf8"));
@@ -9,9 +10,16 @@ if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(gen
 }
 const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "record"];
 const rows = models.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
-const bytes = gzipSync(JSON.stringify({ generated_at, count, models: rows }), { level: 9 });
-await writeFile(new URL("../docs/assets/search-index.json.gz", import.meta.url), bytes);
-console.log(generated_at, count, bytes.length);
+// Bind the description array to this exact ordered snapshot across deployments.
+const revision = createHash("sha256").update(JSON.stringify(rows)).digest("hex");
+const meta = { generated_at, count, revision };
+const summaries = rows.map(({ description, ...item }) => item);
+const descriptions = rows.map(item => item.description ?? "");
+for (const [part, payload] of [["summary", { models: summaries }], ["descriptions", { descriptions }]]) {
+  const bytes = gzipSync(JSON.stringify({ ...meta, ...payload }), { level: 9 });
+  await writeFile(new URL("../docs/assets/search-" + part + ".json.gz", import.meta.url), bytes);
+  console.log(part, generated_at, count, bytes.length);
+}
 
 // Embed the free subset so even a stalled connection can show dated results.
 const free = rows.filter(row => row.name.endsWith(":free"));

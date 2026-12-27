@@ -45,7 +45,13 @@
     get("notice").textContent = matches.length
       ? t("Showing ", "已显示 ") + shown + " / " + matches.length
       : t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
-    get("refresh").hidden = !cached;
+    if (index.scope === "summary") {
+      if (!matches.length) get("notice").textContent = t("No matches in names or tags.", "名称和标签中暂无匹配。");
+      get("notice").textContent += pending
+        ? t(" · Searching names and tags while descriptions load", " · 已搜索名称和标签，正在加载描述")
+        : t(" · Descriptions unavailable. Search covers names and tags.", " · 描述未加载，仅搜索名称和标签。");
+    }
+    get("refresh").hidden = !cached && (index.scope !== "summary" || Boolean(pending));
     if (cached) get("notice").textContent += t(" · Browser cache", " · 浏览器缓存");
     get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
   }
@@ -153,7 +159,7 @@
     const stream = new Blob([bytes]).stream();
     const decoded = bytes[0] === 0x1f && bytes[1] === 0x8b
       ? stream.pipeThrough(new DecompressionStream("gzip")) : stream;
-    return validate(await new Response(decoded).json());
+    return new Response(decoded).json();
   }
 
   function wantsFree() {
@@ -209,7 +215,7 @@
     // Start the same-site copy only after a slow response or a failed validation.
     let start;
     const ready = new Promise(resolve => { start = resolve; });
-    const delay = setTimeout(start, freeOnly ? 800 : 2500);
+    const delay = setTimeout(start, freeOnly ? 800 : 1200);
     signal.addEventListener("abort", start, { once: true });
     const url = freeOnly ? source.replace("index.json", "free.json") : source;
     const primary = download(url, false, signal, freeOnly, refresh).then(
@@ -222,8 +228,22 @@
         const data = freeData(JSON.parse(get("free-index").textContent));
         return { data, backup: true };
       }
-      const url = zh ? "../../assets/search-index.json.gz" : "../assets/search-index.json.gz";
-      return { data: await download(url, true, signal, false, refresh), backup: true };
+      const assets = zh ? "../../assets/" : "../assets/";
+      const summary = validate(await download(assets + "search-summary.json.gz", true, signal, false, refresh));
+      if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
+      if (!refresh && !signal.aborted && pending?.signal === signal) {
+        index = { ...summary, scope: "summary" };
+        backup = true;
+        cached = false;
+        search();
+        get("submit").disabled = false;
+      }
+      const extra = await download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
+      if (extra.revision !== summary.revision || extra.generated_at !== summary.generated_at ||
+          !Array.isArray(extra.descriptions) || extra.descriptions.length !== summary.count ||
+          !extra.descriptions.every(text => typeof text === "string")) throw new Error();
+      const models = summary.models.map((item, i) => ({ ...item, description: extra.descriptions[i] }));
+      return { data: { ...summary, models }, backup: true };
     });
     try {
       return await Promise.any([primary, fallback]);
@@ -280,7 +300,8 @@
       get("more").hidden = true;
     }
     if (pending && !refresh) {
-      if (!index) preview();
+      if (index?.scope === "summary") search();
+      else if (!index) preview();
       return revealStatus();
     }
     if (index && !refresh) {
@@ -297,7 +318,7 @@
     pending = request;
     const timer = setTimeout(() => request.abort(), 25000);
     const previewTimer = setTimeout(() => {
-      if (!refresh && pending === request) preview();
+      if (!refresh && !index && pending === request) preview();
     }, 200);
     try {
       let result = await loadIndex(request.signal, !refresh && wantsFree(), refresh);
@@ -318,6 +339,12 @@
       search();
     } catch {
       if (pending !== request) return;
+      if (index?.scope === "summary") {
+        get("submit").disabled = false;
+        pending = null;
+        search();
+        return;
+      }
       if (refresh && index) {
         search();
         get("notice").textContent += t(" · Refresh failed. Kept the cached results.", " · 刷新失败，已保留缓存结果。");
