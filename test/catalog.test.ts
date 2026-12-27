@@ -271,6 +271,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.ok((nodes.get("notice") as Element).visible);
 
+  const recovery = nodes.get("recover") as { hidden: boolean; onclick(event: object): Promise<void> };
+  const selectedType = nodes.get("type") as Element;
+  selectedType.value = "video";
+  query.value = "图片放大";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(recovery.hidden, false);
+  await recovery.onclick({ preventDefault() {} });
+  assert.equal(selectedType.value, "image");
+  assert.equal(results.children[0]?.children[0]?.textContent, "demo/image");
+  assert.equal(recovery.hidden, true);
+  selectedType.value = "";
+
   const priced = [
     { name: "demo/single", price: { usd_from: 0.1, usd_to: 0.1 } },
     { name: "demo/range", price: { usd_from: 0.2, usd_to: 0.8 } },
