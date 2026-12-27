@@ -26,12 +26,14 @@ test("waits for both metadata and archive propagation", async () => {
 });
 
 test("stops after 30 attempts", async () => {
+  const waits = [];
   let attempts = 0;
   await assert.rejects(verify(version, {
-    delay: async () => {},
+    delay: async ms => { waits.push(ms); },
     fetchImpl: async () => { attempts++; return new Response(null, { status: 404 }); },
   }), /HTTP 404/);
   assert.equal(attempts, 30);
+  assert.deepEqual(waits, [...Array(12).fill(10000), ...Array(17).fill(30000)]);
 });
 
 test("rejects mismatched metadata before downloading", async () => {
