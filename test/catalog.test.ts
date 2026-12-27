@@ -708,3 +708,43 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.ok(nodes.details.hidden);
   }
 });
+
+test("every sitemap page has reciprocal language links and a localized share preview", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const root = "https://sandbaseai.github.io/cli/";
+  const files = (await readdir("docs", { recursive: true })).map(f => f.replaceAll("\\", "/"))
+    .filter(f => f.endsWith("index.html"));
+  const sitemap = await readFile("docs/sitemap.xml", "utf8");
+  const urls = files.map(f => root + f.slice(0, -"index.html".length));
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(), [...urls].sort());
+  const card = "assets/sandbase-cli-social-card.webp";
+  const bytes = await readFile("docs/" + card);
+  // The current social image uses a lossy WebP (VP8) frame.
+  assert.equal(bytes.toString("ascii", 12, 16), "VP8 ");
+  const width = bytes.readUInt16LE(26) & 0x3fff;
+  const height = bytes.readUInt16LE(28) & 0x3fff;
+  for (const [i, file] of files.entries()) {
+    const html = await readFile("docs/" + file, "utf8");
+    const path = file.replace(/^zh\//, "").replace(/index\.html$/, "");
+    assert.ok(html.includes('rel="canonical" href="' + urls[i] + '"'), file);
+    for (const lang of ["en", "zh-CN", "x-default"]) {
+      const url = root + (lang === "zh-CN" ? "zh/" : "") + path;
+      assert.ok(urls.includes(url) && html.includes('hreflang="' + lang + '" href="' + url + '"'), file);
+    }
+    const meta = (key: string) => html.match(new RegExp('(?:name|property)="' + key + '" content="([^"]+)"'))?.[1];
+    assert.equal(meta("og:url"), urls[i]);
+    assert.equal(meta("og:locale"), file.startsWith("zh/") ? "zh_CN" : "en_US");
+    assert.equal(meta("og:image:width"), String(width));
+    assert.equal(meta("og:image:height"), String(height));
+    assert.equal(meta("twitter:card"), "summary_large_image");
+    for (const prefix of ["og", "twitter"]) {
+      assert.equal(meta(prefix + ":image"), root + card);
+      assert.ok(meta(prefix + ":image:alt"));
+      assert.ok(meta(prefix + ":title") && meta(prefix + ":description"));
+      if (path) {
+        assert.equal(meta(prefix + ":title"), html.match(/<title>(.*?)<\/title>/)?.[1]);
+        assert.equal(meta(prefix + ":description"), meta("description"));
+      }
+    }
+  }
+});
