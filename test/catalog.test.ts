@@ -248,6 +248,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const freeRows = snapshot.models.filter((row: { name: string }) => row.name.endsWith(":free"));
   for (const lang of ["", "zh/"]) {
     const html = await readFile("docs/" + lang + "catalog/index.html", "utf8");
+    const examples = html.split("<!-- snapshot examples -->")[1]?.split("<!-- end examples -->")[0];
+    assert.ok(examples?.includes('data-date="' + snapshot.generated_at.slice(0, 10) + '"'));
+    for (const tag of ["text-to-image", "image-to-video", "text-to-speech", "web-search"]) {
+      assert.ok(examples?.includes('data-tag="' + tag + '"'));
+    }
+    for (const line of examples!.split("\n").filter(value => value.startsWith("<p data-tag="))) {
+      const id = line.match(/<code>([^<]+)<\/code>/)?.[1];
+      const row = snapshot.models.find((item: { name: string }) => item.name === id);
+      assert.ok(row && !row.name.endsWith(":free"));
+      assert.ok(line.includes('data-type="' + row.type + '"'));
+      assert.ok(line.includes("/blob/main/" + row.record + '"'));
+      assert.ok(line.includes("?model=" + encodeURIComponent(row.name) + "#inspect"));
+    }
     const json = html.match(/id="free-index">(.+?)<\/script>/)?.[1];
     assert.ok(json);
     assert.deepEqual(JSON.parse(json), { scope: "free", generated_at: snapshot.generated_at,

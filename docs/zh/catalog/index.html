@@ -10,8 +10,8 @@
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/catalog/">
 <link rel="icon" href="../../assets/icon-96.webp" type="image/webp">
 <link rel="stylesheet" href="../../assets/guide.css">
-<link rel="stylesheet" href="../../assets/catalog.css?v=6">
-<script defer src="../../assets/catalog.js?v=6"></script>
+<link rel="stylesheet" href="../../assets/catalog.css?v=7">
+<script defer src="../../assets/catalog.js?v=7"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="en" href="../../catalog/">English</a></header>
@@ -35,8 +35,22 @@
 <button id="refresh" type="button" hidden>刷新目录</button>
 <details><summary>选择本地 catalog/index.json 文件</summary>
 <label>本地索引（不会上传） <input id="file" type="file" accept=".json"></label></details>
+<div id="preview" hidden></div>
 <ul id="results"></ul>
 <button id="more" hidden>显示更多</button>
+<!-- snapshot examples -->
+<details id="samples" data-date="2026-12-27"><summary>按任务查看参数示例 · 2026-12-27</summary>
+<p data-tag="web-search" data-type="api">网页搜索 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/baidu/search.json"><code>baidu/search</code></a> · <a href="../?model=baidu%2Fsearch#inspect">用 CLI 查价</a></p>
+<p data-tag="web-search" data-type="api">网页搜索 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/bing/search.json"><code>bing/search</code></a> · <a href="../?model=bing%2Fsearch#inspect">用 CLI 查价</a></p>
+<p data-tag="web-search" data-type="api">网页搜索 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json"><code>exa/search</code></a> · <a href="../?model=exa%2Fsearch#inspect">用 CLI 查价</a></p>
+<p data-tag="text-to-image" data-type="image">文生图 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/alibaba/qwen-image-2.json"><code>alibaba/qwen-image-2</code></a> · <a href="../?model=alibaba%2Fqwen-image-2#inspect">用 CLI 查价</a></p>
+<p data-tag="text-to-image" data-type="image">文生图 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/bfl/flux-1/schnell.json"><code>bfl/flux-1/schnell</code></a> · <a href="../?model=bfl%2Fflux-1%2Fschnell#inspect">用 CLI 查价</a></p>
+<p data-tag="image-to-video" data-type="video">图生视频 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/alibaba/happy-horse/1.1/image-to-video.json"><code>alibaba/happy-horse/1.1/image-to-video</code></a> · <a href="../?model=alibaba%2Fhappy-horse%2F1.1%2Fimage-to-video#inspect">用 CLI 查价</a></p>
+<p data-tag="image-to-video" data-type="video">图生视频 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/bfl/flux-3/image-to-video.json"><code>bfl/flux-3/image-to-video</code></a> · <a href="../?model=bfl%2Fflux-3%2Fimage-to-video#inspect">用 CLI 查价</a></p>
+<p data-tag="text-to-speech" data-type="audio">文字转语音 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/alibaba/qwen-3-tts/0.6b.json"><code>alibaba/qwen-3-tts/0.6b</code></a> · <a href="../?model=alibaba%2Fqwen-3-tts%2F0.6b#inspect">用 CLI 查价</a></p>
+<p data-tag="text-to-speech" data-type="audio">文字转语音 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/async/tts-pro/1.0.json"><code>async/tts-pro/1.0</code></a> · <a href="../?model=async%2Ftts-pro%2F1.0#inspect">用 CLI 查价</a></p>
+</details>
+<!-- end examples -->
 <h2>如何离线搜索？</h2>
 <p>解压 <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase ZIP</a>，在 sandbase-main 目录用 Python 3.9 或更高版本运行以下命令。</p>
 <pre><code>python3 examples/python/import_catalog.py --search "网页搜索 exa" --limit 3

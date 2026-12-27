@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
 const { generated_at, count, models } = JSON.parse(await readFile(process.argv[2], "utf8"));
-if (!Number.isFinite(Date.parse(generated_at)) || !Array.isArray(models) || !models.length || models.length !== count) {
+if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(generated_at)) || !Array.isArray(models) || !models.length || models.length !== count) {
   throw new Error("Expected a complete SandBase catalog snapshot");
 }
 const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "record"];
@@ -13,7 +13,7 @@ const bytes = gzipSync(JSON.stringify({ generated_at, count, models: rows }), { 
 await writeFile(new URL("../docs/assets/search-index.json.gz", import.meta.url), bytes);
 console.log(generated_at, count, bytes.length);
 
-// Embed only the free subset so even a stalled connection can show dated results.
+// Embed the free subset so even a stalled connection can show dated results.
 const free = rows.filter(row => row.name.endsWith(":free"));
 const json = JSON.stringify({ scope: "free", generated_at, count: free.length, models: free })
   .replaceAll("<", "\\u003c");
@@ -22,5 +22,37 @@ for (const path of ["catalog", "zh/catalog"]) {
   const page = await readFile(url, "utf8");
   const tag = /<script type="application\/json" id="free-index">.*?<\/script>/s;
   if (!tag.test(page)) throw new Error("Missing free-index in " + path);
-  await writeFile(url, page.replace(tag, () => '<script type="application/json" id="free-index">' + json + '</script>'));
+  const zh = path.startsWith("zh/");
+  const title = zh ? "按任务查看参数示例" : "Explore sample schemas by task";
+  const lines = [`<details id="samples" data-date="${generated_at.slice(0, 10)}"><summary>${title} · ${generated_at.slice(0, 10)}</summary>`];
+  const tasks = [
+    ["web-search", "Web search", "网页搜索"],
+    ["text-to-image", "Text to image", "文生图"],
+    ["image-to-video", "Image to video", "图生视频"],
+    ["text-to-speech", "Text to speech", "文字转语音"]
+  ];
+  for (const [tag, en, cn] of tasks) {
+    const seen = new Set();
+    const selected = rows.filter(row => {
+      if (!row.tags.includes(tag) || seen.has(row.vendor) || row.name.endsWith(":free")) return false;
+      seen.add(row.vendor);
+      return true;
+    }).slice(0, 2);
+    const exa = rows.find(row => row.name === "exa/search");
+    if (tag === "web-search" && exa && !selected.includes(exa)) selected.push(exa);
+    for (const { name, type, record } of selected) {
+      if (!/^[a-zA-Z0-9._:/-]+$/.test(name) || !/^[a-z]+$/.test(type) ||
+          !/^catalog\/models\/[a-zA-Z0-9._~/-]+\.json$/.test(record) || record.includes("..")) {
+        throw new Error("Unexpected example path");
+      }
+      const schema = "https://github.com/sandbaseai/sandbase/blob/main/" + record;
+      const inspect = "../?model=" + encodeURIComponent(name) + "#inspect";
+      lines.push(`<p data-tag="${tag}" data-type="${type}">${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
+    }
+  }
+  lines.push("</details>");
+  const block = /<!-- snapshot examples -->[\s\S]*?<!-- end examples -->/;
+  if (!block.test(page)) throw new Error("Missing example markers in " + path);
+  const updated = page.replace(block, () => "<!-- snapshot examples -->\n" + lines.join("\n") + "\n<!-- end examples -->");
+  await writeFile(url, updated.replace(tag, () => '<script type="application/json" id="free-index">' + json + '</script>'));
 }

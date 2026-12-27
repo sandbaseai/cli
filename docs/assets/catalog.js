@@ -75,7 +75,33 @@
     return { words, terms, free };
   }
 
+  function clearPreview() {
+    get("preview").hidden = true;
+    get("preview").replaceChildren();
+    get("samples").hidden = false;
+  }
+
+  function preview() {
+    clearPreview();
+    const samples = get("samples");
+    const type = get("type").value;
+    const { terms } = parseQuery(get("query").value);
+    if (wantsFree() || !terms.length || !samples?.dataset) return;
+    const nodes = [];
+    for (const row of samples.querySelectorAll("[data-tag]")) {
+      if (type && row.dataset.type !== type) continue;
+      const text = row.querySelector("code").textContent.toLowerCase() + " " + row.dataset.tag;
+      if (terms.every(term => text.includes(term))) nodes.push(row.cloneNode(true));
+    }
+    if (!nodes.length) return;
+    const title = t("Matching examples only · ", "仅展示匹配示例 · ") + samples.dataset.date;
+    get("preview").replaceChildren(element("strong", title), ...nodes);
+    get("preview").hidden = false;
+    samples.hidden = true;
+  }
+
   function search() {
+    clearPreview();
     const type = get("type").value;
     const { words, terms, free } = parseQuery(get("query").value);
     const onlyFree = free || get("free").checked;
@@ -219,6 +245,7 @@
     const file = get("file").files[0];
     if (!file) return;
     // A local selection supersedes even a remote response already being parsed.
+    clearPreview();
     pending?.abort();
     pending = null;
     get("submit").disabled = true;
@@ -252,7 +279,10 @@
       get("results").replaceChildren();
       get("more").hidden = true;
     }
-    if (pending && !refresh) return revealStatus();
+    if (pending && !refresh) {
+      if (!index) preview();
+      return revealStatus();
+    }
     if (index && !refresh) {
       search();
       revealStatus();
@@ -266,6 +296,9 @@
     const request = new AbortController();
     pending = request;
     const timer = setTimeout(() => request.abort(), 25000);
+    const previewTimer = setTimeout(() => {
+      if (!refresh && pending === request) preview();
+    }, 200);
     try {
       let result = await loadIndex(request.signal, !refresh && wantsFree(), refresh);
       if (pending !== request) return;
@@ -293,6 +326,7 @@
       index = null;
       get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
     } finally {
+      clearTimeout(previewTimer);
       clearTimeout(timer);
       if (pending === request) {
         pending = null;
@@ -300,6 +334,10 @@
       }
     }
   }
+  get("lookup").oninput = () => {
+    if (pending && !index) preview();
+    else clearPreview();
+  };
   get("lookup").onsubmit = event => submit(event);
   get("refresh").onclick = event => submit(event, true);
   get("more").onclick = renderMore;
