@@ -253,7 +253,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["demo/audio", "text-to-speech"], ["exa/search", "web-search"]] as const) {
     items.push({ name, vendor: "Demo", type: "api", tags: [tag], record: "catalog/models/demo/item.json" });
   }
-  for (const [term, first] of [["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
+  for (const type of ["image", "video"]) {
+    items.push({ ...items[0]!, type, name: "demo/" + type, tags: ["upscaling"] });
+  }
+  for (const [term, first] of [["图片放大", "demo/image"], ["视频放大", "demo/video"],
+    ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
     ["sandbase_exa_search", "exa/search"]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });

@@ -8,7 +8,28 @@
     文生图: "text-to-image", 图生图: "image-to-image", 文生视频: "text-to-video",
     图生视频: "image-to-video", 语音识别: "speech-to-text", 语音合成: "text-to-speech",
     聊天模型: "chat", 对话模型: "chat", 文字转语音: "text-to-speech", 语音转文字: "speech-to-text",
-    音乐生成: "text-to-music", 图片编辑: "image-editing" };
+    音乐生成: "text-to-music", 图片编辑: "image-editing",
+    图片生成: "text-to-image",
+    生成图片: "text-to-image",
+    视频生成: "text-to-video",
+    生成视频: "text-to-video",
+    图片转视频: "image-to-video",
+    照片转视频: "image-to-video",
+    文本转语音: "text-to-speech",
+    语音转文本: "speech-to-text",
+    音频转文字: "speech-to-text",
+    图片放大: "upscaling",
+    视频放大: "upscaling",
+    图片去背景: "remove-background",
+    识别图片: "vision",
+    图片识别: "vision",
+    图生3d: "image-to-3d",
+    图片转3d: "image-to-3d",
+    文生3d: "text-to-3d",
+    视频剪辑: "video-edit",
+    视频延长: "video-extend",
+    生成音乐: "text-to-music" };
+  const taskTypes = {"图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm"};
   let index, matches, shown;
   let priceNotice = "";
 
@@ -168,7 +189,8 @@
     }
     const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
       : Object.hasOwn(aliases, word) ? aliases[word] : word);
-    return { words, terms, free };
+    const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
+    return { words, terms, free, types };
   }
 
   function clearPreview() {
@@ -181,11 +203,11 @@
     clearPreview();
     const samples = get("samples");
     const type = get("type").value;
-    const { terms } = parseQuery(get("query").value);
+    const { terms, types } = parseQuery(get("query").value);
     if (wantsFree() || !terms.length || !samples?.dataset) return;
     const nodes = new Map();
     for (const row of samples.querySelectorAll("[data-tag]")) {
-      if (type && row.dataset.type !== type) continue;
+      if ((type && row.dataset.type !== type) || types.some(kind => kind !== row.dataset.type)) continue;
       const name = row.querySelector("code").textContent;
       const text = name.toLowerCase() + " " + row.dataset.tag;
       if (!terms.every(term => text.includes(term)) || nodes.has(name) || !row.dataset.info) continue;
@@ -208,7 +230,7 @@
     const panel = get("preview");
     if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) clearPreview();
     const type = get("type").value;
-    const { words, terms, free } = parseQuery(get("query").value);
+    const { words, terms, free, types } = parseQuery(get("query").value);
     const onlyFree = free || get("free").checked;
     const query = words.join(" ");
     const phrase = terms.join(" ");
@@ -216,6 +238,7 @@
     const groups = [[], [], [], []];
     for (const item of index.models) {
       if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
+      if (types.some(kind => kind !== item.type)) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
       if (!query || query === name || query === title || (query === "sandbase_exa_search" && name === "exa/search")) {
@@ -226,7 +249,9 @@
       const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
       const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
         text.includes(term.replaceAll("-", " ")));
-      if (tags.includes(tag) || (all && terms.some(term => tags.includes(term)))) groups[1].push(item);
+      const direct = terms.some(term => tags.includes(term) || (term === "remove-background" &&
+        (name.includes(term) || title.includes("remove background"))));
+      if (tags.includes(tag) || (all && direct)) groups[1].push(item);
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
       else if (all) groups[3].push(item);
     }
