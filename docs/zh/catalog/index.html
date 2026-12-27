@@ -56,7 +56,7 @@ li div { margin: .25rem 0; }
 #results details code { display: block; padding: .75rem; border-radius: .45rem; background: #e6f1ec; font-size: .92rem; }
 #results details p { margin-block: .5rem; }
 </style>
-<script defer src="../../assets/catalog.js?v=15"></script>
+<script defer src="../../assets/catalog.js?v=16"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="en" href="../../catalog/">English</a></header>
@@ -77,6 +77,7 @@ li div { margin: .25rem 0; }
 <details><summary>浏览器会保存什么？</summary><p>只复用公开目录数据。如果描述下载中断，下次会先显示已保存的型号和价格。主索引可复用 12 小时，备用索引可复用 30 分钟。目录不会保存关键词或本地文件。清除本站数据可移除缓存。</p></details>
 <p role="status" id="notice" tabindex="-1"></p>
 <a id="edit" hidden href="#query">修改搜索条件</a>
+<button id="cancel-download" type="button" hidden>停止下载</button>
 <button id="refresh" type="button" hidden>刷新目录</button>
 <details id="sharing" hidden><summary>生成筛选链接</summary>
 <p>链接包含关键词、类型和免费筛选。打开后使用公开目录，结果可能随更新变化。打开的链接可能出现在浏览器历史记录中，请勿分享敏感信息。</p>

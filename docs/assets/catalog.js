@@ -196,8 +196,41 @@
   async function download(url, compressed, signal, freeOnly = false, refresh = false) {
     const priority = url.endsWith("summary.json.gz") ? "high" :
       url.endsWith("descriptions.json.gz") ? "low" : "auto";
-    const response = await fetch(url, { credentials: "omit", cache: refresh ? "no-cache" : "default", signal, priority });
-    if (!response.ok) throw new Error();
+    const transfer = new AbortController();
+    const stop = () => transfer.abort();
+    if (signal.aborted) throw signal.reason;
+    signal.addEventListener("abort", stop, { once: true });
+    let idle;
+    const progress = () => {
+      clearTimeout(idle);
+      idle = setTimeout(stop, 25000);
+    };
+    try {
+      progress();
+      let response = await fetch(url, {
+        credentials: "omit", cache: refresh ? "no-cache" : "default",
+        signal: transfer.signal, priority
+      });
+      if (!response.ok) throw new Error();
+      // A slow but active download can take longer than 25 seconds.
+      // Each competing transfer has its own inactivity deadline.
+      progress();
+      if (response.body && typeof TransformStream !== "undefined") {
+        response = new Response(response.body.pipeThrough(new TransformStream({
+          transform(chunk, controller) {
+            if (chunk.byteLength) progress();
+            controller.enqueue(chunk);
+          }
+        })));
+      }
+      return await decode(response, compressed, freeOnly);
+    } finally {
+      clearTimeout(idle);
+      signal.removeEventListener("abort", stop);
+    }
+  }
+
+  async function decode(response, compressed, freeOnly) {
     if (!compressed) {
       const data = await response.json();
       return freeOnly ? freeData(data) : validate(data);
@@ -385,6 +418,7 @@
       get("sharing").open = false;
       get("share-output").replaceChildren();
     }
+    if (get("cancel-download")) get("cancel-download").hidden = true;
     // A local selection supersedes even a remote response already being parsed.
     clearPreview();
     pending?.abort();
@@ -443,7 +477,24 @@
     revealStatus();
     const request = new AbortController();
     pending = request;
-    const timer = setTimeout(() => request.abort(), 25000);
+    // Bound the whole attempt even when a server trickles bytes indefinitely.
+    const timer = setTimeout(() => request.abort(), 180000);
+    const cancel = get("cancel-download");
+    if (cancel) {
+      cancel.hidden = false;
+      cancel.onclick = () => {
+        if (pending !== request) return;
+        request.abort();
+        pending = null;
+        cancel.hidden = true;
+        get("submit").disabled = false;
+        if (index) search();
+        else {
+          preview();
+          get("notice").textContent = t("Download stopped. Search again or open a local index.", "已停止下载。可重新搜索或打开本地索引。");
+        }
+      };
+    }
     const previewTimer = setTimeout(() => {
       if (!refresh && !index && pending === request) preview();
     }, 200);
@@ -491,6 +542,7 @@
       get("refresh").hidden = false;
       get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
     } finally {
+      if (cancel && (!pending || pending === request)) cancel.hidden = true;
       clearTimeout(previewTimer);
       clearTimeout(timer);
       if (pending === request) {

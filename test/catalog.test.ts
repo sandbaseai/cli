@@ -493,6 +493,44 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok(delays.includes(1200));
   }
 
+  // An arriving chunk replaces the inactivity deadline. Stop must abort the
+  // transfer and allow the user to retry without stale UI updates.
+  const idle = new Set<() => void>();
+  let stream!: ReadableStreamDefaultController<Uint8Array>;
+  let active!: AbortSignal;
+  runInNewContext(script, {
+    ...context, TransformStream, Response,
+    setTimeout: (fn: () => void, ms: number) => {
+      const handle = () => fn();
+      if (ms === 25000) idle.add(handle);
+      return handle;
+    },
+    clearTimeout: (fn: () => void) => idle.delete(fn),
+    fetch: async (_url: string, options: {signal: AbortSignal}) => {
+      active = options.signal;
+      return new Response(new ReadableStream<Uint8Array>({
+        start(controller) {
+          stream = controller;
+          active.addEventListener("abort", () => controller.error(active.reason));
+        }
+      }));
+    }
+  });
+  const loadingIndex = lookup.onsubmit({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(idle.size, 1);
+  const [firstDeadline] = idle;
+  stream.enqueue(new TextEncoder().encode('{"models":'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(idle.size, 1);
+  assert.ok(!idle.has(firstDeadline!));
+  const stop = nodes.get("cancel-download") as { hidden: boolean; onclick(): void };
+  stop.onclick();
+  await loadingIndex;
+  assert.ok(active.aborted && stop.hidden);
+  assert.equal(idle.size, 0);
+  assert.match((nodes.get("notice") as Element).textContent, /已停止下载/);
+
   let resolveRemote!: (value: unknown) => void;
   const remote = new Promise(resolve => { resolveRemote = resolve; });
   const file = { files: [{ text: async () => JSON.stringify({
