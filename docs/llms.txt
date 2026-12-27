@@ -78,3 +78,9 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [MiniMax Code 接入与排错](https://sandbaseai.github.io/cli/zh/guides/minimax-code/)
 - [Hermes 接入与排错](https://sandbaseai.github.io/cli/zh/guides/hermes/)
 - [OpenClaw 接入与排错](https://sandbaseai.github.io/cli/zh/guides/openclaw/)
+
+## Text cost estimates
+
+- [LLM token cost calculator for text requests](https://sandbaseai.github.io/cli/text-cost/)
+
+- [大模型文本请求费用计算器](https://sandbaseai.github.io/cli/zh/text-cost/)

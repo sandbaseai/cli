@@ -670,3 +670,39 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(sort.value, "");
   assert.equal(submissions, 2);
 });
+
+test("both calculators share rates and apply whole-request input thresholds", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/text-cost.js", "utf8");
+  let first = "";
+  for (const lang of ["", "zh/"]) {
+    const html = await readFile("docs/" + lang + "text-cost/index.html", "utf8");
+    const data = html.match(/id="text-prices">(.+?)<\/script>/)?.[1];
+    assert.ok(data);
+    if (first) assert.equal(data, first);
+    first = data;
+    const table = JSON.parse(data);
+    assert.ok(Object.keys(table.models).length);
+    const field = (valueAsNumber: number) => ({ valueAsNumber, validity: { valid: true }, addEventListener() {} });
+    const nodes = {
+      "text-prices": { textContent: JSON.stringify({ generated_at: table.generated_at,
+        models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
+      input: field(100), output: field(50), language: { href: "https://example.org/" },
+      model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
+    };
+    const run = () => runInNewContext(script, {
+      URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b" },
+      document: { documentElement: { lang }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
+    });
+    run();
+    assert.equal(nodes.estimate.textContent, "$0.0005");
+    nodes.input.valueAsNumber = 99;
+    run();
+    assert.equal(nodes.estimate.textContent, "$0.000199");
+    nodes.input.valueAsNumber = 151;
+    run();
+    assert.equal(nodes.estimate.textContent, "");
+    assert.ok(nodes.details.hidden);
+  }
+});

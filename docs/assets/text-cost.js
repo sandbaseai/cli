@@ -1,0 +1,63 @@
+(() => {
+  const get = id => document.getElementById(id);
+  const zh = document.documentElement.lang.startsWith("zh");
+  const t = (en, cn) => zh ? cn : en;
+  const { generated_at, models } = JSON.parse(get("text-prices").textContent);
+  const model = get("model");
+  const params = new URLSearchParams(location.search);
+  const initial = params.get("model") ?? "alibaba/qwen3.7-flash";
+  model.add(new Option(t("Choose a model", "选择模型"), ""));
+  for (const id of Object.keys(models)) model.add(new Option(id, id));
+  model.value = Object.hasOwn(models, initial) ? initial : "";
+  get("date").textContent = generated_at.slice(0, 10);
+  if (params.has("model")) {
+    get("input").value = "1000";
+    get("output").value = "200";
+  }
+  for (const field of ["input", "output"]) {
+    if (params.has(field)) get(field).value = params.get(field);
+  }
+
+  // Rates have at most six decimal places in USD per million tokens.
+  function cost(tokens, rate) {
+    return BigInt(tokens) * BigInt(Math.round(rate * 1e6));
+  }
+  function usd(amount) {
+    const digits = String(amount).padStart(13, "0");
+    const fraction = digits.slice(-12).replace(/0+$/, "");
+    return "$" + digits.slice(0, -12) + (fraction ? "." + fraction : "");
+  }
+  function update() {
+    const id = model.value;
+    const row = models[id];
+    const prompt = get("input").valueAsNumber;
+    const output = get("output").valueAsNumber;
+    const link = new URL(get("language").href);
+    link.search = "";
+    link.searchParams.set("model", id);
+    for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
+    get("language").href = link.href;
+    get("details").hidden = true;
+    get("estimate").textContent = "";
+    let error = "";
+    if (!row) error = t("No supported text price. Choose a listed model.", "当前型号没有可用文本报价，请从列表选择。");
+    else if (!get("input").validity.valid || !get("output").validity.valid)
+      error = t("Enter whole token counts. Input must be positive and output may be zero.", "请填写整数。输入至少为 1，输出可为 0。");
+    else if (row.context && prompt + output > row.context)
+      error = t("Input and output exceed the catalog context limit of ", "输入和输出总数超过目录上下文上限 ") + row.context + " tokens";
+    get("error").textContent = error;
+    if (error) return;
+    const [threshold, inputRate, outputRate] = row.tiers.filter(tier => tier[0] <= prompt).at(-1);
+    const a = cost(prompt, inputRate);
+    const b = cost(output, outputRate);
+    get("estimate").textContent = usd(a + b);
+    get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
+    get("tier").textContent = t("From ", "输入达到 ") + threshold +
+      t(" input tokens · USD per million tokens, input / output ", " token 的档位 · 每百万 token 输入 / 输出美元价 ") + inputRate + " / " + outputRate;
+    get("inspect").href = "../?model=" + encodeURIComponent(id) + "#inspect";
+    get("python").textContent = "python3 examples/python/estimate_text.py " + id + " --input " + prompt + " --output " + output;
+    get("details").hidden = false;
+  }
+  for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
+  update();
+})();
