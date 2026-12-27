@@ -28,7 +28,7 @@
 
 Local CLI and MCP setup requires **Node.js 20 or newer**. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.
 
-- **Client setup and troubleshooting** [Codex](https://sandbaseai.github.io/cli/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/guides/cursor/) · [MiniMax Code](https://sandbaseai.github.io/cli/guides/minimax-code/)
+- **Client setup and troubleshooting** [Codex](https://sandbaseai.github.io/cli/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/guides/cursor/) · [MiniMax Code](https://sandbaseai.github.io/cli/guides/minimax-code/) · [Fix API key errors and HTTP 401](https://sandbaseai.github.io/cli/api-key/)
 - **Website, API or agent setup**: [Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart).
 - **Python, TypeScript, Go and HTTP examples**: [SandBase SDK and catalog repository](https://github.com/sandbaseai/sandbase).
 - **Reusable workflows and browser utilities**: [Skills](https://www.sandbase.ai/skills) · [Tools](https://www.sandbase.ai/tools).

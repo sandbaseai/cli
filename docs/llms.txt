@@ -84,3 +84,8 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [LLM token cost calculator for text requests](https://sandbaseai.github.io/cli/text-cost/)
 
 - [大模型文本请求费用计算器](https://sandbaseai.github.io/cli/zh/text-cost/)
+
+## API key errors and HTTP 401
+
+- [Fix API key errors and HTTP 401](https://sandbaseai.github.io/cli/api-key/)
+- [排查密钥错误与 HTTP 401](https://sandbaseai.github.io/cli/zh/api-key/)

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix SandBase API key errors and HTTP 401 | CLI and SDKs</title>
+<meta name="description" content="Check which key the SandBase CLI uses, fix pasted keys and resolve HTTP 401 in Python, TypeScript or Go without printing your credential.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/api-key/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-key/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-key/">
+<link rel="stylesheet" href="../assets/guide.css">
+<script defer src="../assets/setup.js?v=8"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-key/">
+<link rel="icon" href="../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/api-key/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Fix SandBase API key errors and HTTP 401 | CLI and SDKs">
+<meta property="og:description" content="Check which key the SandBase CLI uses, fix pasted keys and resolve HTTP 401 in Python, TypeScript or Go without printing your credential.">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
+<meta property="og:image:alt" content="SandBase CLI connects 26 AI clients to 3,900+ models and APIs through an open-source local MCP bridge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fix SandBase API key errors and HTTP 401 | CLI and SDKs">
+<meta name="twitter:description" content="Check which key the SandBase CLI uses, fix pasted keys and resolve HTTP 401 in Python, TypeScript or Go without printing your credential.">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta name="twitter:image:alt" content="SandBase CLI connects 26 AI clients to 3,900+ models and APIs through an open-source local MCP bridge.">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/api-key/">中文</a></header>
+<main>
+<p class="label">Authentication</p>
+<h1>Why does SandBase reject my API key?</h1>
+<p><a href="#format">Invalid API key</a> points to a local format problem. <a href="#http-401">HTTP 401</a> means the server rejected authentication. For a free model returning 402, <a href="../free-models/#http-402">check pricing and eligibility</a>.</p>
+<h2 id="source">Which credential does the CLI use?</h2>
+<p>In the terminal where the command failed, run this local check with Node.js 20 or later. It shows masked key fragments. Keep the output private.</p>
+<pre data-copy="Copy key check"><code>npx -y @sandbaseai/cli@latest keys list</code></pre>
+<ol><li>A nonempty <code>SANDBASE_API_KEY</code> takes priority, even with <code>--client</code>.</li><li>Otherwise <code>--client</code> or <code>SANDBASE_CLIENT</code> selects a connected client and skips the saved API key.</li><li>Without a selected client, the saved key comes first, then connected clients. Browser connections do not appear in this list.</li></ol>
+<p>To check the saved key without changing your shell, run this in Bash. The parentheses limit the change to a subshell.</p>
+<pre data-copy="Copy isolated check"><code>(unset SANDBASE_API_KEY
+npx -y @sandbaseai/cli@latest keys list)</code></pre>
+<h2 id="format">Fix a missing or malformed key</h2>
+<p>Use the raw key on one line. Remove the <code>Bearer</code> prefix, quotes and embedded spaces. CLI v0.3.22 trims surrounding whitespace. Never paste credentials into a chat or issue.</p>
+<p>To set a key for this Bash session, run the command and type the key at the hidden prompt. This replaces the environment value for programs launched from this shell.</p>
+<pre data-copy="Copy Bash prompt"><code>read -rs -p "SandBase API key: " SANDBASE_API_KEY &amp;&amp; export SANDBASE_API_KEY</code></pre>
+<h2 id="http-401">Still getting HTTP 401?</h2>
+<p>Check that the key is active in the intended workspace. Restart the app or notebook after updating its environment. For browser sign-in, clear any unintended key override first, then follow the <a href="../#install">client setup guide</a>.</p>
+<p>The SDKs read the key passed to the constructor or the process environment. CLI sign-in alone does not set it. Check your SDK example before retrying.</p>
+<p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md">Python</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md">TypeScript</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md">Go</a></p>
+<p>For support, share the UTC time, HTTP status and request ID if available. Keep keys, headers and configuration files private.</p>
+</main>
+</body>
+</html>

@@ -28,7 +28,7 @@
 
 本地安装需要 **Node.js 20 或更新版本**。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
 
-- **客户端安装与排错** [Codex](https://sandbaseai.github.io/cli/zh/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/zh/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/zh/guides/cursor/) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/guides/minimax-code/)
+- **客户端安装与排错** [Codex](https://sandbaseai.github.io/cli/zh/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/zh/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/zh/guides/cursor/) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/guides/minimax-code/) · [排查密钥错误与 HTTP 401](https://sandbaseai.github.io/cli/zh/api-key/)
 - **平台使用、API 调用、Agent 接入**：[Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart)。
 - **Python、TypeScript、Go 与 HTTP 示例**：[SandBase SDK 与目录仓库](https://github.com/sandbaseai/sandbase)。
 - **可复用工作流与网页工具**：[Skills](https://www.sandbase.ai/skills) · [Tools](https://www.sandbase.ai/tools)。
