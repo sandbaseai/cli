@@ -22,6 +22,11 @@ ${agentUsage}
 Clients: ${clientList()}`;
 
 if (command === "--version" || command === "-v" || command === "version") { console.log(cliVersion()); process.exit(0); }
+if (!command && process.stdin.isTTY && process.stdout.isTTY) {
+  const { welcome } = await import("./welcome.js");
+  await welcome(usage);
+  process.exit(0);
+}
 if (!command || command === "--help" || command === "-h" || command === "help") { console.log(usage); process.exit(command ? 0 : 2); }
 const commandHelp = new Map([
   ["catalog", "sandbase catalog --json\nList supported AI clients offline. For model and API search after sign-in, use sandbase discover -q \"web search\"."],
