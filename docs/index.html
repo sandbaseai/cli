@@ -185,6 +185,7 @@
     #install button:hover { border-color: currentColor; }
     #install .client-panel { min-width: 0; }
     #install label { font-weight: 700; }
+    #steps a { overflow-wrap: anywhere; }
     #steps .command { margin-top: 16px; }
     @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
     #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
@@ -194,7 +195,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 26 AI clients and 3,900+ AI models and APIs."}
   </script>
-  <script defer src="assets/setup.js?v=6"></script>
+  <script defer src="assets/setup.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="#install">Skip to installation</a>
@@ -287,7 +288,7 @@ sandbase catalog --json</code></pre></div>
         </aside>
       </div>
       <div id="steps" aria-live="polite"></div>
-      <p>Setup guides · <a href="guides/codex/">Codex MCP</a> · <a href="guides/claude-code/">Claude Code MCP</a> · <a href="guides/cursor/">Cursor MCP</a> · <a href="guides/minimax-code/">MiniMax Code MCP</a></p>
+      <p>Setup guides · <a data-guide="codex" data-model-link href="guides/codex/">Codex MCP</a> · <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code MCP</a> · <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor MCP</a> · <a data-guide="minimax-code" data-model-link href="guides/minimax-code/">MiniMax Code MCP</a></p>
       <details id="resume">
         <summary>Download stalled or permission denied? Install without sudo on macOS or Linux</summary>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>

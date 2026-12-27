@@ -125,3 +125,30 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     assert.ok(html.indexOf('id="model-command"') < html.indexOf('id="preview"'));
   }
 });
+
+test("localized guide inspection keeps one model ID on local links only", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  for (const lang of ["en", "zh-CN"]) {
+    for (const search of ["?model=deepseek%2Fchat%3Afree&other=ignored", "?model=x/y&model=a/b", "?model=a%2Fb%20x", ""]) {
+      const prompt = { textContent: "original" };
+      const back = { hidden: true };
+      const links = [{ href: "https://example.org/?client=codex#inspect" }, { href: "https://github.com/sandbaseai/cli" }];
+      const document = {
+        documentElement: { lang },
+        querySelector: (s: string) => s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
+        querySelectorAll: (s: string) => s === "a[data-model-link]" ? links : [],
+      };
+      runInNewContext(script, { document, URL, URLSearchParams, location: new URL("https://example.org/" + search) });
+      const valid = search.startsWith("?model=deepseek");
+      assert.equal(back.hidden, !valid);
+      assert.equal(prompt.textContent.includes("deepseek/chat:free"), valid);
+      const local = new URL(links[0]!.href);
+      assert.equal(local.searchParams.get("model"), valid ? "deepseek/chat:free" : null);
+      assert.equal(local.searchParams.get("client"), "codex");
+      assert.equal(local.searchParams.has("other"), false);
+      assert.equal(links[1]!.href, "https://github.com/sandbaseai/cli");
+    }
+  }
+});
