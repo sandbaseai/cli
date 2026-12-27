@@ -431,3 +431,47 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await waiting;
   assert.equal(results.children[0]?.children[0]?.textContent, "local/model");
 });
+
+test("catalog shares only explicit filters and restores validated fragments", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/catalog.js", "utf8");
+  const location = new URL("https://sandbaseai.github.io/cli/catalog/?private=ignored");
+  let submissions = 0;
+  let restore = () => {};
+  const sharing = { open: false, hidden: true, ontoggle: () => {} };
+  const query = { value: "网页搜索 + exa" };
+  const type = { value: "api", options: [{value: ""}, {value: "api"}] };
+  const free = { checked: false };
+  const links: {textContent: string, href: string}[] = [];
+  const nodes: Record<string, object> = {
+    sharing, query, type, free, lookup: {requestSubmit: () => submissions++},
+    "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
+  };
+  runInNewContext(script, { location, URL, URLSearchParams,
+    window: { addEventListener: (_: string, fn: () => void) => { restore = fn; } },
+    document: { documentElement: {lang: "en"}, createElement: () => ({}), getElementById: (id: string) => nodes[id] ??= {} }
+  });
+  assert.equal(submissions, 0);
+  assert.equal(links.length, 0);
+  sharing.open = true;
+  sharing.ontoggle();
+  const shared = new URL(links[0]!.textContent);
+  assert.equal(shared.search, "");
+  assert.equal(new URL(links[3]!.href, location).pathname, "/cli/zh/catalog/");
+  location.hash = shared.hash;
+  query.value = type.value = "";
+  restore();
+  assert.equal(query.value, "网页搜索 + exa");
+  assert.equal(type.value, "api");
+  assert.equal(submissions, 1);
+  for (const invalid of ["q=a&q=b", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
+    location.hash = "#filters=" + invalid;
+    restore();
+  }
+  assert.equal(submissions, 1);
+  location.hash = "#filters=free=1";
+  restore();
+  assert.equal(free.checked, true);
+  assert.equal(submissions, 2);
+});
