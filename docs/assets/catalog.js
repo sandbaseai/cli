@@ -427,6 +427,14 @@
   // Keep query interpretation and ranking aligned with import_catalog.py.
   function parseQuery(input) {
     const tokens = inspectionQuery(input).toLowerCase().split(/\s+/).filter(Boolean);
+    let quotaApi = false;
+    if (["免费api", "免费接口", "免费额度"].includes(tokens[0])) {
+      quotaApi = true;
+      tokens.shift();
+    } else if (["free", "免费"].includes(tokens[0]) && ["api", "apis", "接口"].includes(tokens[1])) {
+      quotaApi = true;
+      tokens.splice(0, 2);
+    }
     const keywords = [];
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
@@ -464,7 +472,8 @@
     const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
       : Object.hasOwn(aliases, word) ? aliases[word] : word);
     const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
-    return { words, terms, free, types, query: keywords.join(" ") };
+    if (quotaApi) types.push("api");
+    return { words, terms, free, types, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -479,8 +488,8 @@
     clearPreview();
     const samples = get("samples");
     const type = get("type").value;
-    const { terms, types } = parseQuery(get("query").value);
-    if (wantsFree() || !terms.length || !samples?.dataset) return;
+    const { terms, types, quotaApi } = parseQuery(get("query").value);
+    if (quotaApi || wantsFree() || !terms.length || !samples?.dataset) return;
     const nodes = new Map();
     for (const row of samples.querySelectorAll("[data-tag]")) {
       if ((type && row.dataset.type !== type) || types.some(kind => kind !== row.dataset.type)) continue;
@@ -543,13 +552,14 @@
     const panel = get("preview");
     if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) clearPreview();
     const type = get("type").value;
-    const { words, terms, free, types, query } = parseQuery(get("query").value);
+    const { words, terms, free, types, query, quotaApi } = parseQuery(get("query").value);
     const onlyFree = free || get("free").checked;
     const phrase = terms.join(" ");
     const tag = terms.join("-");
     const groups = [[], [], [], []];
     for (const item of index.models) {
       if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
+      if (quotaApi && item.price?.free_quota !== true) continue;
       if (types.some(kind => kind !== item.type)) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
@@ -583,11 +593,21 @@
       priceNotice += t(" · Sorted by base rates. Longer inputs can change both rates.",
         " · 按基础档单价排序，长输入可能改变输入和输出单价。");
     }
+    if (quotaApi && matches.length) priceNotice += t(
+      " · Shared API allowance. Check sandbase balance first. Extra calls may be billed.",
+      " · 适用组织共享额度。调用前用 sandbase balance 查剩余次数，超额可能收费。");
     emptyNotice = "";
     if (recover) recover.hidden = true;
     if (!matches.length) {
-      const suggested = !excluded && suggestId(words, type, onlyFree);
-      if (suggested) {
+      const suggested = !quotaApi && !excluded && suggestId(words, type, onlyFree);
+      if (quotaApi && onlyFree) {
+        offerRecovery(t("Data API allowances and :free models are separate.", "数据 API 额度与 :free 模型分开计算。"),
+          t("Show quota-eligible APIs", "查看适用额度的 API"), () => {
+            get("free").checked = false;
+            get("query").value = t("free API", "免费 API");
+            get("type").value = get("price-sort").value = "";
+          });
+      } else if (suggested) {
         offerRecovery(t("No matching ID. Check the spelling.", "没有匹配的型号，请检查拼写。"),
           t("Search for ", "搜索 ") + suggested, () => {
             get("query").value = suggested;
