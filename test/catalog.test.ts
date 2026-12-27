@@ -340,7 +340,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   nodes.set("price-sort", sort);
   const prices = [
     { usd_per_call: 1 }, { usd_per_call: 0 }, { usd_per_call: 1 }, { usd_reference: 0.01 },
-    { usd_per_million_tokens: { input: 0.2, output: 4 } }, { usd_per_million_tokens: { input: 1, output: 0 } },
+    { usd_per_million_tokens: { input: 0.2, output: 4 }, text_tiers: [[0, 0.2, 4], [32000, 1, 6]] }, { usd_per_million_tokens: { input: 1, output: 0 } },
     { usd_from: 0, usd_to: 3 }, { usd_per_call: -1 }, { usd_per_call: false },
     { usd_per_million_tokens: { input: 0, output: 0 }, usd_from: 0.04, usd_to: 0.04 },
   ];
@@ -351,6 +351,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     sort.value = unit;
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ids.map(id => "demo/" + id));
+    if (unit !== "call") {
+      assert.match((nodes.get("notice") as Element).textContent, /按基础档单价排序/);
+      assert.ok(results.children[unit === "input" ? 0 : 1]!.children.some(el => el.textContent?.includes?.("32,000 token 起 · 1 / 6")));
+    }
     assert.ok((nodes.get("notice") as Element).textContent.includes("已排除 " + (prices.length - ids.length)));
   }
   sort.value = "";
@@ -380,6 +384,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     const calculator = await readFile("docs/" + lang + "text-cost/index.html", "utf8");
     const prices = JSON.parse(calculator.match(/id="text-prices">(.+?)<\/script>/)![1]!);
     assert.equal(prices.generated_at, snapshot.generated_at);
+    for (const row of snapshot.models) {
+      const tiers = prices.models[row.name]?.tiers;
+      assert.deepEqual(row.price.text_tiers, tiers?.length > 1 ? tiers : undefined, row.name);
+    }
   }
   assert.equal(extra.descriptions.length, snapshot.models.length);
   snapshot.models.forEach((item: { description: string }, i: number) => {

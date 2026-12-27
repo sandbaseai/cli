@@ -275,6 +275,17 @@
       name.length <= 160 && !name.split("/").some(part => part === "." || part === "..");
   }
 
+  function textTiers(item) {
+    const tiers = item.price?.text_tiers;
+    const rates = tokenRates(item);
+    if (item.type !== "llm" || !Array.isArray(tiers) || tiers.length < 2 ||
+        !tiers.every((tier, i) => Array.isArray(tier) && tier.length === 3 &&
+          Number.isSafeInteger(tier[0]) && (i ? tier[0] > tiers[i - 1][0] : tier[0] === 0) &&
+          tier.slice(1).every(value => Number.isFinite(value) && value >= 0)) ||
+        tiers[0][1] !== rates?.input || tiers[0][2] !== rates?.output) return;
+    return tiers;
+  }
+
   function resultRow(item) {
     const row = element("li", "");
     const price = item.price || {};
@@ -300,7 +311,17 @@
     const safe = safeId(item.name);
     row.append(id);
     if (safe) row.append(copyButton(t("Copy ID", "复制 ID"), id, item.name));
+    const tiers = textTiers(item);
+    if (tiers) label += t(" (base tier)", "（基础档）");
     row.append(element("div", label));
+    if (tiers) {
+      row.append(element("div", t("Uncached text · Input length sets both rates for the whole request.",
+        "未缓存文本按输入长度选档，整次请求的输入和输出均按该档计价。")));
+      for (const [threshold, incoming, outgoing] of tiers.slice(1)) {
+        row.append(element("div", t("From ", "输入达到 ") + threshold.toLocaleString("en-US") +
+          t(" input tokens · ", " token 起 · ") + incoming + " / " + outgoing));
+      }
+    }
     const required = item.required_inputs;
     if (Array.isArray(required) && required.length && required.every(key => typeof key === "string" && key)) {
       row.append(element("div", t("Required inputs: ", "必填参数：") + required.join(", ")));
@@ -530,6 +551,10 @@
     const excluded = ranked.length - matches.length;
     priceNotice = excluded ? t(" · Excluded " + excluded + " without the selected unit price",
       " · 已排除 " + excluded + " 条缺少所选单价的记录") : "";
+    if (["input", "output"].includes(get("price-sort")?.value) && matches.some(textTiers)) {
+      priceNotice += t(" · Sorted by base rates. Longer inputs can change both rates.",
+        " · 按基础档单价排序，长输入可能改变输入和输出单价。");
+    }
     emptyNotice = "";
     if (recover) recover.hidden = true;
     if (!matches.length) {
