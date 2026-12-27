@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursor 接入 SandBase MCP 教程与故障排查</title>
+<meta name="description" content="在 Cursor 中配置 SandBase MCP。逐步完成安装、浏览器授权和连接诊断，检查 ~/.cursor/mcp.json，并在执行任务前查看 API 价格。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/guides/cursor/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/cursor/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/cursor/">
+<link rel="stylesheet" href="../../../assets/guide.css">
+<script defer src="../../../assets/setup.js?v=4"></script>
+</head>
+<body>
+<header><a href="../../?client=cursor#install">SandBase CLI</a><a lang="en" href="../../../guides/cursor/">English</a></header>
+<main>
+<p class="label">MCP 接入指南</p>
+<h1>在 Cursor 中使用 SandBase</h1>
+<p>本指南适用于 Cursor 编辑器。使用 <code>cursor-agent</code> 时，请选择 <a href="../../?client=cursor-cli#install">Cursor CLI</a>。</p>
+<h2>1. 安装并检查版本</h2>
+<p>需要 Node.js 20 或更新版本。已通过 Homebrew 安装时跳过第一行。最后一行只列出支持的客户端，无需登录。</p>
+<pre data-copy="复制安装与检查命令"><code>npm install -g @sandbaseai/cli@latest
+sandbase --version
+sandbase catalog --json</code></pre>
+<p>在列表中查找 <code>cursor</code>。下载中断时，macOS 和 Linux 用户可尝试<a href="../../?client=cursor#resume">断点续传并校验安装包</a>。</p>
+<h2>2. 只连接 Cursor</h2>
+<pre data-copy="复制连接命令"><code>sandbase connect --client cursor</code></pre>
+<p>请本人在浏览器中确认授权。若终端无法启动浏览器，保持命令运行，在可信设备上打开终端显示的链接。不要转发授权链接。</p>
+<p>默认配置文件为 <code>~/.cursor/mcp.json</code>。重启编辑器，新建聊天，输入 <code>/</code> 查找 SandBase 技能。执行任务前先确认 MCP 工具已加载。</p>
+<h2>3. 验证连接</h2>
+<p>下面的命令会连接 SandBase 检查配置。</p>
+<pre data-copy="复制诊断命令"><code>sandbase doctor --client cursor</code></pre>
+<p>诊断通过后，将下面的提示词发给 Cursor。</p>
+<blockquote data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
+<p>预期得到参数说明和价格。实际执行搜索可能扣费。也可以<a href="../../free-models/">离线查找免费模型并排查 HTTP 402</a>。</p>
+<h2>工具没有出现怎么办？</h2>
+<p>如果只有部分项目可用，检查项目级 MCP 配置中是否也有名为 <code>sandbase</code> 的服务。确认生效的配置前请保留原有条目。</p>
+<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client cursor</code> 刷新配置，再重启 Cursor。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
+<footer><a href="../../?client=cursor#install">返回 Cursor 安装步骤</a><a href="https://github.com/sandbaseai/cli">GitHub 源码</a></footer>
+</main>
+</body></html>

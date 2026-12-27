@@ -52,6 +52,12 @@
       steps.append(pre);
       addCopy(pre, label);
     }
+    const guide = document.querySelector('a[href="guides/' + id + '/"]');
+    if (guide) {
+      const link = guide.cloneNode(false);
+      link.textContent = t("Setup and troubleshooting for ", "安装与排错 · ") + guide.textContent;
+      steps.append(link);
+    }
     command("connect", t("Copy setup command", "复制连接命令"));
     if (option.dataset.delivery === "adapter") {
       command("doctor", t("Copy diagnostics command", "复制诊断命令"));

@@ -82,3 +82,21 @@ test("free model guides expose offline checks in both languages", async () => {
     assert.ok((await readFile("docs/sitemap.xml", "utf8")).includes("/cli/" + path));
   }
 });
+
+test("localized guides preserve the selected client and language during recovery", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const id of ["codex", "claude-code", "cursor", "minimax-code"]) {
+    const path = "guides/" + id + "/";
+    for (const lang of ["", "zh/"]) {
+      const page = await readFile("docs/" + lang + path + "index.html", "utf8");
+      const home = await readFile("docs/" + lang + "index.html", "utf8");
+      assert.ok(home.includes('href="' + path + '"'));
+      assert.ok(page.includes('href="../../?client=' + id + '#resume"'));
+      assert.ok(page.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + lang + path + '"'));
+      for (const [code, prefix] of [["en", ""], ["zh-CN", "zh/"]]) {
+        assert.ok(page.includes('hreflang="' + code + '" href="https://sandbaseai.github.io/cli/' + prefix + path + '"'));
+      }
+      for (const action of ["connect", "doctor", "setup"]) assert.ok(page.includes("sandbase " + action + " --client " + id));
+    }
+  }
+});
