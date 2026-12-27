@@ -1,0 +1,12 @@
+input[type=file] { max-width: 100%; }
+form { padding: 1.25rem; border: 1px solid #bdd6ca; border-radius: 1rem; background: white; }
+form label { display: block; font-weight: 600; }
+input,select { font: inherit; color: inherit; accent-color: #006346; }
+input[type=search],select { width: 100%; border: 1px solid #638878; border-radius: .45rem; padding: .5rem; margin: .3rem 0 .9rem; background: white; }
+form button,#more { background: #006346; color: white; margin: 1rem 0 0; }
+button[hidden] { display: none; }
+button:disabled { opacity: .65; }
+#results { list-style: none; padding: 0; }
+li { border-top: 1px solid #bdd6ca; padding: 1rem 0; font-size: .95rem; }
+li code { font-weight: bold; font-size: 1.05rem; }
+li div { margin: .25rem 0; }

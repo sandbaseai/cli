@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search AI models and APIs by task or ID | SandBase</title>
+<meta name="description" content="Search the SandBase catalog without a key. Compare snapshot prices, find free chat models and inspect API parameters before running a request.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/catalog/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/catalog/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/catalog/">
+<link rel="stylesheet" href="../assets/guide.css">
+<link rel="stylesheet" href="../assets/catalog.css">
+<script defer src="../assets/catalog.js"></script>
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/catalog/">中文</a></header>
+<main>
+<p class="label">SandBase Catalog</p>
+<h1>Search AI models and APIs by task or ID</h1>
+<p>Search the SandBase catalog without a key. Compare snapshot prices, find free chat models and inspect API parameters before running a request.</p>
+<form id="lookup">
+<label for="query">Model ID, vendor or task</label>
+<input id="query" type="search" placeholder="Try exa/search, DeepSeek or text-to-image">
+<label for="type">Type</label>
+<select id="type"><option value="">All types</option><option value="llm">Language models</option><option value="api">Data APIs</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="embedding">Embedding</option></select>
+<label><input id="free" type="checkbox"> Only IDs ending in :free</label>
+<button id="submit">Search catalog</button>
+</form>
+<p>The first search downloads the public index from GitHub. Keywords stay in your browser. No model runs. Check live pricing and eligibility before use.</p>
+<details><summary>Use a local catalog/index.json instead</summary>
+<label>Local index (never uploaded) <input id="file" type="file" accept=".json"></label></details>
+<p role="status" id="notice"></p>
+<ul id="results"></ul>
+<button id="more" hidden>Show more</button>
+<h2>How do I search offline?</h2>
+<p>Extract the <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase ZIP</a> and run this in the sandbase-main directory with Python 3.9+.</p>
+<pre><code>python3 examples/python/import_catalog.py --search "web search exa" --limit 3
+python3 examples/python/import_catalog.py --show exa/search</code></pre>
+<p>An asterisk marks a required parameter. For Exa Search, supply query.</p>
+<footer><a href="../free-models/">Find free DeepSeek models and troubleshoot HTTP 402</a></footer>
+</main>
+</body></html>

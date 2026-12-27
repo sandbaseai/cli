@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按任务或 ID 搜索 AI 模型和 API | SandBase</title>
+<meta name="description" content="无需密钥即可搜索 SandBase 目录，按任务筛选模型和 API，比较价格快照，查找免费聊天模型并查看接口参数。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/catalog/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/catalog/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/catalog/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<link rel="stylesheet" href="../../assets/catalog.css">
+<script defer src="../../assets/catalog.js"></script>
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="en" href="../../catalog/">English</a></header>
+<main>
+<p class="label">SandBase Catalog</p>
+<h1>按任务或 ID 搜索 AI 模型和 API</h1>
+<p>无需密钥即可搜索 SandBase 目录，按任务筛选模型和 API，比较价格快照，查找免费聊天模型并查看接口参数。</p>
+<form id="lookup">
+<label for="query">型号、厂商或任务</label>
+<input id="query" type="search" placeholder="试试 exa/search、DeepSeek 或文生图">
+<label for="type">类型</label>
+<select id="type"><option value="">所有类型</option><option value="llm">语言模型</option><option value="api">数据 API</option><option value="image">图像</option><option value="audio">音频</option><option value="video">视频</option><option value="embedding">向量嵌入</option></select>
+<label><input id="free" type="checkbox"> 仅显示以 :free 结尾的 ID</label>
+<button id="submit">搜索目录</button>
+</form>
+<p>首次搜索从 GitHub 下载公开索引。关键词留在浏览器内，不调用模型。使用前请核对实时价格和账户资格。</p>
+<details><summary>选择本地 catalog/index.json 文件</summary>
+<label>本地索引（不会上传） <input id="file" type="file" accept=".json"></label></details>
+<p role="status" id="notice"></p>
+<ul id="results"></ul>
+<button id="more" hidden>显示更多</button>
+<h2>如何离线搜索？</h2>
+<p>解压 <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase ZIP</a>，在 sandbase-main 目录用 Python 3.9 或更高版本运行以下命令。</p>
+<pre><code>python3 examples/python/import_catalog.py --search "网页搜索 exa" --limit 3
+python3 examples/python/import_catalog.py --show exa/search</code></pre>
+<p>星号表示必填参数。Exa Search 需要填写 query。</p>
+<footer><a href="../free-models/">查找免费 DeepSeek 模型并排查 HTTP 402</a></footer>
+</main>
+</body></html>

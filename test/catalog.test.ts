@@ -164,3 +164,61 @@ test("localized guide inspection keeps one model ID on local links only", async 
     }
   }
 });
+
+test("both browser catalogs are discoverable and use the same local search script", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const lang of ["", "zh/"]) {
+    const path = lang + "catalog/";
+    const html = await readFile("docs/" + path + "index.html", "utf8");
+    assert.ok(html.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
+    assert.ok(html.includes("assets/catalog.js"));
+    assert.ok((await readFile("docs/" + lang + "index.html", "utf8")).includes('href="catalog/"'));
+    for (const file of ["sitemap.xml", "llms.txt"]) {
+      assert.ok((await readFile("docs/" + file, "utf8")).includes("/cli/" + path));
+    }
+  }
+});
+
+test("catalog searches stay local, preserve IDs and exclude paid lookalikes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const requests: string[] = [];
+  const items = ["demo/chat:free-preview", "demo/chat:free"].map(name => ({
+    name, vendor: "Demo", type: "llm", tags: ["chat"], record: "catalog/models/demo/chat~3Afree.json"
+  }));
+  class Element {
+    children: Element[] = [];
+    value = "";
+    textContent = "";
+    href = "";
+    append(...nodes: Element[]) { this.children.push(...nodes); }
+    replaceChildren() { this.children = []; }
+  }
+  const results = new Element();
+  const query = new Element();
+  const lookup = {} as { onsubmit: (event: { preventDefault(): void }) => Promise<void> };
+  const nodes = new Map<string, object>([["lookup", lookup], ["query", query], ["results", results]]);
+  runInNewContext(await readFile("docs/assets/catalog.js", "utf8"), {
+    document: {
+      documentElement: { lang: "zh" },
+      createElement: () => new Element(),
+      getElementById(id: string) {
+        if (!nodes.has(id)) nodes.set(id, new Element());
+        return nodes.get(id);
+      }
+    },
+    AbortSignal,
+    fetch: async (url: string) => {
+      requests.push(url);
+      return { ok: true, json: async () => ({ generated_at: "now", models: items }) };
+    }
+  });
+  for (const term of ["免费聊天", "free chat demo", "demo/chat:free"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1);
+    assert.equal(results.children[0]?.children[0]?.textContent, "demo/chat:free");
+    assert.equal(results.children[0]?.children.at(-1)?.href, "../?model=demo%2Fchat%3Afree#inspect");
+  }
+  assert.deepEqual(requests, ["https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json"]);
+});

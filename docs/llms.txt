@@ -58,6 +58,11 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [Cursor MCP setup](https://sandbaseai.github.io/cli/guides/cursor/)
 - [MiniMax Code MCP setup](https://sandbaseai.github.io/cli/guides/minimax-code/)
 
+## Search the public snapshot without an API key
+
+- [Model and API catalog](https://sandbaseai.github.io/cli/catalog/)
+- [模型与 API 目录](https://sandbaseai.github.io/cli/zh/catalog/)
+
 ## Free model lookup and HTTP 402
 
 - [English](https://sandbaseai.github.io/cli/free-models/)
