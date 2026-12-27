@@ -604,7 +604,11 @@
           () => { get("price-sort").value = ""; });
       } else if (onlyFree && (query || type || get("price-sort")?.value) &&
           index.models.some(item => item.name.endsWith(":free"))) {
-        offerRecovery(t("No :free IDs match these filters.", "当前筛选条件下没有匹配的 :free 型号。"),
+        const quota = type === "api" ? t(
+          " The :free suffix does not indicate data API quota eligibility. After signing in, check free_api_quota.remaining with sandbase balance --json.",
+          " 数据 API 的免费额度与 :free 后缀无关。登录后运行 sandbase balance --json，查看 free_api_quota.remaining 了解剩余次数。"
+        ) : "";
+        offerRecovery(t("No :free IDs match these filters.", "当前筛选条件下没有匹配的 :free 型号。") + quota,
           t("Show all :free IDs", "查看所有 :free 型号"), () => {
             get("free").checked = true;
             get("query").value = get("type").value = get("price-sort").value = "";

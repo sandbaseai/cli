@@ -323,8 +323,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(query.value, "demo/chat:free");
   const freeFilter = nodes.get("free") as { checked: boolean };
   assert.equal(freeFilter.checked, true);
-  freeFilter.checked = false;
   const selectedType = nodes.get("type") as Element;
+  selectedType.value = "api";
+  query.value = "exa/search";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.match((nodes.get("notice") as Element).textContent, /free_api_quota\.remaining/);
+  assert.equal(freeFilter.checked, true);
+  assert.equal(results.children.length, 0);
+  freeFilter.checked = false;
   selectedType.value = "video";
   query.value = "图片放大";
   await lookup.onsubmit({ preventDefault() {} });
