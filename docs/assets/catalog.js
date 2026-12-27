@@ -295,7 +295,21 @@
         }
       }
     }
-    // Start the same-site copy only after a slow response or a failed validation.
+    // The free subset is already in the page. Keep its controls usable
+    // while the small upstream index races the fallback deadline.
+    let embedded;
+    if (freeOnly && !refresh) {
+      try {
+        embedded = freeData(JSON.parse(get("free-index").textContent));
+      } catch { /* A missing or invalid snapshot must not prevent a live lookup. */ }
+      if (embedded) {
+        index = embedded;
+        backup = true;
+        cached = false;
+        search();
+        get("submit").disabled = false;
+      }
+    }
     let start;
     const ready = new Promise(resolve => { start = resolve; });
     const delay = setTimeout(start, freeOnly ? 800 : 1200);
@@ -308,7 +322,7 @@
     const fallback = ready.then(async () => {
       if (signal.aborted) throw signal.reason;
       if (freeOnly) {
-        const data = freeData(JSON.parse(get("free-index").textContent));
+        const data = embedded || freeData(JSON.parse(get("free-index").textContent));
         return { data, backup: true };
       }
       const summary = validate(await download(assets + "search-summary.json.gz", true, signal, false, refresh));
@@ -378,12 +392,14 @@
       updateShare();
     }
     if (index?.scope === "free" && !wantsFree()) {
+      pending?.abort();
+      pending = null;
       index = null;
       get("results").replaceChildren();
       get("more").hidden = true;
     }
     if (pending && !refresh) {
-      if (index?.scope === "summary") search();
+      if (index?.scope === "summary" || index?.scope === "free") search();
       else if (!index) preview();
       return revealStatus();
     }
@@ -410,6 +426,14 @@
       if (result.data.scope === "free" && !wantsFree()) result = await loadIndex(request.signal);
       if (pending !== request) return;
       request.abort();
+      // Keep expanded commands and keyboard focus if the visible snapshot
+      // is current, or the network returned an older or undated copy.
+      if (index?.scope === "free" && result.data.scope === "free") {
+        const current = Date.parse(index.generated_at);
+        const incoming = Date.parse(result.data.generated_at);
+        if (index === result.data || (Number.isFinite(current) &&
+            (!Number.isFinite(incoming) || incoming <= current))) return;
+      }
       if (refresh && index && Date.parse(index.generated_at) > Date.parse(result.data.generated_at)) {
         search();
         get("notice").textContent += t(" · Kept the newer cached snapshot.", " · 已保留日期较新的缓存快照。");
