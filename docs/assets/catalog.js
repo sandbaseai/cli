@@ -28,8 +28,24 @@
     文生3d: "text-to-3d",
     视频剪辑: "video-edit",
     视频延长: "video-extend",
-    生成音乐: "text-to-music" };
-  const taskTypes = {"图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm"};
+    生成音乐: "text-to-music",
+    "background removal": "remove-background",
+    "remove background": "remove-background",
+    "image upscaling": "upscaling",
+    "upscale image": "upscaling",
+    "video upscaling": "upscaling",
+    "upscale video": "upscaling",
+    "image generation": "text-to-image",
+    "generate images": "text-to-image",
+    "video generation": "text-to-video",
+    "generate videos": "text-to-video",
+    "speech synthesis": "text-to-speech",
+    "audio transcription": "speech-to-text",
+    "video editing": "video-edit",
+    "music generation": "text-to-music" };
+  const taskTypes = {"图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
+    "background removal": "image", "remove background": "image", "image upscaling": "image", "upscale image": "image", "video upscaling": "video", "upscale video": "video"};
+  const taskTags = new Set(Object.values(aliases));
   let index, matches, shown;
   let priceNotice = "";
 
@@ -170,13 +186,13 @@
   // Keep query interpretation and ranking aligned with import_catalog.py.
   function parseQuery(input) {
     const tokens = input.toLowerCase().split(/\s+/).filter(Boolean);
-    const words = [];
+    const keywords = [];
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
       if (token.startsWith("免费") && Object.hasOwn(aliases, token.slice(2))) {
         free = true;
-        words.push(token.slice(2));
+        keywords.push(token.slice(2));
       } else if (["免费模型", "免费", ":free"].includes(token)) {
         free = true;
         if (token === "免费" && tokens[i + 1] === "模型") i++;
@@ -184,13 +200,30 @@
         free = true;
         if (tokens[i + 1] !== "chat") i++;
       } else {
-        words.push(token);
+        keywords.push(token);
       }
+    }
+    // Join only known tasks. Keep vendor terms and literal IDs separate.
+    const words = [];
+    for (let i = 0; i < keywords.length;) {
+      let word = keywords[i], consumed = 1;
+      for (const size of [3, 2]) {
+        if (i + size > keywords.length) continue;
+        const parts = keywords.slice(i, i + size);
+        if (Object.hasOwn(aliases, parts.join(" "))) word = parts.join(" ");
+        else if (Object.hasOwn(aliases, parts.join(""))) word = parts.join("");
+        else if (size === 3 && parts[1] === "to" && taskTags.has(parts.join("-"))) word = parts.join("-");
+        else continue;
+        consumed = size;
+        break;
+      }
+      words.push(word);
+      i += consumed;
     }
     const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
       : Object.hasOwn(aliases, word) ? aliases[word] : word);
     const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
-    return { words, terms, free, types };
+    return { words, terms, free, types, query: keywords.join(" ") };
   }
 
   function clearPreview() {
@@ -230,9 +263,8 @@
     const panel = get("preview");
     if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) clearPreview();
     const type = get("type").value;
-    const { words, terms, free, types } = parseQuery(get("query").value);
+    const { words, terms, free, types, query } = parseQuery(get("query").value);
     const onlyFree = free || get("free").checked;
-    const query = words.join(" ");
     const phrase = terms.join(" ");
     const tag = terms.join("-");
     const groups = [[], [], [], []];

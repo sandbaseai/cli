@@ -250,18 +250,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await lookup.onsubmit({ preventDefault() {} });
   assert.equal(results.children[0]?.children.some(child => "onclick" in child), false);
   for (const [name, tag] of [["demo/other", "mentions text-to-image"], ["demo/draw", "text-to-image"],
-    ["demo/audio", "text-to-speech"], ["exa/search", "web-search"]] as const) {
+    ["demo/audio", "text-to-speech"], ["demo/transcribe", "speech-to-text"], ["exa/search", "web-search"]] as const) {
     items.push({ name, vendor: "Demo", type: "api", tags: [tag], record: "catalog/models/demo/item.json" });
   }
   for (const type of ["image", "video"]) {
     items.push({ ...items[0]!, type, name: "demo/" + type, tags: ["upscaling"] });
   }
   for (const [term, first] of [["图片放大", "demo/image"], ["视频放大", "demo/video"],
+    ["图片 放大", "demo/image"], ["upscale video", "demo/video"],
+    ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
     ["sandbase_exa_search", "exa/search"]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children[0]?.children[0]?.textContent, first);
+    if (term === "speech to text" || term === "text to speech") assert.equal(results.children.length, 1);
   }
   assert.deepEqual(requests, ["https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/free.json",
     "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json"]);
