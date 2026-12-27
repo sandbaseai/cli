@@ -1132,6 +1132,13 @@
   get("refresh").onclick = event => submit(event, Boolean(index));
   get("more").onclick = () => renderUntil(shown + 15);
 
+  // Keep the static directory usable until all search handlers are installed.
+  const interactive = get("interactive-directory");
+  const fallback = get("static-directory");
+  if (interactive && fallback) {
+    interactive.hidden = false;
+    fallback.hidden = true;
+  }
   if (sharing && typeof location !== "undefined") {
     sharing.hidden = false;
     sharing.ontoggle = updateShare;

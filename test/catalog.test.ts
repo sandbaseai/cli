@@ -201,6 +201,12 @@ test("both browser catalogs are discoverable and use the same local search scrip
     const html = await readFile("docs/" + path + "index.html", "utf8");
     assert.ok(html.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
     assert.ok(html.includes("assets/catalog.js"));
+    const [fallback, interactive] = html.split('<div id="interactive-directory" hidden>');
+    assert.ok(fallback?.includes('id="static-directory"'));
+    for (const file of ["INDEX.md", "platforms/README.md", "browse/free-quota.md"]) {
+      assert.ok(fallback?.includes("sandbaseai/sandbase/blob/main/docs/" + file));
+    }
+    assert.ok(interactive?.includes('<form id="lookup">'));
     const styles = await Promise.all(["guide", "catalog"].map(name => readFile("docs/assets/" + name + ".css", "utf8")));
     assert.ok(html.includes('<style id="catalog-styles">\n' + styles.join("") + '</style>'),
       "Regenerate inline styles with scripts/build-search-snapshot.mjs");
