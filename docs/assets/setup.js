@@ -46,14 +46,14 @@
     }
   }
 
-  if (!client && document.getElementById("status")) {
-    const alternate = document.querySelector("header a[lang]");
-    function syncStatus() {
+  const alternate = !client && document.querySelector("header a[lang]");
+  if (alternate) {
+    function syncSection() {
       const section = document.getElementById(location.hash.slice(1));
       alternate.hash = section?.matches("h2, h3") ? location.hash : "";
     }
-    window.addEventListener("hashchange", syncStatus);
-    syncStatus();
+    window.addEventListener("hashchange", syncSection);
+    syncSection();
   }
 
   if (!client) {
