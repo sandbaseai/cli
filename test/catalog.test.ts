@@ -204,7 +204,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     focus() {}
     scrollIntoView() { this.visible = true; }
     append(...nodes: Element[]) { this.children.push(...nodes); }
-    replaceChildren() { this.children = []; }
+    replaceChildren(...nodes: Element[]) { this.children = nodes; }
+    setAttribute(name: string, value: string) { Object.assign(this, { [name]: value }); }
   }
   const results = new Element();
   const query = new Element();
@@ -222,7 +223,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
         return nodes.get(id);
       }
     },
-    AbortController, setTimeout, clearTimeout,
+    AbortController, URL, setTimeout, clearTimeout,
     fetch: async (url: string) => {
       requests.push(url);
       return { ok: true, json: async () => url.endsWith("/free.json")
@@ -302,6 +303,24 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children[0]?.children[0]?.textContent, "demo/image");
   assert.equal(recovery.hidden, true);
   selectedType.value = "";
+
+  const fieldRequests: string[] = [];
+  runInNewContext(script, { ...context, fetch: async (url: string) => {
+    fieldRequests.push(url);
+    if (url.endsWith("/index.json")) return Response.json({generated_at: "now", models: [{
+      ...items[0], name: "demo/batch", required_inputs: ["targets"], record: "catalog/models/demo/batch.json"
+    }]});
+    return Response.json({name: "demo/batch", input_schema: {required: ["targets"], properties: {
+      targets: {type: "array", items: {type: "object", required: ["url"]}}
+    }}});
+  }});
+  query.value = "demo/batch";
+  await lookup.onsubmit({ preventDefault() {} });
+  const fields = results.children[0]!.children.at(-1)!.children;
+  assert.equal(fieldRequests.length, 1);
+  await (fields[1] as unknown as { onclick(): Promise<void> }).onclick();
+  assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
+  assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url/);
 
   const priced = [
     { name: "demo/single", price: { usd_from: 0.1, usd_to: 0.1 } },
