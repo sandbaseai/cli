@@ -22,3 +22,8 @@ li div { margin: .25rem 0; }
 #samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid #bdd6ca; border-radius: .75rem; background: white; }
 #samples summary { cursor: pointer; font-weight: 600; }
 #samples p, #preview p { padding-top: .75rem; border-top: 1px solid #bdd6ca; margin: .75rem 0 0; }
+#results button { margin: .35rem 0; padding: .4rem .75rem; }
+#results > li > button { display: inline-block; margin-inline-start: .5rem; }
+#results summary { padding-block: .65rem; color: #006346; font-weight: 650; cursor: pointer; }
+#results details code { display: block; padding: .75rem; border-radius: .45rem; background: #e6f1ec; font-size: .92rem; }
+#results details p { margin-block: .5rem; }
