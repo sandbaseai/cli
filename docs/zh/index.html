@@ -26,7 +26,7 @@
   <meta name="twitter:description" content="在常用 AI 客户端中发现、检查、调用并追踪 AI 模型和 API。">
   <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
   <meta name="twitter:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 3,900+ 模型和 API。">
-  <link rel="icon" href="../assets/sandbase-cli-icon.png">
+  <link rel="icon" href="../assets/icon-96.webp">
   <style>
     :root {
       color-scheme: light dark;
@@ -163,10 +163,11 @@
   <script defer src="../assets/setup.js?v=5"></script>
 </head>
 <body>
+  <a class="skip" href="#install">跳到安装步骤</a>
   <a class="skip" href="#main">跳到主要内容</a>
   <header class="shell">
     <nav aria-label="主导航">
-      <a class="brand" href="https://github.com/sandbaseai/cli"><img src="../assets/sandbase-cli-icon.png" alt="">SandBase CLI</a>
+      <a class="brand" href="https://github.com/sandbaseai/cli"><img src="../assets/icon-96.webp" width="30" height="30" alt="">SandBase CLI</a>
       <div class="nav-links">
         <a href="#workflow">工作流</a>
         <a href="#tools">MCP 工具</a>
@@ -175,7 +176,7 @@
       </div>
     </nav>
   </header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="hero shell">
       <div class="hero-copy">
         <p class="eyebrow">SandBase CLI · 开源 MCP 服务器</p>
@@ -187,7 +188,9 @@
         </div>
       </div>
       <figure class="hero-media">
-        <img src="../assets/sandbase-cli-hero.webp" alt="SandBase CLI 将命令行连接到图像、音频、数据、搜索和视频 AI 服务" width="2172" height="724">
+        <img src="../assets/sandbase-cli-hero.webp" fetchpriority="high"
+             srcset="../assets/hero-480.webp 480w, ../assets/hero-768.webp 768w, ../assets/hero-1296.webp 1296w, ../assets/sandbase-cli-hero.webp 2172w"
+             sizes="(max-width: 820px) calc(100vw - 30px), (max-width: 1220px) max(420px, calc(54vw - 24px)), 630px" alt="SandBase CLI 将命令行连接到图像、音频、数据、搜索和视频 AI 服务" width="2172" height="724">
       </figure>
     </div>
     <section id="workflow" class="shell workflow">
@@ -201,7 +204,7 @@
         <article class="step"><div><h3>追踪</h3><p>查询异步任务、最近运行、成本和账户余额。</p></div></article>
       </div>
     </section>
-    <section id="install" class="shell">
+    <section id="install" tabindex="-1" class="shell">
       <div class="intro">
         <h2>连接你已经在用的 AI 客户端。</h2>
         <p>使用 Node.js 20+ 从 npm 安装最新版，无需登录即可列出客户端。只连接 MiniMax Code 时运行 <code>sandbase connect --client minimax-code</code>。</p>
