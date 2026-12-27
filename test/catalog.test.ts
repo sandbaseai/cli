@@ -115,3 +115,13 @@ test("input previews include a usable fallback and offline inspection command", 
     }
   }
 });
+
+test("both landing pages keep the requested model separate from the Exa walkthrough", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const path of ["docs/index.html", "docs/zh/index.html"]) {
+    const html = await readFile(path, "utf8");
+    assert.ok(html.includes('id="model-check" hidden'));
+    assert.ok(html.indexOf('id="model-command"') > html.indexOf('id="inspect"'));
+    assert.ok(html.indexOf('id="model-command"') < html.indexOf('id="preview"'));
+  }
+});
