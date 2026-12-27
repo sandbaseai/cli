@@ -13,6 +13,28 @@ test("catalog is the stable unique 26-client authority with 18/5/2/1 delivery cl
   assert.deepEqual(JSON.parse(stableCatalog()).clients, clientCatalog);
 });
 
+test("localized README setup links cover the client catalog by delivery method", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const files = (await readdir(".")).filter(file => /^README(?:\.[\w-]+)?\.md$/.test(file));
+  assert.ok(files.includes("README.md") && files.includes("README.zh-CN.md"));
+  for (const file of files) {
+    const text = await readFile(file, "utf8");
+    const block = text.split("<!-- client-catalog -->")[1]?.split("<!-- /client-catalog -->")[0];
+    assert.ok(block, file);
+    const lines = block.split("\n").filter(line => line.startsWith("- **"));
+    const groups = ["adapter", "prompt", "desktop_import", "remote_workspace"];
+    assert.equal(lines.length, groups.length, file);
+    const base = "https://sandbaseai.github.io/cli/" + (file === "README.zh-CN.md" ? "zh/" : "");
+    for (const [i, method] of groups.entries()) {
+      const clients = clientCatalog.filter(entry => entry.delivery === method);
+      const line = lines[i]!;
+      assert.ok(line.includes("(" + clients.length + ")**"), file);
+      const links = [...line.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].map(match => match.slice(1));
+      assert.deepEqual(links, clients.map(c => [c.label, base + "?client=" + c.id + "#install"]), file);
+    }
+  }
+});
+
 test("both setup pages offer the catalog's exact client IDs and delivery methods", async () => {
   const { readFile } = await import("node:fs/promises");
   for (const path of ["docs/index.html", "docs/zh/index.html"]) {

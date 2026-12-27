@@ -77,13 +77,14 @@ Katalog, Preise, Latenz und Verfügbarkeit können sich ändern. Verwende daher 
 
 ## Unterstützte Clients (26 Ziele)
 
-| Automatische Konfiguration | Manuelle Konfiguration |
-|---------------------------|----------------------|
-| Cursor, Claude Code, Codex | ChatGPT |
-| Kiro IDE, Kiro CLI, Windsurf | Claude Desktop |
-| Gemini CLI, Amp, Warp | |
-| OpenCode, Qwen Code, Kimi CLI, MiniMax Code | |
-| Hermes, OpenClaw | |
+<!-- client-catalog -->
+Wähle einen Client, um die passenden Befehle zu sehen. Nur die erste Gruppe unterstützt die automatische Erkennung.
+
+- **CLI-Adapter (18)**  [Codex](https://sandbaseai.github.io/cli/?client=codex#install) · [Claude Code](https://sandbaseai.github.io/cli/?client=claude-code#install) · [Cursor](https://sandbaseai.github.io/cli/?client=cursor#install) · [Windsurf](https://sandbaseai.github.io/cli/?client=windsurf#install) · [Gemini CLI](https://sandbaseai.github.io/cli/?client=gemini-cli#install) · [OpenCode](https://sandbaseai.github.io/cli/?client=opencode#install) · [Hermes](https://sandbaseai.github.io/cli/?client=hermes#install) · [OpenClaw](https://sandbaseai.github.io/cli/?client=openclaw#install) · [Cursor CLI](https://sandbaseai.github.io/cli/?client=cursor-cli#install) · [Warp](https://sandbaseai.github.io/cli/?client=warp#install) · [Kimi CLI](https://sandbaseai.github.io/cli/?client=kimi-cli#install) · [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install) · [Qwen Code](https://sandbaseai.github.io/cli/?client=qwen-code#install) · [Kiro IDE](https://sandbaseai.github.io/cli/?client=kiro#install) · [Kiro CLI](https://sandbaseai.github.io/cli/?client=kiro-cli#install) · [Amp](https://sandbaseai.github.io/cli/?client=amp#install) · [Crush](https://sandbaseai.github.io/cli/?client=crush#install) · [iFlow CLI (legacy)](https://sandbaseai.github.io/cli/?client=iflow-cli#install) (Nur für bestehende Installationen)
+- **Generierten Prompt einfügen (5)**  [Antigravity](https://sandbaseai.github.io/cli/?client=antigravity#install) · [Trae](https://sandbaseai.github.io/cli/?client=trae#install) · [Qoder](https://sandbaseai.github.io/cli/?client=qoder#install) · [WorkBuddy](https://sandbaseai.github.io/cli/?client=workbuddy#install) · [Pi](https://sandbaseai.github.io/cli/?client=pi#install)
+- **Desktop-Konfiguration importieren (2)**  [Claude Desktop](https://sandbaseai.github.io/cli/?client=claude-desktop#install) · [Cowork](https://sandbaseai.github.io/cli/?client=cowork#install)
+- **MCP in einem unterstützten Arbeitsbereich einrichten (1)**  [ChatGPT](https://sandbaseai.github.io/cli/?client=chatgpt#install)
+<!-- /client-catalog -->
 
 Möchtest du die Kompatibilität prüfen, bevor du dich anmeldest oder lokale Konfigurationen änderst? Mit dem schreibgeschützten Katalogbefehl kannst du die unterstützten Clients überprüfen:
 
