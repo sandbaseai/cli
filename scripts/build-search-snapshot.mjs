@@ -32,7 +32,7 @@ for (const path of ["catalog", "zh/catalog"]) {
   if (!tag.test(page)) throw new Error("Missing free-index in " + path);
   const zh = path.startsWith("zh/");
   const title = zh ? "按任务查看参数示例" : "Explore sample schemas by task";
-  const lines = [`<details id="samples" data-date="${generated_at.slice(0, 10)}"><summary>${title} · ${generated_at.slice(0, 10)}</summary>`];
+  const lines = [`<details id="samples" data-date="${generated_at.slice(0, 10)}" data-revision="${revision}"><summary>${title} · ${generated_at.slice(0, 10)}</summary>`];
   const tasks = [
     ["web-search", "Web search", "网页搜索"],
     ["text-to-image", "Text to image", "文生图"],

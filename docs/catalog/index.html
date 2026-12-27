@@ -11,7 +11,7 @@
 <link rel="icon" href="../assets/icon-96.webp" type="image/webp">
 <link rel="stylesheet" href="../assets/guide.css">
 <link rel="stylesheet" href="../assets/catalog.css?v=7">
-<script defer src="../assets/catalog.js?v=8"></script>
+<script defer src="../assets/catalog.js?v=9"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/catalog/">中文</a></header>
@@ -29,7 +29,7 @@
 <div class="examples"><button type="submit" value="free chat">free chat</button><button type="submit" value="text-to-image">text-to-image</button><button type="submit" value="image-to-video">image-to-video</button><button type="submit" value="text-to-speech">text-to-speech</button><button type="submit" value="web search">web search</button></div>
 </form>
 <p>Search loads the public index on demand. A slow or unavailable connection to GitHub can trigger a dated backup snapshot. Keywords stay in your browser. No model runs. Check live pricing and eligibility before use.</p>
-<details><summary>What does the browser save?</summary><p>The browser can reuse the full public download for 12 hours or a backup for 30 minutes. The catalog does not save keywords or local files. Clear site data to remove the cache.</p></details>
+<details><summary>What does the browser save?</summary><p>If descriptions fail to load, saved IDs and prices appear first on your next search. The browser can reuse the public index for 12 hours or a backup for 30 minutes. The catalog does not save keywords or local files. Clear site data to remove the cache.</p></details>
 <p role="status" id="notice" tabindex="-1"></p>
 <a id="edit" hidden href="#query">Edit search</a>
 <button id="refresh" type="button" hidden>Refresh catalog</button>
@@ -39,7 +39,7 @@
 <ul id="results"></ul>
 <button id="more" hidden>Show more</button>
 <!-- snapshot examples -->
-<details id="samples" data-date="2026-12-27"><summary>Explore sample schemas by task · 2026-12-27</summary>
+<details id="samples" data-date="2026-12-27" data-revision="2866146c580e44d1ad9b2869ed2382131d395368778f292b33df397c8c6515ab"><summary>Explore sample schemas by task · 2026-12-27</summary>
 <p data-tag="web-search" data-type="api">Web search · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/baidu/search.json"><code>baidu/search</code></a> · <a href="../?model=baidu%2Fsearch#inspect">Inspect with CLI</a></p>
 <p data-tag="web-search" data-type="api">Web search · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/bing/search.json"><code>bing/search</code></a> · <a href="../?model=bing%2Fsearch#inspect">Inspect with CLI</a></p>
 <p data-tag="web-search" data-type="api">Web search · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json"><code>exa/search</code></a> · <a href="../?model=exa%2Fsearch#inspect">Inspect with CLI</a></p>

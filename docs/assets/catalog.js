@@ -51,7 +51,7 @@
         ? t(" · Searching names and tags while descriptions load", " · 已搜索名称和标签，正在加载描述")
         : t(" · Descriptions unavailable. Search covers names and tags.", " · 描述未加载，仅搜索名称和标签。");
     }
-    get("refresh").hidden = !cached && (index.scope !== "summary" || Boolean(pending));
+    get("refresh").hidden = index.scope === "summary" ? Boolean(pending) : !cached;
     if (cached) get("notice").textContent += t(" · Browser cache", " · 浏览器缓存");
     get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
   }
@@ -172,45 +172,84 @@
     return validate(data, true);
   }
 
-  // Share only the complete public download across languages. No query or
+  // Share only public catalog data across languages. No query or
   // local file contents are ever included in the cache key or response.
   const cacheName = "sandbase-cli-public-index-v1";
   function canCache() {
     try { return Boolean(globalThis.caches); } catch { return false; }
   }
 
-  async function readCache() {
+  const summaryKey = source + "?part=summary";
+  async function readCache(key = source) {
     try {
       const store = await caches.open(cacheName);
-      const entry = await store.match(source);
+      const entry = await store.match(key);
       if (!entry) return;
       const { saved, backup, data } = await entry.json();
       const age = Date.now() - saved;
       const ttl = (backup ? 30 : 720) * 60000;
       if (typeof backup !== "boolean" || !Number.isFinite(age) || age < 0 || age >= ttl) return;
+      if (key === summaryKey) {
+        const revision = get("samples").dataset?.revision;
+        if (!backup || !revision || data.revision !== revision || data.count !== data.models.length) return;
+      }
       return { data: validate(data), backup, cached: true };
     } catch {
       // Storage may be unavailable, full or corrupt. Use the network instead.
     }
   }
 
-  async function remember(result) {
+  async function remember(result, key = source) {
     try {
       const store = await caches.open(cacheName);
-      await store.put(source, Response.json({ ...result, saved: Date.now() }));
+      await store.put(key, Response.json({ ...result, saved: Date.now() }));
     } catch {
       // Persistence is optional and must never block the first search.
     }
+  }
+
+  const assets = zh ? "../../assets/" : "../assets/";
+
+  async function completeSummary(summary, signal, refresh) {
+    const extra = await download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
+    if (extra.revision !== summary.revision || extra.generated_at !== summary.generated_at ||
+        !Array.isArray(extra.descriptions) || extra.descriptions.length !== summary.count ||
+        !extra.descriptions.every(text => typeof text === "string")) throw new Error();
+    const models = summary.models.map((item, i) => ({ ...item, description: extra.descriptions[i] }));
+    return { data: { ...summary, models }, backup: true };
+  }
+
+  function showSummary(summary, fromCache) {
+    index = { ...summary, scope: "summary" };
+    backup = true;
+    cached = fromCache;
+    search();
+    get("submit").disabled = false;
   }
 
   async function loadIndex(signal, freeOnly = false, refresh = false) {
     if (!refresh && !freeOnly && canCache()) {
       let timer;
       const limit = new Promise(resolve => { timer = setTimeout(resolve, 350); });
-      const saved = await Promise.race([readCache(), limit]);
+      const lookup = readCache().then(async full => {
+        if (full) return { full };
+        return { partial: await readCache(summaryKey) };
+      });
+      const saved = await Promise.race([lookup, limit]);
       clearTimeout(timer);
       if (signal.aborted) throw signal.reason;
-      if (saved) return saved;
+      if (saved?.full) return saved.full;
+      if (saved?.partial) {
+        showSummary(saved.partial.data, true);
+        try {
+          return await completeSummary(saved.partial.data, signal, false);
+        } catch {
+          if (signal.aborted) throw signal.reason;
+          // The published files may have changed. Keep the usable rows while
+          // trying the upstream index, without fetching the same summary again.
+          return { data: await download(source, false, signal), backup: false };
+        }
+      }
     }
     // Start the same-site copy only after a slow response or a failed validation.
     let start;
@@ -228,22 +267,13 @@
         const data = freeData(JSON.parse(get("free-index").textContent));
         return { data, backup: true };
       }
-      const assets = zh ? "../../assets/" : "../assets/";
       const summary = validate(await download(assets + "search-summary.json.gz", true, signal, false, refresh));
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
       if (!refresh && !signal.aborted && pending?.signal === signal) {
-        index = { ...summary, scope: "summary" };
-        backup = true;
-        cached = false;
-        search();
-        get("submit").disabled = false;
+        showSummary(summary, false);
+        if (canCache()) void remember({ data: summary, backup: true }, summaryKey);
       }
-      const extra = await download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
-      if (extra.revision !== summary.revision || extra.generated_at !== summary.generated_at ||
-          !Array.isArray(extra.descriptions) || extra.descriptions.length !== summary.count ||
-          !extra.descriptions.every(text => typeof text === "string")) throw new Error();
-      const models = summary.models.map((item, i) => ({ ...item, description: extra.descriptions[i] }));
-      return { data: { ...summary, models }, backup: true };
+      return completeSummary(summary, signal, refresh);
     });
     try {
       return await Promise.any([primary, fallback]);
