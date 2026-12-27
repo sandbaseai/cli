@@ -254,8 +254,13 @@
 
   const assets = zh ? "../../assets/" : "../assets/";
 
-  async function completeSummary(summary, signal, refresh) {
-    const extra = await download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
+  function descriptions(signal, refresh) {
+    return download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
+  }
+
+  async function completeSummary(summary, signal, refresh, started) {
+    const extra = await (started ?? descriptions(signal, refresh));
+    if (!extra) throw new Error("Descriptions unavailable");
     if (extra.revision !== summary.revision || extra.generated_at !== summary.generated_at ||
         !Array.isArray(extra.descriptions) || extra.descriptions.length !== summary.count ||
         !extra.descriptions.every(text => typeof text === "string")) throw new Error();
@@ -328,13 +333,17 @@
         const data = embedded || freeData(JSON.parse(get("free-index").textContent));
         return { data, backup: true };
       }
-      const summary = validate(await download(assets + "search-summary.json.gz", true, signal, false, refresh));
+      const rows = download(assets + "search-summary.json.gz", true, signal, false, refresh);
+      // Keep the summary usable even if the parallel request fails first.
+      const started = globalThis.navigator?.connection?.saveData ? null :
+        descriptions(signal, refresh).catch(() => null);
+      const summary = validate(await rows);
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
       if (!refresh && !signal.aborted && pending?.signal === signal) {
         showSummary(summary, false);
         if (canCache()) void remember({ data: summary, backup: true }, summaryKey);
       }
-      return completeSummary(summary, signal, refresh);
+      return completeSummary(summary, signal, refresh, started);
     });
     try {
       return await Promise.any([primary, fallback]);
