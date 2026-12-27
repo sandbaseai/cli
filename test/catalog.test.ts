@@ -275,6 +275,25 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const labels = results.children.map(row => row.children[2]?.textContent);
   assert.deepEqual(labels, ["llm · Demo · 示例价格 $0.1", "llm · Demo · 示例价格 $0.2–$0.8", "llm · Demo · 参考价格 $0.04"]);
 
+  const sort = new Element();
+  nodes.set("price-sort", sort);
+  const prices = [
+    { usd_per_call: 1 }, { usd_per_call: 0 }, { usd_per_call: 1 }, { usd_reference: 0.01 },
+    { usd_per_million_tokens: { input: 0.2, output: 4 } }, { usd_per_million_tokens: { input: 1, output: 0 } },
+    { usd_from: 0, usd_to: 3 }, { usd_per_call: -1 }, { usd_per_call: false }
+  ];
+  const units = prices.map((price, i) => ({ ...items[0], name: "demo/" + i, price }));
+  runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: units }) });
+  for (const [unit, ids] of [["call", [1, 0, 2]], ["input", [4, 5]], ["output", [5, 4]]] as const) {
+    sort.value = unit;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ids.map(id => "demo/" + id));
+    assert.ok((nodes.get("notice") as Element).textContent.includes("已排除 " + (prices.length - ids.length)));
+  }
+  sort.value = "";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, units.length);
+
   const compressed = await readFile("docs/assets/search-summary.json.gz");
   const descriptions = await readFile("docs/assets/search-descriptions.json.gz");
   const { gunzipSync } = await import("node:zlib");
@@ -605,9 +624,10 @@ test("catalog shares only explicit filters and restores validated fragments", as
   const query = { value: "网页搜索 + exa" };
   const type = { value: "api", options: [{value: ""}, {value: "api"}] };
   const free = { checked: false };
+  const sort = { value: "call" };
   const links: {textContent: string, href: string}[] = [];
   const nodes: Record<string, object> = {
-    sharing, query, type, free, lookup: {requestSubmit: () => submissions++},
+    sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
   runInNewContext(script, { location, URL, URLSearchParams,
@@ -620,6 +640,8 @@ test("catalog shares only explicit filters and restores validated fragments", as
   sharing.ontoggle();
   const shared = new URL(links[0]!.textContent);
   assert.equal(shared.search, "");
+  assert.ok(shared.hash.endsWith("&sort=call"));
+  sort.value = "";
   assert.equal(links[5]!.textContent, 'python3 examples/python/import_catalog.py --search "' + shared.href + '"');
   assert.ok(links[7]!.href.endsWith("/offline-catalog.md"));
   query.value = 'quote " & $() ' + String.fromCharCode(96);
@@ -632,8 +654,9 @@ test("catalog shares only explicit filters and restores validated fragments", as
   restore();
   assert.equal(query.value, "网页搜索 + exa");
   assert.equal(type.value, "api");
+  assert.equal(sort.value, "call");
   assert.equal(submissions, 1);
-  for (const invalid of ["q=a&q=b", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
+  for (const invalid of ["q=a&q=b", "sort=cheap", "sort=call&sort=input", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
     location.hash = "#filters=" + invalid;
     restore();
   }
@@ -641,5 +664,6 @@ test("catalog shares only explicit filters and restores validated fragments", as
   location.hash = "#filters=free=1";
   restore();
   assert.equal(free.checked, true);
+  assert.equal(sort.value, "");
   assert.equal(submissions, 2);
 });
