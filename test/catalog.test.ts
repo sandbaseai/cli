@@ -475,6 +475,32 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.match((nodes.get("notice") as Element).textContent, /备用快照 \d{4}-/);
   }
 
+  for (const status of [503, 404]) {
+    const paths: string[] = [];
+    let attempts = 0;
+    let firstVisible;
+    results.replaceChildren();
+    runInNewContext(script, {
+      ...context, Uint8Array, Response, Blob, DecompressionStream,
+      fetch: async (url: string) => {
+        if (url.endsWith("index.json")) throw new Error("offline");
+        paths.push(url.split("/").at(-1)!);
+        if (url.endsWith("summary.json.gz")) {
+          if (++attempts === 1) return new Response(null, { status });
+          return new Response(new Uint8Array(compressed));
+        }
+        firstVisible = results.children[0]?.children[0]?.textContent;
+        return new Response(new Uint8Array(descriptions));
+      }
+    });
+    query.value = "sandbase inspect exa/search";
+    await lookup.onsubmit({ preventDefault() {} });
+    if (status === 503) assert.equal(firstVisible, "exa/search");
+    assert.deepEqual(paths, status === 503
+      ? ["search-summary.json.gz", "search-summary.json.gz", "search-descriptions.json.gz"]
+      : ["search-summary.json.gz"]);
+  }
+
   // Both downloads start before either response. A mismatched revision
   // must leave the already visible summary intact.
   let partialNotice = "";
@@ -492,6 +518,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     }
   };
   runInNewContext(script, retryContext);
+  query.value = "sandbase_exa_search";
   const searching = lookup.onsubmit({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(parallel, ["../../assets/search-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
@@ -634,7 +661,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   }
 
-  for (const saveData of [false, true]) {
+  for (const [term, saveData, delay] of [["exa/search", false, 0], ["web search", false, 300],
+    ["exa/search", true, 1200], ["web search", true, 1200]] as const) {
     const delays: number[] = [];
     runInNewContext(script, {
       ...context, navigator: { connection: { saveData } },
@@ -643,10 +671,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
         return setTimeout(callback, ms);
       }
     });
-    query.value = "exa/search";
+    query.value = term;
     const before = requests.length;
     await lookup.onsubmit({ preventDefault() {} });
-    assert.ok(delays.includes(saveData ? 1200 : 300));
+    assert.ok(delays.includes(delay));
     assert.equal(requests.length, before + 1, "fast upstream avoids a second download");
     delays.length = 0;
     await refresh.onclick({ preventDefault() {} });

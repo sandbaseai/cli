@@ -582,7 +582,7 @@
         credentials: "omit", cache: refresh ? "no-cache" : "default",
         signal: transfer.signal, priority
       });
-      if (!response.ok) throw new Error();
+      if (!response.ok) throw Object.assign(new Error(), { status: response.status });
       // A slow but active download can take longer than 25 seconds.
       // Each competing transfer has its own inactivity deadline.
       progress();
@@ -686,6 +686,20 @@
     get("submit").disabled = false;
   }
 
+  async function loadSummary(signal, refresh) {
+    const url = assets + "search-summary.json.gz";
+    try {
+      return await download(url, true, signal, false, refresh);
+    } catch (error) {
+      // A lost connection can leave an otherwise usable description download stranded.
+      // Retry the missing part once, never a cancelled request or invalid JSON.
+      if (signal.aborted || !(error?.name === "TypeError" || error?.name === "AbortError" ||
+          [502, 503, 504].includes(error?.status))) throw error;
+      await new Promise(resolve => setTimeout(resolve, 450));
+      return download(url, true, signal, false, true);
+    }
+  }
+
   async function loadIndex(signal, freeOnly = false, refresh = false) {
     if (refresh && index?.scope === "summary") {
       try {
@@ -737,7 +751,8 @@
     const ready = new Promise(resolve => { start = resolve; });
     // Give upstream a head start without delaying cold searches a full second.
     // Refresh already has visible results. Respect explicit data-saving preferences.
-    const wait = refresh || globalThis.navigator?.connection?.saveData ? 1200 : 300;
+    const byId = !refresh && !freeOnly && safeId(inspectionQuery(get("query").value));
+    const wait = refresh || globalThis.navigator?.connection?.saveData ? 1200 : byId ? 0 : 300;
     const delay = setTimeout(start, freeOnly ? 800 : wait);
     signal.addEventListener("abort", start, { once: true });
     const freeUrl = source.replace("index.json", "free.json");
@@ -748,11 +763,12 @@
         const data = embedded || freeData(JSON.parse(get("free-index").textContent));
         return { data, backup: true };
       }
-      const rows = download(assets + "search-summary.json.gz", true, signal, false, refresh);
+      const rows = loadSummary(signal, refresh);
       // Keep the summary usable even if the parallel request fails first.
       const connection = globalThis.navigator?.connection;
       const constrained = connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
-      const started = constrained ? null :
+      // An exact ID can be resolved from the summary alone. Give it the available bandwidth.
+      const started = constrained || byId ? null :
         descriptions(signal, refresh).catch(() => null);
       const summary = validate(await rows);
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
