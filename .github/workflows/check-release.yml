@@ -1,6 +1,11 @@
 name: Check public CLI releases
 on:
   workflow_dispatch:
+    inputs:
+      wait_for_sync:
+        description: Wait for the version on this branch to reach public channels
+        type: boolean
+        default: false
   schedule:
     - cron: '17 9 * * *'
   workflow_run:
@@ -13,7 +18,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,8 +26,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Read the latest GitHub release
+      - name: Resolve the public release version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api repos/sandbaseai/cli/releases/latest --jq .tag_name > "$RUNNER_TEMP/latest-tag"
+          WAIT_FOR_SYNC: ${{ inputs.wait_for_sync || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.conclusion == 'success') }}
+        run: |
+          if [[ "$WAIT_FOR_SYNC" == "true" ]]; then
+            node scripts/wait-release.mjs > "$RUNNER_TEMP/latest-tag"
+          else
+            gh api repos/sandbaseai/cli/releases/latest --jq .tag_name > "$RUNNER_TEMP/latest-tag"
+          fi
       - run: bash scripts/check-release.sh "$(cat "$RUNNER_TEMP/latest-tag")"

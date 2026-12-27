@@ -13,12 +13,22 @@ get "$url" > cli.tgz
 hash=$(shasum -a 256 cli.tgz | cut -d' ' -f1)
 echo "Checking npm latest against $version"
 export npm_config_registry=https://registry.npmjs.org npm_config_cache="$work/cache"
-test "$(npm view @sandbaseai/cli@latest version)" = "$version"
+actual=$(npm view @sandbaseai/cli@latest version)
+if [[ "$actual" != "$version" ]]; then
+  echo "GitHub release is $tag but npm latest is $actual" >&2
+  exit 1
+fi
+integrity=$(npm view "@sandbaseai/cli@$version" dist.integrity)
+if [[ "$integrity" != "sha512-$(openssl dgst -sha512 -binary cli.tgz | openssl base64 -A)" ]]; then
+  echo "GitHub archive for $tag does not match npm SHA-512" >&2
+  exit 1
+fi
 npx -y @sandbaseai/cli@latest --version | grep -Fx "$version"
 npx -y @sandbaseai/cli@latest catalog --json | jq -e 'any(.. | objects; .id == "minimax-code")'
 echo "Checking MCP Registry"
-get 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli' |
-  jq -e --arg v "$version" 'any(.servers[].server; .name == "io.github.sandbaseai/cli" and .version == $v)'
+get 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sandbaseai%2Fcli/versions/latest' |
+  jq -e --arg v "$version" '.server | .name == "io.github.sandbaseai/cli" and .version == $v and
+    any(.packages[]; .registryType == "npm" and .identifier == "@sandbaseai/cli" and .version == $v)'
 echo "Checking Homebrew URL and SHA-256"
 get https://raw.githubusercontent.com/sandbaseai/homebrew-tap/main/Formula/sandbaseai-cli.rb > formula
 grep -Fx "  url \"$url\"" formula

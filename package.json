@@ -20,7 +20,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && tsc -p tsconfig.test.json && node --import ./dist-test/test/setup.js --test dist-test/test/*.test.js scripts/check-npm-artifact.test.mjs",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --import ./dist-test/test/setup.js --test dist-test/test/*.test.js scripts/check-npm-artifact.test.mjs scripts/wait-release.test.mjs",
     "lint": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "audit:package": "bash scripts/audit-package.sh",
     "prepack": "npm run build"
