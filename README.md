@@ -242,6 +242,8 @@ sandbase connect --client cursor
 
 ### OpenClaw quickstart
 
+[OpenClaw setup and troubleshooting](https://sandbaseai.github.io/cli/guides/openclaw/)
+
 Target OpenClaw directly, then ask the CLI to read back the managed MCP server
 and SandBase Skill before you rely on them:
 
@@ -264,6 +266,8 @@ OpenClaw currently exposes no supported Skill removal command, so `unregister`
 reports that limitation and leaves the verified SandBase Skill installed.
 
 ### Hermes quickstart
+
+[Hermes setup and troubleshooting](https://sandbaseai.github.io/cli/guides/hermes/)
 
 SandBase can install both its managed Hermes Skill and local MCP entry in one
 authorization transaction:

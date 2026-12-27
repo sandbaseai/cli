@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenClaw MCP setup and troubleshooting | SandBase CLI</title>
+<meta name="description" content="Check OpenClaw MCP and Skill command support before connecting SandBase. Verify the bridge, resolve server name conflicts and understand what unregister leaves installed.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/guides/openclaw/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=8"></script>
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/openclaw/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/openclaw/">
+</head>
+<body>
+<header><a data-model-link href="../../?client=openclaw#install">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/openclaw/">中文指南</a></header>
+<main>
+<p class="label">MCP setup guide</p>
+<h1>Connect OpenClaw to SandBase</h1>
+<p>Check the OpenClaw executable in the terminal where you plan to run SandBase. Different installations can expose different subcommands.</p>
+<pre><code>openclaw --version
+openclaw --help
+openclaw skills --help</code></pre>
+<p>Look for <code>mcp</code> in the main command list and <code>install</code> under skills. The adapter needs MCP show, set and unset plus Skill installation. If either group is missing, check which executable is on PATH and update OpenClaw before authorizing. A sign-in cannot add missing commands.</p>
+<h2>1. Check compatibility</h2>
+<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line. The catalog lists supported clients without signing in.</p>
+<pre data-copy="Copy install and checks"><code>npm install -g @sandbaseai/cli@latest
+sandbase --version
+sandbase catalog --json</code></pre>
+<p>Look for <code>openclaw</code>. If installation stalls, <a data-model-link href="../../?client=openclaw#resume">resume the download on macOS or Linux</a>.</p>
+<h2>2. Sign in for OpenClaw</h2>
+<pre data-copy="Copy sign-in command"><code>sandbase connect --client openclaw</code></pre>
+<p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>
+<p>SandBase checks the ClawHub Skill before browser authorization. If you see <code>confirmation_required</code>, read the Skill identity warning before continuing. Restart OpenClaw after setup.</p>
+<h2>3. Verify the connection</h2>
+<pre data-copy="Copy connection check"><code>sandbase doctor --client openclaw</code></pre>
+<p>After the connection check succeeds, try this request in OpenClaw.</p>
+<blockquote id="inspection-prompt" data-copy="Copy inspection prompt">Use sandbase_inspect to show the required inputs and current price for sandbase_exa_search. Do not execute the search.</blockquote>
+<p id="return-to-price" hidden><a data-model-link href="../../?client=openclaw#inspect">Return to the price check for this model</a></p>
+<p>Expect a schema and price. Running the API separately can use credits.</p>
+<h2>If tools are missing</h2>
+<p>If <code>doctor</code> reports missing MCP and cannot verify the Skill, revisit the command checks above. On a compatible installation, inspect <code>openclaw mcp show sandbase --json</code> locally. Do not post the output. If another server owns the name <code>sandbase</code>, resolve the conflict before retrying.</p>
+<h2>What does unregister remove?</h2>
+<p><code>sandbase unregister --client openclaw</code> removes the managed MCP entry and local credential. The verified OpenClaw Skill remains installed because the adapter has no supported Skill removal command.</p>
+<h2>Restore after an upgrade</h2>
+<p>After an upgrade, run <code>sandbase setup --client openclaw</code> with v0.3.17 or newer, then restart OpenClaw. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<h2>Explore APIs without signing in</h2>
+<p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
+<p><a data-model-link href="../../?client=openclaw#preview">Preview Exa Search input without signing in</a></p>
+<p><a href="../../catalog/">Browse model IDs and snapshot prices</a></p>
+<footer><a data-model-link href="../../?client=openclaw#install">Copy OpenClaw setup commands</a> · <a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
+</main>
+</body></html>

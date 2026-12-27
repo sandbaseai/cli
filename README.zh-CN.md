@@ -162,6 +162,8 @@ sandbase connect --client cursor
 
 ### OpenClaw 快速开始
 
+[OpenClaw 安装与排错](https://sandbaseai.github.io/cli/zh/guides/openclaw/)
+
 直接指定 OpenClaw，并在使用前让 CLI 回读验证由 SandBase 管理的 MCP 服务与 Skill：
 
 ```sh
@@ -182,6 +184,8 @@ OpenClaw 目前没有受支持的 Skill 移除命令，因此 `unregister` 会�
 并保留已经验证过身份的 SandBase Skill。
 
 ### Hermes 快速开始
+
+[Hermes 安装与排错](https://sandbaseai.github.io/cli/zh/guides/hermes/)
 
 SandBase 可以在同一次授权事务中安装由它管理的 Hermes Skill 和本地 MCP 条目：
 
