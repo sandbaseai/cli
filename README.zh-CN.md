@@ -261,19 +261,38 @@ sandbase catalog --json               # 列出所有支持的客户端
 
 没有 MCP、或 MCP 会话异常时，Agent 可以直接在 Shell 里使用同一套目录。凭据自动复用 `connect` 的浏览器登录结果（也可用 `SANDBASE_API_KEY` 或 `sandbase keys add -k <key>`）。
 
+#### 只查询参数和价格
+
+如果看到 `AUTH_REQUIRED`，请先[选择客户端并登录](https://sandbaseai.github.io/cli/zh/#install)，或在本机设置 `SANDBASE_API_KEY`。没有凭据时也可[使用 Python 离线搜索目录](https://github.com/sandbaseai/sandbase/blob/main/README.zh-CN.md)。下面两条命令不会执行网页搜索。
+
 ```sh
-sandbase discover -q "推特搜索"                              # 搜索；-t api|llm|multimodal|embedding|service
-sandbase inspect sandbase_twitter_web_search_timeline       # 参数、价格、可直接运行的命令
-sandbase run sandbase_twitter_web_search_timeline -i '{"keyword":"AI agents"}'
-sandbase run <视频工具> -i '{"prompt":"..."}' -w -o result.json   # 带退避等待完成，结果写入文件
-sandbase runs get -r <run_id> -w -o result.json            # 续查长任务，不要重新运行
-sandbase runs list
-sandbase balance
+sandbase discover -q "网页搜索 exa" -t api -l 3
+sandbase inspect exa/search
 ```
+
+用 `-t` 筛选 `api`、`llm`、`multimodal`、`embedding` 或 `service`，用 `sandbase balance` 查看剩余额度。
+
+#### 确认价格后再执行
+
+下面是单独的社交帖子搜索示例。先用 `sandbase inspect sandbase_twitter_web_search_timeline` 检查输入和价格。执行以下命令可能消耗额度或余额。
+
+```sh
+sandbase run sandbase_twitter_web_search_timeline -i '{"keyword":"AI agents"}'
+```
+
+#### 请求中断后如何恢复
+
+请求可能已经送达时，先用 `sandbase runs list` 查看记录，避免重复提交。把 `RUN_ID` 换成原任务 ID。对于 Agent Service 任务，还需加上 `--service SERVICE_ID`。
+
+```sh
+sandbase runs get -r RUN_ID -w -o result.json
+```
+
+创建异步任务时，可加 `-w -o result.json` 等待并保存结果。只有确认文件可以通过公开链接访问时，才使用 `sandbase upload ./photo.png` 上传图片、音频或视频。
 
 `-j` 输出 JSON；错误格式为 `{"error":{"code","message","hint"}}`，`hint` 给出下一步。退出码：`0` 成功或仍在运行，`1` 失败（含任务失败），`2` 参数错误。
 
-`api.sandbase.ai` 不可达时，CLI 与 MCP bridge 会自动切换到 `www.sandbase.ai`；bridge 会继续展示 SandBase 工具，并返回可执行的错误提示，而不是让客户端丢掉整个 server。
+`api.sandbase.ai` 不可达时，MCP bridge 仍会显示工具列表。请检查网络、代理或 VPN，恢复连接后用 `sandbase doctor --client codex` 检查连接，将 `codex` 换成自己的客户端 ID。
 
 ### MCP 工具（连接后你的 Agent 可以使用）
 

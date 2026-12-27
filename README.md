@@ -336,16 +336,34 @@ sandbase catalog --json               # List all supported clients
 
 Agents without MCP, or with a broken MCP session, use the same catalog from a shell. Credentials come from `connect` automatically (or `SANDBASE_API_KEY` / `sandbase keys add -k <key>`).
 
+#### Search and inspect without starting a run
+
+If you see `AUTH_REQUIRED`, [choose your client](https://sandbaseai.github.io/cli/#install) and sign in, or set `SANDBASE_API_KEY` privately. Without credentials, use the [offline Python catalog](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
+
 ```sh
-sandbase discover -q "twitter posts"                       # search; -t api|llm|multimodal|embedding|service
-sandbase inspect sandbase_twitter_web_search_timeline       # fields, price, ready-to-run command
-sandbase run sandbase_twitter_web_search_timeline -i '{"keyword":"AI agents"}'
-sandbase run <video_tool> -i '{"prompt":"..."}' -w -o result.json   # wait with backoff, save output to disk
-sandbase runs get -r <run_id> -w -o result.json            # resume a long run instead of re-running it
-sandbase upload ./photo.png                                # local image/audio/video -> public URL for tools that take a URL
-sandbase runs list
-sandbase balance
+sandbase discover -q "web search exa" -t api -l 3
+sandbase inspect exa/search
 ```
+
+Use `-t` to filter by `api`, `llm`, `multimodal`, `embedding` or `service`. Check remaining quota with `sandbase balance`.
+
+#### Start a run only after checking the price
+
+This separate example searches social posts. Check `sandbase inspect sandbase_twitter_web_search_timeline` first. The following command may consume quota or credits.
+
+```sh
+sandbase run sandbase_twitter_web_search_timeline -i '{"keyword":"AI agents"}'
+```
+
+#### Recover after an interruption
+
+If a request may have reached the server, check `sandbase runs list` before submitting again. Replace `RUN_ID` with the original ID. For Agent Service runs, also supply `--service SERVICE_ID`.
+
+```sh
+sandbase runs get -r RUN_ID -w -o result.json
+```
+
+For new asynchronous jobs, append `-w -o result.json` to wait and save the result. To upload an image, audio or video, use `sandbase upload ./photo.png` only if you intend to make the file available through a public URL.
 
 `-j` prints JSON; errors are `{"error":{"code","message","hint"}}` with the next step in `hint`. Exit codes: `0` success or still running, `1` failure (including a failed run), `2` usage.
 
