@@ -112,8 +112,11 @@
     if (safe) {
       const panel = commands(item.name);
       if (item.type === "llm" && tokens) {
+        const stamp = index?.generated_at;
+        const fragment = !get("file").files?.length && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
+          ? "#catalog=" + stamp : "";
         panel.append(element("a", t("Estimate text cost", "估算文本费用"),
-          "../text-cost/?model=" + encodeURIComponent(item.name)));
+          "../text-cost/?model=" + encodeURIComponent(item.name) + fragment));
       }
       row.append(panel);
     }

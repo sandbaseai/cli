@@ -2,12 +2,15 @@
 // node scripts/build-search-snapshot.mjs ../sandbase/catalog/index.json
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { dirname, join } from "node:path";
+import { preparePrices } from "./build-text-prices.mjs";
 import { gzipSync } from "node:zlib";
 
 const { generated_at, count, models } = JSON.parse(await readFile(process.argv[2], "utf8"));
 if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(generated_at)) || !Array.isArray(models) || !models.length || models.length !== count) {
   throw new Error("Expected a complete SandBase catalog snapshot");
 }
+const outputs = await preparePrices(join(dirname(process.argv[2]), "text-prices.json"), generated_at);
 const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "record"];
 const rows = models.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
 // Bind the description array to this exact ordered snapshot across deployments.
@@ -17,7 +20,7 @@ const summaries = rows.map(({ description, ...item }) => item);
 const descriptions = rows.map(item => item.description ?? "");
 for (const [part, payload] of [["summary", { models: summaries }], ["descriptions", { descriptions }]]) {
   const bytes = gzipSync(JSON.stringify({ ...meta, ...payload }), { level: 9 });
-  await writeFile(new URL("../docs/assets/search-" + part + ".json.gz", import.meta.url), bytes);
+  outputs.set(new URL("../docs/assets/search-" + part + ".json.gz", import.meta.url), bytes);
   console.log(part, generated_at, count, bytes.length);
 }
 
@@ -75,5 +78,8 @@ for (const path of ["catalog", "zh/catalog"]) {
   const block = /<!-- snapshot examples -->[\s\S]*?<!-- end examples -->/;
   if (!block.test(page)) throw new Error("Missing example markers in " + path);
   const updated = page.replace(block, () => "<!-- snapshot examples -->\n" + lines.join("\n") + "\n<!-- end examples -->");
-  await writeFile(url, updated.replace(tag, () => '<script type="application/json" id="free-index">' + json + '</script>'));
+  outputs.set(url, updated.replace(tag, () => '<script type="application/json" id="free-index">' + json + '</script>'));
 }
+
+// Validate both languages and both snapshots before touching deployed assets.
+for (const [url, payload] of outputs) await writeFile(url, payload);

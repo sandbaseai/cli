@@ -57,6 +57,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <p class="label">Pricing snapshot · <span id="date"></span></p>
 <h1>LLM token cost calculator for text requests</h1>
 <p>Choose a model and enter token counts for one uncached text request. The estimate runs in your browser without an API key or a model call.</p>
+<p id="snapshot-warning" hidden></p>
 <noscript>Enable JavaScript or use the Python guide below.</noscript>
 <label for="filter">Filter models (optional)</label>
 <input type="search" id="filter" autocomplete="off" spellcheck="false" placeholder="DeepSeek / Qwen / :free" aria-controls="model">
@@ -99,7 +100,20 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
   model.add(new Option(t("Choose a model", "选择模型"), ""));
   for (const id of Object.keys(models)) model.add(new Option(id, id));
   model.value = Object.hasOwn(models, initial) ? initial : "";
-  get("date").textContent = generated_at.slice(0, 10);
+  get("date").textContent = generated_at.replace("T", " ").replace(/Z$/, " UTC");
+  const catalog = new URLSearchParams((location.hash || "").slice(1)).get("catalog");
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(catalog) &&
+      Number.isFinite(Date.parse(catalog)) && catalog !== generated_at) {
+    const warning = get("snapshot-warning");
+    warning.hidden = false;
+    warning.textContent = t(
+      "The catalog used a different snapshot (" + catalog + "). This estimate uses the prices dated above. Check live prices before sending a request.",
+      "目录使用的是另一份快照（" + catalog + "）。本页按上方时间的价格估算，发送请求前请核对实时价格。"
+    );
+    const other = new URL(get("language").href);
+    other.hash = "catalog=" + catalog;
+    get("language").href = other.href;
+  }
   if (params.has("model")) {
     get("input").value = "1000";
     get("output").value = "200";
