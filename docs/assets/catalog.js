@@ -109,7 +109,14 @@
     if (safe) {
       row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
     }
-    if (safe) row.append(commands(item.name));
+    if (safe) {
+      const panel = commands(item.name);
+      if (item.type === "llm" && tokens) {
+        panel.append(element("a", t("Estimate text cost", "估算文本费用"),
+          "../text-cost/?model=" + encodeURIComponent(item.name)));
+      }
+      row.append(panel);
+    }
     return row;
   }
 
