@@ -56,7 +56,7 @@ li div { margin: .25rem 0; }
 #results details code { display: block; padding: .75rem; border-radius: .45rem; background: #e6f1ec; font-size: .92rem; }
 #results details p { margin-block: .5rem; }
 </style>
-<script defer src="../assets/catalog.js?v=16"></script>
+<script defer src="../assets/catalog.js?v=17"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/catalog/">中文</a></header>
@@ -73,7 +73,7 @@ li div { margin: .25rem 0; }
 <button id="submit">Search catalog</button>
 <div class="examples"><button type="submit" value="free chat">free chat</button><button type="submit" value="text-to-image">text-to-image</button><button type="submit" value="image-to-video">image-to-video</button><button type="submit" value="text-to-speech">text-to-speech</button><button type="submit" value="web-search">web search</button></div>
 </form>
-<p>Free searches show the built-in snapshot while checking for updates. Other searches load the public index on demand. A slow or unavailable connection to GitHub can trigger a dated backup snapshot. Keywords stay in your browser unless you share a link. No model runs. Check live pricing and eligibility before use.</p>
+<p>Free searches show the built-in snapshot while checking for updates. Other searches check the catalog date and reuse a matching compressed snapshot. If GitHub is slow, you may see a dated backup. Use Refresh catalog to check the upstream index. Keywords stay in your browser unless you share a link. No model runs. Check live pricing and eligibility before use.</p>
 <details><summary>What does the browser save?</summary><p>If descriptions fail to load, saved IDs and prices appear first on your next search. The browser can reuse the public index for 12 hours or a backup for 30 minutes. The catalog does not save keywords or local files. Clear site data to remove the cache.</p></details>
 <p role="status" id="notice" tabindex="-1"></p>
 <a id="edit" hidden href="#query">Edit search</a>
@@ -89,7 +89,7 @@ li div { margin: .25rem 0; }
 <ul id="results"></ul>
 <button id="more" hidden>Show more</button>
 <!-- snapshot examples -->
-<details id="samples" data-date="2026-12-27" data-revision="2866146c580e44d1ad9b2869ed2382131d395368778f292b33df397c8c6515ab"><summary>Explore sample schemas by task · 2026-12-27</summary>
+<details id="samples" data-generated-at="2026-12-27T12:27:24Z" data-date="2026-12-27" data-revision="2866146c580e44d1ad9b2869ed2382131d395368778f292b33df397c8c6515ab"><summary>Explore sample schemas by task · 2026-12-27</summary>
 <p data-tag="web-search" data-type="api">Web search · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/baidu/search.json"><code>baidu/search</code></a> · <a href="../?model=baidu%2Fsearch#inspect">Inspect with CLI</a></p>
 <p data-tag="web-search" data-type="api">Web search · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/bing/search.json"><code>bing/search</code></a> · <a href="../?model=bing%2Fsearch#inspect">Inspect with CLI</a></p>
 <p data-tag="web-search" data-type="api">Web search · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json"><code>exa/search</code></a> · <a href="../?model=exa%2Fsearch#inspect">Inspect with CLI</a></p>

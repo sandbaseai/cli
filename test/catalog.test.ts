@@ -277,6 +277,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const freeRows = snapshot.models.filter((row: { name: string }) => row.name.endsWith(":free"));
   for (const lang of ["", "zh/"]) {
     const html = await readFile("docs/" + lang + "catalog/index.html", "utf8");
+    assert.ok(html.includes('data-generated-at="' + snapshot.generated_at + '"'));
     assert.ok(html.includes('data-revision="' + snapshot.revision + '"'));
     const examples = html.split("<!-- snapshot examples -->")[1]?.split("<!-- end examples -->")[0];
     assert.ok(examples?.includes('data-date="' + snapshot.generated_at.slice(0, 10) + '"'));
@@ -394,7 +395,39 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /描述未加载/);
 
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /正在加载描述/);
-  assert.equal((nodes.get("refresh") as { hidden: boolean }).hidden, true);
+  assert.equal((nodes.get("refresh") as { hidden: boolean }).hidden, false);
+  assert.equal((nodes.get("refresh") as Element).textContent, "刷新目录");
+
+  for (const mode of ["same", "changed", "probe-error", "asset-error", "mixed-deployment"]) {
+    const paths: string[] = [];
+    const dataset = { generatedAt: snapshot.generated_at, revision: mode === "mixed-deployment" ? "other" : snapshot.revision };
+    nodes.set("samples", { dataset, querySelectorAll: () => [] });
+    runInNewContext(script, {
+      ...context, Uint8Array, Response, Blob, DecompressionStream,
+      fetch: async (url: string) => {
+        paths.push(url.split("/").at(-1)!);
+        if (url.endsWith("free.json")) {
+          if (mode === "probe-error") throw new Error("unavailable");
+          return Response.json({ scope: "free", models: [], count: 0,
+            generated_at: mode === "changed" ? "later" : snapshot.generated_at });
+        }
+        if (url.endsWith("index.json")) return Response.json({ generated_at: "live", models: items });
+        if (mode === "asset-error") throw new Error("unavailable");
+        return new Response(new Uint8Array(url.endsWith("summary.json.gz") ? compressed : descriptions));
+      }
+    });
+    query.value = "exa/search";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(paths[0], "free.json");
+    assert.equal(paths.includes("index.json"), mode !== "same", mode);
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+    if (mode === "same") {
+      assert.deepEqual(paths, ["free.json", "search-summary.json.gz", "search-descriptions.json.gz"]);
+      paths.length = 0;
+      await retry.onclick({ preventDefault() {} });
+      assert.deepEqual(paths, ["index.json"]);
+    }
+  }
 
   const parts = new Map<string, Response>();
   const sampleData = { revision: snapshot.revision };

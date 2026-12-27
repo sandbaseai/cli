@@ -56,7 +56,7 @@ li div { margin: .25rem 0; }
 #results details code { display: block; padding: .75rem; border-radius: .45rem; background: #e6f1ec; font-size: .92rem; }
 #results details p { margin-block: .5rem; }
 </style>
-<script defer src="../../assets/catalog.js?v=16"></script>
+<script defer src="../../assets/catalog.js?v=17"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="en" href="../../catalog/">English</a></header>
@@ -73,7 +73,7 @@ li div { margin: .25rem 0; }
 <button id="submit">搜索目录</button>
 <div class="examples"><button type="submit" value="免费聊天">免费聊天</button><button type="submit" value="文生图">文生图</button><button type="submit" value="图生视频">图生视频</button><button type="submit" value="文字转语音">文字转语音</button><button type="submit" value="网页搜索">网页搜索</button></div>
 </form>
-<p>免费搜索先显示内置快照，同时检查更新。其他搜索按需加载公开索引。GitHub 响应慢或不可用时会尝试带日期的备用快照。除非主动分享链接，关键词只留在浏览器内，不调用模型。使用前请核对实时价格和账户资格。</p>
+<p>免费搜索先显示内置快照，同时检查更新。其他搜索会核对目录日期，优先使用同一版压缩快照。GitHub 响应慢时可能显示备用快照。点击「刷新目录」可检查上游索引。除非主动分享链接，关键词只留在浏览器内，不调用模型。使用前请核对实时价格和账户资格。</p>
 <details><summary>浏览器会保存什么？</summary><p>只复用公开目录数据。如果描述下载中断，下次会先显示已保存的型号和价格。主索引可复用 12 小时，备用索引可复用 30 分钟。目录不会保存关键词或本地文件。清除本站数据可移除缓存。</p></details>
 <p role="status" id="notice" tabindex="-1"></p>
 <a id="edit" hidden href="#query">修改搜索条件</a>
@@ -89,7 +89,7 @@ li div { margin: .25rem 0; }
 <ul id="results"></ul>
 <button id="more" hidden>显示更多</button>
 <!-- snapshot examples -->
-<details id="samples" data-date="2026-12-27" data-revision="2866146c580e44d1ad9b2869ed2382131d395368778f292b33df397c8c6515ab"><summary>按任务查看参数示例 · 2026-12-27</summary>
+<details id="samples" data-generated-at="2026-12-27T12:27:24Z" data-date="2026-12-27" data-revision="2866146c580e44d1ad9b2869ed2382131d395368778f292b33df397c8c6515ab"><summary>按任务查看参数示例 · 2026-12-27</summary>
 <p data-tag="web-search" data-type="api">网页搜索 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/baidu/search.json"><code>baidu/search</code></a> · <a href="../?model=baidu%2Fsearch#inspect">用 CLI 查价</a></p>
 <p data-tag="web-search" data-type="api">网页搜索 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/bing/search.json"><code>bing/search</code></a> · <a href="../?model=bing%2Fsearch#inspect">用 CLI 查价</a></p>
 <p data-tag="web-search" data-type="api">网页搜索 · <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json"><code>exa/search</code></a> · <a href="../?model=exa%2Fsearch#inspect">用 CLI 查价</a></p>

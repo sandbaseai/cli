@@ -97,7 +97,7 @@
     }
     get("refresh").textContent = index.scope === "summary"
       ? t("Retry descriptions", "重新加载描述") : t("Refresh catalog", "刷新目录");
-    get("refresh").hidden = index.scope === "summary" ? Boolean(pending) : !cached;
+    get("refresh").hidden = index.scope === "summary" ? Boolean(pending) : !(cached || (backup && index.scope !== "free"));
     if (cached) get("notice").textContent += t(" · Browser cache", " · 浏览器缓存");
     get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
   }
@@ -369,11 +369,8 @@
     const wait = refresh || globalThis.navigator?.connection?.saveData ? 1200 : 300;
     const delay = setTimeout(start, freeOnly ? 800 : wait);
     signal.addEventListener("abort", start, { once: true });
-    const url = freeOnly ? source.replace("index.json", "free.json") : source;
-    const primary = download(url, false, signal, freeOnly, refresh).then(
-      data => ({ data, backup: false }),
-      error => { start(); throw error; }
-    );
+    const freeUrl = source.replace("index.json", "free.json");
+    const page = get("samples")?.dataset;
     const fallback = ready.then(async () => {
       if (signal.aborted) throw signal.reason;
       if (freeOnly) {
@@ -388,12 +385,34 @@
         descriptions(signal, refresh).catch(() => null);
       const summary = validate(await rows);
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
+      if (page?.generatedAt && (summary.generated_at !== page.generatedAt || summary.revision !== page.revision)) {
+        throw new Error("Snapshot changed during deployment");
+      }
       if (!refresh && !signal.aborted && pending?.signal === signal) {
         showSummary(summary, false);
         if (canCache()) void remember({ data: summary, backup: true }, summaryKey);
       }
       return completeSummary(summary, signal, refresh, started);
     });
+    async function upstream() {
+      // free.json and index.json are generated together. Check the small file
+      // before competing with the same-site snapshot for mobile bandwidth.
+      if (!freeOnly && !refresh && page?.generatedAt && page.revision) {
+        try {
+          const version = await download(freeUrl, false, signal, true);
+          if (version.generated_at === page.generatedAt) {
+            start();
+            return await fallback;
+          }
+        } catch {
+          if (signal.aborted) throw signal.reason;
+          // Probe or matching snapshot unavailable. Recover via the full index.
+        }
+      }
+      const data = await download(freeOnly ? freeUrl : source, false, signal, freeOnly, refresh);
+      return { data, backup: false };
+    }
+    const primary = upstream().catch(error => { start(); throw error; });
     try {
       return await Promise.any([primary, fallback]);
     } finally {
