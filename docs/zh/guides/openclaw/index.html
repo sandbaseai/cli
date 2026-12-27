@@ -37,7 +37,8 @@ sandbase catalog --json</code></pre>
 <p>诊断通过后，将下面的提示词发给 OpenClaw。</p>
 <blockquote id="inspection-prompt" data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
 <p id="return-to-price" hidden><a data-model-link href="../../?client=openclaw#inspect">返回当前模型的查价命令</a></p>
-<p>预期得到参数说明和价格。实际执行搜索可能扣费。也可以<a href="../../free-models/">离线查找免费模型并排查 HTTP 402</a>。</p>
+<p>预期得到参数说明和价格。实际执行搜索可能扣费。</p>
+<p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>，或<a href="../../free-models/">查找免费模型并排查 HTTP 402</a>。</p>
 <h2>工具没有出现怎么办？</h2>
 <p>如果 <code>doctor</code> 同时提示缺少 MCP 和无法验证 Skill，请先复查上面的命令。兼容版本可在本机用 <code>openclaw mcp show sandbase --json</code> 查配置，不要公开输出。如果已有同名 <code>sandbase</code> 服务，请先确认归属并解决冲突。</p>
 <h2>取消连接会移除什么？</h2>

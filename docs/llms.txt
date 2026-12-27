@@ -49,7 +49,7 @@ sandbase discover -q "exa search" -t api -l 3
 sandbase inspect exa/search
 ```
 
-The model ID `exa/search` and tool name `sandbase_exa_search` identify the same API. Inspection reads the price and input schema without executing a search. For a snapshot without credentials, [read the offline catalog](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
+The model ID `exa/search` and tool name `sandbase_exa_search` identify the same API. Inspection reads the price and input schema without executing a search. For a snapshot without credentials, [read the offline catalog](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md). [中文离线目录指南](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md)
 
 ## Client setup guides
 
