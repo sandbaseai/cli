@@ -18,7 +18,7 @@ export interface AgentDeps { env?: NodeJS.ProcessEnv; fetchImpl?: FetchLike; out
 
 export const agentUsage = `SandBase agent commands (same capabilities as the sandbase_* MCP tools):
   sandbase discover -q "<what you need>" [-t llm|api|multimodal|embedding|service] [--vendor <slug>] [-l 10] [-j]
-  sandbase inspect <tool_name> [-j]
+  sandbase inspect <model_id|tool_name> [-j]
   sandbase run <tool_name> [-i '<json>' | -f input.json] [-w] [--timeout 300] [-o result.json] [-j]
   sandbase runs get -r <run_id> [--service <svc_id>] [-w] [--timeout 300] [-o result.json] [-j]
   sandbase runs list [-l 10] [--model <model>] [--service <svc_id>] [-j]
@@ -268,11 +268,31 @@ function schemaRows(schema: unknown): { rows: string[][]; example: Record<string
   return { rows, example };
 }
 
-async function inspect(argv: string[], out: Output, env: NodeJS.ProcessEnv, fetchImpl?: FetchLike): Promise<number> {
-  const { values, positionals } = parse(argv, { name: { type: "string", short: "n" } });
-  const name = (values.name ?? positionals[0] ?? "").trim();
-  if (!name) throw new SandBaseError("USAGE", "Pass the tool name from discover.", "Example: sandbase inspect sandbase_twitter_web_search_timeline");
-  const api = await client(values, env, fetchImpl);
+const catalogHint = "Browse IDs and snapshot prices without signing in at https://sandbaseai.github.io/cli/catalog/";
+const inspectUsage = `Usage: sandbase inspect <model_id|tool_name> [-j] [--client <client>]
+       sandbase inspect --name <model_id|tool_name>
+
+Check current pricing and inputs without running the model. Sign in first for live data.
+  sandbase inspect exa/search
+  sandbase inspect deepseek/deepseek-v4.1-flash:free --json
+
+Keep any :free suffix. Use -n or --name instead of a positional ID.
+${catalogHint}`;
+
+async function prepareInspection(argv: string[], env: NodeJS.ProcessEnv, fetchImpl?: FetchLike) {
+  let parsed;
+  try {
+    parsed = parseArgs({ args: argv, options: { ...commonOptions, name: { type: "string", short: "n", multiple: true } }, allowPositionals: true });
+  } catch {
+    throw new SandBaseError("USAGE", "Invalid inspect arguments.", inspectUsage);
+  }
+  const names = [...parsed.positionals, ...(parsed.values.name ?? [])];
+  const name = names[0]?.trim();
+  if (!name || names.length !== 1) throw new SandBaseError("USAGE", "Pass exactly one model ID or tool name.", inspectUsage);
+  return { name, api: await client(parsed.values, env, fetchImpl) };
+}
+
+async function inspect({ name, api }: Awaited<ReturnType<typeof prepareInspection>>, out: Output): Promise<number> {
   const { data } = await api.tool("sandbase_inspect", { name });
   const tool = String(data.tool_name ?? data.name ?? name);
   const rawSchema = data.inputSchema ?? data.input_schema;
@@ -461,14 +481,15 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   const json = argv.includes("-j") || argv.includes("--json");
   const out = new Output(json, deps.out || (text => process.stdout.write(`${text}\n`)), deps.err || (text => process.stderr.write(`${text}\n`)));
   const timing = { sleep: deps.sleep || (ms => new Promise<void>(resolve => setTimeout(resolve, ms))), now: deps.now || Date.now };
-  const pendingNotice = command === "keys" ? Promise.resolve(undefined) : updateNotice(env);
-  if (argv.includes("-h") || argv.includes("--help")) { out.print(agentUsage); return 0; }
+  if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : agentUsage); return 0; }
   let code: number;
   try {
+    const inspection = command === "inspect" ? await prepareInspection(argv, env, deps.fetchImpl) : undefined;
+    const pendingNotice = command === "keys" ? Promise.resolve(undefined) : updateNotice(env);
     const notice = async () => { const text = await Promise.race([pendingNotice, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2500).unref())]); if (text) out.notice(text); };
     if (json) await notice();
     code = command === "discover" ? await discover(argv, out, env, deps.fetchImpl)
-      : command === "inspect" ? await inspect(argv, out, env, deps.fetchImpl)
+      : inspection ? await inspect(inspection, out)
       : command === "run" ? await run(argv, out, env, timing, deps.fetchImpl)
       : command === "runs" ? await runs(argv, out, env, timing, deps.fetchImpl)
       : command === "upload" ? await upload(argv, out, env, deps.fetchImpl)
@@ -477,7 +498,9 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
     if (!json) await notice();
   } catch (error) {
     const failure = error instanceof SandBaseError ? error : new SandBaseError("TOOL_ERROR", (error instanceof Error ? error.message : "Unknown failure").replace(/(?:sk|cln)-[A-Za-z0-9_-]+/g, "[REDACTED]"));
-    out.error(failure);
+    if (command === "inspect" && ["AUTH_REQUIRED", "NOT_FOUND"].includes(failure.code)) {
+      out.error(new SandBaseError(failure.code, failure.message, [failure.hint, catalogHint].filter(Boolean).join(" "), failure.status, failure.runId));
+    } else out.error(failure);
     code = failure.code === "USAGE" ? 2 : 1;
   }
   return code;
