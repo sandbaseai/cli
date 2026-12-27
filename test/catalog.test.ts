@@ -351,19 +351,33 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.match((nodes.get("notice") as Element).textContent, /备用快照 \d{4}-/);
   }
 
-  // Never join descriptions from a different deployment, even with the same row count.
+  // Both downloads start before either response. A mismatched revision
+  // must leave the already visible summary intact.
   let partialNotice = "";
+  let sendRows!: (r: Response) => void;
+  let sendDescriptions!: (r: Response) => void;
+  const waitingRows = new Promise<Response>(resolve => { sendRows = resolve; });
+  const waitingDescriptions = new Promise<Response>(resolve => { sendDescriptions = resolve; });
+  const parallel: string[] = [];
   runInNewContext(script, {
     ...context, Uint8Array, Response, Blob, DecompressionStream,
     fetch: async (url: string) => {
       if (url.endsWith("index.json")) throw new Error("offline");
-      if (url.endsWith("summary.json.gz")) return new Response(new Uint8Array(compressed));
-      partialNotice = (nodes.get("notice") as Element).textContent;
-      return Response.json({ ...extra, revision: "different" });
+      parallel.push(url);
+      return url.endsWith("summary.json.gz") ? waitingRows : waitingDescriptions;
     }
   });
-  await lookup.onsubmit({ preventDefault() {} });
-  assert.match(partialNotice, /正在加载描述/);
+  const searching = lookup.onsubmit({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(parallel, ["../../assets/search-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
+  sendRows(new Response(new Uint8Array(compressed)));
+  const deadline = Date.now() + 3000;
+  while (!(nodes.get("notice") as Element).textContent.includes("正在加载描述") && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  assert.match((nodes.get("notice") as Element).textContent, /正在加载描述/);
+  sendDescriptions(Response.json({ ...extra, revision: "different" }));
+  await searching;
   assert.match((nodes.get("notice") as Element).textContent, /描述未加载/);
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
 
