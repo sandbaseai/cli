@@ -24,7 +24,9 @@
 
 ## 从这里开始
 
-需要 **Node.js 20 或更新版本**。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
+**免安装试用，无需 API Key。** [搜索模型和 API](https://sandbaseai.github.io/cli/zh/catalog/)，或[估算 Qwen 文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000)。试着把输入从 32,000 改为 8,000 个 token，比较两次估算。计算使用价格快照，不会发送模型请求。
+
+本地安装需要 **Node.js 20 或更新版本**。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
 
 - **客户端安装与排错** [Codex](https://sandbaseai.github.io/cli/zh/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/zh/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/zh/guides/cursor/) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/guides/minimax-code/)
 - **平台使用、API 调用、Agent 接入**：[Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart)。

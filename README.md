@@ -24,7 +24,9 @@
 
 ## Start here
 
-Requires **Node.js 20 or newer**. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.
+**Try it without installing anything or getting an API key.** [Search models and APIs](https://sandbaseai.github.io/cli/catalog/) or [estimate a Qwen text request](https://sandbaseai.github.io/cli/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000). Change the input from 32,000 to 8,000 tokens to compare costs. The calculator uses a price snapshot and makes no model calls.
+
+Local CLI and MCP setup requires **Node.js 20 or newer**. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.
 
 - **Client setup and troubleshooting** [Codex](https://sandbaseai.github.io/cli/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/guides/cursor/) · [MiniMax Code](https://sandbaseai.github.io/cli/guides/minimax-code/)
 - **Website, API or agent setup**: [Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart).

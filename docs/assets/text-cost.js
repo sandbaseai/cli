@@ -27,7 +27,34 @@
     const fraction = digits.slice(-12).replace(/0+$/, "");
     return "$" + digits.slice(0, -12) + (fraction ? "." + fraction : "");
   }
+  const share = get("share");
+  const manual = get("manual");
+  const status = get("status");
+  let revision = 0;
+  share.addEventListener("click", async () => {
+    if (get("details").hidden) return;
+    const current = ++revision;
+    const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
+    url.searchParams.set("model", model.value);
+    for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      if (current !== revision) return;
+      manual.hidden = true;
+      status.textContent = t("Link copied.", "链接已复制。");
+    } catch {
+      if (current !== revision) return;
+      status.textContent = t("Copy the selected link manually.", "请手动复制选中的链接。");
+      manual.value = url.href;
+      manual.hidden = false;
+      manual.select();
+    }
+  });
   function update() {
+    revision++;
+    status.textContent = "";
+    manual.hidden = true;
+    manual.value = "";
     const id = model.value;
     const row = models[id];
     const prompt = get("input").valueAsNumber;
