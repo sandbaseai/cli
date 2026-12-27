@@ -160,6 +160,20 @@
     return row;
   }
 
+  const recover = get("recover");
+  let emptyNotice = "";
+  function offerRecovery(message, label, change) {
+    emptyNotice = message;
+    if (!recover || !change) return;
+    recover.textContent = label;
+    recover.hidden = false;
+    recover.onclick = event => {
+      change();
+      updateShare();
+      return submit(event);
+    };
+  }
+
   function renderMore() {
     for (const item of matches.slice(shown, shown + 15)) {
       get("results").append(resultRow(item));
@@ -168,9 +182,9 @@
     get("more").hidden = shown >= matches.length;
     get("notice").textContent = matches.length
       ? t("Showing ", "已显示 ") + shown + " / " + matches.length
-      : t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
+      : emptyNotice || t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
     if (index.scope === "summary") {
-      if (!matches.length) get("notice").textContent = t("No matches in names or tags.", "名称和标签中暂无匹配。");
+      if (!matches.length && !emptyNotice) get("notice").textContent = t("No matches in names or tags.", "名称和标签中暂无匹配。");
       get("notice").textContent += pending
         ? t(" · Searching names and tags while descriptions load", " · 已搜索名称和标签，正在加载描述")
         : t(" · Descriptions unavailable. Search covers names and tags.", " · 描述未加载，仅搜索名称和标签。");
@@ -292,6 +306,30 @@
     const excluded = ranked.length - matches.length;
     priceNotice = excluded ? t(" · Excluded " + excluded + " without the selected unit price",
       " · 已排除 " + excluded + " 条缺少所选单价的记录") : "";
+    emptyNotice = "";
+    if (recover) recover.hidden = true;
+    if (!matches.length) {
+      if (new Set(types).size > 1) {
+        offerRecovery(t("These tasks require different types. Search for one task at a time.",
+          "这些任务需要不同类型的模型，请分开搜索。"));
+      } else if (type && types.length && types[0] !== type) {
+        const label = Array.from(get("type").options || []).find(option => option.value === types[0])?.textContent;
+        offerRecovery(t("The selected type conflicts with this task.", "当前类型与搜索任务冲突。"),
+          t("Search within ", "改为搜索") + (label || types[0]),
+          () => { get("type").value = types[0]; });
+      } else if (excluded) {
+        offerRecovery(t("No matches have the selected price unit.", "匹配结果都没有所选单位的价格。"),
+          t("Show all matches by relevance", "按相关性显示全部匹配项"),
+          () => { get("price-sort").value = ""; });
+      } else if (onlyFree && (query || type || get("price-sort")?.value) &&
+          index.models.some(item => item.name.endsWith(":free"))) {
+        offerRecovery(t("No :free IDs match these filters.", "当前筛选条件下没有匹配的 :free 型号。"),
+          t("Show all :free IDs", "查看所有 :free 型号"), () => {
+            get("free").checked = true;
+            get("query").value = get("type").value = get("price-sort").value = "";
+          });
+      }
+    }
     shown = 0;
     get("results").replaceChildren();
     renderMore();
@@ -546,6 +584,7 @@
   get("file").onchange = async () => {
     const file = get("file").files[0];
     if (!file) return;
+    if (recover) recover.hidden = true;
     if (get("sharing")) {
       get("sharing").hidden = true;
       get("sharing").open = false;
@@ -582,6 +621,7 @@
 
   async function submit(event, refresh = false) {
     event.preventDefault();
+    if (recover) recover.hidden = true;
     if (event.submitter?.value) {
       clearPreview();
       get("query").value = event.submitter.value;
@@ -723,6 +763,7 @@
   }
 
   get("lookup").oninput = () => {
+    if (recover) recover.hidden = true;
     updateShare();
     if (pending && !index) preview();
     else clearPreview();
