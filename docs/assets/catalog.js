@@ -98,9 +98,12 @@
     return button;
   }
 
-  function commands(name) {
+  function commands(item, showInputs) {
+    const name = item.name;
     const panel = element("details", "");
-    panel.append(element("summary", t("Inspection commands", "查看参数和查价命令")));
+    panel.append(element("summary", showInputs ? t("Input types and inspection commands", "参数类型与查价命令") :
+      t("Inspection commands", "查看参数和查价命令")));
+    if (showInputs) inputDetails(panel, item);
     for (const [hint, text] of [
       [t("Offline · Run from the SandBase SDK repository root.", "离线查看参数 · 在 SandBase SDK 仓库根目录运行。"),
         "python3 examples/python/import_catalog.py --show " + name + " --json"],
@@ -111,6 +114,65 @@
       panel.append(element("p", hint), code, copyButton(t("Copy command", "复制命令"), code, name));
     }
     return panel;
+  }
+
+  function inputType(field, depth = 0) {
+    if (!field || depth > 3) return "?";
+    const alternatives = field.anyOf || field.oneOf;
+    if (!field.type && Array.isArray(alternatives)) return alternatives.map(value => inputType(value, depth + 1)).join(" | ");
+    if (Array.isArray(field.type)) return field.type.join(" | ");
+    if (field.type === "array" && field.items) return "array<" + inputType(field.items, depth + 1) + ">";
+    return field.type || "?";
+  }
+
+  function inputDetails(panel, item) {
+    const label = t("Load required input types", "加载必填参数类型");
+    const button = element("button", label);
+    button.type = "button";
+    const status = element("div", "");
+    status.setAttribute("role", "status");
+    button.onclick = async () => {
+      if (button.disabled || get("file").files?.length) return;
+      button.disabled = true;
+      status.textContent = t("Reading the public schema…", "正在读取公开参数说明…");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const url = new URL(item.record, source.replace("catalog/index.json", ""));
+        const response = await fetch(url.href, {
+          credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal
+        });
+        if (!response.ok) throw new Error();
+        const record = await response.json();
+        const schema = record.input_schema;
+        if (record.name !== item.name || !Array.isArray(schema?.required) ||
+            JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs)) throw new Error();
+        const rows = schema.required.map(key => {
+          const field = schema.properties[key];
+          let text = key + " · " + inputType(field);
+          const nested = field.type === "array" ? field.items?.required : field.required;
+          if (Array.isArray(nested) && nested.length) {
+            text += (field.type === "array" ? t(" · Each item requires ", " · 每项必填 ") :
+              t(" · Required keys ", " · 对象必填 ")) + nested.join(", ");
+          }
+          if (field.type === "object" && field.anyOf?.every(option => option.required?.length)) {
+            text += t(" · Requires one of ", " · 至少提供一组 ") +
+              field.anyOf.map(option => option.required.join(" + ")).join(" / ");
+          }
+          return element("p", text);
+        });
+        status.replaceChildren(...rows, element("p", t("Check the full schema for allowed values and conditions.",
+          "允许值和条件限制请查看完整参数说明。")));
+        button.hidden = true;
+      } catch {
+        status.textContent = t("Could not verify the fields. Open Schema and pricing or retry.",
+          "未能核对字段，请查看「参数与价格」或重试。");
+        button.disabled = false;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+    panel.append(button, status);
   }
 
   function resultRow(item) {
@@ -144,14 +206,15 @@
     if (Array.isArray(required) && required.length && required.every(key => typeof key === "string" && key)) {
       row.append(element("div", t("Required inputs: ", "必填参数：") + required.join(", ")));
     }
-    if (/^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..")) {
+    const validRecord = /^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..");
+    if (validRecord) {
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
     if (safe) {
       row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
     }
     if (safe) {
-      const panel = commands(item.name);
+      const panel = commands(item, validRecord && Array.isArray(required) && required.length && !get("file").files?.length);
       if (item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = !get("file").files?.length && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
