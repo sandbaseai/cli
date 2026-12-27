@@ -11,6 +11,7 @@
     音乐生成: "text-to-music", 图片编辑: "image-editing" };
   let index, matches, shown;
   let backup = false;
+  let cached = false;
 
   function element(tag, text, href) {
     const node = document.createElement(tag);
@@ -44,6 +45,8 @@
     get("notice").textContent = matches.length
       ? t("Showing ", "已显示 ") + shown + " / " + matches.length
       : t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
+    get("refresh").hidden = !cached;
+    if (cached) get("notice").textContent += t(" · Browser cache", " · 浏览器缓存");
     get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
   }
 
@@ -112,8 +115,8 @@
     return data;
   }
 
-  async function download(url, compressed, signal, freeOnly = false) {
-    const response = await fetch(url, { credentials: "omit", signal });
+  async function download(url, compressed, signal, freeOnly = false, refresh = false) {
+    const response = await fetch(url, { credentials: "omit", cache: refresh ? "no-cache" : "default", signal });
     if (!response.ok) throw new Error();
     if (!compressed) {
       const data = await response.json();
@@ -137,14 +140,53 @@
     return validate(data, true);
   }
 
-  async function loadIndex(signal, freeOnly = false) {
+  // Share only the complete public download across languages. No query or
+  // local file contents are ever included in the cache key or response.
+  const cacheName = "sandbase-cli-public-index-v1";
+  function canCache() {
+    try { return Boolean(globalThis.caches); } catch { return false; }
+  }
+
+  async function readCache() {
+    try {
+      const store = await caches.open(cacheName);
+      const entry = await store.match(source);
+      if (!entry) return;
+      const { saved, backup, data } = await entry.json();
+      const age = Date.now() - saved;
+      const ttl = (backup ? 30 : 720) * 60000;
+      if (typeof backup !== "boolean" || !Number.isFinite(age) || age < 0 || age >= ttl) return;
+      return { data: validate(data), backup, cached: true };
+    } catch {
+      // Storage may be unavailable, full or corrupt. Use the network instead.
+    }
+  }
+
+  async function remember(result) {
+    try {
+      const store = await caches.open(cacheName);
+      await store.put(source, Response.json({ ...result, saved: Date.now() }));
+    } catch {
+      // Persistence is optional and must never block the first search.
+    }
+  }
+
+  async function loadIndex(signal, freeOnly = false, refresh = false) {
+    if (!refresh && !freeOnly && canCache()) {
+      let timer;
+      const limit = new Promise(resolve => { timer = setTimeout(resolve, 350); });
+      const saved = await Promise.race([readCache(), limit]);
+      clearTimeout(timer);
+      if (signal.aborted) throw signal.reason;
+      if (saved) return saved;
+    }
     // Start the same-site copy only after a slow response or a failed validation.
     let start;
     const ready = new Promise(resolve => { start = resolve; });
     const delay = setTimeout(start, freeOnly ? 800 : 2500);
     signal.addEventListener("abort", start, { once: true });
     const url = freeOnly ? source.replace("index.json", "free.json") : source;
-    const primary = download(url, false, signal, freeOnly).then(
+    const primary = download(url, false, signal, freeOnly, refresh).then(
       data => ({ data, backup: false }),
       error => { start(); throw error; }
     );
@@ -155,7 +197,7 @@
         return { data, backup: true };
       }
       const url = zh ? "../../assets/search-index.json.gz" : "../assets/search-index.json.gz";
-      return { data: await download(url, true, signal), backup: true };
+      return { data: await download(url, true, signal, false, refresh), backup: true };
     });
     try {
       return await Promise.any([primary, fallback]);
@@ -181,6 +223,7 @@
     pending = null;
     get("submit").disabled = true;
     get("file").disabled = true;
+    get("refresh").hidden = true;
     get("results").replaceChildren();
     get("more").hidden = true;
     index = null;
@@ -188,6 +231,7 @@
     revealStatus();
     try {
       backup = false;
+      cached = false;
       index = validate(JSON.parse(await file.text()));
       search();
     } catch {
@@ -200,7 +244,7 @@
     }
   };
 
-  get("lookup").onsubmit = async event => {
+  async function submit(event, refresh = false) {
     event.preventDefault();
     if (event.submitter?.value) get("query").value = event.submitter.value;
     if (index?.scope === "free" && !wantsFree()) {
@@ -208,12 +252,14 @@
       get("results").replaceChildren();
       get("more").hidden = true;
     }
-    if (index) {
+    if (pending && !refresh) return revealStatus();
+    if (index && !refresh) {
       search();
       revealStatus();
       return;
     }
     if (get("submit").disabled) return revealStatus();
+    get("refresh").hidden = true;
     get("submit").disabled = true;
     get("notice").textContent = t("Loading the public catalog… You can open a local file below instead.", "正在加载公开目录… 也可以在下方直接打开本地文件。");
     revealStatus();
@@ -221,17 +267,29 @@
     pending = request;
     const timer = setTimeout(() => request.abort(), 25000);
     try {
-      let result = await loadIndex(request.signal, wantsFree());
+      let result = await loadIndex(request.signal, !refresh && wantsFree(), refresh);
       if (pending !== request) return;
       // A different shortcut may be selected while the free subset is loading.
       if (result.data.scope === "free" && !wantsFree()) result = await loadIndex(request.signal);
       if (pending !== request) return;
       request.abort();
+      if (refresh && index && Date.parse(index.generated_at) > Date.parse(result.data.generated_at)) {
+        search();
+        get("notice").textContent += t(" · Kept the newer cached snapshot.", " · 已保留日期较新的缓存快照。");
+        return;
+      }
       backup = result.backup;
+      cached = Boolean(result.cached);
+      if (!cached && result.data.scope !== "free" && canCache()) void remember(result);
       index = result.data;
       search();
     } catch {
       if (pending !== request) return;
+      if (refresh && index) {
+        search();
+        get("notice").textContent += t(" · Refresh failed. Kept the cached results.", " · 刷新失败，已保留缓存结果。");
+        return;
+      }
       index = null;
       get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
     } finally {
@@ -241,6 +299,8 @@
         get("submit").disabled = false;
       }
     }
-  };
+  }
+  get("lookup").onsubmit = event => submit(event);
+  get("refresh").onclick = event => submit(event, true);
   get("more").onclick = renderMore;
 })();

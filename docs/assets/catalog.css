@@ -16,3 +16,5 @@ li div { margin: .25rem 0; }
 #notice { scroll-margin-top: 1rem; font-weight: 600; }
 #edit:not([hidden]) { display: inline-block; margin-bottom: .75rem; }
 #query { scroll-margin-top: 4rem; }
+
+#refresh { margin: .25rem 0 1rem; }
