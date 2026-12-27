@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>用 SandBase CLI 和 MCP 连接 26 个 AI 客户端，搜索 3,900+ 个模型与 API，查看参数、价格和运行结果。</strong>
+    <strong>用 SandBase CLI 和 MCP 连接 26 个 AI 客户端，搜索 4,500+ 个模型与 API，查看参数、价格和运行结果。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | 中文 | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -25,6 +25,8 @@
 ## 从这里开始
 
 **免安装试用，无需 API Key。** [搜索模型和 API](https://sandbaseai.github.io/cli/zh/catalog/)，或[估算 Qwen 文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000)。试着把输入从 32,000 改为 8,000 个 token，比较两次估算。计算使用价格快照，不会发送模型请求。
+
+[试试 Exa 网页搜索](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)。在 `exa/search` 下展开「参数类型与查价命令」，点击「加载必填参数类型和限制」，即可确认必填字段 `query` 是字符串。已登录 CLI 的用户可复制 `sandbase inspect exa/search` 查看实时价格，不会执行搜索。
 
 本地安装需要 **Node.js 20 或更新版本**。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
 
@@ -217,7 +219,7 @@ sandbase unregister --client hermes
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │   你的 Agent    │  MCP    │  本地 Bridge  │  HTTPS  │    SandBase API     │
-│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 3,900+ 模型/API    │
+│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 4,500+ 模型/API    │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -321,7 +323,7 @@ sandbase runs get -r RUN_ID -w -o result.json
 
 | 工具 | 用途 |
 |------|------|
-| `sandbase_discover` | 搜索全部 3,900+ 可用 AI 模型与 API |
+| `sandbase_discover` | 搜索全部 4,500+ 可用 AI 模型与 API |
 | `sandbase_inspect` | 获取输入参数、定价和调用模板 |
 | `sandbase_run` | 执行模型或 API |
 | `sandbase_run_get` | 轮询异步任务状态/结果（视频生成等） |
