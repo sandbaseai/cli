@@ -331,6 +331,10 @@ async function inspect({ name, api }: Awaited<ReturnType<typeof prepareInspectio
   const priceLine = [formatPrice(pricing), typeof pricing.formula === "string" && pricing.formula ? `formula: ${pricing.formula}` : ""].filter(Boolean).join("  ");
   const meta = [data.model, data.category ?? data.type, data.vendor].filter(Boolean).join(" · ");
   const lines = [`${tool}${meta ? `  (${meta})` : ""}`, String(data.description ?? "").trim(), "", `Price: ${priceLine}`];
+  const limit = dailyLimit(pricing.free_quota);
+  if (limit !== undefined) {
+    lines.push(`Free data API quota: ${limit} calls/day shared across the organization. Check remaining calls with sandbase balance.`);
+  }
   lines.push("", rows.length ? `Input (send as JSON with -i):\n${table(["FIELD", "TYPE", "REQUIRED", "DESCRIPTION"], rows)}` : "Input: no parameters.");
   lines.push("", "Run:", `  sandbase run ${tool} -i ${shellQuote(JSON.stringify(example))}${/video|image|audio|music|speech/i.test(`${data.category ?? ""} ${data.description ?? ""} ${tool}`) ? " -w -o result.json" : ""}`);
   lines.push(`MCP: sandbase_run ${JSON.stringify({ name: tool, arguments: example })}`);
@@ -449,12 +453,35 @@ async function upload(argv: string[], out: Output, env: NodeJS.ProcessEnv, fetch
   return 0;
 }
 
+const balanceUsage = `Usage: sandbase balance [--json] [--client <client>]
+
+Check your balance and shared data API allowance after signing in.
+Use --json for free_api_quota.remaining, daily_limit and resets_at when available.
+Check eligibility with sandbase inspect exa/search. Free chat limits are separate.
+https://sandbaseai.github.io/cli/api-quota/`;
+
+function dailyLimit(quota: unknown): number | undefined {
+  const limit = (quota as { daily_limit?: unknown } | null)?.daily_limit;
+  return typeof limit === "number" && Number.isSafeInteger(limit) && limit > 0 ? limit : undefined;
+}
+
 async function balance(argv: string[], out: Output, env: NodeJS.ProcessEnv, fetchImpl?: FetchLike): Promise<number> {
   const { values } = parse(argv, {});
   const api = await client(values, env, fetchImpl);
   const { data } = await api.tool("sandbase_account", {});
   if (out.json) { out.data(data); return 0; }
   out.print(`Balance: $${trimNumber(data.balance ?? "?")} ${String(data.currency ?? "USD")}${data.credit_limit ? `  (credit limit $${trimNumber(data.credit_limit)})` : ""}`);
+  const quota = data.free_api_quota as Record<string, unknown> | undefined;
+  const limit = dailyLimit(quota);
+  if (quota && limit !== undefined) {
+    const left = quota.remaining;
+    const remaining = typeof left === "number" && Number.isSafeInteger(left) && left >= 0 && left <= limit ? left : undefined;
+    const count = remaining === undefined ? `remaining unknown (daily limit: ${limit})` : `${remaining} of ${limit} calls remaining`;
+    const reset = typeof quota.resets_at === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)$/.test(quota.resets_at)
+      ? ` · resets ${quota.resets_at}` : "";
+    out.print(`Free data API quota (organization): ${count}${reset}`);
+    if (remaining === 0) out.print("Further data API calls may be billed. Wait for the reset to avoid charges.");
+  }
   printHints(out, data.hints);
   return 0;
 }
@@ -507,7 +534,7 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   const json = argv.includes("-j") || argv.includes("--json");
   const out = new Output(json, deps.out || (text => process.stdout.write(`${text}\n`)), deps.err || (text => process.stderr.write(`${text}\n`)));
   const timing = { sleep: deps.sleep || (ms => new Promise<void>(resolve => setTimeout(resolve, ms))), now: deps.now || Date.now };
-  if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : command === "discover" ? discoverUsage : agentUsage); return 0; }
+  if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : command === "discover" ? discoverUsage : command === "balance" ? balanceUsage : agentUsage); return 0; }
   let code: number;
   try {
     const discovery = command === "discover" ? await prepareDiscovery(argv, env, deps.fetchImpl) : undefined;
