@@ -1,0 +1,22 @@
+name: Windows API key guide
+on:
+  pull_request:
+    paths:
+      - 'docs/**/api-key/index.html'
+      - 'scripts/test-windows-guide.ps1'
+      - '.github/workflows/windows-guide.yml'
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check Windows PowerShell
+        shell: powershell
+        run: ./scripts/test-windows-guide.ps1
+      - name: Check PowerShell Core
+        shell: pwsh
+        run: ./scripts/test-windows-guide.ps1

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SandBase API Key 无效与 HTTP 401 排查指南 | CLI 和 SDK</title>
-<meta name="description" content="在 Bash 或 Zsh 中设置 SANDBASE_API_KEY，排查 macOS 上的 no coprocess 错误，检查 CLI 密钥来源并解决 Python、TypeScript 和 Go 的 HTTP 401。">
+<meta name="description" content="在 PowerShell、Bash 或 Zsh 中设置 SANDBASE_API_KEY，排查 macOS 上的 no coprocess 错误，检查 CLI 密钥来源并解决 Python、TypeScript 和 Go 的 HTTP 401。">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/api-key/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-key/">
@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://sandbaseai.github.io/cli/zh/api-key/">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="SandBase API Key 无效与 HTTP 401 排查指南 | CLI 和 SDK">
-<meta property="og:description" content="在 Bash 或 Zsh 中设置 SANDBASE_API_KEY，排查 macOS 上的 no coprocess 错误，检查 CLI 密钥来源并解决 Python、TypeScript 和 Go 的 HTTP 401。">
+<meta property="og:description" content="在 PowerShell、Bash 或 Zsh 中设置 SANDBASE_API_KEY，排查 macOS 上的 no coprocess 错误，检查 CLI 密钥来源并解决 Python、TypeScript 和 Go 的 HTTP 401。">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
 <meta property="og:image:type" content="image/webp">
 <meta property="og:image:width" content="1731">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SandBase API Key 无效与 HTTP 401 排查指南 | CLI 和 SDK">
-<meta name="twitter:description" content="在 Bash 或 Zsh 中设置 SANDBASE_API_KEY，排查 macOS 上的 no coprocess 错误，检查 CLI 密钥来源并解决 Python、TypeScript 和 Go 的 HTTP 401。">
+<meta name="twitter:description" content="在 PowerShell、Bash 或 Zsh 中设置 SANDBASE_API_KEY，排查 macOS 上的 no coprocess 错误，检查 CLI 密钥来源并解决 Python、TypeScript 和 Go 的 HTTP 401。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
 <meta name="twitter:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
 </head>
@@ -34,6 +34,7 @@
 <p class="label">身份验证</p>
 <h1>为什么 SandBase 提示密钥无效？</h1>
 <p>看到 <a href="#format">Invalid API key</a> 时先检查输入格式。<a href="#http-401">HTTP 401</a> 表示服务端未通过身份验证。免费模型返回 402 时，请<a href="../free-models/#http-402">核对价格与账户资格</a>。</p>
+<p><a href="#powershell">Windows PowerShell</a> · <a href="#shell">Bash / Zsh</a></p>
 <h2 id="source">CLI 实际用的是哪份凭据？</h2>
 <p>在报错的终端运行以下本地检查，需要 Node.js 20 或更新版本。输出包含部分密钥字符，请勿公开。</p>
 <pre data-copy="复制密钥检查命令"><code>npx -y @sandbaseai/cli@latest keys list</code></pre>
@@ -47,10 +48,30 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>如果 macOS 终端提示 <code>read: -p: no coprocess</code>，请用下面的命令。单独运行这一行，按提示粘贴密钥并回车。输入时不会显示字符。请从当前终端启动程序。</p>
 <pre data-copy="复制输入命令"><code>printf 'SandBase API key: ' &gt;&amp;2 &amp;&amp; IFS= read -rs SANDBASE_API_KEY &amp;&amp; printf '\n' &gt;&amp;2 &amp;&amp; export SANDBASE_API_KEY</code></pre>
 <p>用完后，在此终端运行 <code>unset SANDBASE_API_KEY</code> 即可移除环境变量。</p>
+<h2 id="powershell">在 Windows PowerShell 中设置 SANDBASE_API_KEY</h2>
+<p>适用于 Windows PowerShell 5.1 和 PowerShell 7。单独运行第一行，按提示粘贴<a href="https://www.sandbase.ai/console/keys">密钥</a>并回车。请从这个终端启动 CLI 或 SDK 程序。</p>
+<pre data-copy="复制 PowerShell 输入命令"><code>$env:SANDBASE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'SandBase API key' -AsSecureString)).Password.Trim()</code></pre>
+<p>下面的命令只读取模型列表，无需安装 SDK。</p>
+<pre data-copy="复制 PowerShell 验证命令"><code>if ([string]::IsNullOrWhiteSpace($env:SANDBASE_API_KEY)) {
+    'Set SANDBASE_API_KEY first'
+} else {
+    try {
+        $null = Invoke-RestMethod -Method Get -Uri 'https://api.sandbase.ai/v1/models' -Headers @{ Authorization = "Bearer $env:SANDBASE_API_KEY" } -TimeoutSec 20 -MaximumRedirection 0 -ErrorAction Stop
+        'Model list accessible'
+    } catch {
+        if ($_.Exception.Response) {
+            'HTTP ' + [int]$_.Exception.Response.StatusCode
+        } else {
+            'Connection failed'
+        }
+    }
+}</code></pre>
+<p>看到 <code>Model list accessible</code> 表示可以读取模型列表。遇到 <a href="#http-401">HTTP 401</a> 请检查密钥。用完后运行 <code>Remove-Item Env:SANDBASE_API_KEY</code>。</p>
 <h2 id="http-401">仍然收到 HTTP 401？</h2>
 <p>确认密钥在目标工作区仍有效。更新环境变量后，重新启动应用或笔记本内核。若使用浏览器登录，请先排除环境密钥覆盖，再按照<a href="../#install">客户端安装指南</a>重新连接。</p>
 <p>SDK 从构造参数或进程环境变量读取密钥。仅登录 CLI 不会为 SDK 设置密钥。重试前请核对对应示例。</p>
 <h2 id="sdk">如何在不调用模型的情况下验证 SandBase API 密钥？</h2>
+<p><a href="#powershell">Windows PowerShell</a></p>
 <h3 id="curl">用 curl 验证 API 密钥</h3>
 <p>在<a href="#shell">设置密钥</a>的终端中运行。只请求 <code>GET /v1/models</code>，无需安装 SDK。</p>
 <pre data-copy="复制 curl 验证命令"><code>(set +x
