@@ -102,8 +102,9 @@
     renderMore();
   }
 
-  function validate(data) {
-    if (!Array.isArray(data?.models) || !data.models.length ||
+  function validate(data, freeOnly = false) {
+    if (!freeOnly && data?.scope === "free") throw new Error();
+    if (!Array.isArray(data?.models) || (!data.models.length && data.scope !== "free") ||
         (data.count !== undefined && data.count !== data.models.length) || typeof data.generated_at !== "string" ||
         !data.models.every(item => typeof item?.name === "string" && Array.isArray(item.tags) && item.tags.every(tag => typeof tag === "string") &&
           typeof item.record === "string" && typeof item.type === "string" && typeof item.vendor === "string" &&
@@ -111,10 +112,13 @@
     return data;
   }
 
-  async function download(url, compressed, signal) {
+  async function download(url, compressed, signal, freeOnly = false) {
     const response = await fetch(url, { credentials: "omit", signal });
     if (!response.ok) throw new Error();
-    if (!compressed) return validate(await response.json());
+    if (!compressed) {
+      const data = await response.json();
+      return freeOnly ? freeData(data) : validate(data);
+    }
     const bytes = new Uint8Array(await response.arrayBuffer());
     // Some hosts already decode .gz assets via Content-Encoding.
     const stream = new Blob([bytes]).stream();
@@ -123,18 +127,33 @@
     return validate(await new Response(decoded).json());
   }
 
-  async function loadIndex(signal) {
+  function wantsFree() {
+    return get("free").checked || parseQuery(get("query").value).free;
+  }
+
+  function freeData(data) {
+    if (data?.scope !== "free" || !Array.isArray(data.models) || data.count !== data.models.length ||
+        !data.models.every(item => item.name.endsWith(":free"))) throw new Error();
+    return validate(data, true);
+  }
+
+  async function loadIndex(signal, freeOnly = false) {
     // Start the same-site copy only after a slow response or a failed validation.
     let start;
     const ready = new Promise(resolve => { start = resolve; });
-    const delay = setTimeout(start, 2500);
+    const delay = setTimeout(start, freeOnly ? 800 : 2500);
     signal.addEventListener("abort", start, { once: true });
-    const primary = download(source, false, signal).then(
+    const url = freeOnly ? source.replace("index.json", "free.json") : source;
+    const primary = download(url, false, signal, freeOnly).then(
       data => ({ data, backup: false }),
       error => { start(); throw error; }
     );
     const fallback = ready.then(async () => {
       if (signal.aborted) throw signal.reason;
+      if (freeOnly) {
+        const data = freeData(JSON.parse(get("free-index").textContent));
+        return { data, backup: true };
+      }
       const url = zh ? "../../assets/search-index.json.gz" : "../assets/search-index.json.gz";
       return { data: await download(url, true, signal), backup: true };
     });
@@ -184,6 +203,11 @@
   get("lookup").onsubmit = async event => {
     event.preventDefault();
     if (event.submitter?.value) get("query").value = event.submitter.value;
+    if (index?.scope === "free" && !wantsFree()) {
+      index = null;
+      get("results").replaceChildren();
+      get("more").hidden = true;
+    }
     if (index) {
       search();
       revealStatus();
@@ -197,7 +221,10 @@
     pending = request;
     const timer = setTimeout(() => request.abort(), 25000);
     try {
-      const result = await loadIndex(request.signal);
+      let result = await loadIndex(request.signal, wantsFree());
+      if (pending !== request) return;
+      // A different shortcut may be selected while the free subset is loading.
+      if (result.data.scope === "free" && !wantsFree()) result = await loadIndex(request.signal);
       if (pending !== request) return;
       request.abort();
       backup = result.backup;
