@@ -690,7 +690,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     const nodes = {
       "text-prices": { textContent: JSON.stringify({ generated_at: table.generated_at,
         models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
-      filter: field(0), input: field(100), output: field(50), language: { href: "https://example.org/" },
+      share: field(0), filter: field(0), input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
     };
     const run = () => runInNewContext(script, {
@@ -746,5 +746,35 @@ test("every sitemap page has reciprocal language links and a localized share pre
         assert.equal(meta(prefix + ":description"), meta("description"));
       }
     }
+  }
+});
+
+test("estimate links use public URLs and discard unrelated parameters, including offline", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/text-cost.js", "utf8");
+  for (const lang of ["en", "zh-CN"]) {
+    let click!: () => Promise<void>;
+    let copied = "";
+    const manual = { hidden: true, value: "", select() {} };
+    const field = (valueAsNumber: number) => ({ valueAsNumber, validity: { valid: true }, addEventListener() {} });
+    const nodes = {
+      "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models: { "a/b:free": { tiers: [[0, 0, 0]] } } }) },
+      input: field(20), output: field(0), filter: field(0), manual,
+      language: { href: "file:///local/example.html" }, model: { ...field(0), add() {} },
+      details: { hidden: true }, share: { addEventListener(_: string, fn: typeof click) { click = fn; } }
+    };
+    const navigator = { clipboard: { async writeText(value: string) { copied = value; } } };
+    runInNewContext(script, {
+      URLSearchParams, URL, navigator, Option: class {}, location: { search: "?model=a/b:free&extra=private" },
+      document: { documentElement: { lang }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
+    });
+    await click();
+    const base = "https://sandbaseai.github.io/cli/" + (lang === "en" ? "" : "zh/");
+    assert.equal(copied, base + "text-cost/?model=a%2Fb%3Afree&input=20&output=0");
+    navigator.clipboard.writeText = async () => { throw new Error("denied"); };
+    await click();
+    assert.equal(manual.hidden, false);
+    assert.equal(manual.value, copied);
   }
 });

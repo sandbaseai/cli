@@ -27,7 +27,7 @@ button:focus-visible { outline: 3px solid #007451; outline-offset: 3px; }
 </style>
 <style>
 label{display:block;font-weight:650;margin-top:1rem}
-input,select{display:block;width:100%;padding:.65rem;font:inherit;border:1px solid #547963;border-radius:.5rem;color:inherit;background:white}
+[hidden]{display:none}input,select{display:block;width:100%;padding:.65rem;font:inherit;border:1px solid #547963;border-radius:.5rem;color:inherit;background:white}
 .counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 0}
 #estimate{display:block;font-size:2rem;font-weight:700;color:#005139}
@@ -71,6 +71,10 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <span id="estimate"></span><p id="error"></p>
 <div id="details" hidden>
 <p id="breakdown"></p><p id="tier"></p>
+<p>The link includes only the model ID and token counts. It recalculates using the site’s snapshot when opened.</p>
+<button type="button" style="margin-top:.6rem" id="share">Copy estimate link</button>
+<p id="status"></p>
+<input type="text" aria-label="Copy estimate link" id="manual" readonly hidden>
 <a id="inspect" href="../#inspect">Check current pricing with the CLI</a>
 <h2>Reproduce offline</h2>
 <pre><code id="python"></code></pre>
@@ -113,7 +117,34 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
     const fraction = digits.slice(-12).replace(/0+$/, "");
     return "$" + digits.slice(0, -12) + (fraction ? "." + fraction : "");
   }
+  const share = get("share");
+  const manual = get("manual");
+  const status = get("status");
+  let revision = 0;
+  share.addEventListener("click", async () => {
+    if (get("details").hidden) return;
+    const current = ++revision;
+    const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
+    url.searchParams.set("model", model.value);
+    for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      if (current !== revision) return;
+      manual.hidden = true;
+      status.textContent = t("Link copied.", "链接已复制。");
+    } catch {
+      if (current !== revision) return;
+      status.textContent = t("Copy the selected link manually.", "请手动复制选中的链接。");
+      manual.value = url.href;
+      manual.hidden = false;
+      manual.select();
+    }
+  });
   function update() {
+    revision++;
+    status.textContent = "";
+    manual.hidden = true;
+    manual.value = "";
     const id = model.value;
     const row = models[id];
     const prompt = get("input").valueAsNumber;
