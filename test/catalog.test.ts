@@ -475,6 +475,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.match((nodes.get("notice") as Element).textContent, /备用快照 \d{4}-/);
   }
 
+  nodes.set("samples", { dataset: {}, querySelectorAll: () => [] });
   for (const status of [503, 404]) {
     const paths: string[] = [];
     let attempts = 0;
@@ -494,7 +495,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       }
     });
     query.value = "sandbase inspect exa/search";
-    await lookup.onsubmit({ preventDefault() {} });
+    const lookupPending = lookup.onsubmit({ preventDefault() {} });
+    const preview = nodes.get("preview") as Element;
+    assert.match(preview.children[0]!.textContent, /尚未核实.*exa\/search/);
+    const commands = preview.children[1]!.children;
+    assert.equal(commands[2]!.textContent, "python3 examples/python/import_catalog.py --show exa/search --json");
+    assert.equal(commands[3]!.textContent, "复制 Python 命令");
+    assert.equal(commands[5]!.textContent, "sandbase inspect exa/search");
+    assert.equal(commands[6]!.textContent, "复制 CLI 命令");
+    await lookupPending;
     if (status === 503) assert.equal(firstVisible, "exa/search");
     assert.deepEqual(paths, status === 503
       ? ["search-summary.json.gz", "search-summary.json.gz", "search-descriptions.json.gz"]
