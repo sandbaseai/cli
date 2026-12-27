@@ -30,6 +30,19 @@ The package audit verifies the exact files that would be included in the npm tar
 3. Test with a temporary home directory. Cover a clean install, a repeated install, a conflicting user entry and removal. Verify that unrelated entries survive and that a conflict leaves the original file unchanged.
 4. Update the supported clients in `README.md` and `llms-install.md`. In your PR, identify the client version and OS you tested and distinguish hands-on checks from fixture tests.
 
+## Refresh the browser search backup
+
+The English and Chinese catalogs normally read the public index from [sandbaseai/sandbase](https://github.com/sandbaseai/sandbase). The smaller same-site copy is a dated fallback for slow or failed downloads. Its prices are snapshots. See the [catalog data notice](https://github.com/sandbaseai/sandbase/blob/main/NOTICE.md).
+
+With a current checkout of that repository next to this one, run these commands from the CLI root.
+
+```sh
+node scripts/build-search-snapshot.mjs ../sandbase/catalog/index.json
+npm test
+```
+
+Check the generated date and row count against the source index and commit `docs/assets/search-index.json.gz` with the source revision in the PR description. The backup is refreshed separately from the daily upstream build.
+
 ## Pull requests
 
 A useful pull request includes:
