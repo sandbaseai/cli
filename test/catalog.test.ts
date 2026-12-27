@@ -387,6 +387,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(recovery.hidden, true);
   selectedType.value = "";
 
+  const conditional = { ...items[0]!, name: "demo/conditional", type: "video",
+    input_rules: [{ en: "Provide prompt or draft_id", zh: "提供 prompt 或 draft_id" }] };
+  items.push(conditional);
+  query.value = conditional.name;
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.ok(results.children[0]!.children.some(child => child.textContent === "提供 prompt 或 draft_id"));
+  items.pop();
+
   const fieldRequests: string[] = [];
   runInNewContext(script, { ...context, fetch: async (url: string) => {
     fieldRequests.push(url);

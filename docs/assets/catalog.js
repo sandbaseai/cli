@@ -386,6 +386,12 @@
           "此接口需要私密的会话 Cookie。查看参数结构无需提供 Cookie，请勿将它粘贴到搜索框、聊天、命令历史或公开问题中。")));
       }
     }
+    if (Array.isArray(item.input_rules)) {
+      for (const rule of item.input_rules) {
+        const text = zh ? rule?.zh || rule?.en : rule?.en;
+        if (typeof text === "string" && text) row.append(element("div", text));
+      }
+    }
     if (!usingLocalFile() && imageLookups.has(item.name)) {
       const hints = {
         "alibaba-com/image-search": t("Send exactly one field. Use image_url for a public JPG or PNG up to 5 MB, or url for an Alibaba.com product link.",
@@ -414,7 +420,7 @@
       if (item.type === "api" && !usingLocalFile()) {
         row.append(" · ", element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
-      const panel = commands(item, validRecord && (required?.length || item.type === "api") && !usingLocalFile());
+      const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api") && !usingLocalFile());
       if (item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = !usingLocalFile() && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
