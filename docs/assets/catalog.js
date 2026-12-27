@@ -12,10 +12,18 @@
   let index, matches, shown;
   let priceNotice = "";
 
+  function tokenRates(row) {
+    const rates = row.price?.usd_per_million_tokens;
+    // Legacy snapshots may include paid media examples with placeholder zeros.
+    if (row.type !== "llm" && row.type !== "embedding" && rates?.input === 0 &&
+        rates.output === 0 && Number.isFinite(row.price.usd_from) && row.price.usd_from > 0) return;
+    return rates;
+  }
+
   function comparePrices(rows) {
     const unit = get("price-sort")?.value;
     if (!unit) return rows;
-    const value = row => unit === "call" ? row.price?.usd_per_call : row.price?.usd_per_million_tokens?.[unit];
+    const value = row => unit === "call" ? row.price?.usd_per_call : tokenRates(row)?.[unit];
     return rows.filter(row => Number.isFinite(value(row)) && value(row) >= 0)
       .sort((a, b) => value(a) - value(b));
   }
@@ -71,7 +79,7 @@
   function resultRow(item) {
     const row = element("li", "");
     const price = item.price || {};
-    const tokens = price.usd_per_million_tokens;
+    const tokens = tokenRates(item);
     let label = item.type + " · " + item.vendor;
     if (Number.isFinite(price.usd_per_call)) label += " · $" + price.usd_per_call + t(" per call", " / 次");
     if (Number.isFinite(tokens?.input) && Number.isFinite(tokens?.output)) {
