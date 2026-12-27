@@ -11,7 +11,7 @@ if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(gen
   throw new Error("Expected a complete SandBase catalog snapshot");
 }
 const outputs = await preparePrices(join(dirname(process.argv[2]), "text-prices.json"), generated_at);
-const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "required_inputs", "record"];
+const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "required_inputs", "input_rules", "record"];
 const rows = models.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
 // Bind the description array to this exact ordered snapshot across deployments.
 const revision = createHash("sha256").update(JSON.stringify(rows)).digest("hex");
