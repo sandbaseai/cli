@@ -50,8 +50,16 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <h2 id="http-401">仍然收到 HTTP 401？</h2>
 <p>确认密钥在目标工作区仍有效。更新环境变量后，重新启动应用或笔记本内核。若使用浏览器登录，请先排除环境密钥覆盖，再按照<a href="../#install">客户端安装指南</a>重新连接。</p>
 <p>SDK 从构造参数或进程环境变量读取密钥。仅登录 CLI 不会为 SDK 设置密钥。重试前请核对对应示例。</p>
-<h2 id="sdk">如何只读验证 SDK 密钥？</h2>
-<p>在配置密钥的同一终端运行下方示例。每个示例只请求 <code>GET /v1/models</code>，成功后显示返回的语言模型数量。后面的实际搜索示例可能消耗额度。</p>
+<h2 id="sdk">如何在不调用模型的情况下验证 SandBase API 密钥？</h2>
+<h3 id="curl">用 curl 验证 API 密钥</h3>
+<p>在<a href="#shell">设置密钥</a>的终端中运行。只请求 <code>GET /v1/models</code>，无需安装 SDK。</p>
+<pre data-copy="复制 curl 验证命令"><code>(set +x
+: "${SANDBASE_API_KEY:?Set SANDBASE_API_KEY first}"
+printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
+  curl -q -sS --max-time 20 -H @- -o /dev/null \
+    -w 'HTTP %{http_code}\n' https://api.sandbase.ai/v1/models)</code></pre>
+<p><code>HTTP 200</code> 表示密钥能读取模型列表。遇到 <a href="#http-401">HTTP 401</a> 请检查密钥。<code>HTTP 000</code> 表示没有收到 HTTP 响应，请查看 curl 报错。</p>
+<p>如果已安装 SDK，也可以运行下方示例查看语言模型数量。后面的实际搜索示例可能消耗额度。</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md#check-your-api-key">Python SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md#check-your-api-key">TypeScript SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#check-your-api-key">Go SDK 身份验证示例</a></p>
 <p>需要帮助时，提供 UTC 时间、HTTP 状态码和可用的请求 ID。不要附上密钥、请求头或配置文件。</p>
 </main>
