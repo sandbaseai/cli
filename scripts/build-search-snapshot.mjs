@@ -24,6 +24,28 @@ for (const [part, payload] of [["summary", { models: summaries }], ["description
   console.log(part, generated_at, count, bytes.length);
 }
 
+// Keep the fallback separate so browsing and ordinary searches never download it.
+const constraints = Object.create(null);
+const keys = ["type", "items", "required", "anyOf", "oneOf", "enum", "format", "pattern",
+  "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"];
+for (const { name, required_inputs, record } of rows) {
+  if (!required_inputs?.length) continue;
+  if (!/^catalog\/models\/[a-zA-Z0-9._~/-]+\.json$/.test(record) || record.includes("..")) {
+    throw new Error("Invalid model path for " + name);
+  }
+  const path = join(dirname(process.argv[2]), "..", record);
+  const model = JSON.parse(await readFile(path, "utf8"));
+  const schema = model.input_schema;
+  if (model.name !== name || JSON.stringify(schema?.required) !== JSON.stringify(required_inputs) ||
+      required_inputs.some(key => !schema.properties?.[key])) {
+    throw new Error("Required inputs differ from the index for " + name);
+  }
+  const fields = required_inputs.map(key => schema.properties[key]);
+  constraints[name] = [required_inputs, JSON.parse(JSON.stringify(fields, keys))];
+}
+outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),
+  gzipSync(JSON.stringify({ ...meta, constraints }), { level: 9 }));
+
 // Embed the free subset so even a stalled connection can show dated results.
 const free = rows.filter(row => row.name.endsWith(":free"));
 const json = JSON.stringify({ scope: "free", generated_at, count: free.length, models: free })
@@ -72,17 +94,7 @@ for (const path of ["catalog", "zh/catalog"]) {
       const inspect = "../?model=" + encodeURIComponent(name) + "#inspect";
       let fields = "";
       if (required_inputs?.length) {
-        const path = join(dirname(process.argv[2]), "..", record);
-        const model = JSON.parse(await readFile(path, "utf8"));
-        const schema = model.input_schema;
-        if (model.name !== name || JSON.stringify(schema?.required) !== JSON.stringify(required_inputs)) {
-          throw new Error("Sample inputs differ from the index for " + name);
-        }
-        // Keep only the constraints rendered in the panel, without descriptions or examples.
-        const keys = ["type", "items", "required", "anyOf", "oneOf", "enum", "format", "pattern",
-          "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"];
-        const inputs = required_inputs.map(key => schema.properties[key]);
-        const encoded = encodeURIComponent(JSON.stringify(inputs, keys));
+        const encoded = encodeURIComponent(JSON.stringify(constraints[name][1]));
         if (encoded.length <= 1024) fields = ` data-fields="${encoded}"`;
       }
       const info = encodeURIComponent(JSON.stringify({ vendor, price, required_inputs }));
