@@ -55,7 +55,7 @@ test("both recovery guides pin the same archive and verify it before local insta
 
 test("client guides are discoverable and include targeted setup and diagnosis", async () => {
   const { readFile } = await import("node:fs/promises");
-  for (const id of ["codex", "claude-code", "cursor", "minimax-code"]) {
+  for (const id of ["codex", "claude-code", "cursor", "minimax-code", "hermes", "openclaw"]) {
     const path = "guides/" + id + "/";
     const guide = await readFile("docs/" + path + "index.html", "utf8");
     assert.equal(guide.match(/data-copy=/g)?.length, 4);
@@ -96,7 +96,7 @@ test("free model guides expose offline checks in both languages", async () => {
 
 test("localized guides preserve the selected client and language during recovery", async () => {
   const { readFile } = await import("node:fs/promises");
-  for (const id of ["codex", "claude-code", "cursor", "minimax-code"]) {
+  for (const id of ["codex", "claude-code", "cursor", "minimax-code", "hermes", "openclaw"]) {
     const path = "guides/" + id + "/";
     for (const lang of ["", "zh/"]) {
       const page = await readFile("docs/" + lang + path + "index.html", "utf8");
@@ -120,7 +120,7 @@ test("input previews include a usable fallback and offline inspection command", 
     assert.ok(sample);
     assert.deepEqual(JSON.parse(sample), { query: "OpenAI Codex documentation" });
     assert.ok(page.includes("import_catalog.py --show sandbase_exa_search --json"));
-    for (const id of ["codex", "cursor", "claude-code", "minimax-code"]) {
+    for (const id of ["codex", "cursor", "claude-code", "minimax-code", "hermes", "openclaw"]) {
       const guide = await readFile("docs/" + lang + "guides/" + id + "/index.html", "utf8");
       assert.ok(guide.includes("?client=" + id + "#preview"));
     }
