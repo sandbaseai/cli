@@ -65,6 +65,7 @@
 <h3 id="http-429">When can I retry after HTTP 429?</h3>
 <p>For 429 or 503, the script reads <code>Retry-After</code> when available. Wait the number of seconds in <code>retry_after_seconds</code> or until the UTC time in <code>retry_at_utc</code>. If neither appears, try later. Avoid retry loops.</p>
 <h3 id="http-401">What should I check after HTTP 401?</h3>
+<p><a href="../api-key/#http-401">Fix API key errors and HTTP 401</a></p>
 <p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
 <h3 id="reply">How do I know the check succeeded?</h3>
 <p>The fixed arithmetic question should return <code>42</code>. A stream also needs a final <code>[DONE]</code> marker. Look for <code>verified</code> for this request. On <code>network_error</code>, check connectivity and request history. A timeout cannot tell you whether the server received the request.</p>
