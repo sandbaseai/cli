@@ -202,7 +202,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const lookup = {} as { onsubmit: (event: { preventDefault(): void }) => Promise<void> };
   const nodes = new Map<string, object>([["lookup", lookup], ["query", query], ["results", results]]);
   const script = await readFile("docs/assets/catalog.js", "utf8");
+  const copied: string[] = [];
   const context = {
+    navigator: { clipboard: { writeText: async (value: string) => { copied.push(value); } } },
     document: {
       documentElement: { lang: "zh" },
       createElement: () => new Element(),
@@ -225,8 +227,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1);
     assert.equal(results.children[0]?.children[0]?.textContent, "demo/chat:free");
-    assert.equal(results.children[0]?.children.at(-1)?.href, "../?model=demo%2Fchat%3Afree#inspect");
+    assert.equal(results.children[0]?.children.at(-2)?.href, "../?model=demo%2Fchat%3Afree#inspect");
   }
+  const firstRow = results.children[0]!.children;
+  const commands = firstRow.at(-1)!.children;
+  for (const button of [firstRow[1], commands[3], commands[6]]) {
+    await (button as unknown as { onclick(): Promise<void> }).onclick();
+  }
+  assert.deepEqual(copied, ["demo/chat:free",
+    "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free"]);
+  items.push({ ...items[0]!, name: "demo/unsafe;exit" });
+  query.value = "unsafe";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children[0]?.children.some(child => "onclick" in child), false);
   for (const [name, tag] of [["demo/other", "mentions text-to-image"], ["demo/draw", "text-to-image"],
     ["demo/audio", "text-to-speech"], ["exa/search", "web-search"]] as const) {
     items.push({ name, vendor: "Demo", type: "api", tags: [tag], record: "catalog/models/demo/item.json" });

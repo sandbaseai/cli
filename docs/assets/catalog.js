@@ -20,6 +20,45 @@
     return node;
   }
 
+  function copyButton(label, code, name) {
+    const button = element("button", label);
+    button.type = "button";
+    button.ariaLabel = label + " · " + name;
+    button.ariaLive = "polite";
+    let timer;
+    button.onclick = async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = t("Copied", "已复制");
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        button.textContent = t("Copy manually", "请手动复制");
+      }
+      button.ariaLabel = button.textContent + " · " + name;
+      timer = setTimeout(() => {
+        button.textContent = label;
+        button.ariaLabel = label + " · " + name;
+      }, 3000);
+    };
+    return button;
+  }
+
+  function commands(name) {
+    const panel = element("details", "");
+    panel.append(element("summary", t("Inspection commands", "查看参数和查价命令")));
+    for (const [hint, text] of [
+      [t("Offline · Run from the SandBase SDK repository root.", "离线查看参数 · 在 SandBase SDK 仓库根目录运行。"),
+        "python3 examples/python/import_catalog.py --show " + name + " --json"],
+      [t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
+        "sandbase inspect " + name],
+    ]) {
+      const code = element("code", text);
+      panel.append(element("p", hint), code, copyButton(t("Copy command", "复制命令"), code, name));
+    }
+    return panel;
+  }
+
   function renderMore() {
     for (const item of matches.slice(shown, shown + 15)) {
       const row = element("li", "");
@@ -30,14 +69,19 @@
       if (Number.isFinite(tokens?.input) && Number.isFinite(tokens?.output)) {
         label += t(" · USD per million tokens, input / output ", " · 每百万 token 美元价，输入 / 输出 ") + tokens.input + " / " + tokens.output;
       }
-      row.append(element("code", item.name), element("div", label));
+      const id = element("code", item.name);
+      const safe = /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(item.name) &&
+        item.name.length <= 160 && !item.name.split("/").some(part => part === "." || part === "..");
+      row.append(id);
+      if (safe) row.append(copyButton(t("Copy ID", "复制 ID"), id, item.name));
+      row.append(element("div", label));
       if (/^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..")) {
         row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
       }
-      if (/^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(item.name) &&
-          item.name.length <= 160 && !item.name.split("/").some(part => part === "." || part === "..")) {
+      if (safe) {
         row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
       }
+      if (safe) row.append(commands(item.name));
       get("results").append(row);
       shown++;
     }
