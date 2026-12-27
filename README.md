@@ -345,7 +345,23 @@ sandbase discover -q "web search exa" -t api -l 3
 sandbase inspect exa/search
 ```
 
-Use `-t` to filter by `api`, `llm`, `multimodal`, `embedding` or `service`. Check remaining quota with `sandbase balance`.
+Use `-t` to filter by `api`, `llm`, `multimodal`, `embedding` or `service`.
+
+#### How many free data API calls are left today?
+
+Run `sandbase balance --json` and check `free_api_quota.remaining`. Eligible data APIs share this allowance across your organization. Free chat models have separate limits. In Bash or Zsh, use this filter to show just the remaining calls, daily limit and reset time.
+
+```sh
+sandbase balance --json | node -e '
+const data = JSON.parse(require("node:fs").readFileSync(0, "utf8"))
+const q = data.free_api_quota
+if (q == null) {
+  console.error(data.error?.code || "Quota unavailable")
+  process.exit(1)
+}
+console.log({ remaining: q.remaining, daily_limit: q.daily_limit, resets_at: q.resets_at })
+'
+```
 
 #### Start a run only after checking the price
 

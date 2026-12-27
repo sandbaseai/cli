@@ -270,7 +270,23 @@ sandbase discover -q "网页搜索 exa" -t api -l 3
 sandbase inspect exa/search
 ```
 
-用 `-t` 筛选 `api`、`llm`、`multimodal`、`embedding` 或 `service`，用 `sandbase balance` 查看剩余额度。
+用 `-t` 筛选 `api`、`llm`、`multimodal`、`embedding` 或 `service`。
+
+#### 如何查看今天还剩多少次免费数据 API 调用？
+
+运行 `sandbase balance --json`，查看 `free_api_quota.remaining`。这个额度由同一组织内适用的数据 API 共享，免费聊天模型另有规则。以下命令只显示剩余次数、每日上限和重置时间，适用于 Bash 和 Zsh。
+
+```sh
+sandbase balance --json | node -e '
+const data = JSON.parse(require("node:fs").readFileSync(0, "utf8"))
+const q = data.free_api_quota
+if (q == null) {
+  console.error(data.error?.code || "Quota unavailable")
+  process.exit(1)
+}
+console.log({ remaining: q.remaining, daily_limit: q.daily_limit, resets_at: q.resets_at })
+'
+```
 
 #### 确认价格后再执行
 
