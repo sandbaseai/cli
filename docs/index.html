@@ -179,6 +179,10 @@
       @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
     }
     #install select, #install button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
+    #install code { overflow-wrap: anywhere; }
+    #query-input { display: block; width: 100%; padding: 12px; margin-top: 8px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+    #query-json { overflow-wrap: anywhere; white-space: pre-wrap; }
+    #query-json[hidden] { display: none; }
     #install select { width: 100%; margin: 12px 0; }
     #install button { margin-top: 8px; background: var(--accent); color: var(--accent-text); }
     #install button:hover { border-color: currentColor; }
@@ -193,7 +197,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 26 AI clients and 3,900+ AI models and APIs."}
   </script>
-  <script defer src="assets/setup.js?v=4"></script>
+  <script defer src="assets/setup.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -299,6 +303,16 @@ sandbase --version</code></pre>
       <p>Just checking compatibility? Run <code>npx -y @sandbaseai/cli@latest catalog --json</code> for the npm version’s list. MiniMax Code requires v0.3.15 or newer.</p>
 
       <h3 id="inspect">How do I check an API price before running it?</h3>
+      <h4 id="preview">Preview Exa Search input without signing in</h4>
+      <p>The required field is a text string called <code>query</code>. Edit this example locally. Nothing is sent to Exa and no search runs.</p>
+      <div id="query-editor" hidden>
+        <label for="query-input">Search query (required)</label>
+        <input id="query-input" type="text" required autocomplete="off" spellcheck="false" value="OpenAI Codex documentation" aria-describedby="query-error">
+        <p id="query-error" role="status"></p>
+      </div>
+      <pre class="command" id="query-json"><code>{"query":"OpenAI Codex documentation"}</code></pre>
+      <p>From the SandBase SDK repository, run <code>python3 examples/python/import_catalog.py --show sandbase_exa_search --json</code> to see the full offline schema and snapshot price.</p>
+      <h4>Check the live price in the CLI</h4>
       <p>After signing in, search for Exa and inspect the web search API. These commands show the required inputs and current price without executing a search.</p>
       <pre class="command" id="inspect-example"><code>sandbase discover -q "exa search" -t api -l 3
 sandbase inspect exa/search</code></pre>

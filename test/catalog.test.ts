@@ -100,3 +100,18 @@ test("localized guides preserve the selected client and language during recovery
     }
   }
 });
+
+test("input previews include a usable fallback and offline inspection command", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const lang of ["", "zh/"]) {
+    const page = await readFile("docs/" + lang + "index.html", "utf8");
+    const sample = page.match(/id="query-json"><code>([^<]+)<\/code>/)?.[1];
+    assert.ok(sample);
+    assert.deepEqual(JSON.parse(sample), { query: "OpenAI Codex documentation" });
+    assert.ok(page.includes("import_catalog.py --show sandbase_exa_search --json"));
+    for (const id of ["codex", "cursor", "claude-code", "minimax-code"]) {
+      const guide = await readFile("docs/" + lang + "guides/" + id + "/index.html", "utf8");
+      assert.ok(guide.includes("?client=" + id + "#preview"));
+    }
+  }
+});

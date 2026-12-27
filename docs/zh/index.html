@@ -142,6 +142,10 @@
       .button { transition: transform 160ms ease, border-color 160ms ease; }
     }
     #install select, #install button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
+    #install code { overflow-wrap: anywhere; }
+    #query-input { display: block; width: 100%; padding: 12px; margin-top: 8px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+    #query-json { overflow-wrap: anywhere; white-space: pre-wrap; }
+    #query-json[hidden] { display: none; }
     #install select { width: 100%; margin: 12px 0; }
     #install button { margin-top: 8px; background: var(--accent); color: var(--accent-text); }
     #install button:hover { border-color: currentColor; }
@@ -156,7 +160,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 26 个 AI 客户端与 3,900+ AI 模型和 API 的开源 MCP 桥接器。"}
   </script>
-  <script defer src="../assets/setup.js?v=4"></script>
+  <script defer src="../assets/setup.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要内容</a>
@@ -257,6 +261,16 @@ sandbase --version</code></pre>
       <p>只想查看兼容性？用 <code>npx -y @sandbaseai/cli@latest catalog --json</code> 查看 npm 版本的客户端列表。MiniMax Code 需要 v0.3.15 或更高版本。</p>
 
       <h3 id="inspect">如何在调用 API 前查看价格？</h3>
+      <h4 id="preview">免登录预览 Exa Search 参数</h4>
+      <p>必填字段是字符串 <code>query</code>。下方只在浏览器里生成 JSON，不会发送内容或执行搜索。</p>
+      <div id="query-editor" hidden>
+        <label for="query-input">搜索内容（必填）</label>
+        <input id="query-input" type="text" required autocomplete="off" spellcheck="false" value="OpenAI Codex documentation" aria-describedby="query-error">
+        <p id="query-error" role="status"></p>
+      </div>
+      <pre class="command" id="query-json"><code>{"query":"OpenAI Codex documentation"}</code></pre>
+      <p>在 SandBase SDK 仓库根目录运行 <code>python3 examples/python/import_catalog.py --show sandbase_exa_search --json</code> 可以查看完整离线参数和价格快照。</p>
+      <h4>使用 CLI 查看实时价格</h4>
       <p>登录后，先查找 Exa，再查看网页搜索 API 的必填参数和当前价格。这两条命令不会执行网页搜索。</p>
       <pre class="command" id="inspect-example"><code>sandbase discover -q "exa search" -t api -l 3
 sandbase inspect exa/search</code></pre>
