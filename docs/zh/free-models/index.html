@@ -26,9 +26,11 @@
 <h3>Flash-1214</h3>
 <p><a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free">网页查价</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash-1214%3Afree#inspect">登录后用 CLI 查价</a></p>
 <pre data-copy="复制 Flash-1214 预览命令"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash-1214:free</code></pre>
+<p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.zh-CN.md#flash-1214">Flash-1214 单次实测指南（可能消耗配额）</a></p>
 <h3>Flash</h3>
 <p><a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">网页查价</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">登录后用 CLI 查价</a></p>
 <pre data-copy="复制 Flash 预览命令"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash:free</code></pre>
+<p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.zh-CN.md#flash">Flash 单次实测指南（可能消耗配额）</a></p>
 <p>看到 <code>Preview only</code> 表示仅完成本地预览，未验证账户权限。实际调用前请核对所选型号的价格、条款与工作区资格。真实请求可能消耗配额。</p>
 <h2 id="status">3. 根据返回结果排查</h2>
 <p>先看诊断结果里的 <code>status</code> 和 <code>result</code>。如果有 <code>next_step</code>，可按提示继续。无需在这里粘贴任何信息。</p>
@@ -44,11 +46,11 @@
 <h3 id="http-503">503 表示需要充值吗？</h3>
 <p>503 表示本次请求时服务不可用，无法判断零余额账户是否符合条件。稍后再试时保留原有 <code>:free</code> 后缀，避免切换到付费型号。</p>
 <h3 id="http-429">429 时多久能重试？</h3>
-<p>等待限流窗口重置。如果响应提供 <code>Retry-After</code>，按它指定的时间等待，避免循环重试。</p>
+<p>遇到 429 或 503 时，脚本会解析有效的 <code>Retry-After</code>。等待 <code>retry_after_seconds</code> 指定的秒数，或等到 <code>retry_at_utc</code> 指定的 UTC 时间。没有提示时请稍后再试，避免循环重试。</p>
 <h3 id="http-401">401 该查什么？</h3>
 <p>确认当前终端设置了有效的 <code>SANDBASE_API_KEY</code>，并核对密钥所属工作区。不要打印密钥。</p>
 <h3 id="reply">怎么判断请求成功？</h3>
 <p>固定算术题应返回 <code>42</code>，流式响应还需有 <code>[DONE]</code>。看到 <code>verified</code> 才说明本次验证通过。如果结果为 <code>network_error</code>，先查连接和请求记录。超时不代表服务端未收到请求。</p>
-<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">用 Python 测试单次真实请求（英文）</a></footer>
+<footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.zh-CN.md">用 Python 测试单次真实请求</a></footer>
 </main>
 </body></html>

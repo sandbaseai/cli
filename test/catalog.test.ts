@@ -79,6 +79,8 @@ test("free model guides expose offline checks in both languages", async () => {
     for (const suffix of ["-1214", ""]) {
       const model = "deepseek/deepseek-v4.1-flash" + suffix + ":free";
       assert.ok(guide.includes("check_free_chat.py --model " + model + "</code>"));
+      const file = lang ? "free-chat.zh-CN.md" : "free-chat.md";
+      assert.ok(guide.includes(file + "#flash" + suffix + '"'));
       assert.ok(guide.includes("../?model=" + encodeURIComponent(model) + "#inspect"));
     }
     assert.ok(!guide.includes("--send"));

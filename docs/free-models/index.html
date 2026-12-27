@@ -26,9 +26,11 @@
 <h3>Flash-1214</h3>
 <p><a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free">View pricing</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash-1214%3Afree#inspect">Check price with the CLI after signing in</a></p>
 <pre data-copy="Copy Flash-1214 preview"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash-1214:free</code></pre>
+<p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md#flash-1214">Flash-1214 live test guide (may use quota)</a></p>
 <h3>Flash</h3>
 <p><a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">View pricing</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">Check price with the CLI after signing in</a></p>
 <pre data-copy="Copy Flash preview"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash:free</code></pre>
+<p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md#flash">Flash live test guide (may use quota)</a></p>
 <p><code>Preview only</code> confirms a local preview. It does not test account access. Check pricing, terms and workspace eligibility for the selected ID before a live request, which may consume quota.</p>
 <h2 id="status">3. Read the diagnostic result</h2>
 <p>Check <code>status</code> and <code>result</code> in your terminal. Follow <code>next_step</code> if present. You do not need to paste a response here.</p>
@@ -44,7 +46,7 @@
 <h3 id="http-503">Does HTTP 503 mean I need credit?</h3>
 <p>The service was unavailable for this request. A 503 cannot establish zero-balance eligibility. When trying later, keep the original <code>:free</code> suffix to avoid switching to a paid model.</p>
 <h3 id="http-429">When can I retry after HTTP 429?</h3>
-<p>Wait for the rate limit to reset. If the response includes <code>Retry-After</code>, observe that delay. Avoid retry loops.</p>
+<p>For 429 or 503, the script reads <code>Retry-After</code> when available. Wait the number of seconds in <code>retry_after_seconds</code> or until the UTC time in <code>retry_at_utc</code>. If neither appears, try later. Avoid retry loops.</p>
 <h3 id="http-401">What should I check after HTTP 401?</h3>
 <p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
 <h3 id="reply">How do I know the check succeeded?</h3>
