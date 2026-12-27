@@ -191,6 +191,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     value = "";
     textContent = "";
     href = "";
+    visible = false;
+    focus() {}
+    scrollIntoView() { this.visible = true; }
     append(...nodes: Element[]) { this.children.push(...nodes); }
     replaceChildren() { this.children = []; }
   }
@@ -198,7 +201,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const query = new Element();
   const lookup = {} as { onsubmit: (event: { preventDefault(): void }) => Promise<void> };
   const nodes = new Map<string, object>([["lookup", lookup], ["query", query], ["results", results]]);
-  runInNewContext(await readFile("docs/assets/catalog.js", "utf8"), {
+  const script = await readFile("docs/assets/catalog.js", "utf8");
+  const context = {
     document: {
       documentElement: { lang: "zh" },
       createElement: () => new Element(),
@@ -207,12 +211,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
         return nodes.get(id);
       }
     },
-    AbortSignal,
+    AbortController, setTimeout, clearTimeout,
     fetch: async (url: string) => {
       requests.push(url);
       return { ok: true, json: async () => ({ generated_at: "now", models: items }) };
     }
-  });
+  };
+  runInNewContext(script, context);
   for (const term of ["免费聊天", "免费对话模型", "免费 模型", "free chat demo", "demo/chat:free"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
@@ -231,4 +236,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0]?.children[0]?.textContent, first);
   }
   assert.deepEqual(requests, ["https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json"]);
+
+  assert.ok((nodes.get("notice") as Element).visible);
+
+  let resolveRemote!: (value: unknown) => void;
+  const remote = new Promise(resolve => { resolveRemote = resolve; });
+  const file = { files: [{ text: async () => JSON.stringify({
+    generated_at: "local", models: [{ ...items[0], name: "local/model" }]
+  }) }], disabled: false, onchange: async () => {} };
+  nodes.set("file", file);
+  runInNewContext(script, { ...context, fetch: async () => ({ ok: true, json: () => remote }) });
+  query.value = "";
+  const waiting = lookup.onsubmit({ preventDefault() {} });
+  assert.equal(file.disabled, false);
+  await file.onchange();
+  resolveRemote({ generated_at: "remote", models: items });
+  await waiting;
+  assert.equal(results.children[0]?.children[0]?.textContent, "local/model");
 });

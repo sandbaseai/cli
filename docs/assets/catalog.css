@@ -13,3 +13,6 @@ li div { margin: .25rem 0; }
 .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .examples button { margin: 0; padding: .4rem .7rem; color: #006346; background: #f4faf6; font-size: .92rem; }
 .examples button:hover { background: #dff2e7; }
+#notice { scroll-margin-top: 1rem; font-weight: 600; }
+#edit:not([hidden]) { display: inline-block; margin-bottom: .75rem; }
+#query { scroll-margin-top: 4rem; }
