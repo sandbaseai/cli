@@ -359,14 +359,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const waitingRows = new Promise<Response>(resolve => { sendRows = resolve; });
   const waitingDescriptions = new Promise<Response>(resolve => { sendDescriptions = resolve; });
   const parallel: string[] = [];
-  runInNewContext(script, {
+  const retryContext = {
     ...context, Uint8Array, Response, Blob, DecompressionStream,
     fetch: async (url: string) => {
       if (url.endsWith("index.json")) throw new Error("offline");
       parallel.push(url);
       return url.endsWith("summary.json.gz") ? waitingRows : waitingDescriptions;
     }
-  });
+  };
+  runInNewContext(script, retryContext);
   const searching = lookup.onsubmit({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(parallel, ["../../assets/search-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
@@ -380,6 +381,20 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await searching;
   assert.match((nodes.get("notice") as Element).textContent, /描述未加载/);
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+
+  // Retry the missing part in place, even without Cache Storage.
+  parallel.length = 0;
+  const retry = nodes.get("refresh") as { onclick(event: { preventDefault(): void }): Promise<void> };
+  const restored = new Response(new Uint8Array(descriptions));
+  const retryFetch = async (url: string) => { parallel.push(url); return restored; };
+  // Replace the global fetch used by the existing page without reloading it.
+  Object.assign(retryContext, { fetch: retryFetch });
+  await retry.onclick({ preventDefault() {} });
+  assert.deepEqual(parallel, ["../../assets/search-descriptions.json.gz"]);
+  assert.doesNotMatch((nodes.get("notice") as Element).textContent, /描述未加载/);
+
+  assert.doesNotMatch((nodes.get("notice") as Element).textContent, /正在加载描述/);
+  assert.equal((nodes.get("refresh") as { hidden: boolean }).hidden, true);
 
   const parts = new Map<string, Response>();
   const sampleData = { revision: snapshot.revision };
