@@ -620,6 +620,12 @@ test("catalog shares only explicit filters and restores validated fragments", as
   sharing.ontoggle();
   const shared = new URL(links[0]!.textContent);
   assert.equal(shared.search, "");
+  assert.equal(links[5]!.textContent, 'python3 examples/python/import_catalog.py --search "' + shared.href + '"');
+  assert.ok(links[7]!.href.endsWith("/offline-catalog.md"));
+  query.value = 'quote " & $() ' + String.fromCharCode(96);
+  sharing.ontoggle();
+  assert.match(links[5]!.textContent, /q=quote\+%22\+%26\+%24%28%29\+%60&type=api"$/);
+  assert.ok(!links[5]!.textContent.includes("private"));
   assert.equal(new URL(links[3]!.href, location).pathname, "/cli/zh/catalog/");
   location.hash = shared.hash;
   query.value = type.value = "";

@@ -613,6 +613,16 @@
     const code = element("code", link);
     const other = element("a", t("Open in Chinese", "用英文打开"), (zh ? "../../catalog/" : "../zh/catalog/") + fragment);
     output.append(code, element("br", ""), copyButton(t("Copy link", "复制链接"), code, t("Search filters", "搜索条件")), other);
+    // Use only the canonical host and URL-encoded filters in shell snippets.
+    const path = zh ? "zh/" : "";
+    const url = "https://sandbaseai.github.io/cli/" + path + "catalog/" + fragment;
+    const command = element("code", 'python3 examples/python/import_catalog.py --search "' + url + '"');
+    const guide = "https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog" + (zh ? ".zh-CN" : "") + ".md";
+    output.append(
+      element("p", t("Run from the SandBase repository root using your local snapshot.", "在 SandBase 仓库根目录运行，用本地快照搜索。")),
+      command, copyButton(t("Copy offline search", "复制离线搜索命令"), command, "Python"),
+      element("a", t("Offline catalog guide", "离线目录指南"), guide)
+    );
   }
 
   get("lookup").oninput = () => {
