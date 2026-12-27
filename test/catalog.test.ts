@@ -263,6 +263,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   const firstRow = results.children[0]!.children;
   const commands = firstRow.at(-1)!.children;
+  const report = new URL(commands.at(-1)!.children[0]!.href);
+  assert.equal(report.origin + report.pathname, "https://github.com/sandbaseai/sandbase/issues/new");
+  assert.deepEqual(Object.fromEntries(report.searchParams), {
+    template: "catalog-issue.yml", model: "demo/chat:free", title: "[catalog] demo/chat:free"
+  });
   for (const button of [firstRow[1], commands[3], commands[6]]) {
     await (button as unknown as { onclick(): Promise<void> }).onclick();
   }
