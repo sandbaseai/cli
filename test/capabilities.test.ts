@@ -73,7 +73,7 @@ test("an unavailable OpenClaw Skill fails before authorization", async () => {
   const output: string[] = [];
   let calls = 0;
   const api = { create: async () => { calls++; throw new Error("must not authorize"); } };
-  await connect("openclaw", { api: api as never, log: line => output.push(line), detect: () => ({ installed: true, detail: "fixture" }), openClawRunner: async () => ({ code: null, stdout: "", stderr: "" }) });
+  await connect("openclaw", { api: api as never, log: line => output.push(line), detect: () => ({ installed: true, detail: "fixture" }), openClawRunner: async args => ({ code: args[0] === "mcp" ? 1 : null, stdout: "", stderr: "" }) });
   assert.equal(calls, 0);
   assert.match(output[0]!, /openclaw: status=failed.*mcp=not_configured/i);
   assert.ok(output.every(line => !/(?:sk-[A-Za-z0-9_-]+|cln-[A-Za-z0-9_-]+)/i.test(line)));
@@ -85,4 +85,21 @@ test("default auto flow summarizes detected blocked clients without guide-only s
   assert.ok(output.some(line => /^chatgpt: status=confirmation_required.*mcp=not_configured/.test(line)), "Auto may report guidance but must not configure ChatGPT");
   assert.ok(output.some(line => line.startsWith("openclaw: status=failed")));
   assert.ok(!output.some(line => /Configured clients/.test(line)));
+});
+
+test("OpenClaw preflight stops unsupported clients and ownership conflicts before Skill changes or authorization", async () => {
+  for (const response of [
+    { code: 1, stdout: "", stderr: "error: unknown command 'mcp'\n(Did you mean acp?)" },
+    { code: 0, stdout: JSON.stringify({ command: "python", args: ["-m", "other_mcp"] }), stderr: "" }
+  ]) {
+    const calls: string[][] = [];
+    const output: string[] = [];
+    await assert.rejects(connect("openclaw", {
+      api: { create: async () => { throw new Error("unexpected authorization"); } } as never,
+      detect: () => ({ installed: true, detail: "fixture" }), log: line => output.push(line),
+      openClawRunner: async args => { calls.push([...args]); return response; }
+    }), response.code ? /Update OpenClaw/ : /left untouched/);
+    assert.deepEqual(calls, [["mcp", "show", "sandbase", "--json"]]);
+    assert.deepEqual(output, []);
+  }
 });
