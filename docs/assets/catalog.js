@@ -46,7 +46,10 @@
   const taskTypes = {"图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
     "background removal": "image", "remove background": "image", "image upscaling": "image", "upscale image": "image", "video upscaling": "video", "upscale video": "video"};
   const taskTags = new Set(Object.values(aliases));
-  let index, matches, shown;
+  let index, matches, shown, localIndex;
+  function usingLocalFile() {
+    return Boolean(get("file").files?.length || (index && index === localIndex));
+  }
   let priceNotice = "";
 
   function tokenRates(row) {
@@ -218,7 +221,7 @@
     const status = element("div", "");
     status.setAttribute("role", "status");
     button.onclick = async () => {
-      if (button.disabled || get("file").files?.length) return;
+      if (button.disabled || usingLocalFile()) return;
       button.disabled = true;
       status.textContent = t("Reading the public schema…", "正在读取公开参数说明…");
       const controller = new AbortController();
@@ -286,6 +289,17 @@
     return tiers;
   }
 
+  function feedbackLink(name, stamp) {
+    const issue = new URL("https://github.com/sandbaseai/sandbase/issues/new");
+    issue.searchParams.set("template", "catalog-issue.yml");
+    issue.searchParams.set("model", name);
+    const date = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp) ? " (" + stamp + ")" : "";
+    issue.searchParams.set("title", "[catalog] " + name + date);
+    const link = element("a", t("Report a catalog error on GitHub", "在 GitHub 反馈目录错误"), issue.href);
+    link.setAttribute("rel", "noreferrer");
+    return link;
+  }
+
   function resultRow(item) {
     const row = element("li", "");
     const price = item.price || {};
@@ -334,13 +348,19 @@
       row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
     }
     if (safe) {
-      const panel = commands(item, validRecord && Array.isArray(required) && required.length && !get("file").files?.length);
+      const panel = commands(item, validRecord && Array.isArray(required) && required.length && !usingLocalFile());
       if (item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
-        const fragment = !get("file").files?.length && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
+        const fragment = !usingLocalFile() && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";
         panel.append(element("a", t("Estimate text cost", "估算文本费用"),
           "../text-cost/?model=" + encodeURIComponent(item.name) + fragment));
+      }
+      if (validRecord && !usingLocalFile()) {
+        const help = element("p", "");
+        help.append(feedbackLink(item.name, index?.generated_at || get("samples")?.dataset?.generatedAt),
+          t(" · Public issue. Omit credentials and full headers.", " · 反馈内容公开，请勿填写密钥或完整请求头。"));
+        panel.append(help);
       }
       row.append(panel);
     }
@@ -367,6 +387,9 @@
       shown++;
     }
     get("more").hidden = shown >= matches.length;
+    const request = get("request-model");
+    if (request) request.hidden = Boolean(matches.length || index.scope || usingLocalFile() || emptyNotice ||
+      get("type").value || get("price-sort")?.value || wantsFree() || !get("query").value.trim());
     get("notice").textContent = matches.length
       ? t("Showing ", "已显示 ") + shown + " / " + matches.length
       : emptyNotice || t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
@@ -864,6 +887,7 @@
     const file = get("file").files[0];
     if (!file) return;
     if (recover) recover.hidden = true;
+    if (get("request-model")) get("request-model").hidden = true;
     if (get("sharing")) {
       get("sharing").hidden = true;
       get("sharing").open = false;
@@ -886,6 +910,7 @@
       backup = false;
       cached = false;
       index = validate(JSON.parse(await file.text()));
+      localIndex = index;
       search();
     } catch {
       index = null;
@@ -900,6 +925,7 @@
 
   async function submit(event, refresh = false) {
     event.preventDefault();
+    if (get("request-model")) get("request-model").hidden = true;
     if (recover) recover.hidden = true;
     if (event.submitter?.value) {
       clearPreview();
@@ -1058,7 +1084,7 @@
     sharing.hidden = false;
     sharing.ontoggle = updateShare;
     function restoreFilters() {
-      if (!location.hash.startsWith("#filters=") || get("file").files?.length) return;
+      if (!location.hash.startsWith("#filters=") || usingLocalFile()) return;
       const filters = new URLSearchParams(location.hash.slice(9));
       const q = filters.get("q") || "";
       const type = filters.get("type") || "";
