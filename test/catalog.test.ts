@@ -255,6 +255,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const freeRows = snapshot.models.filter((row: { name: string }) => row.name.endsWith(":free"));
   for (const lang of ["", "zh/"]) {
     const html = await readFile("docs/" + lang + "catalog/index.html", "utf8");
+    assert.ok(html.includes('data-revision="' + snapshot.revision + '"'));
     const examples = html.split("<!-- snapshot examples -->")[1]?.split("<!-- end examples -->")[0];
     assert.ok(examples?.includes('data-date="' + snapshot.generated_at.slice(0, 10) + '"'));
     for (const tag of ["text-to-image", "image-to-video", "text-to-speech", "web-search"]) {
@@ -318,6 +319,45 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(partialNotice, /正在加载描述/);
   assert.match((nodes.get("notice") as Element).textContent, /描述未加载/);
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+
+  const parts = new Map<string, Response>();
+  const sampleData = { revision: snapshot.revision };
+  nodes.set("samples", { dataset: sampleData, querySelectorAll: () => [] });
+  const downloads: string[] = [];
+  let interrupted = true;
+  const resumePage = async () => {
+    downloads.length = 0;
+    runInNewContext(script, {
+      ...context, Uint8Array, Response, Blob, DecompressionStream,
+      caches: { open: async () => ({
+        match: async (key: string) => parts.get(key)?.clone(),
+        put: async (key: string, value: Response) => { parts.set(key, value); }
+      }) },
+      fetch: async (url: string) => {
+        downloads.push(url);
+        if (url.endsWith("summary.json.gz")) return new Response(new Uint8Array(compressed));
+        if (!interrupted && url.endsWith("descriptions.json.gz")) {
+          partialNotice = (nodes.get("notice") as Element).textContent;
+          return new Response(new Uint8Array(descriptions));
+        }
+        throw new Error("offline");
+      }
+    });
+    await lookup.onsubmit({ preventDefault() {} });
+  };
+  await resumePage();
+  assert.equal(parts.size, 1);
+  assert.match((nodes.get("notice") as Element).textContent, /描述未加载/);
+  sampleData.revision = "new-deployment";
+  await resumePage();
+  assert.ok(downloads.some(url => url.endsWith("summary.json.gz")));
+  sampleData.revision = snapshot.revision;
+  interrupted = false;
+  await resumePage();
+  assert.deepEqual(downloads, ["../../assets/search-descriptions.json.gz"]);
+  assert.match(partialNotice, /浏览器缓存/);
+  await resumePage();
+  assert.equal(downloads.length, 0);
 
   const saved: { key?: string, value?: string } = {};
   const store = {
