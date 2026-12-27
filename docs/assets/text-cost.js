@@ -59,5 +59,18 @@
     get("details").hidden = false;
   }
   for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
+  const filter = get("filter");
+  filter.addEventListener("input", () => {
+    const query = filter.value.trim().toLowerCase();
+    const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
+    const previous = model.value;
+    model.length = 1;
+    for (const id of ids) model.add(new Option(id, id));
+    model.options[0].text = ids.length
+      ? t("Choose a model", "选择模型") + " (" + ids.length + ")"
+      : t("No matches", "无匹配模型");
+    model.value = ids.length === 1 ? ids[0] : ids.includes(previous) ? previous : "";
+    update();
+  });
   update();
 })();

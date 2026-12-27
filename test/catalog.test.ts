@@ -678,6 +678,8 @@ test("both calculators share rates and apply whole-request input thresholds", as
   let first = "";
   for (const lang of ["", "zh/"]) {
     const html = await readFile("docs/" + lang + "text-cost/index.html", "utf8");
+    assert.ok(html.includes('<script id="calculator">' + script + '</script>'));
+    assert.ok(html.includes('<style id="guide">' + await readFile("docs/assets/guide.css", "utf8") + '</style>'));
     const data = html.match(/id="text-prices">(.+?)<\/script>/)?.[1];
     assert.ok(data);
     if (first) assert.equal(data, first);
@@ -688,7 +690,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     const nodes = {
       "text-prices": { textContent: JSON.stringify({ generated_at: table.generated_at,
         models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
-      input: field(100), output: field(50), language: { href: "https://example.org/" },
+      filter: field(0), input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
     };
     const run = () => runInNewContext(script, {
