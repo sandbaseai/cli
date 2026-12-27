@@ -69,6 +69,17 @@
   for (const block of document.querySelectorAll("#resume pre[data-copy]")) {
     addCopy(block, block.dataset.copy);
   }
+  // Accept one public catalog ID, never arbitrary shell arguments.
+  const ids = new URLSearchParams(location.search).getAll("model");
+  const model = ids.length === 1 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(ids[0])
+    && ids[0].length <= 160 && !ids[0].split("/").some(part => part === "." || part === "..") ? ids[0] : "";
+  const modelCheck = document.querySelector("#model-check");
+  if (model && modelCheck) {
+    const command = document.querySelector("#model-command");
+    command.textContent = "sandbase inspect " + model;
+    addCopy(command, t("Copy inspection command", "复制查价命令"));
+    modelCheck.hidden = false;
+  }
   const example = document.querySelector("#inspect-example");
   if (example) addCopy(example, t("Copy discovery and inspection commands", "复制查找和检查命令"));
   const input = document.querySelector("#query-input");
@@ -100,6 +111,7 @@
     for (const { link, base } of languageLinks) {
       const next = new URL(base);
       if (client.value) next.searchParams.set("client", client.value);
+      if (model) next.searchParams.set("model", model);
       if (sections.has(location.hash)) next.hash = location.hash;
       link.href = next.href;
     }
