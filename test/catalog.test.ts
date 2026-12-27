@@ -341,6 +341,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const { gunzipSync } = await import("node:zlib");
   const snapshot = JSON.parse(gunzipSync(compressed).toString());
   const extra = JSON.parse(gunzipSync(descriptions).toString());
+  assert.deepEqual(snapshot.models.find((row: { name: string }) => row.name === "exa/search").required_inputs, ["query"]);
   assert.equal(extra.revision, snapshot.revision);
   assert.equal(extra.generated_at, snapshot.generated_at);
   for (const lang of ["", "zh/"]) {
@@ -368,7 +369,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       assert.ok(row && !row.name.endsWith(":free"));
       const info = line.match(/data-info="([^"]+)"/)?.[1];
       assert.ok(info);
-      assert.deepEqual(JSON.parse(decodeURIComponent(info)), { vendor: row.vendor, price: row.price });
+      assert.deepEqual(JSON.parse(decodeURIComponent(info)), { vendor: row.vendor, price: row.price,
+        ...(row.required_inputs ? { required_inputs: row.required_inputs } : {}) });
       assert.ok(line.includes('data-type="' + row.type + '"'));
       assert.ok(line.includes("/blob/main/" + row.record + '"'));
       assert.ok(line.includes("?model=" + encodeURIComponent(row.name) + "#inspect"));
