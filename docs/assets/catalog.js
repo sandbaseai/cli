@@ -4,7 +4,8 @@
   const get = id => document.getElementById(id);
   const source = "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json";
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
-  const aliases = { 网页搜索: "web-search", 网络搜索: "web-search", 聊天: "chat", 对话: "chat",
+  const aliases = { 网页搜索: "web-search", 网络搜索: "web-search",
+    搜网页: "web-search", 搜索网页: "web-search", 联网搜索: "web-search", 聊天: "chat", 对话: "chat",
     文生图: "text-to-image", 图生图: "image-to-image", 文生视频: "text-to-video",
     图生视频: "image-to-video", 语音识别: "speech-to-text", 语音合成: "text-to-speech",
     聊天模型: "chat", 对话模型: "chat", 文字转语音: "text-to-speech", 语音转文字: "speech-to-text",

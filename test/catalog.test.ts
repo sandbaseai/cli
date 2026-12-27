@@ -288,6 +288,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["图片 放大", "demo/image"], ["upscale video", "demo/video"],
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
+    ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
     ["sandbase inspect exa/search", "exa/search"],
     ["sandbase inspect --name exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
