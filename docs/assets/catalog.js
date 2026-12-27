@@ -108,14 +108,27 @@
     return data;
   }
 
+  let pending;
+  function revealStatus() {
+    const notice = get("notice");
+    get("edit").hidden = false;
+    notice.focus({ preventScroll: true });
+    notice.scrollIntoView({ block: "start" });
+  }
+
   get("file").onchange = async () => {
     const file = get("file").files[0];
     if (!file) return;
+    // A local selection supersedes even a remote response already being parsed.
+    pending?.abort();
+    pending = null;
     get("submit").disabled = true;
     get("file").disabled = true;
     get("results").replaceChildren();
     get("more").hidden = true;
     index = null;
+    get("notice").textContent = t("Reading local catalog…", "正在读取本地目录…");
+    revealStatus();
     try {
       index = validate(JSON.parse(await file.text()));
       search();
@@ -131,23 +144,36 @@
 
   get("lookup").onsubmit = async event => {
     event.preventDefault();
-    if (get("submit").disabled) return;
     if (event.submitter?.value) get("query").value = event.submitter.value;
-    if (index) return search();
-    get("file").disabled = true;
+    if (index) {
+      search();
+      revealStatus();
+      return;
+    }
+    if (get("submit").disabled) return revealStatus();
     get("submit").disabled = true;
-    get("notice").textContent = t("Loading the public catalog…", "正在加载公开目录…");
+    get("notice").textContent = t("Loading the public catalog… You can open a local file below instead.", "正在加载公开目录… 也可以在下方直接打开本地文件。");
+    revealStatus();
+    const request = new AbortController();
+    pending = request;
+    const timer = setTimeout(() => request.abort(), 25000);
     try {
-      const response = await fetch(source, { credentials: "omit", signal: AbortSignal.timeout(25000) });
+      const response = await fetch(source, { credentials: "omit", signal: request.signal });
       if (!response.ok) throw new Error();
-      index = validate(await response.json());
+      const data = await response.json();
+      if (pending !== request) return;
+      index = validate(data);
       search();
     } catch {
+      if (pending !== request) return;
       index = null;
       get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
     } finally {
-      get("submit").disabled = false;
-      get("file").disabled = false;
+      clearTimeout(timer);
+      if (pending === request) {
+        pending = null;
+        get("submit").disabled = false;
+      }
     }
   };
   get("more").onclick = renderMore;

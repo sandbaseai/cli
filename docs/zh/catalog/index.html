@@ -8,9 +8,10 @@
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/catalog/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/catalog/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/catalog/">
+<link rel="icon" href="../../assets/icon-96.webp" type="image/webp">
 <link rel="stylesheet" href="../../assets/guide.css">
-<link rel="stylesheet" href="../../assets/catalog.css?v=2">
-<script defer src="../../assets/catalog.js?v=2"></script>
+<link rel="stylesheet" href="../../assets/catalog.css?v=3">
+<script defer src="../../assets/catalog.js?v=3"></script>
 </head>
 <body>
 <header><a href="../">SandBase CLI</a><a lang="en" href="../../catalog/">English</a></header>
@@ -28,9 +29,10 @@
 <div class="examples"><button type="submit" value="免费聊天">免费聊天</button><button type="submit" value="文生图">文生图</button><button type="submit" value="图生视频">图生视频</button><button type="submit" value="文字转语音">文字转语音</button><button type="submit" value="网页搜索">网页搜索</button></div>
 </form>
 <p>首次搜索从 GitHub 下载公开索引。关键词留在浏览器内，不调用模型。使用前请核对实时价格和账户资格。</p>
+<p role="status" id="notice" tabindex="-1"></p>
+<a id="edit" hidden href="#query">修改搜索条件</a>
 <details><summary>选择本地 catalog/index.json 文件</summary>
 <label>本地索引（不会上传） <input id="file" type="file" accept=".json"></label></details>
-<p role="status" id="notice"></p>
 <ul id="results"></ul>
 <button id="more" hidden>显示更多</button>
 <h2>如何离线搜索？</h2>
