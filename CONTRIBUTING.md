@@ -41,7 +41,7 @@ node scripts/build-search-snapshot.mjs ../sandbase/catalog/index.json
 npm test
 ```
 
-Keep `catalog/text-prices.json` next to the source index. The command rejects mismatched snapshot times before writing files. Include both generated `docs/{,zh/}text-cost/index.html` calculators in the same commit.
+Keep `catalog/text-prices.json` and `catalog/models/` next to the source index. The builder checks the required fields of featured examples against their model records. The command rejects mismatched snapshot times before writing files. Include both generated `docs/{,zh/}text-cost/index.html` calculators in the same commit.
 
 Check the generated date and row count against the source index and commit both `docs/assets/search-*.json.gz` parts and the generated task examples and embedded free subsets in both catalog HTML files with the source revision in the PR description. The backup is refreshed separately from the daily upstream build.
 

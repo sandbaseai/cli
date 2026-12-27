@@ -390,6 +390,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       assert.ok(info);
       assert.deepEqual(JSON.parse(decodeURIComponent(info)), { vendor: row.vendor, price: row.price,
         ...(row.required_inputs ? { required_inputs: row.required_inputs } : {}) });
+      const fields = line.match(/data-fields="([^"]+)"/)?.[1];
+      if (id === "exa/search") assert.ok(fields);
+      if (fields) {
+        assert.ok(fields.length <= 1024);
+        const inputs = JSON.parse(decodeURIComponent(fields));
+        assert.equal(inputs.length, row.required_inputs.length);
+        if (id === "exa/search") assert.equal(inputs[0].type, "string");
+      }
       assert.ok(line.includes('data-type="' + row.type + '"'));
       assert.ok(line.includes("/blob/main/" + row.record + '"'));
       assert.ok(line.includes("?model=" + encodeURIComponent(row.name) + "#inspect"));

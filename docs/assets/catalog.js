@@ -142,6 +142,29 @@
     return limits;
   }
 
+  function sampleSchema(item) {
+    const samples = get("samples");
+    if (!samples?.dataset || (index && index.generated_at !== samples.dataset.generatedAt)) return;
+    for (const row of samples.querySelectorAll("[data-fields]")) {
+      if (row.querySelector("code").textContent !== item.name) continue;
+      const { required_inputs: required } = JSON.parse(decodeURIComponent(row.dataset.info));
+      if (JSON.stringify(required) !== JSON.stringify(item.required_inputs)) return;
+      const fields = JSON.parse(decodeURIComponent(row.dataset.fields));
+      return { required, properties: Object.fromEntries(required.map((key, i) => [key, fields[i]])) };
+    }
+  }
+
+  async function fetchSchema(item, signal) {
+    const url = new URL(item.record, source.replace("catalog/index.json", ""));
+    const response = await fetch(url.href, {
+      credentials: "omit", referrerPolicy: "no-referrer", signal
+    });
+    if (!response.ok) throw new Error();
+    const record = await response.json();
+    if (record.name !== item.name) throw new Error();
+    return record.input_schema;
+  }
+
   function inputDetails(panel, item) {
     const label = t("Load input types and limits", "加载必填参数类型和限制");
     const button = element("button", label);
@@ -155,14 +178,9 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
       try {
-        const url = new URL(item.record, source.replace("catalog/index.json", ""));
-        const response = await fetch(url.href, {
-          credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal
-        });
-        if (!response.ok) throw new Error();
-        const record = await response.json();
-        const schema = record.input_schema;
-        if (record.name !== item.name || !Array.isArray(schema?.required) ||
+        const embedded = sampleSchema(item);
+        const schema = embedded ?? await fetchSchema(item, controller.signal);
+        if (!Array.isArray(schema?.required) ||
             JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs)) throw new Error();
         const rows = schema.required.map(key => {
           const field = schema.properties[key];
@@ -191,6 +209,7 @@
           group.append(line, options);
           return group;
         });
+        if (embedded) rows.push(element("p", t("Snapshot · ", "参数快照 · ") + get("samples").dataset.date));
         status.replaceChildren(...rows, element("p", t("Check the full schema for additional conditions.",
           "其他条件限制请查看完整参数说明。")));
         button.hidden = true;
