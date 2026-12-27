@@ -302,6 +302,31 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.match((nodes.get("notice") as Element).textContent, /备用快照/);
     assert.equal(results.children.length, Math.min(15, freeRows.length));
   }
+  // The embedded subset must be usable synchronously, even on a slow network.
+  const embeddedFree = new Element();
+  embeddedFree.textContent = JSON.stringify({ scope: "free", generated_at: "2026-01-01", count: 1, models: [items[1]] });
+  nodes.set("free-index", embeddedFree);
+  for (const date of ["2025-01-01", "2026-01-01", "2026-02-01"]) {
+    const newer = date === "2026-02-01";
+    const data = { scope: "free", generated_at: date, count: 1, models: [{ ...items[1], name: "demo/updated:free" }] };
+    runInNewContext(script, { ...context, fetch: async () => Response.json(data) });
+    query.value = "免费模型";
+    results.replaceChildren();
+    const loading = lookup.onsubmit({ preventDefault() {} });
+    const first: Element | undefined = results.children[0];
+    assert.equal(first?.children[0]?.textContent, "demo/chat:free");
+    await loading;
+    assert.equal(results.children[0]?.children[0]?.textContent, newer ? "demo/updated:free" : "demo/chat:free");
+    if (!newer) assert.equal(results.children[0], first);
+  }
+  // A second search can leave the free subset before the first fetch resolves.
+  runInNewContext(script, context);
+  query.value = "免费模型";
+  const initial = lookup.onsubmit({ preventDefault() {} });
+  query.value = "demo/chat:free-preview";
+  await lookup.onsubmit({ preventDefault() {} });
+  await initial;
+  assert.equal(results.children[0]?.children[0]?.textContent, "demo/chat:free-preview");
   for (const failure of [new Response(null, { status: 503 }), Response.json({ models: [] }), new Response("{")]) {
     const downloads: string[] = [];
     runInNewContext(script, {
