@@ -23,3 +23,11 @@ echo "Checking Homebrew URL and SHA-256"
 get https://raw.githubusercontent.com/sandbaseai/homebrew-tap/main/Formula/sandbaseai-cli.rb > formula
 grep -Fx "  url \"$url\"" formula
 grep -Fx "  sha256 \"$hash\"" formula
+echo "Checking both published recovery guides"
+for path in en zh; do
+  page=https://sandbaseai.github.io/cli/
+  if [[ $path == zh ]]; then page+=zh/; fi
+  get "$page?release=$version" > "$path.html"
+  grep -Fq "$url" "$path.html" || { echo "$page is missing $url"; exit 1; }
+  grep -Fq "$hash" "$path.html" || { echo "$page has a stale SHA-256"; exit 1; }
+done

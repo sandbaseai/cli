@@ -12,7 +12,7 @@ requiring separate provider API keys.
 
 ## Verify before installing
 
-This read-only command lists the targets in the current npm package. GitHub v0.3.17 includes MiniMax Code as the 26th target. It does not open
+This read-only command lists the targets in the current npm package. GitHub v0.3.18 includes MiniMax Code as the 26th target. It does not open
 a browser or change local configuration:
 
 ```sh
@@ -44,7 +44,7 @@ sandbase connect --client <client-id>
 ```
 
 For the pinned GitHub fallback, compare the downloaded archive with the SHA-256 published
-on its [release page](https://github.com/sandbaseai/cli/releases/tag/v0.3.17).
+on its [release page](https://github.com/sandbaseai/cli/releases/tag/v0.3.18).
 
 Common client IDs include `codex`, `claude-code`, `cursor`, `gemini-cli`,
 `windsurf`, and `opencode`. To configure every supported client detected on the

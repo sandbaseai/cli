@@ -11,3 +11,6 @@ h2 { margin: 2.6rem 0 .6rem; font-size: 1.6rem; }
 pre { white-space: pre-wrap; padding: 1.3rem; border-radius: .85rem; color: #e7fcf3; background: #112a22; }
 code { font: .89em/1.65 ui-monospace,monospace; }
 blockquote { margin: 1.4rem 0; padding: .6rem 1.2rem; border-left: .25rem solid #008258; background: #e3f4ec; }
+button { display: block; min-height: 44px; margin: -.45rem 0 1.15rem; padding: .5rem .95rem; border: 1px solid #007451; border-radius: .6rem; background: #fff; color: #006346; font: 650 .95rem/1.4 system-ui,sans-serif; cursor: pointer; }
+button:hover { background: #e3f4ec; }
+button:focus-visible { outline: 3px solid #007451; outline-offset: 3px; }

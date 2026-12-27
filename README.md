@@ -54,7 +54,7 @@ sandbase catalog --json
 sandbase connect
 ```
 
-**Want to connect just one client?** Replace the final command above with the following example for [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install). If no browser opens, use the printed link on a trusted device. [GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) includes the latest setup fixes.
+**Want to connect just one client?** Replace the final command above with the following example for [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install). If no browser opens, use the printed link on a trusted device. [GitHub v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18) adds a read-only setup menu. Run `sandbase` in a terminal to choose your client.
 
 ```sh
 sandbase connect --client minimax-code
@@ -78,10 +78,10 @@ Approve the browser authorization once; each supported client can then discover,
 inspect, and run available SandBase models and APIs through the local MCP bridge.
 Start a new session afterwards so the `sandbase_*` tools load.
 
-To verify v0.3.17 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
+To verify v0.3.18 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
 
 ```sh
-V=0.3.17
+V=0.3.18
 curl -fL -O "https://github.com/sandbaseai/cli/releases/download/v$V/sandbaseai-cli-$V.tgz"
 openssl dgst -sha256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
 ```

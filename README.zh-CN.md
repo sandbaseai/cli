@@ -48,7 +48,7 @@ sandbase catalog --json
 sandbase connect
 ```
 
-**只连接一个客户端？** 以 [MiniMax Code](https://sandbaseai.github.io/cli/zh/?client=minimax-code#install) 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.17](https://github.com/sandbaseai/cli/releases/tag/v0.3.17) 已包含最新诊断修复。
+**只连接一个客户端？** 以 [MiniMax Code](https://sandbaseai.github.io/cli/zh/?client=minimax-code#install) 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18) 新增只读引导菜单，在终端运行 `sandbase` 即可选择客户端。
 
 ```sh
 sandbase connect --client minimax-code

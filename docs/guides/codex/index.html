@@ -7,6 +7,7 @@
 <meta name="description" content="Connect Codex to SandBase with npm, check ~/.codex/config.toml, verify the MCP tools and inspect an API price before running a task.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/codex/">
 <link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=3"></script>
 </head>
 <body>
 <header><a href="../../">SandBase CLI</a><a lang="zh-CN" href="../../zh/?client=codex#install">中文安装</a></header>
@@ -16,19 +17,19 @@
 <p>If CODEX_HOME is set, check config.toml there. Start Codex in the same environment you used for setup.</p>
 <h2>1. Check compatibility</h2>
 <p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line. The catalog lists supported clients without signing in.</p>
-<pre><code>npm install -g @sandbaseai/cli@latest
+<pre data-copy="Copy install and checks"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version
 sandbase catalog --json</code></pre>
 <p>Look for <code>codex</code>. If installation stalls, <a href="../../#resume">resume the download on macOS or Linux</a>.</p>
 <h2>2. Sign in for Codex</h2>
-<pre><code>sandbase connect --client codex</code></pre>
+<pre data-copy="Copy sign-in command"><code>sandbase connect --client codex</code></pre>
 <p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>
 <p>Default configuration file: <code>~/.codex/config.toml</code>. Restart Codex and open the Skill picker. Select SandBase, or ask Codex to list the available MCP tools.</p>
 <h2>3. Verify the connection</h2>
-<pre><code>sandbase doctor --client codex</code></pre>
+<pre data-copy="Copy connection check"><code>sandbase doctor --client codex</code></pre>
 <p>After the connection check succeeds, try this request in Codex.</p>
-<blockquote>Use sandbase_inspect to show the required inputs and current price for sandbase_exa_search. Do not execute the search.</blockquote>
-<p>Expect a schema and price. Running the API separately can use credits. <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">Compare the offline Python catalog</a>.</p>
+<blockquote data-copy="Copy inspection prompt">Use sandbase_inspect to show the required inputs and current price for sandbase_exa_search. Do not execute the search.</blockquote>
+<p>Expect a schema and price. Running the API separately can use credits.</p>
 <h2>If tools are missing</h2>
 <p>A missing slash command alone does not indicate a failed connection. Check the tools in a fresh session.</p>
 <p>After an upgrade, run <code>sandbase setup --client codex</code> with v0.3.17 or newer, then restart Codex. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
