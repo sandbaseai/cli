@@ -175,10 +175,10 @@ test("OpenClaw connect installs the Skill before authorizing and reports local r
   const api={ create:async()=>({authorization_id:"cla_x",status:"pending",verification_uri_complete:"https://example/auth",expires_at:"later",interval:1}), status:async()=>({status:"approved",interval:1}), exchange:async()=>({credential:secret,credential_id:"key",key_prefix:"sk-cli-ab",client:"openclaw",scope:["mcp:invoke"],mcp_url:"https://example/v1/mcp",created_at:"now",cleanup_token:"cln-test",cleanup_expires_at:"later"}), cancel:async()=>{}, cleanup:async()=>{} } as unknown as AuthorizationApi;
   const calls: string[][]=[]; const bridge = join(sandboxHome,"bin","sandbase-mcp-bridge.mjs");
   const openClawRunner=async(args: readonly string[])=>{ calls.push([...args]);
-    if(args[0]==="skills" && args[1]==="info" && calls.length===1)return {code:0,stdout:"{}",stderr:""};
+    if(args[0]==="skills" && args[1]==="info" && calls.length===2)return {code:0,stdout:"{}",stderr:""};
     if(args[0]==="skills" && args[1]==="install")return {code:0,stdout:"",stderr:""};
     if(args[0]==="skills" && args[1]==="info")return {code:0,stdout:JSON.stringify({name:"sandbase",source:"workspace",homepage:"https://clawhub.ai/joeliu926/skills/sandbase"}),stderr:""};
-    if(args[0]==="mcp" && args[1]==="show" && calls.filter(call=>call[0]==="mcp").length===1)return {code:1,stdout:"",stderr:""};
+    if(args[0]==="mcp" && args[1]==="show" && calls.filter(call=>call[0]==="mcp").length<=2)return {code:1,stdout:"",stderr:""};
     if(args[0]==="mcp" && args[1]==="set")return {code:0,stdout:"",stderr:""};
     return {code:0,stdout:JSON.stringify({command:"node",args:[bridge,"--client","openclaw"],env:{SANDBASE_CLI_MANAGED:"1"}}),stderr:""};
   };
@@ -186,7 +186,7 @@ test("OpenClaw connect installs the Skill before authorizing and reports local r
   finally { for(const [key,value] of Object.entries(before)){ if(value===undefined) delete process.env[key]; else process.env[key]=value; } }
   const output=logs.join("\n");
   assert.match(output,/openclaw: status=action_required, mcp=local_configured, skill=already_installed/);
-  assert.deepEqual(calls, [["skills","info","sandbase","--json"],["skills","install","@joeliu926/sandbase"],["skills","info","sandbase","--json"],["mcp","show","sandbase","--json"],["mcp","set","sandbase",JSON.stringify({command:"node",args:[bridge,"--client","openclaw"],env:{SANDBASE_CLI_MANAGED:"1"}})],["mcp","show","sandbase","--json"]]);
+  assert.deepEqual(calls, [["mcp","show","sandbase","--json"],["skills","info","sandbase","--json"],["skills","install","@joeliu926/sandbase"],["skills","info","sandbase","--json"],["mcp","show","sandbase","--json"],["mcp","set","sandbase",JSON.stringify({command:"node",args:[bridge,"--client","openclaw"],env:{SANDBASE_CLI_MANAGED:"1"}})],["mcp","show","sandbase","--json"]]);
   assert.ok(!output.includes(secret));
 });
 
@@ -195,7 +195,9 @@ test("OpenClaw MCP ownership conflict cleans up the new grant, credential, and b
   const root = await mkdtemp(join(tmpdir(), "sandbase-openclaw-rollback-")); const sandboxHome = join(root, "sandbase"); const before = { SANDBASE_HOME: process.env.SANDBASE_HOME };
   process.env.SANDBASE_HOME = sandboxHome; let cleanup = 0;
   const api = { create: async () => ({ authorization_id: "cla_x", status: "pending", verification_uri_complete: "https://example/auth", expires_at: "later", interval: 1 }), status: async () => ({ status: "approved", interval: 1 }), exchange: async () => ({ credential: "sk-cli-never-log", credential_id: "key", key_prefix: "sk-cli-ab", client: "openclaw", scope: ["mcp:invoke"], mcp_url: "https://example/v1/mcp", created_at: "now", cleanup_token: "cleanup-token", cleanup_expires_at: "later" }), cancel: async () => {}, cleanup: async () => { cleanup++; } } as unknown as AuthorizationApi;
+  let firstProbe = true;
   const openClawRunner = async (args: readonly string[]) => {
+    if (firstProbe) { firstProbe = false; return { code: 1, stdout: "", stderr: "" }; }
     if (args[0] === "skills" && args[1] === "info") return { code: 0, stdout: openClawReadback(), stderr: "" };
     return { code: 0, stdout: JSON.stringify({ command: "python", args: ["-m", "other_mcp"] }), stderr: "" };
   };

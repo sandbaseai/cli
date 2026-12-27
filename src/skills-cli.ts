@@ -123,9 +123,13 @@ function sameMcpEntry(left: OpenClawMcpEntry, right: OpenClawMcpEntry): boolean 
     && JSON.stringify(left.env) === JSON.stringify(right.env);
 }
 
-async function showOpenClawMcp(runner: OpenClawCommandRunner): Promise<{ entry?: OpenClawMcpEntry; missing: boolean; unavailable: boolean }> {
+async function showOpenClawMcp(runner: OpenClawCommandRunner): Promise<{ entry?: OpenClawMcpEntry; unsupported?: boolean; missing: boolean; unavailable: boolean }> {
   const response = await invokeOpenClaw(runner, ["mcp", "show", openClawMcpName, "--json"]);
   if (!response || response.code === null) return { missing: false, unavailable: true };
+  // Older clients also exit 1 when the entire MCP command is absent.
+  if (response.code !== 0 && /unknown command ['"]?(?:mcp|show)\b/i.test(response.stderr + "\n" + response.stdout)) {
+    return { missing: false, unavailable: true, unsupported: true };
+  }
   if (response.code !== 0) return { missing: response.code === 1, unavailable: response.code !== 1 };
   const entry = readMcpEntry(response.stdout);
   return entry ? { entry, missing: false, unavailable: false } : { missing: false, unavailable: true };
@@ -134,6 +138,7 @@ async function showOpenClawMcp(runner: OpenClawCommandRunner): Promise<{ entry?:
 /** Read only the managed OpenClaw MCP entry; malformed or foreign entries fail closed. */
 export async function inspectOpenClawMcp(runner: OpenClawCommandRunner = systemOpenClawRunner): Promise<OpenClawMcpResult> {
   const readback = await showOpenClawMcp(runner);
+  if (readback.unsupported) return { status: "failed", message: "Update OpenClaw to a version with MCP support. Check openclaw mcp --help for show, set and unset before retrying." };
   if (readback.missing) return { status: "missing", message: "OpenClaw has no MCP server named sandbase." };
   if (readback.unavailable || !readback.entry) return { status: "failed", message: "OpenClaw CLI is unavailable or could not read back the sandbase MCP server." };
   return isManagedMcpEntry(readback.entry)

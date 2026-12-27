@@ -29,7 +29,11 @@ test("doctor on a machine with no sign-in ends with a plain next step on stderr"
       env: { ...process.env, HOME: root, KIRO_HOME: join(root, ".kiro"), MINIMAX_DATA_DIR: join(root, ".minimax"), PWD: root, SANDBASE_HOME: join(root, ".sandbase"), SANDBASE_DOCTOR_NETWORK: "0" },
     });
     assert.equal(result.status, 1);
-    assert.ok(result.stderr.includes(`sandbase connect --client ${client}`));
+    if (client === "openclaw" && /mcp=(failed|confirmation_required)/.test(result.stdout)) {
+      assert.doesNotMatch(result.stderr, /sandbase connect/);
+    } else {
+      assert.ok(result.stderr.includes(`sandbase connect --client ${client}`));
+    }
     if (client === "minimax-code") {
       assert.match(result.stdout, /next_step=Run sandbase connect --client minimax-code/);
       assert.doesNotMatch(result.stdout, /Restart MiniMax Code/);
@@ -281,4 +285,18 @@ test("setup rejects invalid scope before refresh and keeps the selected client i
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /sandbase connect --client minimax-code/);
   assert.doesNotMatch(result.stdout, /@latest/);
+});
+
+test("older OpenClaw gets upgrade guidance without a contradictory login prompt", { skip: process.platform === "win32" }, async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-old-openclaw-"));
+  await writeFile(join(root, "openclaw"), "#!/bin/sh\nif [ \"$1\" = --version ]; then echo OpenClaw 2026.3.13; exit 0; fi\necho \"error: unknown command 'mcp'\" >&2\nexit 1\n", { mode: 0o755 });
+  for (const command of ["doctor", "connect"]) {
+    const result = spawnSync(process.execPath, [cli, command, "--client", "openclaw"], {
+      encoding: "utf8", timeout: 10000,
+      env: { ...process.env, PATH: root + ":/usr/bin:/bin", HOME: root, SANDBASE_HOME: join(root, ".sandbase"), SANDBASE_DOCTOR_NETWORK: "0", SANDBASE_API_URL: "http://127.0.0.1:1" }
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout + result.stderr, /Update OpenClaw/);
+    assert.doesNotMatch(result.stderr, /sandbase connect/);
+  }
 });

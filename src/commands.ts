@@ -88,8 +88,15 @@ async function configureNativeSkill(client: Client, detected: Detection, log: (m
   log(`${client}: status=${status}, mcp=not_configured, skill=${result.status}, invocation=${nativeCapabilities[client].invocation}, next_step=${result.message}`);
 }
 
-async function prepareOpenClawSkill(detected: Detection, log: (message: string) => void, runner?: OpenClawCommandRunner, verify?: OpenClawReadbackVerifier): Promise<boolean> {
+async function prepareOpenClawSkill(detected: Detection, log: (message: string) => void, runner?: OpenClawCommandRunner, verify?: OpenClawReadbackVerifier, explicit = false): Promise<boolean> {
   if (!detected.installed) { log("openclaw: status=confirmation_required, mcp=not_configured, skill=confirmation_required, invocation=mcp_chat, next_step=OpenClaw is not locally detected; no SandBase configuration was attempted."); return false; }
+  const mcp = await inspectOpenClawMcp(runner);
+  if (mcp.status === "failed" || mcp.status === "confirmation_required") {
+    const message = `openclaw: status=${mcp.status}, mcp=${mcp.status}, skill=not_checked, invocation=mcp_chat, next_step=${mcp.message}`;
+    if (explicit) throw new Error(message);
+    log(message);
+    return false;
+  }
   const result = await installOpenClawSkill(runner, verify);
   if (result.status === "installed" || result.status === "already_installed") return true;
   log(`openclaw: status=${result.status === "failed" ? "failed" : "confirmation_required"}, mcp=not_configured, skill=${result.status}, invocation=mcp_chat, next_step=${result.message}`);
@@ -98,7 +105,7 @@ async function prepareOpenClawSkill(detected: Detection, log: (message: string) 
 
 async function connectOpenClaw(deps: CommandDependencies): Promise<void> {
   const api = deps.api || new AuthorizationApi((process.env.SANDBASE_API_URL || "https://api.sandbase.ai").replace(/\/$/, "")); const store = deps.store || new FileCredentialStore(); const log = deps.log || console.log; const detect = deps.detect || detectClient;
-  if (!(await prepareOpenClawSkill(detect("openclaw"), log, deps.openClawRunner, deps.openClawReadbackVerifier))) return;
+  if (!(await prepareOpenClawSkill(detect("openclaw"), log, deps.openClawRunner, deps.openClawReadbackVerifier, true))) return;
   const previous = await store.get("openclaw"); const { authorizationId, exchange } = await authorize(api, "openclaw", { open: deps.open || openBrowser, sleep, log, ...(deps.signal ? { signal: deps.signal } : {}) }); let bridgeResult;
   try {
     await store.save(recordFor("openclaw", exchange)); bridgeResult = await installBridge();
@@ -323,6 +330,7 @@ async function unregisterKiroTransaction(store: CredentialStore, skillsRunner?: 
 export async function doctor(client: ConnectClient = "auto", store: CredentialStore = new FileCredentialStore(), detect: (client: Client) => Detection = detectClient, skillsRunner?: SkillsCommandRunner, skillsReadbackVerifier?: SkillsReadbackVerifier, openClawRunner?: OpenClawCommandRunner, openClawReadbackVerifier?: OpenClawReadbackVerifier, a1Runner?: A1CommandRunner, bRunner?: BCommandRunner, cRunner?: CCommandRunner): Promise<boolean> {
   const targets = client === "auto" ? [...new Set([...plannedAutoClients(detect), ...clients.filter(target => !!skillsAgentRegistry[target] && detect(target).installed), ...(detect("openclaw").installed ? ["openclaw" as Client] : [])])] : [client]; if (!targets.length) { console.log("No installed compatible clients support automatic configuration."); return false; }
   let healthy = true;
+  const blocked = new Set<Client>();
   for (const target of targets) {
     if (target === "chatgpt") { const [credential, bridge] = await Promise.all([store.get("chatgpt"), inspectBridge()]); const ready=!!credential&&validOwnedCredential("chatgpt",credential)&&bridge==="ready"; console.log(`chatgpt: status=${ready?"action_required":"failed"}, authorization=${ready?"completed":"required"}, credential=${ready?"present":credential?"invalid":"missing"}, bridge=${bridge}, chatgpt_app=not_observable, verification=not_verified, next_step=${ready?nativeCapabilities.chatgpt.guide:"Run sandbase connect --client chatgpt again to prepare the SandBase-owned credential and bridge. No ChatGPT configuration was changed."}`); healthy=false; continue; }
     if (isPromptAssistedClient(target)) { const [credential, bridge] = await Promise.all([store.get(target), inspectBridge()]); const ready=!!credential&&validOwnedCredential(target,credential)&&bridge==="ready"; console.log(`${target}: status=${ready?"action_required":"failed"}, credential=${ready?"present":credential?"invalid":"missing"}, bridge=${bridge}, registration=not_observable, verification=real_client_matrix, next_step=${ready?"Register the displayed local bridge in the client, reload, then read back server/tools and complete one safe call.":`Run sandbase connect --client ${target} again.`}`); healthy=false; continue; }
@@ -338,8 +346,9 @@ export async function doctor(client: ConnectClient = "auto", store: CredentialSt
     }
     if (target === "openclaw") {
       const [credential, mcp, skill] = await Promise.all([store.get("openclaw"), inspectOpenClawMcp(openClawRunner), inspectOpenClawSkill(openClawRunner, openClawReadbackVerifier)]);
+      if (mcp.status === "failed" || mcp.status === "confirmation_required") blocked.add(target);
       const mcpReady = mcp.status === "already_configured"; const skillReady = skill.status === "already_installed";
-      console.log(`openclaw: status=${credential && mcpReady && skillReady ? "configured" : "failed"}, credential=${credential ? "present" : "missing"}, mcp=${mcp.status}, skill=${skill.status}, invocation=mcp_chat, verification=read_back, next_step=${mcpReady && skillReady ? "Restart OpenClaw, then make a natural-language request that needs SandBase." : steps(mcp.message, skill.message)}`);
+      console.log(`openclaw: status=${credential && mcpReady && skillReady ? "configured" : "failed"}, credential=${credential ? "present" : "missing"}, mcp=${mcp.status}, skill=${skill.status}, invocation=mcp_chat, verification=read_back, next_step=${blocked.has(target) ? mcp.message : mcpReady && skillReady && !credential ? "Run sandbase connect --client openclaw to authorize." : mcpReady && skillReady ? "Restart OpenClaw, then make a natural-language request that needs SandBase." : steps(mcp.message, skill.message)}`);
       healthy = healthy && !!credential && mcpReady && skillReady;
       continue;
     }
@@ -383,7 +392,7 @@ export async function doctor(client: ConnectClient = "auto", store: CredentialSt
     healthy = healthy && detected.installed && !!credential && configured && !["missing", "modified"].includes(skill);
   }
   if (!(await probeStoredCredentials(targets, store))) healthy = false;
-  await printDoctorSummary(targets, store);
+  await printDoctorSummary(targets.filter(target => !blocked.has(target)), store);
   return healthy;
 }
 /** Joins next-step fragments into sentences: "configuration is missing" + "Skills CLI …" → "Configuration is missing. Skills CLI …". */
