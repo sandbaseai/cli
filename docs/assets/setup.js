@@ -249,6 +249,8 @@
   if (editor) {
     const field = document.querySelector("#model-id");
     const error = document.querySelector("#model-error");
+    const catalog = document.querySelector("#inspect-catalog");
+    const browse = catalog.textContent;
     const commands = [
       ["#model-command", executable + " inspect ", "", t("Copy inspection command", "复制查价命令")],
       ["#offline-command", python + " examples/python/import_catalog.py --show ", " --json", t("Copy offline command", "复制离线命令")]
@@ -264,7 +266,9 @@
       field.setAttribute("aria-invalid", String(invalid));
       error.textContent = invalid ? t("Use vendor/model or a SandBase link for one model.",
         "请填写 vendor/model 格式的 ID，或仅指向一个型号的 SandBase 链接。") : "";
-      document.querySelector("#catalog-return").hidden = !model || model !== id;
+      // Keep edits in the fragment, out of the request URL and referrer.
+      catalog.hash = valid ? "filters=" + new URLSearchParams({ q: id }) : "";
+      catalog.textContent = valid ? t("View this ID in the catalog", "在目录中查看此 ID") : browse;
       for (const { block, prefix, suffix, button } of commands) {
         block.textContent = prefix + (valid ? id : "MODEL_ID") + suffix;
         button.hidden = !valid;
