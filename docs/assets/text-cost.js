@@ -200,15 +200,26 @@
     for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
     return url.href;
   }
-  let windowsPython = params.get("python") === "py";
+  const clients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
+  const single = key => params.getAll(key).length === 1 ? params.get(key) : null;
+  const client = single("client");
+  const windows = single("shell") === "cmd";
+  let windowsPython = single("python") === "py";
+  // Navigation keeps local setup choices. Shared estimates only carry calculation inputs.
+  function setupQuery(prefix) {
+    const choices = new URLSearchParams();
+    if (windowsPython) choices.set("python", "py");
+    if (windows) choices.set("shell", "cmd");
+    if (clients.has(client)) choices.set("client", client);
+    return choices.toString() ? prefix + choices : "";
+  }
   const launchers = [get("python-launcher"), get("compare-python-launcher")];
   function syncLauncher() {
     for (const toggle of launchers) toggle.checked = windowsPython;
     for (const anchor of [get("catalog-prices"), get("free-eligibility")]) {
       if (!anchor?.href) continue;
       const url = new URL(anchor.href);
-      if (windowsPython) url.searchParams.set("python", "py");
-      else url.searchParams.delete("python");
+      url.search = setupQuery("?");
       anchor.href = url.href;
     }
   }
@@ -264,7 +275,7 @@
     link.hash = calculatorHash(compare.open, originalStamp);
     link.searchParams.set("model", id);
     for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
-    if (windowsPython) link.searchParams.set("python", "py");
+    link.search += setupQuery("&");
     get("language").href = link.href;
     const selected = get("estimate-model");
     selected.textContent = "";
@@ -284,15 +295,22 @@
     const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
     selected.textContent = id;
     selected.href = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "") +
-      "catalog/" + (windowsPython ? "?python=py" : "") + "#filters=q=" + encodeURIComponent(id);
+      "catalog/" + setupQuery("?") + "#filters=q=" + encodeURIComponent(id);
     selected.hidden = false;
     get("eligibility").hidden = !id.endsWith(":free");
+    const eligibility = get("free-eligibility");
+    if (eligibility?.href) {
+      const guide = new URL(eligibility.href);
+      if (id.endsWith(":free")) guide.searchParams.set("model", id);
+      else guide.searchParams.delete("model");
+      eligibility.href = guide.href;
+    }
     get("estimate").textContent = usd(a + b);
     get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
     get("tier").textContent = (threshold > 0 ? t("From ", "输入达到 ") + threshold +
       t(" input tokens · ", " token 起 · ") : "") +
       t("USD per million tokens · Input / output ", "每百万 token 美元价 · 输入 / 输出 ") + inputRate + " / " + outputRate;
-    get("inspect").href = "../?model=" + encodeURIComponent(id) + (windowsPython ? "&python=py" : "") + "#inspect";
+    get("inspect").href = "../?model=" + encodeURIComponent(id) + setupQuery("&") + "#inspect";
     get("examples").href = "https://github.com/sandbaseai/sandbase/blob/main/" + row.doc + "#call-it";
     get("python").textContent = offlineCommand(false);
     get("details").hidden = false;
