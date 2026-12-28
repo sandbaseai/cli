@@ -259,3 +259,29 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   color: var(--text);
 }
 #python-windows, #inspect-npx { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+#resume .recovery-method {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#resume .recovery-method legend { margin-bottom: 10px; padding: 0; color: var(--text); }
+#resume .recovery-method label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-size: .875rem;
+}
+#resume .recovery-method input { margin: 0; accent-color: var(--accent); }
+#resume .recovery-method label:has(:checked) { border-color: var(--text); color: var(--text); background: var(--surface-2); }
+#resume .recovery-method:has([value="0"]:checked) ~ .archive-path,
+#resume .recovery-method:has([value="1"]:checked) ~ .registry-path { display: none; }
+#resume h3 { color: var(--text); font-size: 1rem; margin: 24px 0 0; }

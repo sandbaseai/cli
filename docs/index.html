@@ -188,7 +188,7 @@
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 27 AI clients and 5,200+ AI models and APIs."}
   </script>
   <script defer src="assets/setup.js?v=39"></script>
-  <link rel="stylesheet" href="assets/install.css?v=13">
+  <link rel="stylesheet" href="assets/install.css?v=14">
 </head>
 <body>
   <a class="skip" href="#install">Skip to installation</a>
@@ -234,22 +234,35 @@
       <a id="windows-help" href="windows/">Windows PowerShell · Install and permissions</a>
       <details id="resume">
         <summary>macOS and Linux · E404, timeouts or permissions</summary>
-        <p>If your npm mirror returns E404 for the CLI archive, try the public npm registry for this installation only. This installs under your home directory and updates PATH in this terminal. Keep using your approved registry if your organization requires one.</p>
+        <fieldset class="recovery-method">
+        <legend>Choose one installation method</legend>
+        <label><input type="radio" name="recovery" value="0" autocomplete="off" checked>Install from npm</label>
+        <label><input type="radio" name="recovery" value="1" autocomplete="off">Verify archive</label>
+        </fieldset>
+        <div class="registry-path">
+        <p>For E404 or permission errors, install from npm under your home directory. This changes PATH only in this terminal. If your organization requires an internal registry, follow its policy.</p>
         <pre class="command" data-copy="Copy npm mirror recovery"><code>npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;
 export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
 sandbase --version</code></pre>
-        <p>If a version appears, continue with <a href="#install">setup</a> and skip the archive steps. For a pinned release with SHA-256 verification, use the alternative below.</p>
+        <p>Still stuck? Select “Verify archive” above.</p>
+        </div>
+        <div class="archive-path">
+        <h3>1. Download v0.3.33</h3>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
-        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.30/sandbaseai-cli-0.3.30.tgz</code></pre>
-        <p>If the GitHub download times out, run this alternative in a new empty folder to download the same version from npm. Use just one download method. Once the filename appears, stay in that folder for verification. Installing dependencies still requires network access.</p>
-        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.30 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
-        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.30">v0.3.30 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
-        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.30.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "18ca7e05e9252881a97422c863a41d79a7203d2391c75a516a59cb4b213085f1") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.30.tgz &amp;&amp;
+        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.33/sandbaseai-cli-0.3.33.tgz</code></pre>
+        <p>If GitHub times out, use npm instead in a new empty folder. Choose one download source and stay in that folder.</p>
+        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.33 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <h3>2. Verify and install</h3>
+        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.33">v0.3.33 release</a> before installing in your home directory. Dependency installation requires network access. If verification fails, download a fresh copy in an empty folder.</p>
+        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.33.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "24ff3ab66dc283305029a78fbe124bdb3e661d648b661829fa673cfc78dce57e") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.33.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>Expect 0.3.30. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
+        <h3>3. Use this version in the current terminal</h3>
+        <p>Expect 0.3.33. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
         <pre class="command" data-copy="Copy session settings"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
+        </div>
+        <p>Once the version appears, <a href="#connect">connect a client</a> in the same terminal. Open a new terminal and you may need to set PATH again.</p>
       </details>
       </div>
       <details class="compat" id="upgrade">
