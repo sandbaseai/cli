@@ -514,10 +514,20 @@
       break;
     }
     const keywords = [];
+    let freeLlm = false;
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
       const token = Object.hasOwn(platforms, tokens[i]) ? platforms[tokens[i]] : tokens[i];
-      if (token.startsWith("免费") && Object.hasOwn(aliases, token.slice(2))) {
+      const prefix = token === "free" || token === "免费";
+      if (["免费大模型", "免费语言模型", "免费llm", "免费llms"].includes(token)) {
+        free = freeLlm = true;
+      } else if (prefix && ["llm", "llms", "大模型", "语言模型"].includes(tokens[i + 1])) {
+        free = freeLlm = true;
+        i++;
+      } else if (prefix && ["chat", "language"].includes(tokens[i + 1]) && ["model", "models"].includes(tokens[i + 2])) {
+        free = freeLlm = true;
+        i += 2;
+      } else if (token.startsWith("免费") && Object.hasOwn(aliases, token.slice(2))) {
         free = true;
         keywords.push(token.slice(2));
       } else if (["免费模型", "免费", ":free"].includes(token)) {
@@ -550,6 +560,7 @@
     const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
       : Object.hasOwn(aliases, word) ? aliases[word] : word);
     const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
+    if (freeLlm) types.push("llm");
     if (quotaApi) types.push("api");
     return { words, terms, free, types, quotaApi, query: keywords.join(" ") };
   }
@@ -677,6 +688,9 @@
       priceNotice += t(" · Sorted by base rates. Longer inputs can change both rates.",
         " · 按基础档单价排序，长输入可能改变输入和输出单价。");
     }
+    if (!onlyFree && words.includes("free")) priceNotice += t(
+      " · Keyword matches may be paid. Search for free LLMs or free API to filter by eligibility.",
+      " · 关键词结果可能收费。搜索「免费大模型」或「免费 API」可按资格筛选。");
     if (quotaApi && matches.length) priceNotice += t(
       " · Shared API allowance. Check sandbase balance first. Extra calls may be billed.",
       " · 适用组织共享额度。调用前用 sandbase balance 查剩余次数，超额可能收费。");
