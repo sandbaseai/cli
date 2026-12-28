@@ -346,7 +346,7 @@ Agents without MCP, or with a broken MCP session, use the same catalog from a sh
 
 #### Search and inspect without starting a run
 
-If you see `AUTH_REQUIRED`, [choose your client](https://sandbaseai.github.io/cli/#install) and sign in, or set `SANDBASE_API_KEY` privately. Without credentials, use the [offline Python catalog](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
+Seeing `AUTH_REQUIRED`? For live data, [connect a client](https://sandbaseai.github.io/cli/#connect) or [set an API key locally](https://sandbaseai.github.io/cli/api-key/#format). For a snapshot without signing in, paste `sandbase inspect -n exa/search -j` into the [web catalog](https://sandbaseai.github.io/cli/catalog/#query) or [search offline in Python](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
 
 ```sh
 sandbase discover -q "web search exa" -t api -l 3

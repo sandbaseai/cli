@@ -275,7 +275,7 @@ sandbase catalog --json               # 列出所有支持的客户端
 
 #### 只查询参数和价格
 
-如果看到 `AUTH_REQUIRED`，请先[选择客户端并登录](https://sandbaseai.github.io/cli/zh/#install)，或在本机设置 `SANDBASE_API_KEY`。没有凭据时也可[使用 Python 离线搜索目录](https://github.com/sandbaseai/sandbase/blob/main/README.zh-CN.md)。下面两条命令不会执行网页搜索。
+看到 `AUTH_REQUIRED`？查实时数据请[连接客户端](https://sandbaseai.github.io/cli/zh/#connect)或[在本机设置密钥](https://sandbaseai.github.io/cli/zh/api-key/#format)。无需登录也可将 `sandbase inspect -n exa/search -j` 粘贴到[网页目录](https://sandbaseai.github.io/cli/zh/catalog/#query)查看快照，或[用 Python 离线查询](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md)。下面两条命令不会执行网页搜索。
 
 ```sh
 sandbase discover -q "网页搜索 exa" -t api -l 3
