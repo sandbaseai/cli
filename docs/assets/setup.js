@@ -54,7 +54,7 @@
   const windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
   const executable = windows ? "sandbase.cmd" : "sandbase";
   if (windows) {
-    for (const code of document.querySelectorAll(".client-guide main code, #install > pre code, #compat pre code, #inspect-example code")) {
+    for (const code of document.querySelectorAll(".client-guide main code, #install .install-start > .install-content > pre code, #compat pre code, #inspect-example code")) {
       code.textContent = code.textContent.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ");
     }
   }

@@ -1,8 +1,8 @@
-#install { --section-gap: clamp(44px, 5vw, 64px); padding-bottom: 0; }
+#install { --section-gap: clamp(28px, 3vw, 44px); padding-bottom: 0; }
 #install .intro { display: flex; gap: 2rem; justify-content: space-between; align-items: end; margin: 0 0 24px; }
 #install h2 { font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.25rem); line-height: 1.15; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
 #install .intro p { max-width: 36rem; margin: 0; font-size: 1.0625rem; line-height: 1.625rem; letter-spacing: .01em; }
-#install :is(.client-panel,.inspection,.resources) { margin-top: var(--section-gap); scroll-margin-top: 24px; }
+#install :is(.client-panel,.inspection,.resources) { margin-top: var(--section-gap); padding-top: var(--section-gap); border-top: 1px solid var(--line); scroll-margin-top: 24px; }
 #install .command { padding: 20px 24px; font: .875rem/1.75 ui-monospace,monospace; }
 .command code { font: inherit; }
 .command-wrap { position: relative; min-width: 0; }
@@ -113,4 +113,20 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   @supports (grid-template-rows: subgrid) {
     #model-check article { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
   }
+}
+
+@media (min-width: 821px) {
+  #install > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  #install .intro { display: block; margin: 0; }
+  #install .intro p { margin-top: 16px; text-wrap: pretty; }
+  #install .guide-links { column-gap: 16px; }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  .guide-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #install #model-check { grid-template-columns: minmax(0, 1fr); }
 }
