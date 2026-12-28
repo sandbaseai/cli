@@ -568,19 +568,19 @@
   }
 
   // Parse only the documented search form. Never interpret shell expressions.
-  const searchPrefix = /^(?:sandbase|npx -y @sandbaseai\/cli@latest)[ \t]+(?:search|discover)(?:[ \t]+|$)/;
+  const searchPrefix = /^(?:sandbase|npx (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+(?:search|discover)(?:[ \t]+|$)/;
   function pastedSearch(value) {
-    const match = /^(?:(?:-q|--query)[ \t]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+))(?:[ \t]+(?:-t|--type)[ \t]+(api|llm|embedding))?(?:[ \t]+(?:-l|--limit)[ \t]+([1-9][0-9]?|100))?(?:[ \t]+(?:-j|--json))?$/.exec(value.replace(searchPrefix, ""));
+    const match = /^(?:(?:-q|--query)[ \t]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+))(?:[ \t]+(?:-t|--type)[ \t]+(api|llm|embedding))?(?:[ \t]+--vendor[ \t]+([a-zA-Z0-9][a-zA-Z0-9._-]*))?(?:[ \t]+(?:-l|--limit)[ \t]+([1-9][0-9]?|100))?(?:[ \t]+(?:-j|--json))?$/.exec(value.replace(searchPrefix, ""));
     if (!match) return null;
     const query = (match[1] || match[2] || match[3]).trim();
     if (!query || query.startsWith("-") || query.includes("://")) return null;
-    return { query, type: match[4], limit: match[5] || "" };
+    return { query: match[5] ? query + " vendor:" + match[5] : query, type: match[4], limit: match[6] || "" };
   }
   let sharedLimit = "";
 
   function inspectionQuery(input) {
     const value = input.trim();
-    const command = /^(?:sandbase|npx -y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    const command = /^(?:sandbase|npx (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
     const link = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?(?:client=[\w-]+&)?model=([^&#]+)(?:#inspect)?$/.exec(value);
     if (!command && !link) return value;
     try {
@@ -601,6 +601,8 @@
   };
   function parseQuery(input) {
     const tokens = inspectionQuery(input).toLowerCase().split(/\s+/).filter(Boolean);
+    const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
+    if (vendorSlug) tokens.pop();
     let quotaApi = false;
     for (const [i, token] of tokens.entries()) {
       if (quotaTerms.includes(token)) {
@@ -672,7 +674,7 @@
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi) types.push("api");
-    return { words, terms, free, types, requiredTags, quotaApi, query: keywords.join(" ") };
+    return { words, terms, free, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -683,7 +685,7 @@
     get("samples").hidden = false;
   }
 
-  function rankModels(models, { words, terms, query, types, requiredTags, quotaApi }, type, onlyFree) {
+  function rankModels(models, { words, terms, query, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
     const phrase = terms.join(" ");
     const tag = terms.join("-");
     const matchExa = words.includes("exa");
@@ -694,6 +696,7 @@
     for (const item of models) {
       if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
       if (quotaApi && item.price?.free_quota !== true) continue;
+      if (vendorSlug && !item.name.toLowerCase().startsWith(vendorSlug + "/")) continue;
       if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
       if (types.some(kind => kind !== item.type)) continue;
       if (requiredTags.length && (isUpcoming(item) || requiredTags.some(tag => !item.tags.includes(tag)))) continue;
@@ -764,6 +767,7 @@
     for (const row of onlyFree || parsed.requiredTags.length || nodes.has(id) ? [] : samples.querySelectorAll("[data-tag]")) {
       if ((type && row.dataset.type !== type) || types.some(kind => kind !== row.dataset.type)) continue;
       const name = row.querySelector("code").textContent;
+      if (parsed.vendorSlug && !name.toLowerCase().startsWith(parsed.vendorSlug + "/")) continue;
       const text = name.toLowerCase() + " " + row.dataset.tag;
       if (!terms.every(term => text.includes(term)) || nodes.has(name) || !row.dataset.info) continue;
       const { vendor, price, required_inputs } = JSON.parse(decodeURIComponent(row.dataset.info));

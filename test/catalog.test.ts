@@ -403,6 +403,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
+    ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["sandbase inspect exa/search", "exa/search"],
@@ -421,6 +422,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json"]);
 
   assert.ok((nodes.get("notice") as Element).visible);
+
+  items.push({ ...eligible, name: "other/web-search" });
+  query.value = 'npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3';
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(query.value, "web search vendor:exa");
+  assert.equal(results.children.length, 1);
+  assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  items.pop();
 
   for (const command of ['sandbase search "网页搜索" -t api -l 1',
     'npx -y @sandbaseai/cli@latest discover -q "网页搜索" --type api --limit 1 -j']) {
