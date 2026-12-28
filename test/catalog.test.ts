@@ -263,7 +263,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   const results = new Element();
   const query = new Element();
-  const lookup = {} as { onsubmit: (event: { preventDefault(): void }) => Promise<void> };
+  const lookup = {} as { onsubmit: (event: { preventDefault(): void; submitter?: { value: string } }) => Promise<void> };
   const nodes = new Map<string, object>([["lookup", lookup], ["query", query], ["results", results]]);
   const script = await readFile("docs/assets/catalog.js", "utf8");
   const copied: string[] = [];
@@ -497,6 +497,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children[0]?.children[0]?.textContent, "demo/image");
   assert.equal(recovery.hidden, true);
   selectedType.value = "";
+
+  const priorSort = new Element();
+  priorSort.value = "input";
+  nodes.set("price-sort", priorSort);
+  selectedType.value = "video";
+  freeFilter.checked = true;
+  await lookup.onsubmit({ preventDefault() {}, submitter: { value: "free API" } });
+  assert.equal(selectedType.value, "");
+  assert.equal(freeFilter.checked, false);
+  assert.equal(priorSort.value, "");
+  assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  nodes.delete("price-sort");
 
   const conditional = { ...items[0]!, name: "demo/conditional", type: "video",
     input_rules: [{ en: "Provide prompt or draft_id", zh: "提供 prompt 或 draft_id" }] };
