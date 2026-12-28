@@ -249,7 +249,7 @@
   }
 
   addCopy(document.querySelector("#install pre"), t("Copy installation and version check", "复制安装和版本检查命令"));
-  for (const block of document.querySelectorAll("#resume pre[data-copy], #compat pre[data-copy]")) {
+  for (const block of document.querySelectorAll("#resume pre[data-copy], #compat pre[data-copy], #upgrade pre[data-copy]")) {
     addCopy(block, block.dataset.copy);
   }
   // Parse public links as text only. Never follow a URL or run a pasted command.
@@ -356,7 +356,7 @@
   }
   client.disabled = false;
   const recovery = document.querySelector("#resume");
-  const sections = new Set(["#main", "#workflow", "#install", "#compat", "#connect", "#resume", "#inspect", "#preview", "#tools"]);
+  const sections = new Set(["#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#resume", "#inspect", "#preview", "#tools"]);
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
@@ -397,7 +397,7 @@
     const id = ids.length === 1 ? ids[0] : "";
     client.value = [...client.options].some(option => option.value === id) ? id : "";
     if (recovery && location.hash === "#resume") recovery.open = true;
-    if (location.hash === "#compat") document.getElementById("compat").open = true;
+    if (["#compat", "#upgrade"].includes(location.hash)) document.getElementById(location.hash.slice(1)).open = true;
     if (location.hash === "#preview") {
       const example = document.querySelector(".example");
       if (example) example.open = true;

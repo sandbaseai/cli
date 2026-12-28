@@ -273,7 +273,7 @@ sandbase search "网页搜索" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
-发现和检查不会启动付费任务。确认输入与当前价格后再执行 `sandbase run`。请按安装方式升级：npm 用户重新运行上面的安装命令；Homebrew 用户运行 `brew update` 后执行 `brew upgrade sandbaseai/tap/sandbaseai-cli`，不要混用两种安装方式。
+发现和检查不会启动付费任务。确认输入与当前价格后再执行 `sandbase run`。请按安装方式升级：npm 用户重新运行上面的安装命令；Homebrew 用户运行 `brew update` 后执行 `brew upgrade sandbaseai/tap/sandbaseai-cli`，不要混用两种安装方式。 [升级后仍显示旧版本？](https://sandbaseai.github.io/cli/zh/#upgrade)
 
 升级后运行 `sandbase setup`、`sandbase doctor --client <client-id>`，再重启 AI 客户端或新开会话。需要登录时由你在浏览器中确认；没有本地 AI 客户端时，可使用 [API Key](https://www.sandbase.ai/console/keys) 配置 `SANDBASE_API_KEY`，直接运行终端命令。异步任务保留 run ID，用 `sandbase runs get -r <run_id> -w` 继续查询，避免重复执行。
 
