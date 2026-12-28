@@ -115,7 +115,7 @@ test("both recovery guides pin the same archive and verify it before local insta
 
 test("client guides are discoverable and include targeted setup and diagnosis", async () => {
   const { readFile } = await import("node:fs/promises");
-  for (const id of ["codex", "claude-code", "cursor", "minimax-code", "hermes", "openclaw", "gemini-cli"]) {
+  for (const id of ["codex", "claude-code", "cursor", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
     const path = "guides/" + id + "/";
     const guide = await readFile("docs/" + path + "index.html", "utf8");
     assert.equal(guide.match(/data-copy=/g)?.length, 4);
@@ -165,7 +165,7 @@ test("free model guides expose offline checks in both languages", async () => {
 
 test("localized guides preserve the selected client and language during recovery", async () => {
   const { readFile } = await import("node:fs/promises");
-  for (const id of ["codex", "claude-code", "cursor", "minimax-code", "hermes", "openclaw", "gemini-cli"]) {
+  for (const id of ["codex", "claude-code", "cursor", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
     const path = "guides/" + id + "/";
     for (const lang of ["", "zh/"]) {
       const page = await readFile("docs/" + lang + path + "index.html", "utf8");
@@ -189,7 +189,7 @@ test("input previews include a usable fallback and offline inspection command", 
     assert.ok(sample);
     assert.deepEqual(JSON.parse(sample), { query: "OpenAI Codex documentation" });
     assert.ok(page.includes("import_catalog.py --show sandbase_exa_search --json"));
-    for (const id of ["codex", "cursor", "claude-code", "minimax-code", "hermes", "openclaw", "gemini-cli"]) {
+    for (const id of ["codex", "cursor", "claude-code", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
       const guide = await readFile("docs/" + lang + "guides/" + id + "/index.html", "utf8");
       assert.ok(guide.includes("?client=" + id + "#preview"));
       if (id === "gemini-cli") {
@@ -1589,7 +1589,7 @@ test("estimate links use public URLs and discard unrelated parameters, including
 
 test("localized troubleshooting headings have matching deep links", async () => {
   const { readFile } = await import("node:fs/promises");
-  const guides = ["codex", "cursor", "claude-code", "minimax-code", "hermes", "openclaw", "gemini-cli"];
+  const guides = ["codex", "cursor", "claude-code", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"];
   for (const path of ["search", "windows", "api-key", "free-models", ...guides.map(id => "guides/" + id)]) {
     const pairs = [];
     for (const lang of ["", "zh/"]) {
@@ -1661,7 +1661,7 @@ test("guide directories lead to client checks and the error page has working rec
       await readFile("docs/" + lang + route + "index.html");
     }
     const links = [...hub.matchAll(/href="([a-z-]+)\/#(verify|missing-tools)"/g)];
-    assert.equal(links.length, 14);
+    assert.equal(links.length, 16);
     for (const [, client, section] of links) {
       const page = await readFile(dir + client + "/index.html", "utf8");
       assert.ok(page.includes('id="' + section + '"'));

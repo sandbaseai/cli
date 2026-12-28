@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rovo CLI MCP setup and troubleshooting | SandBase CLI</title>
+<meta name="description" content="Set up SandBase MCP for Rovo CLI with Node.js 20+, verify the personal configuration and troubleshoot missing tools or a custom MCP path.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/guides/rovo/">
+<link rel="stylesheet" href="../../assets/guide.css?v=2">
+<link rel="stylesheet" href="../../assets/client-steps.css?v=2">
+<script defer src="../../assets/setup.js?v=20"></script>
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/rovo/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/rovo/">
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/rovo/">
+<link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/guides/rovo/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Rovo CLI MCP setup and troubleshooting | SandBase CLI">
+<meta property="og:description" content="Set up SandBase MCP for Rovo CLI with Node.js 20+, verify the personal configuration and troubleshoot missing tools or a custom MCP path.">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/social/guides-rovo.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rovo CLI MCP setup and troubleshooting | SandBase CLI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rovo CLI MCP setup and troubleshooting | SandBase CLI">
+<meta name="twitter:description" content="Set up SandBase MCP for Rovo CLI with Node.js 20+, verify the personal configuration and troubleshoot missing tools or a custom MCP path.">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/guides-rovo.png">
+<meta name="twitter:image:alt" content="Rovo CLI MCP setup and troubleshooting | SandBase CLI">
+</head>
+<body class="client-guide">
+<header><a data-model-link href="../../?client=rovo#install"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/rovo/">中文指南</a></header>
+<main>
+<p class="label">MCP setup guide</p>
+<h1>Connect Rovo CLI to SandBase</h1>
+<nav aria-label="On this page"><a href="#compatibility">Compatibility</a>
+<a href="#sign-in">Sign in</a>
+<a href="#verify">Verify connection</a>
+<a href="#missing-tools">Missing tools</a>
+<a href="#explore">Explore APIs</a></nav>
+<p>Use SandBase CLI v0.3.28 or later. This guide covers the default personal configuration for <a href="https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta">Atlassian Rovo CLI</a>.</p>
+<h2 id="compatibility">1. Check compatibility</h2>
+<p>Run <code>rovo --version</code> in your terminal. If the command is missing, install Rovo CLI first. With Node.js 20 or later, install SandBase using npm. If you use Homebrew, upgrade through Homebrew instead.</p>
+<pre data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest
+sandbase --version</code></pre>
+<p>Check for <code>rovo</code> in the <a href="../../#compat">supported client list</a>. For installation issues, see <a href="../../windows/">Windows PowerShell</a> or <a data-model-link href="../../?client=rovo#resume">macOS and Linux recovery</a>.</p>
+<h2 id="sign-in">2. Sign in for Rovo CLI</h2>
+<pre data-copy="Copy sign-in command"><code>sandbase connect --client rovo</code></pre>
+<p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>
+<p>SandBase adds a stdio entry to <code>~/.rovo/mcp.json</code> and a personal Skill at <code>~/.rovo/skills/sandbase/SKILL.md</code>. Restart Rovo CLI and open a new session.</p>
+<h2 id="verify">3. Verify the connection</h2>
+<pre data-copy="Copy connection check"><code>sandbase doctor --client rovo</code></pre>
+<p>After the connection check succeeds, try this request in Rovo CLI.</p>
+<blockquote id="inspection-prompt" data-copy="Copy inspection prompt">Use sandbase_inspect to show the required inputs and current price for sandbase_exa_search. Do not execute the search.</blockquote>
+<p id="return-to-price" hidden><a data-model-link href="../../?client=rovo#inspect">Return to the price check for this model</a></p>
+<p>Expect a schema and price. Running the API separately can use credits.</p>
+<h2 id="missing-tools">If tools are missing</h2>
+<p>Run <code>rovo mcp</code> to open the active MCP file. If <code>mcpConfigPath</code> points elsewhere, the default personal file may not be in use. Check whether SandBase is disabled in Rovo CLI.</p>
+<p>If an existing <code>sandbase</code> entry conflicts, review it before making changes. Keep credentials private. For a missing managed entry in the default file, run <code>sandbase setup --client rovo</code>, restart Rovo CLI and repeat the <a href="#verify">connection check</a>.</p>
+<h2 id="explore">Explore APIs without signing in</h2>
+<p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
+<p><a data-model-link href="../../?client=rovo#preview">Preview Exa Search input without signing in</a></p>
+<p><a href="../../api-key/#http-401">Troubleshoot API keys and HTTP 401</a></p>
+<footer><a data-model-link href="../">All MCP guides</a>
+<a data-model-link href="../../?client=rovo#install">Copy Rovo CLI setup commands</a>
+<a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
+</main>
+</body></html>
