@@ -30,7 +30,7 @@ test("localized README setup links cover the client catalog by delivery method",
       const line = lines[i]!;
       assert.ok(line.includes("(" + clients.length + ")**"), file);
       const links = [...line.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].map(match => match.slice(1));
-      assert.deepEqual(links, clients.map(c => [c.label, base + "?client=" + c.id + "#install"]), file);
+      assert.deepEqual(links, clients.map(c => [c.label, base + "?client=" + c.id + "#connect"]), file);
     }
   }
 });
@@ -177,6 +177,8 @@ test("both landing pages keep the requested model separate from the Exa walkthro
   for (const path of ["docs/index.html", "docs/zh/index.html"]) {
     const html = await readFile(path, "utf8");
     assert.ok(html.includes('assets/install.css'));
+    const panel = html.split('id="connect">')[1]?.split('id="client-picker"')[0];
+    assert.ok(panel?.includes('href="#install"'));
     assert.ok(html.indexOf('class="help-row"') > html.indexOf('id="install"'));
     assert.ok(html.indexOf('class="guide-links"') > html.indexOf('id="steps"'));
     assert.ok(html.indexOf('class="guide-links"') < html.indexOf('id="inspect"'));
@@ -1514,7 +1516,7 @@ test("each client has one named guide or preselected setup link in each language
     for (const { id, label } of clientCatalog) {
       const targets = links.filter(m => m[2] === label).map(m => m[1]);
       assert.equal(targets.length, 1, label);
-      assert.ok(targets[0] === id + "/" || targets[0] === "../?client=" + id + "#install", label);
+      assert.ok(targets[0] === id + "/" || targets[0] === "../?client=" + id + "#connect", label);
     }
   }
 });

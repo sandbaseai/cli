@@ -194,7 +194,7 @@
   }
   client.disabled = false;
   const recovery = document.querySelector("#resume");
-  const sections = new Set(["#main", "#workflow", "#install", "#resume", "#inspect", "#preview", "#tools"]);
+  const sections = new Set(["#main", "#workflow", "#install", "#connect", "#resume", "#inspect", "#preview", "#tools"]);
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
@@ -225,7 +225,7 @@
     const url = new URL(location.href);
     if (client.value) {
       url.searchParams.set("client", client.value);
-      url.hash = "#install";
+      url.hash = "#connect";
     } else {
       url.searchParams.delete("client");
     }
