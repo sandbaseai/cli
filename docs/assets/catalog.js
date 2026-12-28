@@ -2,16 +2,22 @@
   const zh = document.documentElement.lang.startsWith("zh");
   const t = (en, cn) => zh ? cn : en;
   const get = id => document.getElementById(id);
-  const windowsPython = typeof location !== "undefined" && location.search &&
-    new URLSearchParams(location.search).get("python") === "py";
+  const options = typeof location !== "undefined" && location.search ? new URLSearchParams(location.search) : null;
+  const choice = key => options?.getAll(key).length === 1 ? options.get(key) : null;
+  const clients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
+  const client = choice("client");
+  const windows = choice("shell") === "cmd";
+  const windowsPython = choice("python") === "py";
   const launcher = windowsPython ? "py -3" : "python3";
-  const preference = windowsPython ? "?python=py" : "";
+  const preferences = [windowsPython && "python=py", windows && "shell=cmd", clients.has(client) && "client=" + client]
+    .filter(Boolean).join("&");
+  const preference = preferences ? "?" + preferences : "";
   const freeGuide = "../free-models/" + preference;
   if (windowsPython) {
     const examples = get("offline-examples");
     if (examples) examples.textContent = examples.textContent.replace(/^python3 /gm, "py -3 ");
     const costs = get("compare-costs");
-    if (costs) costs.href = "../text-cost/" + preference + "#compare";
+    if (costs) costs.href = "../text-cost/?python=py#compare";
     const guide = get("free-guide");
     if (guide) guide.href = freeGuide;
   }
@@ -205,7 +211,7 @@
         launcher + " examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
       [usingLocalFile() ? t("Running this command sends the ID to SandBase. Use only public IDs.",
         "执行此命令会将型号发送到 SandBase，请仅用于公开型号。") : t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
-        "sandbase inspect " + name, t("Copy CLI command", "复制 CLI 命令")],
+        (windows ? "sandbase.cmd inspect " : "sandbase inspect ") + name, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
       panel.append(text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint), code, copyButton(label, code, name));
@@ -563,7 +569,7 @@
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
     if (safe) {
-      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + (windowsPython ? "&python=py" : "") + "#inspect"));
+      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "") + "#inspect"));
       if (item.type === "api") {
         row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
@@ -1514,7 +1520,7 @@
   const sharing = get("sharing");
   const language = get("language");
   const alternate = (zh ? "../../catalog/" : "../zh/catalog/") + preference;
-  if (windowsPython) resetLanguage();
+  if (preference) resetLanguage();
   // Carry only validated public links across languages. Never add typed or local searches to history.
   function resetLanguage() {
     if (language) language.href = alternate;

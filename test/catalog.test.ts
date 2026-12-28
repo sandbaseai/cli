@@ -484,6 +484,9 @@ test("both browser catalogs are discoverable and use the same local search scrip
     const html = await readFile("docs/" + path + "index.html", "utf8");
     assert.ok(html.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
     assert.ok(html.includes("assets/catalog.js"));
+    const source = await readFile("docs/assets/catalog.js", "utf8");
+    const ids = source.match(/const clients = new Set\((\[.*?\])\);/)?.[1];
+    assert.deepEqual(JSON.parse(ids ?? "[]"), clientCatalog.map(entry => entry.id));
     const [fallback, interactive] = html.split('<div id="interactive-directory" hidden>');
     assert.ok(fallback?.includes('id="static-directory"'));
     for (const file of ["INDEX.md", "platforms/README.md", "browse/free-quota.md"]) {
@@ -1437,7 +1440,8 @@ test("catalog shares only explicit filters and restores validated fragments", as
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/catalog.js", "utf8");
-  const location = new URL("https://sandbaseai.github.io/cli/catalog/?private=ignored");
+  const location = new URL("https://sandbaseai.github.io/cli/catalog/?private=ignored&shell=cmd&client=cursor");
+  const alternate = "../zh/catalog/?shell=cmd&client=cursor";
   let submissions = 0;
   let restore = () => {};
   const sharing = { open: false, hidden: true, ontoggle: () => {} };
@@ -1481,9 +1485,9 @@ test("catalog shares only explicit filters and restores validated fragments", as
   location.hash = shared.hash;
   query.value = type.value = "";
   restore();
-  assert.equal(language.href, "../zh/catalog/" + shared.hash);
+  assert.equal(language.href, alternate + shared.hash);
   sharing.ontoggle();
-  assert.equal(language.href, "../zh/catalog/" + shared.hash);
+  assert.equal(language.href, alternate + shared.hash);
   assert.equal(query.value, "网页搜索 + exa");
   assert.equal(type.value, "api");
   assert.equal(sort.value, "call");
@@ -1491,7 +1495,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   for (const invalid of ["q=%E7%BD", "q=abc%2", "q=abc&", "q=a&limit=0", "q=a&limit=101", "q=a&limit=1&limit=2", "q=a&limit=1.2", "limit=3", "q=a&q=b", "sort=cheap", "sort=call&sort=input", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
     location.hash = "#filters=" + invalid;
     restore();
-    assert.equal(language.href, "../zh/catalog/");
+    assert.equal(language.href, alternate);
     assert.equal(warning.hidden, false);
     assert.equal(query.value, "网页搜索 + exa");
     assert.equal(type.value, "api");
@@ -1500,12 +1504,12 @@ test("catalog shares only explicit filters and restores validated fragments", as
   location.hash = "#filters=q=exa&type=api&limit=3";
   restore();
   assert.equal(warning.hidden, true);
-  assert.equal(language.href, "../zh/catalog/#filters=q=exa&type=api&limit=3");
+  assert.equal(language.href, alternate + "#filters=q=exa&type=api&limit=3");
   assert.ok(links[0]!.textContent.endsWith("type=api&limit=3"));
   assert.ok(links[5]!.textContent.includes("type=api&limit=3"));
   location.hash = "#filters=free=1";
   restore();
-  assert.equal(language.href, "../zh/catalog/#filters=free=1");
+  assert.equal(language.href, alternate + "#filters=free=1");
   let cleared = false;
   Object.assign(nodes.lookup!, {reset() { query.value = type.value = sort.value = ""; free.checked = false; }});
   nodes.results = {replaceChildren() { cleared = true; }};
@@ -1514,14 +1518,14 @@ test("catalog shares only explicit filters and restores validated fragments", as
   restore();
   assert.equal(cleared, true);
   assert.equal(free.checked, false);
-  assert.equal(language.href, "../zh/catalog/");
+  assert.equal(language.href, alternate);
   assert.equal(links.length, 0);
   location.hash = "#filters=free=1";
   restore();
   assert.equal(free.checked, true);
   nodes.file = { files: [{}] };
   restore();
-  assert.equal(language.href, "../zh/catalog/");
+  assert.equal(language.href, alternate);
   assert.equal(free.checked, true);
   assert.equal(sort.value, "");
   assert.equal(submissions, 4);

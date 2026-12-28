@@ -270,7 +270,6 @@
     const catalog = document.querySelector("#inspect-catalog");
     const browse = catalog.textContent;
     const installReturn = document.querySelector("#install-return");
-    if (python === "py -3") catalog.search = "?python=py";
     const commands = [
       ["#model-command", executable + " inspect ", "", t("Copy inspection command", "复制查价命令")],
       ["#offline-command", python + " examples/python/import_catalog.py --show ", " --json", t("Copy offline command", "复制离线命令")]
@@ -347,6 +346,14 @@
   function syncLanguageLinks() {
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
+    const catalog = document.querySelector("#inspect-catalog");
+    if (catalog) {
+      const choices = new URLSearchParams();
+      if (client.value) choices.set("client", client.value);
+      if (windows) choices.set("shell", "cmd");
+      if (python === "py -3") choices.set("python", "py");
+      catalog.search = choices.toString();
+    }
     for (const [selector, path] of [["#windows-help", "windows/"], ["#key-help", "api-key/#format"]]) {
       const help = document.querySelector(selector);
       if (!help) continue;
