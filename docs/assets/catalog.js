@@ -287,7 +287,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=2", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=3", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -524,6 +524,10 @@
         const text = zh ? rule?.zh || rule?.en : rule?.en;
         if (typeof text === "string" && text) row.append(element("div", text));
       }
+    }
+    if (!usingLocalFile() && !upcoming && item.type === "embedding" && required?.includes("input")) {
+      row.append(element("div", t("POST /v1/embeddings · Use the ID as model and supply text in input. Read the first vector at data[0].embedding.",
+        "POST /v1/embeddings · model 填模型 ID，input 填文本。第一条向量在 data[0].embedding。")));
     }
     if (!usingLocalFile() && imageLookups.has(item.name)) {
       const hints = {
