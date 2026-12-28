@@ -266,7 +266,7 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     const key = JSON.stringify([filter.value, get("input").valueAsNumber, get("output").valueAsNumber]);
     if (key !== lastQuery) {
       expanded = 10;
-      selection = "";
+      selection = lastQuery === undefined && compare.open && params.has("model") ? model.value : "";
       lastQuery = key;
     }
     if (model.value !== selection) selection = "";
@@ -299,6 +299,11 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     }
     rows.sort((a, b) => a.total === b.total ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
       : a.total < b.total ? -1 : 1);
+    if (selection) {
+      const index = rows.findIndex(row => row.id === selection);
+      if (index < 0) selection = "";
+      else expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
+    }
     compareShare.disabled = !rows.length;
     if (rows.length) {
       get("offline-comparison").hidden = false;
