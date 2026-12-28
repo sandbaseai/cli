@@ -617,8 +617,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   items.push({ ...items[0]!, name: "demo/image-to-prompt", type: "api", tags: ["image-to-prompt"] },
     { ...items[0]!, name: "demo/movie", type: "video", tags: ["image-to-video", "text-to-video"] },
-    { ...items[0]!, name: "demo/voice", type: "audio", tags: ["mentions image-to-video"] });
+    { ...items[0]!, name: "demo/voice", type: "audio", tags: ["mentions image-to-video", "speech-to-text"] });
   for (const [term, name] of [["图像生成", "demo/draw"], ["text to image", "demo/draw"],
+    ["录音转文字", "demo/voice"], ["transcribe recording", "demo/voice"],
     ["图片反推提示词", "demo/image-to-prompt"], ["图片生成视频", "demo/movie"], ["文字生成视频", "demo/movie"]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
