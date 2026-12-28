@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误</title>
+<meta name="description" content="在 Windows PowerShell 中解决 npm.ps1 禁止运行脚本、EPERM 和找不到 sandbase 命令的问题。使用 npx.cmd 试用，或在用户目录安装并验证离线目录。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/windows/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=9"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/windows/">
+<link rel="icon" href="../../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/zh/windows/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
+<meta property="og:description" content="在 Windows PowerShell 中解决 npm.ps1 禁止运行脚本、EPERM 和找不到 sandbase 命令的问题。使用 npx.cmd 试用，或在用户目录安装并验证离线目录。">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
+<meta property="og:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
+<meta name="twitter:description" content="在 Windows PowerShell 中解决 npm.ps1 禁止运行脚本、EPERM 和找不到 sandbase 命令的问题。使用 npx.cmd 试用，或在用户目录安装并验证离线目录。">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta name="twitter:image:alt" content="SandBase CLI 通过开源本地 MCP 桥接器连接 26 个 AI 客户端与 4,500+ 模型和 API。">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="en" href="../../windows/">English</a></header>
+<main>
+<p class="label">Windows · PowerShell</p>
+<h1>Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误</h1>
+<p>如果 PowerShell 提示“无法加载文件 npm.ps1，因为在此系统上禁止运行脚本”，请使用下面的 <code>.cmd</code> 启动器。无需更改执行策略。</p>
+<h2 id="try">免全局安装试用</h2>
+<pre data-copy="复制版本检查"><code>node.exe --version
+npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
+<p>应依次显示 Node.js 版本（至少 20）和 CLI 版本。找不到 node.exe 或 npx.cmd 时，安装含 npm 的 <a href="https://nodejs.org/zh-cn/download">Node.js LTS</a> 并重新打开终端。首次下载需要联网。</p>
+<h2 id="install">解决 EPERM 或拒绝访问</h2>
+<p>全局安装无法写入 Program Files 时，可改装到个人目录。这条命令不会修改 npm 的默认安装位置。</p>
+<pre data-copy="复制安装命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<h2 id="path">找不到 sandbase 命令</h2>
+<p>安装成功后，将目录加入当前终端的 PATH。每次新开终端时重复这一步。无需登录即可查看支持的客户端。</p>
+<pre data-copy="复制目录检查"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"
+sandbase.cmd --version
+sandbase.cmd catalog --json</code></pre>
+<p>接下来<a href="../#install">选择客户端</a>。在 PowerShell 中将命令开头的 <code>sandbase</code> 换成 <code>sandbase.cmd</code>。登录时可参考<a href="../api-key/#powershell">安全输入密钥</a>。</p>
+</main>
+</body>
+</html>

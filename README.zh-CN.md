@@ -60,7 +60,7 @@ sandbase connect --client minimax-code
 
 [选择客户端并复制对应命令](https://sandbaseai.github.io/cli/zh/#install)。Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安装前请用 `brew info sandbaseai/tap/sandbaseai-cli` 核对。
 
-[GitHub 下载超时、npm E404 或权限不足时的安装方法（macOS 和 Linux）](https://sandbaseai.github.io/cli/zh/#resume)。
+[GitHub 下载超时、npm E404 或权限不足时的安装方法（macOS 和 Linux）](https://sandbaseai.github.io/cli/zh/#resume) · [Windows PowerShell 安装与权限排障](https://sandbaseai.github.io/cli/zh/windows/)。
 
 [调用前查看 API 价格](https://sandbaseai.github.io/cli/zh/#inspect)，也可[不使用密钥离线浏览目录](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md)。
 

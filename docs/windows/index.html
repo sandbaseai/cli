@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install SandBase CLI on Windows without admin rights</title>
+<meta name="description" content="Fix npm.ps1 script errors and EPERM in PowerShell. Try SandBase CLI with npx.cmd or install it in your Windows profile and check the offline catalog.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/windows/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
+<link rel="stylesheet" href="../assets/guide.css">
+<script defer src="../assets/setup.js?v=9"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/windows/">
+<link rel="icon" href="../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/windows/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Install SandBase CLI on Windows without admin rights">
+<meta property="og:description" content="Fix npm.ps1 script errors and EPERM in PowerShell. Try SandBase CLI with npx.cmd or install it in your Windows profile and check the offline catalog.">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
+<meta property="og:image:alt" content="SandBase CLI connects 26 AI clients to 4,500+ models and APIs through an open-source local MCP bridge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install SandBase CLI on Windows without admin rights">
+<meta name="twitter:description" content="Fix npm.ps1 script errors and EPERM in PowerShell. Try SandBase CLI with npx.cmd or install it in your Windows profile and check the offline catalog.">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-social-card.webp">
+<meta name="twitter:image:alt" content="SandBase CLI connects 26 AI clients to 4,500+ models and APIs through an open-source local MCP bridge.">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/windows/">中文</a></header>
+<main>
+<p class="label">Windows · PowerShell</p>
+<h1>Install SandBase CLI on Windows without admin rights</h1>
+<p>If PowerShell says <code>npm.ps1 cannot be loaded</code> because running scripts is disabled, use the <code>.cmd</code> launchers below. Leave your execution policy unchanged.</p>
+<h2 id="try">Try the CLI without a global install</h2>
+<pre data-copy="Copy version check"><code>node.exe --version
+npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
+<p>Expect Node.js 20 or later and a CLI version. If node.exe or npx.cmd is missing, install <a href="https://nodejs.org/en/download">Node.js LTS with npm</a> and open a new terminal. The first download needs internet access.</p>
+<h2 id="install">Fix EPERM or access denied</h2>
+<p>If a global install cannot write to Program Files, install in your own profile. This leaves the default npm prefix unchanged.</p>
+<pre data-copy="Copy installation"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<h2 id="path">PowerShell cannot find sandbase</h2>
+<p>After installation succeeds, add the folder to this terminal’s PATH. Repeat this block in each new terminal. The catalog lists supported clients without signing in.</p>
+<pre data-copy="Copy catalog check"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"
+sandbase.cmd --version
+sandbase.cmd catalog --json</code></pre>
+<p>Now <a href="../#install">choose your client</a>. Use <code>sandbase.cmd</code> in place of <code>sandbase</code> in PowerShell. For authentication, see <a href="../api-key/#powershell">enter a key privately</a>.</p>
+</main>
+</body>
+</html>

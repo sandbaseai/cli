@@ -95,6 +95,8 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 ## API key errors and HTTP 401
 
 - [Fix API key errors and HTTP 401](https://sandbaseai.github.io/cli/api-key/)
+- [Windows PowerShell installation and permission errors](https://sandbaseai.github.io/cli/windows/)
 - [排查密钥错误与 HTTP 401](https://sandbaseai.github.io/cli/zh/api-key/)
+- [Windows PowerShell 安装与权限排障](https://sandbaseai.github.io/cli/zh/windows/)
 - [Test a SandBase API key with curl](https://sandbaseai.github.io/cli/api-key/#curl)
 - [使用 curl 验证 SandBase API 密钥](https://sandbaseai.github.io/cli/zh/api-key/#curl)
