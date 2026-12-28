@@ -3,14 +3,15 @@ import { parseArgs } from "node:util";
 import { connect, doctor, setup, unregister } from "./commands.js";
 import { clientList } from "./clients.js";
 import { bridgeClients, isBridgeClient, isClient, type BridgeClient, type ConnectClient } from "./types.js";
-import { stableCatalog } from "./catalog.js";
+import { readableCatalog, stableCatalog } from "./catalog.js";
 import { agentUsage, isAgentCommand, runAgentCommand } from "./agent/commands.js";
 import { cliVersion } from "./agent/update.js";
 
 if (Number(process.versions.node.split(".")[0]) < 20) { console.error("SandBase CLI requires Node.js 20 or newer. Upgrade Node.js and retry."); process.exit(1); }
 const [command, ...args] = process.argv.slice(2);
 const usage = `Usage:
-  sandbase catalog --json                      List supported clients without signing in or changing files
+  sandbase catalog [--client <id>]             List supported clients or preview setup offline
+  sandbase catalog --json                      Export the full client list as JSON
   sandbase connect [--client <client>|auto]     Sign in once in the browser and configure your AI clients
   sandbase setup [--client <client>]            Refresh the local MCP bridge and SandBase Skill after an update, then test connectivity
   sandbase doctor [--client <client>]           Check local configuration and make one real round trip to SandBase
@@ -29,7 +30,7 @@ if (!command && process.stdin.isTTY && process.stdout.isTTY) {
 }
 if (!command || command === "--help" || command === "-h" || command === "help") { console.log(usage); process.exit(command ? 0 : 2); }
 const commandHelp = new Map([
-  ["catalog", "sandbase catalog --json\nList supported AI clients offline. Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\"."],
+  ["catalog", "sandbase catalog [--client <id> | --json]\nExample: sandbase catalog --client codex\nList supported AI clients offline. Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\"."],
   ["setup", "sandbase setup [--client <id>]\nRefresh the shared MCP bridge, update managed Skills and test connected clients. To sign in, use sandbase connect."],
   ["connect", "sandbase connect [--client <id>]\nSign in through the browser. Choose one client with --client or omit it for automatic setup."],
   ["doctor", "sandbase doctor [--client <id>]\nCheck configuration and connectivity. Example: sandbase doctor --client codex"],
@@ -37,12 +38,12 @@ const commandHelp = new Map([
 ]);
 if (commandHelp.has(command) && args.some(arg => arg === "--help" || arg === "-h")) {
   console.log("Usage: " + commandHelp.get(command));
-  if (command !== "catalog") console.log("List client IDs with sandbase catalog --json.");
+  if (command !== "catalog") console.log("List client IDs with sandbase catalog.");
   process.exit(0);
 }
 if (isAgentCommand(command)) { process.exitCode = await runAgentCommand(command, args); }
 else {
-  if (["connect", "doctor", "unregister"].includes(command) && args[0]?.startsWith("--client=")) {
+  if (["catalog", "connect", "doctor", "unregister"].includes(command) && args[0]?.startsWith("--client=")) {
     args.splice(0, 1, "--client", args[0].slice("--client=".length));
   }
   const at = args.indexOf("--client"); const value = at >= 0 ? args[at + 1] : undefined;
@@ -50,7 +51,11 @@ else {
   const bridgeClient: BridgeClient | undefined = value !== undefined && isBridgeClient(value) ? value : undefined;
   let setupTarget: ConnectClient = "auto";
   if (command === "catalog") {
-    if (args.length !== 1 || args[0] !== "--json") { console.error("Usage: sandbase catalog --json"); process.exit(2); }
+    if (args.length && !(args.length === 1 && args[0] === "--json") &&
+        !(args.length === 2 && at === 0 && value && isClient(value))) {
+      console.error("Usage: sandbase catalog [--client <id> | --json]\nRun sandbase catalog to see supported client IDs.");
+      process.exit(2);
+    }
   } else if (command === "mcp-bridge") {
     if (!bridgeClient || at !== 0 || args.length !== 2) { console.error(`Usage: sandbase mcp-bridge --client <${bridgeClients.join("|")}>`); process.exit(2); }
   } else if (command === "setup") {
@@ -63,13 +68,15 @@ else {
       if ((values.client?.length ?? 0) > 1 || (selected !== "auto" && !isClient(selected))) throw new Error();
       setupTarget = selected;
     } catch {
-      console.error("Usage: sandbase setup [--client <id>]. List client IDs with sandbase catalog --json.");
+      console.error("Usage: sandbase setup [--client <id>]. List client IDs with sandbase catalog.");
       process.exit(2);
     }
   } else if (!client || !["connect", "doctor", "unregister"].includes(command) || (args.length !== 0 && (at !== 0 || args.length !== 2 || !value))) { console.error(`Usage: sandbase <connect|doctor|unregister> [--client <${clientList()}|auto>]\nRun \`sandbase --help\` for agent commands (discover, inspect, run, runs, balance, keys).`); process.exit(2); }
   const controller = new AbortController(); const signals = ["SIGINT", "SIGTERM"] as const; const abort = () => controller.abort(); for (const signal of signals) process.once(signal, abort);
   try {
-    if (command === "catalog") process.stdout.write(stableCatalog());
+    if (command === "catalog") {
+      process.stdout.write(args[0] === "--json" ? stableCatalog() : readableCatalog(client === "auto" ? undefined : client));
+    }
     else if (command === "mcp-bridge") {
       const runtime = await import(new URL("../assets/mcp-bridge.mjs", import.meta.url).href) as { runMCPBridge(options: { client: BridgeClient; signal: AbortSignal }): Promise<void> };
       await runtime.runMCPBridge({ client: bridgeClient!, signal: controller.signal });

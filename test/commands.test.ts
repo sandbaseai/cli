@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { clientCatalog, stableCatalog } from "../src/catalog.js";
 import { clients } from "../src/types.js";
 import { doctor, unregister } from "../src/commands.js";
 import { sandbaseSkillRelease } from "../src/skills-cli.js";
@@ -240,6 +241,32 @@ test("doctor accepts --client=value without switching to auto", async () => {
   assert.equal(result.status, 1);
   assert.equal(result.stdout.trim().split("\n").length, 1);
   assert.match(result.stdout, /^minimax-code:/);
+});
+
+test("catalog lists clients and previews one setup without writing state", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-catalog-"));
+  const env = { HOME: root, SANDBASE_HOME: root, PATH: root };
+  const run = (...args: string[]) => spawnSync(process.execPath, [cli, "catalog", ...args], { encoding: "utf8", env, timeout: 5000 });
+  const list = run();
+  assert.equal(list.status, 0);
+  for (const { id, label } of clientCatalog) {
+    assert.ok(list.stdout.split("\n").some(line => line.trim().startsWith(id + " ") && line.endsWith(label)), id);
+  }
+  assert.equal(run("--json").stdout, stableCatalog());
+  for (const id of ["cursor-cli", "claude-desktop", "trae", "chatgpt"]) {
+    const result = run("--client=" + id);
+    assert.equal(result.status, 0);
+    assert.ok(result.stdout.includes("sandbase connect --client " + id));
+    assert.equal(result.stdout.includes("sandbase doctor"), id === "cursor-cli");
+    assert.equal(result.stdout, run("--client", id).stdout);
+  }
+  for (const args of [["--client"], ["--client=auto"], ["--client", "unknown"], ["--json", "--client", "codex"]]) {
+    const result = run(...args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+  }
+  const { readdir } = await import("node:fs/promises");
+  assert.deepEqual(await readdir(root), []);
 });
 
 test("help advertises the read-only client catalog", () => {
