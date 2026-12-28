@@ -63,8 +63,9 @@ openclaw skills --help</code></pre>
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>可选：检查当前版本是否支持 <code>openclaw</code></summary>
-<p>此命令无需登录。请在结果中查找 <code>"id": "openclaw"</code>。若没有找到，请通过原安装渠道升级 SandBase CLI。</p>
-<pre data-copy="复制客户端清单命令"><code>sandbase catalog --json</code></pre>
+<p>无需登录。预览连接和诊断命令，不会修改配置。</p>
+<pre data-copy="复制客户端预览命令"><code>sandbase catalog --client openclaw</code></pre>
+<p>低于 v0.3.30？运行 <code>sandbase catalog --json</code>，查找 <code>"id": "openclaw"</code>。若找不到，请通过原安装渠道升级 CLI。</p>
 </details>
 <aside class="install-help"><strong>安装排错</strong><a data-model-link href="../../windows/?client=openclaw">Windows PowerShell</a><a data-model-link href="../../?client=openclaw#resume">macOS 和 Linux</a></aside>
 <h2 id="sign-in">2. 只连接 OpenClaw</h2>
@@ -85,6 +86,7 @@ openclaw skills --help</code></pre>
 <h2 id="restore">升级后恢复配置</h2>
 <p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client openclaw</code> 刷新已连接客户端的桥接，再重启 OpenClaw。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
 <h2 id="explore">免登录查看 API 参数</h2>
+<p><a href="../../search/#snapshot">按任务查找 API 和必填参数</a></p>
 <p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>。</p>
 <p><a data-model-link href="../../?client=openclaw#preview">免登录试填 Exa Search 参数</a></p>
 <p><a href="../../catalog/">浏览模型 ID 和价格快照</a></p>

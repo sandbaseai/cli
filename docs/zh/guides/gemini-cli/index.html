@@ -57,8 +57,9 @@
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>可选：检查当前版本是否支持 <code>gemini-cli</code></summary>
-<p>此命令无需登录。请在结果中查找 <code>"id": "gemini-cli"</code>。若没有找到，请通过原安装渠道升级 SandBase CLI。</p>
-<pre data-copy="复制客户端清单命令"><code>sandbase catalog --json</code></pre>
+<p>无需登录。预览连接和诊断命令，不会修改配置。</p>
+<pre data-copy="复制客户端预览命令"><code>sandbase catalog --client gemini-cli</code></pre>
+<p>低于 v0.3.30？运行 <code>sandbase catalog --json</code>，查找 <code>"id": "gemini-cli"</code>。若找不到，请通过原安装渠道升级 CLI。</p>
 </details>
 <aside class="install-help"><strong>安装排错</strong><a data-model-link href="../../windows/?client=gemini-cli">Windows PowerShell</a><a data-model-link href="../../?client=gemini-cli#resume">macOS 和 Linux</a></aside>
 <h2 id="sign-in">2. 只连接 Gemini CLI</h2>
@@ -77,6 +78,7 @@
 <p>如果提示不支持用户范围，运行 <code>gemini mcp add --help</code> 和 <code>gemini mcp remove --help</code>，确认两者都支持 <code>--scope</code>。如果仅在某个目录失败，检查项目的 <code>.gemini/settings.json</code> 是否已定义同名服务。遇到策略限制时，向管理员确认 <code>mcp.allowed</code> 和 <code>mcp.excluded</code>，请保留现有配置。参阅<a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI 的 MCP 配置说明</a>。</p>
 <p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client gemini-cli</code> 刷新配置，再重启 Gemini CLI。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
 <h2 id="explore">免登录查看 API 参数</h2>
+<p><a href="../../search/#snapshot">按任务查找 API 和必填参数</a></p>
 <p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>。</p>
 <p><a data-model-link href="../../?client=gemini-cli#preview">免登录试填 Exa Search 参数</a></p>
 <nav aria-label="排查请求错误"><a data-model-link href="../../api-key/?client=gemini-cli#http-401">HTTP 401 · 检查密钥</a>

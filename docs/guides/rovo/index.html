@@ -57,8 +57,9 @@
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>Optional check for <code>rovo</code> support</summary>
-<p>Look for <code>"id": "rovo"</code> in the output. No sign-in is required. If the ID is missing, upgrade SandBase CLI using your original installation method.</p>
-<pre data-copy="Copy client catalog command"><code>sandbase catalog --json</code></pre>
+<p>Preview setup and diagnostic commands without signing in or changing your configuration.</p>
+<pre data-copy="Copy client preview command"><code>sandbase catalog --client rovo</code></pre>
+<p>Before v0.3.30, run <code>sandbase catalog --json</code> and look for <code>"id": "rovo"</code>. If missing, upgrade the CLI using your original installation method.</p>
 </details>
 <aside class="install-help"><strong>Installation help</strong><a data-model-link href="../../windows/?client=rovo">Windows PowerShell</a><a data-model-link href="../../?client=rovo#resume">macOS and Linux</a></aside>
 <h2 id="sign-in">2. Sign in for Rovo CLI</h2>
@@ -75,6 +76,7 @@
 <p>Run <code>rovo mcp</code> to open the active MCP file. If <code>mcpConfigPath</code> points elsewhere, the default personal file may not be in use. Check whether SandBase is disabled in Rovo CLI.</p>
 <p>If an existing <code>sandbase</code> entry conflicts, review it before making changes. Keep credentials private. For a missing managed entry in the default file, run <code>sandbase setup --client rovo</code>, restart Rovo CLI and repeat the <a href="#verify">connection check</a>.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
+<p><a href="../../search/#snapshot">Find APIs and required inputs by task</a></p>
 <p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
 <p><a data-model-link href="../../?client=rovo#preview">Preview Exa Search input without signing in</a></p>
 <nav aria-label="Troubleshoot requests"><a data-model-link href="../../api-key/?client=rovo#http-401">HTTP 401 · Check the API key</a>

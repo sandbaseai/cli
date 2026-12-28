@@ -199,9 +199,11 @@ test("localized guides preserve the selected client and language during recovery
       const commands = [...setup.matchAll(/<pre(?: class="install-commands")? data-copy="[^"]+">([\s\S]*?)<\/pre>/g)].map(m => m[1]);
       assert.deepEqual(commands, [
         '<code>npm install -g @sandbaseai/cli@latest</code>\n<code class="version-check">sandbase --version</code>',
-        "<code>sandbase catalog --json</code>",
+        `<code>sandbase catalog --client ${id}</code>`,
       ], id);
       const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
+      assert.ok(optional.includes("v0.3.30"));
+      assert.ok(page.includes('href="../../search/#snapshot"'));
       assert.ok(optional.includes('"id": "' + id + '"') && optional.includes("sandbase catalog --json"));
       assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));
       assert.ok(page.includes('data-model-link href="../../api-key/?client=' + id + '#http-401"'));

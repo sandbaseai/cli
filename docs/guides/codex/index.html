@@ -57,8 +57,9 @@
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>Optional check for <code>codex</code> support</summary>
-<p>Look for <code>"id": "codex"</code> in the output. No sign-in is required. If the ID is missing, upgrade SandBase CLI using your original installation method.</p>
-<pre data-copy="Copy client catalog command"><code>sandbase catalog --json</code></pre>
+<p>Preview setup and diagnostic commands without signing in or changing your configuration.</p>
+<pre data-copy="Copy client preview command"><code>sandbase catalog --client codex</code></pre>
+<p>Before v0.3.30, run <code>sandbase catalog --json</code> and look for <code>"id": "codex"</code>. If missing, upgrade the CLI using your original installation method.</p>
 </details>
 <aside class="install-help"><strong>Installation help</strong><a data-model-link href="../../windows/?client=codex">Windows PowerShell</a><a data-model-link href="../../?client=codex#resume">macOS and Linux</a></aside>
 <h2 id="sign-in">2. Sign in for Codex</h2>
@@ -75,6 +76,7 @@
 <p>A missing slash command alone does not indicate a failed connection. Check the tools in a fresh session.</p>
 <p>After an upgrade, run <code>sandbase setup --client codex</code> with v0.3.17 or newer, then restart Codex. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
+<p><a href="../../search/#snapshot">Find APIs and required inputs by task</a></p>
 <p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
 <p><a data-model-link href="../../?client=codex#preview">Preview Exa Search input without signing in</a></p>
 <nav aria-label="Troubleshoot requests"><a data-model-link href="../../api-key/?client=codex#http-401">HTTP 401 · Check the API key</a>
