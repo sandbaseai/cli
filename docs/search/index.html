@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search AI models and inspect API pricing | SandBase CLI</title>
+<meta name="description" content="Find a model ID with sandbase search, check current prices and required inputs with inspect, or browse a snapshot without signing in. Follow an Exa Search example.">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/search/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/search/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/search/">
+<link rel="stylesheet" href="../assets/guide.css">
+<script defer src="../assets/setup.js?v=10"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/search/">
+<link rel="icon" href="../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/search/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Search AI models and inspect API pricing | SandBase CLI">
+<meta property="og:description" content="Find a model ID with sandbase search, check current prices and required inputs with inspect, or browse a snapshot without signing in. Follow an Exa Search example.">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Search AI models and inspect API pricing | SandBase CLI">
+<meta name="twitter:description" content="Find a model ID with sandbase search, check current prices and required inputs with inspect, or browse a snapshot without signing in. Follow an Exa Search example.">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
+<meta name="twitter:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/search/">中文</a></header>
+<main>
+<p class="label">SandBase CLI</p>
+<h1>Search models and check API prices before you run a request</h1>
+<p>Use <code>sandbase search</code> to find an ID by task. If you already know the ID, skip to <a href="#inspect">inspect</a>. The commands below read catalog information without running the model or calling Exa.</p>
+<h2>Browse without signing in</h2>
+<p>Open <a href="../catalog/#filters=q=exa%2Fsearch">Exa Search in the public catalog</a>. Look for the required input <code>query</code>. Expand <strong>Input types and inspection commands</strong> and select <strong>Load input types and limits</strong> to see that it takes a string. Prices here come from a dated snapshot.</p>
+<h2>Find an ID from the terminal</h2>
+<p>With Node.js 20 or newer, <a href="../#install">sign in to SandBase</a>. This example narrows a web search task to three data API results at most.</p>
+<pre data-copy="Copy"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
+<p>Look for <code>sandbase_exa_search</code> in the TOOL column. This tool name and the model ID <code>exa/search</code> refer to the same API. Remove <code>--vendor exa</code> to include other providers. The <code>search</code> command is an alias for <code>discover</code>. Both accept the same options.</p>
+<h2 id="inspect">Check price and required inputs</h2>
+<p>For the known ID <code>exa/search</code>, request machine-readable metadata.</p>
+<pre data-copy="Copy"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
+<p>For Exa Search, check <code>pricing.base_price</code> against the per-call price above. Check <code>inputSchema.required</code> for mandatory fields. A free allowance listed for an API may already be used up. <a href="../api-quota/">Check the remaining quota</a> before sending a request.</p>
+<h2>Why did I get the wrong results?</h2>
+<ul>
+<li><strong>Only client names appeared.</strong> <code>sandbase catalog --json</code> lists supported AI clients offline. Use <code>search</code> for models and APIs.</li>
+<li><strong>No results.</strong> Remove <code>-t api</code> to broaden the search, or use <code>-t llm</code> for language models. Try <a href="../catalog/#filters=q=vision+models+tool+calling">vision models with tool calling</a> in the browser.</li>
+<li><strong>Unknown command.</strong> Try <code>sandbase discover</code> with the same query or use the latest package above.</li>
+<li><strong>HTTP 401.</strong> <a href="../api-key/">Check authentication</a>. Keep credentials out of search terms and issues.</li>
+</ul>
+<p>If an npm mirror returns E404 for the package, the <code>--registry</code> option above selects the public npm registry for this command only. It leaves your defaults unchanged. Follow your organization’s policy if it requires a private registry.</p>
+</main>
+</body></html>
