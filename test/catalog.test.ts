@@ -1297,8 +1297,14 @@ test("request comparison sorts by the active tier and excludes over-limit models
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/text-cost.js", "utf8");
+  let focused = "";
   class Node {
     children: Node[] = [];
+    ariaCurrent = "";
+    onclick() {}
+    focus() { focused = this.textContent; }
+    scrollIntoView() {}
+    querySelector() { return this.children.map(item => item.children[0]).find(button => button?.ariaCurrent === "true"); }
     textContent = "";
     append(...items: Node[]) { this.children.push(...items); }
     replaceChildren() { this.children = []; }
@@ -1316,7 +1322,8 @@ test("request comparison sorts by the active tier and excludes over-limit models
       "c/d": { tiers: [[0, 2, 2]], context: 100 }
     } }) },
     "compare-python": { textContent: "" }, "copy-python": { onclick: async () => {} },
-    compare: { open: false }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
+    "return-ranking": { hidden: true, onclick() {} }, result: { focus() {} },
+    compare: { open: false, ontoggle() {} }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
     output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
     filter: { value: "", addEventListener() {} }, share: { addEventListener() {} }
   };
@@ -1325,9 +1332,17 @@ test("request comparison sorts by the active tier and excludes over-limit models
       getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
   const ids = () => ranking.children.map(item => item.children[0]!.textContent);
   assert.deepEqual(ids(), ["a/b", "c/d"]);
+  ranking.children[0]!.children[0]!.onclick();
+  assert.equal(nodes.compare.open, false);
+  assert.equal(nodes["return-ranking"].hidden, false);
+  nodes["return-ranking"].onclick();
+  nodes.compare.ontoggle();
+  assert.equal(focused, "a/b");
+  assert.equal(nodes["return-ranking"].hidden, true);
   input.valueAsNumber = 100;
   update();
   assert.deepEqual(ids(), ["c/d", "a/b"]);
+  assert.equal(ranking.querySelector(), undefined);
   assert.equal(ranking.children[1]!.children[1]!.textContent, "$0.0005");
   input.valueAsNumber = 101;
   update();

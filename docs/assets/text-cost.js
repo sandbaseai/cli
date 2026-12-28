@@ -75,8 +75,33 @@
     if (!comparing) return fields.toString();
     return "#compare" + (fields.toString() ? "&" + fields : "");
   }
-  compare.ontoggle = update;
+  const back = get("return-ranking");
+  let expanded = 10;
+  let selection = "";
+  let returning = false;
+  let lastQuery;
+  back.onclick = () => {
+    returning = true;
+    compare.open = true;
+  };
+  compare.ontoggle = () => {
+    update();
+    if (returning && compare.open) {
+      const target = get("ranking").querySelector('[aria-current="true"]') || compare.querySelector("summary");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "center" });
+      returning = false;
+    }
+  };
   function renderComparison() {
+    const key = JSON.stringify([filter.value, get("input").valueAsNumber, get("output").valueAsNumber]);
+    if (key !== lastQuery) {
+      expanded = 10;
+      selection = "";
+      lastQuery = key;
+    }
+    if (model.value !== selection) selection = "";
+    back.hidden = !selection || compare.open;
     if (!compare.open) return;
     const list = get("ranking");
     const note = get("coverage");
@@ -114,12 +139,14 @@
       t(" over the context limit", " 个超过上下文上限");
     let shown = 0;
     function appendPage() {
-      for (const row of rows.slice(shown, shown + 10)) {
+      for (const row of rows.slice(shown, expanded)) {
         const item = document.createElement("li");
         const select = document.createElement("button");
         select.type = "button";
         select.textContent = row.id;
+        if (row.id === selection) select.ariaCurrent = "true";
         select.onclick = () => {
+          selection = row.id;
           model.value = row.id;
           compare.open = false;
           update();
@@ -137,6 +164,7 @@
     }
     more.onclick = () => {
       const next = shown;
+      expanded += 10;
       appendPage();
       list.children[next]?.querySelector("button").focus();
     };
