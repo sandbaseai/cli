@@ -9,10 +9,13 @@ function Get-Commands($file) {
 }
 $commands = @(Get-Commands 'docs/windows/index.html')
 $translated = @(Get-Commands 'docs/zh/windows/index.html')
-if ($commands.Count -ne 6 -or ($commands -join "\n") -cne ($translated -join "\n")) {
-    throw 'Expected six matching commands across both languages'
+if ($commands.Count -ne 7 -or ($commands -join "\n") -cne ($translated -join "\n")) {
+    throw 'Expected seven matching commands across both languages'
 }
-foreach ($line in $commands) {
+# Exercise the regular and mirror recovery paths in separate shells.
+if ($commands[3] -notlike '*--registry=https://registry.npmjs.org*') { throw 'Missing registry override' }
+$install = if ($PSVersionTable.PSEdition -eq 'Core') { $commands[3] } else { $commands[2] }
+foreach ($line in @($commands[0], $commands[1], $install, $commands[4], $commands[5], $commands[6])) {
     $result = & ([scriptblock]::Create($line))
     if ($LASTEXITCODE -ne 0) { throw "Command failed: $line" }
     if ($line -eq 'sandbase.cmd catalog --json') {
