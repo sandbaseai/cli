@@ -35,24 +35,20 @@
 
 <h1>Test the SDKs offline without an API key</h1>
 <p>Install the runtime for your chosen language first. <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">Download the SandBase ZIP</a> and extract it. After that, these checks work without a network connection. They do not call a model or spend credits.</p>
-<p>Start each block in a new terminal in <code>sandbase-main</code>. Choose <a href="#python">Python</a>, <a href="#js">JavaScript</a> or <a href="#go">Go</a>.</p>
+<p>Open one terminal in <code>sandbase-main</code>. All checks run from this folder. Choose <a href="#python">Python</a>, <a href="#js">JavaScript</a> or <a href="#go">Go</a>.</p>
 <h2 id="python">Python 3.9+ without pip</h2>
 <p>macOS / Linux</p>
-<pre data-copy="Copy Python · macOS/Linux"><code>cd sdk/python
-python3 -S -m unittest discover -s tests</code></pre>
+<pre data-copy="Copy Python · macOS/Linux"><code>python3 -S -m unittest discover -s sdk/python/tests</code></pre>
 <p>Windows PowerShell</p>
-<pre data-copy="Copy Python · PowerShell"><code>cd sdk/python
-py -3 -S -m unittest discover -s tests</code></pre>
-<p>Look for <code>OK</code> after the tests. If zero tests run, check that you are in <code>sdk/python</code> and the <code>tests</code> folder exists.</p>
+<pre data-copy="Copy Python · PowerShell"><code>py -3 -S -m unittest discover -s sdk/python/tests</code></pre>
+<p>Look for <code>OK</code> after the tests. If zero tests run, check that <code>sdk/python/tests</code> exists in the current folder.</p>
 <h2 id="js">JavaScript without npm</h2>
 <p>Use a recent Node.js 22 or newer with <code>stripTypeScriptTypes</code>.</p>
-<pre data-copy="Copy JavaScript checks"><code>cd sdk/typescript
-node build-offline.mjs
-node --test test/client.test.mjs</code></pre>
-<p>Expect <code>dist/index.js</code> and zero failures. If the type stripping function is unavailable, update Node.js. Use the regular TypeScript build for type declarations.</p>
+<pre data-copy="Copy JavaScript checks"><code>node sdk/typescript/build-offline.mjs
+node --test sdk/typescript/test/client.test.mjs</code></pre>
+<p>Expect <code>sdk/typescript/dist/index.js</code> and zero failures. Some Node.js versions print <code>ExperimentalWarning</code>. Check the test summary for failures. If the type stripping function is unavailable, update Node.js. Use the regular TypeScript build for type declarations.</p>
 <h2 id="go">Go 1.21+ without a module proxy</h2>
-<pre data-copy="Copy Go checks"><code>cd sdk/go
-go test ./...</code></pre>
+<pre data-copy="Copy Go checks"><code>go -C sdk/go test ./...</code></pre>
 <p>Look for <code>ok</code> beside the SDK package. The examples may report <code>no test files</code>. If Go cannot find the module, check for <code>sdk/go/go.mod</code>.</p>
 <h2 id="next">Before your first request</h2>
 <p>These tests check local code. When online, <a href="../api-key/#sdk-auth">verify the key with your SDK</a> and <a href="../catalog/#sdk">find a code example</a>. Live calls may consume credits.</p>

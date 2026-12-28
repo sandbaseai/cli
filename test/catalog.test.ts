@@ -2033,3 +2033,16 @@ test("localized task pages and assistant index link to matching tutorials", asyn
     }
   }
 });
+
+test("both offline SDK guides keep every copied check at the repository root", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const lang of ["", "zh/"]) {
+    const page = await readFile("docs/" + lang + "sdk-offline/index.html", "utf8");
+    assert.deepEqual([...page.matchAll(/<pre data-copy="[^"]+"><code>([^<]+)<\/code>/g)].map(m => m[1]), [
+      "python3 -S -m unittest discover -s sdk/python/tests",
+      "py -3 -S -m unittest discover -s sdk/python/tests",
+      "node sdk/typescript/build-offline.mjs\nnode --test sdk/typescript/test/client.test.mjs",
+      "go -C sdk/go test ./...",
+    ]);
+  }
+});
