@@ -69,11 +69,9 @@ li code { font-weight: bold; font-size: 1.05rem; }
 li div { margin: .25rem 0; }
 .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .examples button { margin: 0; padding: .4rem .7rem; color: var(--ink); background: var(--surface); font-size: .92rem; }
-#notice { scroll-margin-top: 1rem; font-weight: 600; }
-#edit:not([hidden]) { display: inline-block; margin-bottom: .75rem; }
+#notice { scroll-margin-top: 1rem; }
 #query { scroll-margin-top: 4rem; }
 
-#refresh { margin: .25rem 0 1rem; }
 
 #samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid var(--line); border-radius:0; background: var(--surface); }
 #input-help summary { padding-block: .5rem; color: var(--accent); cursor: pointer; }
@@ -124,8 +122,52 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   :is(#results, #preview ul) > li { padding: .875rem; }
   :is(#results, #preview ul) > li > a { flex: 1 1 calc(50% - .25rem); padding-inline: .35rem; }
 }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.result-actions > button, #edit:not([hidden]), #result-tools > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font: 500 .9375rem/1.4 system-ui,sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.result-actions > button[hidden] { display: none; }
+#result-tools:has(#sharing[hidden]) > summary span { display: none; }
+#result-tools > summary { list-style: none; gap: 0; width: fit-content; }
+#result-tools > summary::after { margin-inline-start: 8px; }
+#result-tools > summary::-webkit-details-marker { display: none; }
+#result-tools > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#result-tools[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+#result-tools[open] { flex: 1 0 100%; min-width: 0; }
+#result-tools details summary { padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--ink); }
+.result-actions > button:hover, #edit:hover, #result-tools summary:hover { color: var(--accent); border-color: var(--accent); }
+#notice { font-weight: 500; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .result-actions { gap: 6px; }
+  .result-actions > button, #edit:not([hidden]), #result-tools > summary { padding-inline: 8px; font-size: .875rem; }
+}
 </style>
-<script defer src="../../assets/catalog.js?v=106"></script>
+<script defer src="../../assets/catalog.js?v=107"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sandbaseai.github.io/cli/zh/catalog/">
@@ -177,28 +219,32 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <p><a href="#filters=q=反向搜图">以图搜图 API</a>可用图片网址查找相似网页或商品。网页搜索可选 Bing 或 Google Lens，商品搜索可选 Alibaba.com 或 Channel3。只需输入任务名称，请勿粘贴私人图片地址。</p>
 <p><a href="../search/">用 CLI 搜索模型并查询 API 价格</a></p>
 <p><a href="../api-quota/">查询数据 API 免费次数和重置时间</a></p>
-<p>按模型能力筛选、浏览适用共享额度的全部接口或指定平台时，直接使用页面内置快照。免费模型搜索先显示内置快照，同时检查更新。其他搜索会核对目录日期，优先使用同一版压缩快照。GitHub 响应慢时可能显示备用快照。点击「刷新目录」可检查上游索引。除非主动分享链接，关键词只留在浏览器内，不调用模型。示例价格来自样例参数，参考价格为估算值。使用前请核对实时价格和账户资格。</p>
+<p>按模型能力筛选、浏览适用共享额度的全部接口或指定平台时，直接使用页面内置快照。免费模型搜索先显示内置快照，同时检查更新。其他搜索会核对目录日期，优先使用同一版压缩快照。GitHub 响应慢时会使用站点快照。点击「刷新」可检查上游索引。除非主动分享链接，关键词只留在浏览器内，不调用模型。示例价格来自样例参数，参考价格为估算值。使用前请核对实时价格和账户资格。</p>
 <details><summary>查价时遇到 AUTH_REQUIRED 怎么办？</summary><p>只查快照时，将 <code>sandbase inspect -n exa/search -j</code> 这样的命令粘贴到<a href="#query">搜索框</a>，保留完整 ID。页面只解析文本。不要粘贴密钥。查实时价格请先<a href="../#connect">连接客户端</a>或<a href="../api-key/#format">设置 API 密钥</a>。</p></details>
 <details><summary>如何区分语音转写和语音合成？</summary><p>搜索「speech to text」找语音转写，用「text to speech」找语音合成。「图生 3D」和「图生3D」都能用。</p></details>
 <details><summary>还可以搜哪些中文任务？</summary><p>试试生成图片、图片转视频、图片去背景、图生3D、视频剪辑、语音转文本。图片放大和视频放大会分别筛选图片与视频模型。用空格加上厂商名称，例如「图片放大 topaz」。</p></details>
 <details><summary>浏览器会保存什么？</summary><p>只复用公开目录数据。如果描述下载中断，下次会先显示已保存的型号和价格。主索引可复用 12 小时，备用索引可复用 30 分钟。目录不会保存关键词或本地文件。清除本站数据可移除缓存。</p></details>
 <p role="status" id="notice" tabindex="-1"></p>
+<div class="result-actions">
 <button type="button" id="recover" hidden></button>
-<a id="edit" hidden href="#query">修改搜索条件</a>
+<a id="edit" hidden href="#query">修改搜索</a>
 <button id="cancel-download" type="button" hidden>停止下载</button>
 <button id="exit-local" type="button" hidden>清除本地文件和筛选条件，返回公开目录</button>
-<button id="refresh" type="button" hidden>刷新目录</button>
+<button id="refresh" type="button" hidden>刷新</button>
+<details id="result-tools"><summary><span>分享与</span>工具</summary>
 <details id="sharing" hidden><summary>生成筛选链接</summary>
 <p>链接包含关键词、类型、价格排序、免费筛选和 CLI 指定的结果条数。打开后使用公开目录，结果可能随更新变化。打开的链接可能出现在浏览器历史记录中，请勿分享敏感信息。</p>
 <div id="share-output" aria-live="polite"></div>
 </details>
 <details><summary>选择本地 catalog/index.json 文件</summary>
 <label>本地索引（不会上传） <input id="file" type="file" accept=".json"></label><p>本地结果提供文件路径，不生成带型号的网页链接。请在对应的目录快照中打开该路径。</p></details>
-<div id="preview" hidden></div>
 <details id="input-help">
 <summary>部分参数需组合填写，查看示例</summary>
 <p><small>展开「参数类型与查价命令」，按需查看允许值、字符长度、数值范围、数组大小和每项限制。必填参数只列出快照明确标记的顶层字段。未列出时，请查看完整参数说明。部分模型要求组合参数。例如 Seedance 2.5 图生视频可同时提供 prompt 和 image，也可使用 draft_id。其他条件请查看完整说明。</small></p>
 </details>
+</details>
+</div>
+<div id="preview" hidden></div>
 <p id="request-model" hidden><a rel="noreferrer" href="https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml">缺少模型或 API？在 GitHub 提交需求</a> · 公开表单，不会自动填入搜索词。</p>
 <ul id="results"></ul>
 <button id="more" hidden>显示更多</button>

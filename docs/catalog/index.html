@@ -69,11 +69,9 @@ li code { font-weight: bold; font-size: 1.05rem; }
 li div { margin: .25rem 0; }
 .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .examples button { margin: 0; padding: .4rem .7rem; color: var(--ink); background: var(--surface); font-size: .92rem; }
-#notice { scroll-margin-top: 1rem; font-weight: 600; }
-#edit:not([hidden]) { display: inline-block; margin-bottom: .75rem; }
+#notice { scroll-margin-top: 1rem; }
 #query { scroll-margin-top: 4rem; }
 
-#refresh { margin: .25rem 0 1rem; }
 
 #samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid var(--line); border-radius:0; background: var(--surface); }
 #input-help summary { padding-block: .5rem; color: var(--accent); cursor: pointer; }
@@ -124,8 +122,52 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   :is(#results, #preview ul) > li { padding: .875rem; }
   :is(#results, #preview ul) > li > a { flex: 1 1 calc(50% - .25rem); padding-inline: .35rem; }
 }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.result-actions > button, #edit:not([hidden]), #result-tools > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font: 500 .9375rem/1.4 system-ui,sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.result-actions > button[hidden] { display: none; }
+#result-tools:has(#sharing[hidden]) > summary span { display: none; }
+#result-tools > summary { list-style: none; gap: 0; width: fit-content; }
+#result-tools > summary::after { margin-inline-start: 8px; }
+#result-tools > summary::-webkit-details-marker { display: none; }
+#result-tools > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#result-tools[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+#result-tools[open] { flex: 1 0 100%; min-width: 0; }
+#result-tools details summary { padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--ink); }
+.result-actions > button:hover, #edit:hover, #result-tools summary:hover { color: var(--accent); border-color: var(--accent); }
+#notice { font-weight: 500; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .result-actions { gap: 6px; }
+  .result-actions > button, #edit:not([hidden]), #result-tools > summary { padding-inline: 8px; font-size: .875rem; }
+}
 </style>
-<script defer src="../assets/catalog.js?v=106"></script>
+<script defer src="../assets/catalog.js?v=107"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sandbaseai.github.io/cli/catalog/">
@@ -177,28 +219,32 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <p><a href="#filters=q=reverse%20image%20search">Reverse image search APIs</a> take an image URL. Compare Bing and Google Lens for matching pages or Alibaba.com and Channel3 for similar products. Search by task here and keep private image URLs out of the catalog.</p>
 <p><a href="../search/">Search models and inspect API prices with the CLI</a></p>
 <p><a href="../api-quota/">Check free data API calls and reset time</a></p>
-<p>Capability filters and shared API allowance searches by platform use a snapshot built into the page. Free model searches show the built-in snapshot while checking for updates. Other searches check the catalog date and reuse a matching compressed snapshot. If GitHub is slow, you may see a dated backup. Use Refresh catalog to check the upstream index. Keywords stay in your browser unless you share a link. No model runs. Example prices reflect sample inputs. Reference prices are estimates. Check current pricing and eligibility before use.</p>
+<p>Capability filters and shared API allowance searches by platform use a snapshot built into the page. Free model searches show the built-in snapshot while checking for updates. Other searches check the catalog date and reuse a matching compressed snapshot. If GitHub is slow, results use the site snapshot. Use Refresh to check the upstream index. Keywords stay in your browser unless you share a link. No model runs. Example prices reflect sample inputs. Reference prices are estimates. Check current pricing and eligibility before use.</p>
 <details><summary>Why does inspect return AUTH_REQUIRED?</summary><p>Live prices require a <a href="../#connect">connected client</a> or <a href="../api-key/#format">API key</a>. For a snapshot, paste a command such as <code>sandbase inspect -n exa/search -j</code> into the <a href="#query">search field</a>. The page reads the ID without executing the command. Never paste a key.</p></details>
 <details><summary>How do I search for a specific task?</summary><p>Search speech to text for transcription or text to speech for spoken audio. Try background removal or upscale image topaz for image tools.</p></details>
 <details><summary>Can I search in Chinese?</summary><p>Try 生成图片 (text to image), 图片转视频 (image to video) or 语音转文本 (transcription). Search 图片放大 for image upscaling or 视频放大 for video upscaling. Add a vendor after a space, for example 图片放大 topaz.</p></details>
 <details><summary>What does the browser save?</summary><p>If descriptions fail to load, saved IDs and prices appear first on your next search. The browser can reuse the public index for 12 hours or a backup for 30 minutes. The catalog does not save keywords or local files. Clear site data to remove the cache.</p></details>
 <p role="status" id="notice" tabindex="-1"></p>
+<div class="result-actions">
 <button type="button" id="recover" hidden></button>
 <a id="edit" hidden href="#query">Edit search</a>
 <button id="cancel-download" type="button" hidden>Stop download</button>
 <button id="exit-local" type="button" hidden>Clear local file and filters · Return to public catalog</button>
-<button id="refresh" type="button" hidden>Refresh catalog</button>
+<button id="refresh" type="button" hidden>Refresh</button>
+<details id="result-tools"><summary><span>Share &amp; </span>Tools</summary>
 <details id="sharing" hidden><summary>Create filter link</summary>
 <p>Links include keywords, type, price order, the free filter and any CLI result limit. They reopen the public catalog, so results may change. Opened links may appear in browser history. Keep sensitive terms private.</p>
 <div id="share-output" aria-live="polite"></div>
 </details>
 <details><summary>Use a local catalog/index.json instead</summary>
 <label>Local index (never uploaded) <input id="file" type="file" accept=".json"></label><p>Local results show file paths instead of links containing model IDs. Open each path in the matching snapshot.</p></details>
-<div id="preview" hidden></div>
 <details id="input-help">
 <summary>Some inputs are required together. See examples</summary>
 <p><small>Open “Input types and inspection commands” to load allowed values, character limits, number ranges, array sizes and per-item limits. Required inputs list only top-level fields marked in the snapshot. Some models require a combination of inputs. For example, Seedance 2.5 image-to-video accepts prompt and image together or a draft_id. Check the full schema for additional rules.</small></p>
 </details>
+</details>
+</div>
+<div id="preview" hidden></div>
 <p id="request-model" hidden><a rel="noreferrer" href="https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml">Missing a model or API? Request it on GitHub</a> · Public form. Your search terms are not included.</p>
 <ul id="results"></ul>
 <button id="more" hidden>Show more</button>

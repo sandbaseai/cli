@@ -1216,7 +1216,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     }) });
     query.value = "免费模型";
     await lookup.onsubmit({ preventDefault() {} });
-    assert.match((nodes.get("notice") as Element).textContent, /备用快照/);
+    assert.match((nodes.get("notice") as Element).textContent, /站点快照/);
     assert.equal(results.children.length, Math.min(15, freeRows.length));
     for (const row of results.children) {
       const id = row.children[0]!.textContent;
@@ -1267,7 +1267,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(downloads[2], "../../assets/search-descriptions.json.gz");
     assert.doesNotMatch((nodes.get("notice") as Element).textContent, /正在加载描述/);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
-    assert.match((nodes.get("notice") as Element).textContent, /备用快照 \d{4}-/);
+    assert.match((nodes.get("notice") as Element).textContent, /站点快照 \d{4}-\d\d-\d\d \d\d:\d\d UTC/);
   }
 
   nodes.set("samples", { dataset: {}, querySelectorAll: () => [] });
@@ -1389,7 +1389,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /正在加载描述/);
   assert.equal((nodes.get("refresh") as { hidden: boolean }).hidden, false);
-  assert.equal((nodes.get("refresh") as Element).textContent, "刷新目录");
+  assert.equal((nodes.get("refresh") as Element).textContent, "刷新");
 
   for (const mode of ["same", "changed", "probe-error", "asset-error", "mixed-deployment"]) {
     const paths: string[] = [];
@@ -1589,6 +1589,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   resolveRemote({ generated_at: "remote", models: items });
   await waiting;
   assert.equal(results.children[0]?.children[0]?.textContent, "local/model");
+  assert.match((nodes.get("notice") as Element).textContent, /本地文件 local/);
   const localRow = results.children[0]!;
   assert.ok(localRow.children.some(child => child.textContent === items[0]!.record));
   function checkLocalLinks(node: Element) {
