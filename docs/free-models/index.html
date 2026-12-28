@@ -31,15 +31,17 @@
 <body>
 <header><a href="../">SandBase CLI</a><a lang="zh-CN" href="../zh/free-models/">中文</a></header>
 <main>
-<p class="label">Offline catalog</p>
+<p class="label">Model catalog</p>
 <h1>Find a free DeepSeek model</h1>
 <p>Search and preview without an API key. Already received an error? Check <a href="#http-402">402 eligibility</a> or <a href="#http-401">401 authentication</a>.</p>
-<h2>1. Find the exact model ID</h2>
+<h2 id="find">1. Find the exact model ID</h2>
+<p><a href="../catalog/#filters=q=deepseek&amp;type=llm&amp;free=1">Browse free DeepSeek chat models</a> without installing anything or signing in. Select <strong>Copy ID</strong> to keep the full <code>:free</code> suffix. The snapshot cannot confirm account eligibility.</p>
+<h3 id="offline">Set up offline search and request previews</h3>
 <p>Download the <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK and catalog ZIP</a>, extract it and open a terminal in the sandbase-main folder. Use Python 3.9 or newer.</p>
 <p>On Windows with the Python launcher, replace <code>python3</code> with <code>py -3</code>.</p>
 <pre data-copy="Copy search command"><code>python3 examples/python/import_catalog.py --free-only --type llm --search deepseek</code></pre>
 <p>Look for an ID ending in <code>:free</code> such as <code>deepseek/deepseek-v4.1-flash:free</code>. Removing the suffix selects a different model that may cost money. If no results appear, refresh your snapshot before continuing.</p>
-<h2>2. Preview the chat request</h2>
+<h2 id="preview">2. Preview the chat request</h2>
 <p>Choose one command matching the full ID from step 1. Check that the preview prints the same ID.</p>
 <h3>Flash-1214</h3>
 <p><a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free">View pricing</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash-1214%3Afree#inspect">Check price with the CLI after signing in</a></p>
