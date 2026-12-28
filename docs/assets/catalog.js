@@ -662,6 +662,19 @@
   }
 
   let modelPreviews;
+  function embeddedModels() {
+    if (!modelPreviews) {
+      try {
+        const rows = JSON.parse(get("llm-index")?.textContent || "[]");
+        modelPreviews = Array.isArray(rows) && rows.every(row => row?.type === "llm" &&
+          typeof row.name === "string" && Array.isArray(row.tags)) ? rows : [];
+      } catch {
+        modelPreviews = [];
+      }
+    }
+    return modelPreviews;
+  }
+
   function preview() {
     clearPreview();
     const samples = get("samples");
@@ -673,8 +686,7 @@
     const id = inspectionQuery(get("query").value);
     const onlyFree = wantsFree();
     if ((!type || type === "llm") && types.every(kind => kind === "llm")) {
-      modelPreviews ??= JSON.parse(get("llm-index")?.textContent || "[]");
-      const groups = rankModels(modelPreviews, parsed, type, onlyFree);
+      const groups = rankModels(embeddedModels(), parsed, type, onlyFree);
       for (const item of groups[0].length ? groups[0] : groups.flat()) nodes.set(item.name, item);
     }
     if (onlyFree && !nodes.size) return;
@@ -1157,12 +1169,27 @@
       resetLanguage();
       updateShare();
     }
-    if (index?.scope === "free" && !wantsFree()) {
+    // Only explicit LLM capability tags are exhaustive without descriptions.
+    // Keep free searches on the version-check path and never replace a local file.
+    const parsed = parseQuery(get("query").value);
+    const tagsOnly = parsed.requiredTags.length > 0 && parsed.requiredTags.length === parsed.words.length &&
+      !parsed.quotaApi && !parsed.free && !get("free").checked;
+    if ((index?.scope === "free" && !wantsFree()) || (index?.scope === "llm" && !tagsOnly)) {
       pending?.abort();
       pending = null;
       index = null;
+      get("submit").disabled = false;
+      if (get("cancel-download")) get("cancel-download").hidden = true;
       get("results").replaceChildren();
       get("more").hidden = true;
+    }
+    if (!index && !pending && !refresh && !get("submit").disabled && tagsOnly && get("samples")?.dataset?.generatedAt) {
+      const models = embeddedModels();
+      if (models.length) {
+        index = { scope: "llm", generated_at: get("samples").dataset.generatedAt, models };
+        backup = true;
+        cached = false;
+      }
     }
     if (pending && !refresh) {
       if (index?.scope === "summary" || index?.scope === "free") search();
