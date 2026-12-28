@@ -7,7 +7,7 @@
 <meta name="description" content="Connect Gemini CLI to SandBase MCP, check user scope and workspace conflicts, diagnose missing tools and inspect API pricing before running a task.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<link rel="stylesheet" href="../../assets/client-steps.css?v=2">
+<link rel="stylesheet" href="../../assets/client-steps.css?v=3">
 <script defer src="../../assets/setup.js?v=9"></script>
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/gemini-cli/">
@@ -41,11 +41,15 @@
 <a href="#explore">Explore APIs</a></nav>
 <p>This guide is for the terminal client. Run <code>gemini --version</code> first. If the command is missing, <a href="https://geminicli.com/docs/get-started/installation/">install Gemini CLI</a> and reopen the terminal. The SandBase client ID is <code>gemini-cli</code>.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
-<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line. The catalog lists supported clients without signing in.</p>
-<pre data-copy="Copy install and checks"><code>npm install -g @sandbaseai/cli@latest
-sandbase --version
-sandbase catalog --json</code></pre>
-<p>Look for <code>gemini-cli</code>. If installation stalls, <a data-model-link href="../../?client=gemini-cli#resume">resume the download on macOS or Linux</a>.</p>
+<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line.</p>
+<pre data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest
+sandbase --version</code></pre>
+<details class="compat">
+<summary>Optional check for <code>gemini-cli</code> support</summary>
+<p>Look for <code>"id": "gemini-cli"</code> in the output. No sign-in is required. If the ID is missing, upgrade SandBase CLI using your original installation method.</p>
+<pre data-copy="Copy client catalog command"><code>sandbase catalog --json</code></pre>
+</details>
+<aside class="install-help"><strong>Installation help</strong><a href="../../windows/">Windows PowerShell</a><a data-model-link href="../../?client=gemini-cli#resume">macOS and Linux</a></aside>
 <h2 id="sign-in">2. Sign in for Gemini CLI</h2>
 <pre data-copy="Copy sign-in command"><code>sandbase connect --client gemini-cli</code></pre>
 <p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>

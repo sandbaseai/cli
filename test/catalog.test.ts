@@ -118,7 +118,7 @@ test("client guides are discoverable and include targeted setup and diagnosis", 
   for (const id of ["codex", "claude-code", "cursor", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
     const path = "guides/" + id + "/";
     const guide = await readFile("docs/" + path + "index.html", "utf8");
-    assert.equal(guide.match(/data-copy=/g)?.length, 4);
+    assert.equal(guide.match(/data-copy=/g)?.length, 5);
     assert.ok(guide.includes("../../assets/setup.js"));
     assert.equal(guide.match(/offline-catalog\.md/g)?.length, 1);
     assert.ok(guide.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
@@ -170,6 +170,12 @@ test("localized guides preserve the selected client and language during recovery
     for (const lang of ["", "zh/"]) {
       const page = await readFile("docs/" + lang + path + "index.html", "utf8");
       const home = await readFile("docs/" + lang + "index.html", "utf8");
+      const setup = page.split('id="compatibility">')[1]!.split('id="sign-in">')[0]!;
+      assert.deepEqual([...setup.matchAll(/<pre data-copy="[^"]+"><code>([^<]+)<\/code>/g)].map(m => m[1]),
+        ["npm install -g @sandbaseai/cli@latest\nsandbase --version", "sandbase catalog --json"], id);
+      const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
+      assert.ok(optional.includes('"id": "' + id + '"') && optional.includes("sandbase catalog --json"));
+      assert.ok(setup.includes('href="../../windows/"'));
       assert.ok(home.includes('href="' + path + '"'));
       assert.ok(page.includes('href="../../?client=' + id + '#resume"'));
       assert.ok(page.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + lang + path + '"'));

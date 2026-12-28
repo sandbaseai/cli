@@ -13,3 +13,12 @@
 }
 .client-guide header { padding-block: .5rem; }
 .client-guide a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.client-guide .compat { border-block: 1px solid var(--line); }
+.client-guide .compat summary { padding: .8rem 0; cursor: pointer; font-weight: 500; }
+.client-guide .compat summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.client-guide .install-help { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 1rem 0; }
+.client-guide .install-help a { display: flex; align-items: center; min-height: 44px; }
+@media (max-width: 36rem) {
+  .client-guide .install-help { display: grid; }
+  .client-guide .install-help strong { margin-bottom: .25rem; }
+}
