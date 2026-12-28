@@ -33,6 +33,11 @@ test("installation copy blocks stop before optional client checks", async () => 
     assert.ok(windows.includes("sandbase.cmd --version</code></pre>"));
     assert.ok(windows.includes("<code>sandbase.cmd catalog --json</code></pre>"));
     assert.ok(windows.includes('href="../?shell=cmd#connect"'));
+    assert.ok(windows.includes('data-model-link href="../api-key/?shell=cmd#powershell"'));
+    for (const section of ["try", "install", "registry", "path"]) {
+      assert.ok(windows.includes('href="#' + section + '"'));
+      assert.ok(windows.includes('<h2 id="' + section + '">'));
+    }
   }
 });
 
@@ -530,17 +535,19 @@ test("Windows recovery keeps one client and model across language switches", asy
   for (const value of ["codex", "rovo", "claude-code", "a&client=b", "a%20b", "bad/arg"]) {
     const location = new URL("https://example.org/windows/?model=a/b:free&private=ignored&client=" + value + "#path");
     const back = { href: "https://example.org/?shell=cmd#connect" };
+    const key = new URL("https://example.org/api-key/?shell=cmd#powershell");
     const language = new URL("https://example.org/zh/windows/");
     const document = {
       documentElement: { lang: "en" },
       querySelector: (s: string) => s === "#windows-return" ? back : s === "header a[lang]" ? language : null,
-      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language] : [],
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, key] : [],
       getElementById: () => ({ matches: () => true })
     };
     runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
     assert.equal(language.hash, "#path");
+    assert.equal(key.searchParams.get("shell"), "cmd");
     assert.equal(new URL(back.href).hash, "#connect");
-    for (const link of [new URL(back.href), language]) {
+    for (const link of [new URL(back.href), language, key]) {
       assert.equal(link.searchParams.get("client"), ["codex", "rovo", "claude-code"].includes(value) ? value : null);
       assert.equal(link.searchParams.get("model"), "a/b:free");
       assert.equal(link.searchParams.has("private"), false);

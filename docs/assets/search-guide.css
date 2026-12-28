@@ -27,4 +27,4 @@ h2:target { text-decoration: underline; text-decoration-color: var(--accent); te
   .guide-sections { column-gap: .75rem; }
   .guide-sections a { font-size: .875rem; padding-inline: .125rem; }
 }
-.guide-sections a:last-child { grid-column: 1 / -1; }
+.guide-sections a:last-child:nth-child(odd) { grid-column: 1 / -1; }
