@@ -64,6 +64,8 @@ const json = JSON.stringify({ scope: "free", generated_at, count: free.length, m
   .replaceAll("<", "\\u003c");
 // Model and keyword lookups can show dated pricing before either network request finishes.
 const llms = summaries.filter(item => item.type === "llm");
+const quotaRows = summaries.filter(item => item.type === "api" && item.price?.free_quota === true);
+const quotaJson = JSON.stringify(quotaRows).replaceAll("<", "\\u003c");
 const llmJson = JSON.stringify(llms).replaceAll("<", "\\u003c");
 // Inline the two small stylesheets to avoid blocking first paint on two requests.
 const styles = await Promise.all(["guide", "catalog"].map(name =>
@@ -118,6 +120,7 @@ for (const path of ["catalog", "zh/catalog"]) {
     }
   }
   lines.push("</details>", '<script type="application/json" id="llm-index">' + llmJson + '</script>');
+  lines.push('<script type="application/json" id="quota-index">' + quotaJson + '</script>');
   const block = /<!-- snapshot examples -->[\s\S]*?<!-- end examples -->/;
   if (!block.test(page)) throw new Error("Missing example markers in " + path);
   const updated = page.replace(block, () => "<!-- snapshot examples -->\n" + lines.join("\n") + "\n<!-- end examples -->");

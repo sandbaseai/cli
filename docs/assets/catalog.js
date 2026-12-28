@@ -685,18 +685,30 @@
     return groups;
   }
 
-  let modelPreviews;
-  function embeddedModels() {
-    if (!modelPreviews) {
+  const embedded = new Map();
+  function embeddedModels(scope = "llm") {
+    if (!embedded.has(scope)) {
       try {
-        const rows = JSON.parse(get("llm-index")?.textContent || "[]");
-        modelPreviews = Array.isArray(rows) && rows.every(row => row?.type === "llm" &&
-          typeof row.name === "string" && Array.isArray(row.tags)) ? rows : [];
+        const rows = JSON.parse(get(scope + "-index")?.textContent || "[]");
+        const valid = Array.isArray(rows) && rows.every(row => typeof row?.name === "string" &&
+          Array.isArray(row.tags) && (scope === "llm" ? row.type === "llm" :
+            row.type === "api" && row.price?.free_quota === true && typeof row.vendor === "string"));
+        embedded.set(scope, valid ? rows : []);
       } catch {
-        modelPreviews = [];
+        embedded.set(scope, []);
       }
     }
-    return modelPreviews;
+    return embedded.get(scope);
+  }
+
+  // Descriptions cannot affect these exhaustive tag or vendor filters.
+  function embeddedScope(parsed) {
+    if (parsed.free || get("free").checked) return null;
+    if (parsed.quotaApi) {
+      if (!parsed.query || embeddedModels("quota").some(row => row.vendor.toLowerCase() === parsed.query)) return "quota";
+      return null;
+    }
+    return parsed.requiredTags.length && parsed.requiredTags.length === parsed.words.length ? "llm" : null;
   }
 
   function preview() {
@@ -1193,12 +1205,10 @@
       resetLanguage();
       updateShare();
     }
-    // Only explicit LLM capability tags are exhaustive without descriptions.
-    // Keep free searches on the version-check path and never replace a local file.
     const parsed = parseQuery(get("query").value);
-    const tagsOnly = parsed.requiredTags.length > 0 && parsed.requiredTags.length === parsed.words.length &&
-      !parsed.quotaApi && !parsed.free && !get("free").checked;
-    if ((index?.scope === "free" && !wantsFree()) || (index?.scope === "llm" && !tagsOnly)) {
+    const scope = embeddedScope(parsed);
+    if ((index?.scope === "free" && !wantsFree()) ||
+        (["llm", "quota"].includes(index?.scope) && index.scope !== scope)) {
       pending?.abort();
       pending = null;
       index = null;
@@ -1207,10 +1217,10 @@
       get("results").replaceChildren();
       get("more").hidden = true;
     }
-    if (!index && !pending && !refresh && !get("submit").disabled && tagsOnly && get("samples")?.dataset?.generatedAt) {
-      const models = embeddedModels();
+    if (!index && !pending && !refresh && !get("submit").disabled && scope && get("samples")?.dataset?.generatedAt) {
+      const models = embeddedModels(scope);
       if (models.length) {
-        index = { scope: "llm", generated_at: get("samples").dataset.generatedAt, models };
+        index = { scope, generated_at: get("samples").dataset.generatedAt, models };
         backup = true;
         cached = false;
       }

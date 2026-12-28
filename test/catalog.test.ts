@@ -609,6 +609,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok(llms);
     assert.deepEqual(JSON.parse(llms), snapshot.models.filter((row: {type: string}) => row.type === "llm")
       .map(({ description, ...item }: Record<string, unknown>) => item));
+    const quotas = html.match(/id="quota-index">(.+?)<\/script>/)?.[1];
+    assert.ok(quotas);
+    assert.deepEqual(JSON.parse(quotas), snapshot.models
+      .filter((row: { type: string, price: { free_quota?: boolean } }) => row.type === "api" && row.price.free_quota === true)
+      .map(({ description, ...item }: Record<string, unknown>) => item));
+    const embeddedQuota = new Element();
+    embeddedQuota.textContent = quotas;
+    nodes.set("quota-index", embeddedQuota);
     const embeddedLlm = new Element();
     embeddedLlm.textContent = llms;
     nodes.set("llm-index", embeddedLlm);
@@ -624,10 +632,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       assert.deepEqual(results.children.map(row => row.children[0]!.textContent),
         expected.slice(0, 15).map((row: { name: string }) => row.name));
     }
+    for (const term of ["free API", "抖音免费接口", "App Store free API"]) {
+      query.value = term;
+      await lookup.onsubmit({ preventDefault() {} });
+      assert.equal(requests.length, beforeSearch);
+      assert.ok(results.children.length > 0, term);
+      if (term === "App Store free API") assert.equal(results.children[0]?.children[0]?.textContent, "app-store/search");
+    }
     query.value = "DeepSeek vision models";
     await lookup.onsubmit({ preventDefault() {} });
     assert.ok(requests.length > beforeSearch);
     nodes.delete("llm-index");
+    nodes.delete("quota-index");
     nodes.delete("samples");
     const json = html.match(/id="free-index">(.+?)<\/script>/)?.[1];
     assert.ok(json);
