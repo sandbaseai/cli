@@ -777,7 +777,9 @@
     // Platform pages group by exact display name, including case and spaces.
     const text = inspectionQuery(input).trim();
     const platform = /^platform:"([^"]+)"(?:\s+|$)/i.exec(text);
-    const tokens = text.slice(platform?.[0].length || 0).toLowerCase().split(/\s+/).filter(Boolean);
+    // A bare Chinese platform name selects that platform. Keep multi-word tasks intact.
+    const alias = Object.hasOwn(platformAliases, text.toLowerCase());
+    const tokens = alias ? [] : text.slice(platform?.[0].length || 0).toLowerCase().split(/\s+/).filter(Boolean);
     const amazon = /^(?:亚马逊|amazon)(商品搜索|商品详情|商品评论|商品评价|评论|评价)$/.exec(tokens.join(""));
     if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
@@ -853,7 +855,7 @@
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi) types.push("api");
-    return { words, terms, free, platform: platform?.[1], vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
+    return { words, terms, free, platform: alias ? text : platform?.[1], vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -932,7 +934,8 @@
         text.includes(term.replaceAll("-", " ")));
       const direct = terms.some(term => tags.includes(term) || (term === "remove-background" &&
         (name.includes(term) || title.includes("remove background"))));
-      if (tags.includes(tag) || (all && direct)) groups[1].push(item);
+      if (query === item.vendor?.toLowerCase()) groups[0].push(item);
+      else if (tags.includes(tag) || (all && direct)) groups[1].push(item);
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
       else if (all) groups[3].push(item);
     }
@@ -1091,7 +1094,8 @@
       } else if (parsed.platform && !choices.length && !onlyFree) {
         offerRecovery(t("Platform not found. Check the name or search without the platform filter.",
           "未找到此平台，请检查名称或移除平台筛选。"), t("Search without platform", "移除平台筛选"), () => {
-          get("query").value = get("query").value.trim().replace(/^platform:"[^"]+"/i, "").trim();
+          const text = get("query").value.trim();
+          get("query").value = Object.hasOwn(platformAliases, text.toLowerCase()) ? "" : text.replace(/^platform:"[^"]+"/i, "").trim();
         });
       } else if (quotaApi && onlyFree) {
         offerRecovery(t("Data API allowances and :free models are separate.", "数据 API 额度与 :free 模型分开计算。"),

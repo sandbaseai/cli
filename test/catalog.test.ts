@@ -784,6 +784,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(choices.children.length, 0);
     assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["exa/search"]);
   }
+  items.push({ ...eligible, name: "demo/other", vendor: "Other", tags: ["google", "amazon", "bing"] });
+  for (const [term, vendor] of [["谷歌", "Google"], ["亚马逊", "Amazon"], ["必应", "Bing"], ["苹果商店", "App Store"]] as const) {
+    eligible.vendor = vendor;
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["exa/search"]);
+    query.value = vendor;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+  items.pop();
   eligible.vendor = "Douyin";
   items.push({ ...eligible, name: "demo/mention", vendor: "Other", tags: ["douyin"] });
   query.value = "Douyin free API";
