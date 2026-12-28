@@ -359,6 +359,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.ok((nodes.get("notice") as Element).visible);
 
+  for (const command of ['sandbase search "网页搜索" -t api -l 1',
+    'npx -y @sandbaseai/cli@latest discover -q "网页搜索" --type api --limit 1 -j']) {
+    query.value = command;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(query.value, "网页搜索");
+    assert.equal((nodes.get("type") as Element).value, "api");
+    assert.equal(results.children.length, 1);
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+  (nodes.get("type") as Element).value = "";
+  query.value = 'sandbase search "exa" && echo private';
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, 0);
+  assert.doesNotMatch((nodes.get("notice") as Element).textContent, /private/);
+
   const recovery = nodes.get("recover") as { hidden: boolean; onclick(event: object): Promise<void> };
   for (const typo of ["exa/serch", "exa/searrch", "exa/seorch", "exa/saerch"]) {
     query.value = typo;

@@ -505,6 +505,17 @@
     get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
   }
 
+  // Parse only the documented search form. Never interpret shell expressions.
+  const searchPrefix = /^(?:sandbase|npx -y @sandbaseai\/cli@latest)[ \t]+(?:search|discover)(?:[ \t]+|$)/;
+  function pastedSearch(value) {
+    const match = /^(?:(?:-q|--query)[ \t]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+))(?:[ \t]+(?:-t|--type)[ \t]+(api|llm|embedding))?(?:[ \t]+(?:-l|--limit)[ \t]+([1-9][0-9]?|100))?(?:[ \t]+(?:-j|--json))?$/.exec(value.replace(searchPrefix, ""));
+    if (!match) return null;
+    const query = (match[1] || match[2] || match[3]).trim();
+    if (!query || query.startsWith("-") || query.includes("://")) return null;
+    return { query, type: match[4], limit: Number(match[5] || 15) };
+  }
+  let pageSize = 15;
+
   function inspectionQuery(input) {
     const value = input.trim();
     const command = /^(?:sandbase|npx -y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
@@ -763,7 +774,7 @@
     }
     // Descriptions can finish after the reader has expanded several pages.
     // Only reuse rows from the same snapshot and in the same visible order.
-    const limit = keepPosition && shown ? Math.max(15, shown) : 15;
+    const limit = keepPosition && shown ? Math.max(pageSize, shown) : pageSize;
     const unchanged = keepPosition && shown && matches.length >= shown &&
       previous.slice(0, shown).every((item, i) => item.name === matches[i].name);
     if (!unchanged) {
@@ -1086,6 +1097,26 @@
       resetLanguage();
       updateShare();
     }
+    const value = get("query").value.trim();
+    if (!refresh) pageSize = 15;
+    if (searchPrefix.test(value)) {
+      const pasted = pastedSearch(value);
+      if (!pasted) {
+        clearPreview();
+        get("results").replaceChildren();
+        get("more").hidden = true;
+        shown = 0;
+        get("notice").textContent = t('Paste just the keywords or use sandbase search "web search" -t api.',
+          '请只粘贴关键词，或使用 sandbase search "网页搜索" -t api。');
+        revealStatus();
+        return;
+      }
+      get("query").value = pasted.query;
+      if (pasted.type) get("type").value = pasted.type;
+      pageSize = pasted.limit;
+      resetLanguage();
+      updateShare();
+    }
     if (index?.scope === "free" && !wantsFree()) {
       pending?.abort();
       pending = null;
@@ -1195,6 +1226,10 @@
     if (!sharing?.open || sharing.hidden) return;
     const output = get("share-output");
     output.replaceChildren();
+    if (searchPrefix.test(get("query").value.trim())) {
+      output.textContent = t("Search first to share just the filters.", "请先搜索，再分享筛选条件。");
+      return;
+    }
     const q = inspectionQuery(get("query").value);
     const type = get("type").value;
     const free = get("free").checked;
