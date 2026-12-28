@@ -33,9 +33,10 @@
 <main>
 <p class="label">Offline catalog</p>
 <h1>Find a free DeepSeek model</h1>
-<p>The examples below read local files and preview a request. They need no API key and send no chat data.</p>
+<p>Search and preview without an API key. Already received an error? Check <a href="#http-402">402 eligibility</a> or <a href="#http-401">401 authentication</a>.</p>
 <h2>1. Find the exact model ID</h2>
 <p>Download the <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK and catalog ZIP</a>, extract it and open a terminal in the sandbase-main folder. Use Python 3.9 or newer.</p>
+<p>On Windows with the Python launcher, replace <code>python3</code> with <code>py -3</code>.</p>
 <pre data-copy="Copy search command"><code>python3 examples/python/import_catalog.py --free-only --type llm --search deepseek</code></pre>
 <p>Look for an ID ending in <code>:free</code> such as <code>deepseek/deepseek-v4.1-flash:free</code>. Removing the suffix selects a different model that may cost money. If no results appear, refresh your snapshot before continuing.</p>
 <h2>2. Preview the chat request</h2>
@@ -60,11 +61,15 @@
 </ul>
 <h3 id="http-402">Why did a free request return HTTP 402?</h3>
 <p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
+<p>Use <code>utc</code> and <code>request_id</code> from the original diagnostic. If the ID is missing, report the time alone. No second request is needed.</p>
 <h3 id="http-503">Does HTTP 503 mean I need credit?</h3>
 <p>The service was unavailable for this request. A 503 cannot establish zero-balance eligibility. When trying later, keep the original <code>:free</code> suffix to avoid switching to a paid model.</p>
 <h3 id="http-429">When can I retry after HTTP 429?</h3>
 <p>For 429 or 503, the script reads <code>Retry-After</code> when available. Wait the number of seconds in <code>retry_after_seconds</code> or until the UTC time in <code>retry_at_utc</code>. If neither appears, try later. Avoid retry loops.</p>
 <h3 id="http-401">What should I check after HTTP 401?</h3>
+<p>From the extracted folder, check the format of <code>SANDBASE_API_KEY</code> in the same terminal. This does not display the key or send a request.</p>
+<pre data-copy="Copy local format check"><code>python3 examples/python/check_free_chat.py --check-key</code></pre>
+<p>If the check fails, <a href="../api-key/#format">set the raw key without a Bearer prefix</a>. A passing check cannot confirm that the key is active or belongs to the right workspace.</p>
 <p><a href="../api-key/#http-401">Fix API key errors and HTTP 401</a></p>
 <p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
 <h3 id="reply">How do I know the check succeeded?</h3>
