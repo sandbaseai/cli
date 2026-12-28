@@ -197,6 +197,36 @@ test("both landing pages keep the requested model separate from the Exa walkthro
   }
 });
 
+test("free guide switches every Python launcher together without changing model IDs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  const toggles: { checked: boolean, onchange(): void }[] = [];
+  const blocks = ["python3 preview.py --model x/y:free", "python3 check.py --check-key"].map(textContent => ({
+    textContent, dataset: { copy: "Copy" }, before() {}, after() {}, querySelector() { return this; }
+  }));
+  const alternate = { href: "https://example.org/zh/free-models/#flash" };
+  const document = {
+    documentElement: { lang: "en" },
+    querySelector: (key: string) => key === "header a[lang]" ? alternate : key === "[data-python-commands]",
+    querySelectorAll: () => blocks, getElementById: () => ({ matches: () => true }),
+    createElement(tag: string) {
+      const node = { checked: false, onchange() {}, append() {}, setAttribute() {} };
+      if (tag === "input") toggles.push(node);
+      return node;
+    }
+  };
+  runInNewContext(script, { document, URL, URLSearchParams, window: { addEventListener() {} },
+    location: { search: "?python=py&extra=private", hash: "#flash" } });
+  assert.deepEqual(blocks.map(block => block.textContent), ["py -3 preview.py --model x/y:free", "py -3 check.py --check-key"]);
+  assert.equal(alternate.href, "https://example.org/zh/free-models/?python=py#flash");
+  toggles[1]!.checked = false;
+  toggles[1]!.onchange();
+  assert.ok(toggles.every(toggle => !toggle.checked));
+  assert.ok(blocks.every(block => block.textContent.startsWith("python3 ")));
+  assert.equal(alternate.href, "https://example.org/zh/free-models/#flash");
+});
+
 test("localized guide inspection keeps one model ID on local links only", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
