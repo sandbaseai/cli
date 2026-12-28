@@ -297,7 +297,11 @@ sandbase catalog --json</code></pre></div>
       <p><a href="windows/">Windows PowerShell installation and permission errors</a></p>
       <details id="resume">
         <summary>E404, stalled download or permission denied? Install without sudo on macOS or Linux</summary>
-        <p>If npm returns E404 for a <code>cli-*.tgz</code> file just after a release, retry in a few minutes or use the verified GitHub download below.</p>
+        <p>If your npm mirror returns E404 for the CLI archive, try the public npm registry for this installation only. This installs under your home directory and updates PATH in this terminal. Keep using your approved registry if your organization requires one.</p>
+        <pre class="command" data-copy="Copy npm mirror recovery"><code>npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;
+export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
+sandbase --version</code></pre>
+        <p>If a version appears, continue with <a href="#install">setup</a> and skip the archive steps. For a pinned release with SHA-256 verification, use the alternative below.</p>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
         <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.26/sandbaseai-cli-0.3.26.tgz</code></pre>
         <p>If the GitHub download times out, run this alternative in a new empty folder to download the same version from npm. Use just one download method. Once the filename appears, stay in that folder for verification. Installing dependencies still requires network access.</p>

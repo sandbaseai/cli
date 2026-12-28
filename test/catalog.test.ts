@@ -63,8 +63,11 @@ test("both recovery guides pin the same archive and verify it before local insta
     assert.ok(version);
     const archive = `sandbaseai-cli-${version}.tgz`;
     const commands = [...page.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
-    assert.equal(commands.length, 4);
-    const [download, alternative, install, session] = commands as [string, string, string, string];
+    assert.equal(commands.length, 5);
+    const [mirror, download, alternative, install, session] = commands as [string, string, string, string, string];
+    assert.ok(mirror.startsWith('npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;'));
+    assert.ok(mirror.includes('export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;'));
+    assert.ok(mirror.endsWith("sandbase --version"));
     assert.equal(alternative, `npm pack @sandbaseai/cli@${version} --ignore-scripts --registry=https://registry.npmjs.org --silent`);
     assert.ok(download.includes("-C -") && download.endsWith(`/v${version}/${archive}`));
     assert.ok(install.includes(`readFileSync("${archive}")`));

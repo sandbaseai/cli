@@ -41,6 +41,9 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">Fix EPERM or access denied</h2>
 <p>If a global install cannot write to Program Files, install in your own profile. This leaves the default npm prefix unchanged.</p>
 <pre data-copy="Copy installation"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<h2 id="registry">Fix npm E404 when a mirror cannot find the package</h2>
+<p>If the download URL points to a mirror and returns E404, retry the profile installation below. This selects the public npm registry for one command. Keep using your approved registry if required. If the previous install succeeded, skip to <a href="#path">the PATH check</a>.</p>
+<pre data-copy="Copy npm mirror recovery"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest</code></pre>
 <h2 id="path">PowerShell cannot find sandbase</h2>
 <p>After installation succeeds, add the folder to this terminal’s PATH. Repeat this block in each new terminal. The catalog lists supported clients without signing in.</p>
 <pre data-copy="Copy catalog check"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"

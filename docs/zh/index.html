@@ -258,7 +258,11 @@ sandbase catalog --json</code></pre></div>
       <p><a href="windows/">Windows PowerShell 安装与权限排障</a></p>
       <details id="resume">
         <summary>遇到 E404、下载卡住或没有管理员权限？在 macOS 或 Linux 上安装</summary>
-        <p>如果刚发布新版时 npm 下载 <code>cli-*.tgz</code> 返回 E404，请稍等几分钟再试，或按以下步骤从 GitHub 下载并校验安装包。</p>
+        <p>若 npm 镜像下载 CLI 安装包时返回 E404，可仅在本次安装使用 npm 官方源。以下命令安装到用户目录，只修改当前终端的 PATH。若组织要求使用内部源，请遵循组织规定。</p>
+        <pre class="command" data-copy="复制镜像故障恢复命令"><code>npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;
+export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
+sandbase --version</code></pre>
+        <p>显示版本号后即可跳过压缩包步骤，回到<a href="#install">配置流程</a>。如需安装固定版本并校验 SHA-256，请使用下方备用方法。</p>
         <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
         <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.26/sandbaseai-cli-0.3.26.tgz</code></pre>
         <p>如果 GitHub 下载超时，请在另一个空目录里运行下方命令，从 npm 下载相同版本。两种下载方式任选一种。看到文件名后，留在下载成功的目录里继续校验。安装依赖时仍需联网。</p>

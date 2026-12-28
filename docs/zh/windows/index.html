@@ -41,6 +41,9 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">解决 EPERM 或拒绝访问</h2>
 <p>全局安装无法写入 Program Files 时，可改装到个人目录。这条命令不会修改 npm 的默认安装位置。</p>
 <pre data-copy="复制安装命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<h2 id="registry">npm 镜像找不到安装包，返回 E404</h2>
+<p>如果下载地址指向镜像且返回 E404，可用下面的命令重试用户目录安装。仅本次使用 npm 官方源。若组织要求使用内部源，请遵循组织规定。前一步已安装成功时，请直接<a href="#path">检查 PATH</a>。</p>
+<pre data-copy="复制镜像故障恢复命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest</code></pre>
 <h2 id="path">找不到 sandbase 命令</h2>
 <p>安装成功后，将目录加入当前终端的 PATH。每次新开终端时重复这一步。无需登录即可查看支持的客户端。</p>
 <pre data-copy="复制目录检查"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"
