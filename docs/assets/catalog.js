@@ -512,9 +512,9 @@
     if (!match) return null;
     const query = (match[1] || match[2] || match[3]).trim();
     if (!query || query.startsWith("-") || query.includes("://")) return null;
-    return { query, type: match[4], limit: Number(match[5] || 15) };
+    return { query, type: match[4], limit: match[5] || "" };
   }
-  let pageSize = 15;
+  let sharedLimit = "";
 
   function inspectionQuery(input) {
     const value = input.trim();
@@ -774,6 +774,7 @@
     }
     // Descriptions can finish after the reader has expanded several pages.
     // Only reuse rows from the same snapshot and in the same visible order.
+    const pageSize = Number(sharedLimit || 15);
     const limit = keepPosition && shown ? Math.max(pageSize, shown) : pageSize;
     const unchanged = keepPosition && shown && matches.length >= shown &&
       previous.slice(0, shown).every((item, i) => item.name === matches[i].name);
@@ -1093,12 +1094,12 @@
     if (recover) recover.hidden = true;
     if (event.submitter?.value) {
       clearPreview();
+      sharedLimit = "";
       get("query").value = event.submitter.value;
       resetLanguage();
       updateShare();
     }
     const value = get("query").value.trim();
-    if (!refresh) pageSize = 15;
     if (searchPrefix.test(value)) {
       const pasted = pastedSearch(value);
       if (!pasted) {
@@ -1113,7 +1114,7 @@
       }
       get("query").value = pasted.query;
       if (pasted.type) get("type").value = pasted.type;
-      pageSize = pasted.limit;
+      sharedLimit = pasted.limit;
       resetLanguage();
       updateShare();
     }
@@ -1248,6 +1249,7 @@
     if (type) filters.set("type", type);
     if (free) filters.set("free", "1");
     if (sort) filters.set("sort", sort);
+    if (sharedLimit) filters.set("limit", sharedLimit);
     const fragment = "#filters=" + filters;
     const link = new URL("./", location.href).href + fragment;
     const code = element("code", link);
@@ -1265,7 +1267,8 @@
     );
   }
 
-  get("lookup").oninput = () => {
+  get("lookup").oninput = event => {
+    if (event?.target === get("query")) sharedLimit = "";
     resetLanguage();
     if (recover) recover.hidden = true;
     updateShare();
@@ -1294,11 +1297,14 @@
       const type = filters.get("type") || "";
       const free = filters.get("free");
       const sort = filters.get("sort");
+      const limit = filters.get("limit");
       if (q.length > 256 || (!q.trim() && !type && !free && !sort) ||
+          (limit !== null && !/^(?:[1-9][0-9]?|100)$/.test(limit)) ||
           (sort !== null && !["call", "input", "output"].includes(sort)) ||
           (free !== null && free !== "1") ||
           !Array.from(get("type").options).some(option => option.value === type) ||
-          [...filters.keys()].some(key => !["q", "type", "free", "sort"].includes(key) || filters.getAll(key).length !== 1)) return;
+          [...filters.keys()].some(key => !["q", "type", "free", "sort", "limit"].includes(key) || filters.getAll(key).length !== 1)) return;
+      sharedLimit = limit || "";
       get("query").value = q;
       get("type").value = type;
       if (get("price-sort")) get("price-sort").value = sort || "";

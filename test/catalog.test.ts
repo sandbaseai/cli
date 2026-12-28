@@ -940,12 +940,17 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(type.value, "api");
   assert.equal(sort.value, "call");
   assert.equal(submissions, 1);
-  for (const invalid of ["q=a&q=b", "sort=cheap", "sort=call&sort=input", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
+  for (const invalid of ["q=a&limit=0", "q=a&limit=101", "q=a&limit=1&limit=2", "q=a&limit=1.2", "limit=3", "q=a&q=b", "sort=cheap", "sort=call&sort=input", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
     location.hash = "#filters=" + invalid;
     restore();
     assert.equal(language.href, "../zh/catalog/");
   }
   assert.equal(submissions, 1);
+  location.hash = "#filters=q=exa&type=api&limit=3";
+  restore();
+  assert.equal(language.href, "../zh/catalog/#filters=q=exa&type=api&limit=3");
+  assert.ok(links[0]!.textContent.endsWith("type=api&limit=3"));
+  assert.ok(links[5]!.textContent.includes("type=api&limit=3"));
   location.hash = "#filters=free=1";
   restore();
   assert.equal(language.href, "../zh/catalog/#filters=free=1");
@@ -954,7 +959,8 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(language.href, "../zh/catalog/");
   assert.equal(free.checked, true);
   assert.equal(sort.value, "");
-  assert.equal(submissions, 2);
+  assert.equal(submissions, 3);
+  assert.ok(!links[0]!.textContent.includes("limit="));
 });
 
 test("both calculators share rates and apply whole-request input thresholds", async () => {
