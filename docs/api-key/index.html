@@ -71,7 +71,7 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>Check that the key is active in the intended workspace. Restart the app or notebook after updating its environment. For browser sign-in, clear any unintended key override first, then follow the <a href="../#install">client setup guide</a>.</p>
 <p>The SDKs read the key passed to the constructor or the process environment. CLI sign-in alone does not set it. Check your SDK example before retrying.</p>
 <h2 id="sdk">How can I test a SandBase API key without running a model?</h2>
-<p><a href="#powershell">Windows PowerShell</a></p>
+<p><a href="#powershell">Windows PowerShell</a> · <a href="#sdk-install">SDK import errors</a></p>
 <h3 id="curl">Check your API key with curl</h3>
 <p>Run this where you <a href="#shell">set the key</a>. It only calls <code>GET /v1/models</code> and requires no SDK.</p>
 <pre data-copy="Copy curl key check"><code>(set +x
@@ -80,6 +80,14 @@ printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
   curl -q -sS --max-time 20 -H @- -o /dev/null \
     -w 'HTTP %{http_code}\n' https://api.sandbase.ai/v1/models)</code></pre>
 <p><code>HTTP 200</code> confirms access to the model list. For <a href="#http-401">HTTP 401</a>, check the key. <code>HTTP 000</code> means no HTTP response arrived. Check the curl error.</p>
+<h3 id="sdk-install">Does the SDK fail before it sends a request?</h3>
+<p>Check the installation in the same terminal. These checks need no API key.</p>
+<ul>
+<li><code>ModuleNotFoundError: No module named 'sandbase'</code> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md#check-your-installation">Check the Python virtual environment</a></li>
+<li><code>ERR_MODULE_NOT_FOUND</code> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md#check-your-installation">Check the Node.js build and working directory</a></li>
+<li><code>no required module provides package</code> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#check-your-installation">Check the Go module</a></li>
+</ul>
+<h3 id="sdk-auth">Verify authentication with an installed SDK</h3>
 <p>If you already have an SDK, use its example to count the language models returned. The optional live searches further down can consume quota.</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md#check-your-api-key">Python SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md#check-your-api-key">TypeScript SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#check-your-api-key">Go SDK authentication example</a></p>
 <p>For support, share the UTC time, HTTP status and request ID if available. Keep keys, headers and configuration files private.</p>

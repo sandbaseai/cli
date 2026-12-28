@@ -1113,6 +1113,7 @@ test("localized troubleshooting headings have matching deep links", async () => 
         assert.ok(!check.split("curl -q")[1]?.includes("$SANDBASE_API_KEY"));
         for (const sdk of ["python", "go", "typescript"]) {
           assert.ok(html.includes("/sdk/" + sdk + "/README.md#check-your-api-key"));
+          assert.ok(html.includes("/sdk/" + sdk + "/README.md#check-your-installation"));
         }
       }
       if (path.startsWith("guides/")) {
