@@ -1239,6 +1239,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.deepEqual(JSON.parse(quotas), snapshot.models
       .filter((row: { type: string, price: { free_quota?: boolean } }) => row.type === "api" && row.price.free_quota === true)
       .map(({ description, ...item }: Record<string, unknown>) => item));
+    const quotaPage = await readFile("docs/" + lang + "api-quota/index.html", "utf8");
+    const directory = quotaPage.split("<!-- quota platforms -->")[1]?.split("<!-- end quota platforms -->")[0];
+    assert.ok(directory?.includes(snapshot.generated_at.slice(0, 10)));
+    const counts = new Map<string, number>();
+    for (const { vendor } of JSON.parse(quotas)) counts.set(vendor, (counts.get(vendor) ?? 0) + 1);
+    assert.equal(directory!.match(/<a /g)?.length, counts.size);
+    for (const [vendor, count] of counts) {
+      const href = '../catalog/#filters=q=' + encodeURIComponent(vendor + " free API");
+      assert.ok(directory!.split("\n").some(line => line.includes('href="' + href + '"') && line.includes('<span>' + count + '</span>')), vendor);
+    }
     const embeddedQuota = new Element();
     embeddedQuota.textContent = quotas;
     nodes.set("quota-index", embeddedQuota);

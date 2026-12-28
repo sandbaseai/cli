@@ -27,6 +27,7 @@
 <meta name="twitter:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
+<link rel="stylesheet" href="../assets/quota.css?v=1">
 </head>
 <body>
 <header><a data-model-link href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/api-quota/">中文</a></header>
@@ -35,7 +36,7 @@
 <h1>Check free data API calls and reset time</h1>
 <p>SandBase offers 100 free calls a day per organization across eligible data APIs. Before a request, check both the API and the shared counter. Neither command below runs a data API.</p>
 <p><a data-model-link href="../#install">Set up the CLI and sign in with Node.js 20 or newer</a></p>
-<p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">Browse data APIs with a free allowance in the snapshot</a></p>
+<p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">Browse data APIs with a free allowance in the snapshot</a> · <a href="#examples">Browse by platform</a></p>
 <p>If your npm mirror returns E404, see the installation steps for <a data-model-link href="../#resume">macOS or Linux</a> or <a data-model-link href="../windows/#registry">Windows</a>.</p>
 <h2 id="eligibility">Does this API qualify?</h2>
 <p><span id="quota-example">Use App Store Search as an example. Replace its ID with one from the </span><a data-model-link data-fixed-model href="../catalog/#filters=type=api">data API catalog</a>.</p>
@@ -52,6 +53,38 @@
 <h2 id="examples">Which data APIs have a free allowance?</h2>
 <p>These examples come from the catalog snapshot. Open the code examples to see required inputs, or browse by platform. Verify eligibility and remaining calls before use.</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/browse/free-quota.md">APIs with a shared allowance and required inputs</a></p>
+<!-- quota platforms -->
+<h3>Browse APIs by platform</h3>
+<p>200 APIs across 25 platforms · 2026-12-28</p>
+<nav class="quota-platforms" aria-label="Browse APIs by platform">
+<a data-model-link data-fixed-model href="../catalog/#filters=q=App%20Store%20free%20API">App Store <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Bilibili%20free%20API">Bilibili <span>10</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Bing%20Maps%20free%20API">Bing Maps <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Douyin%20free%20API">Douyin <span>37</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=DuckDuckGo%20free%20API">DuckDuckGo <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=FRED%20free%20API">FRED <span>3</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Google%20Play%20free%20API">Google Play <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Instagram%20free%20API">Instagram <span>24</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Kuaishou%20free%20API">Kuaishou <span>6</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Lemon8%20free%20API">Lemon8 <span>3</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Pipixia%20free%20API">Pipixia <span>4</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Polymarket%20free%20API">Polymarket <span>21</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Reddit%20free%20API">Reddit <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Semrush%20free%20API">Semrush <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Telegram%20free%20API">Telegram <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Threads%20free%20API">Threads <span>4</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=TikTok%20free%20API">TikTok <span>27</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Toutiao%20free%20API">Toutiao <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Twitter%20free%20API">Twitter <span>6</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Weibo%20free%20API">Weibo <span>15</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Xigua%20free%20API">Xigua <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Yelp%20free%20API">Yelp <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=YouTube%20free%20API">YouTube <span>11</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Zhihu%20free%20API">Zhihu <span>13</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Zillow%20free%20API">Zillow <span>2</span></a>
+</nav>
+<!-- end quota platforms -->
+<h3>Example endpoints</h3>
 <ul>
 <li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/douyin/app-v3/one-video-by-share-url.md">Douyin video details</a> · requires <code>share_url</code> · <a data-model-link data-fixed-model href="../catalog/#filters=q=Douyin+free+API">Browse Douyin APIs</a></li>
 <li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/tiktok/app-v3/general-search-result.md">TikTok search</a> · requires <code>keyword</code> · <a data-model-link data-fixed-model href="../catalog/#filters=q=TikTok+free+API">Browse TikTok APIs</a></li>

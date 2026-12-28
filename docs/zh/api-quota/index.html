@@ -27,6 +27,7 @@
 <meta name="twitter:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta name="twitter:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
+<link rel="stylesheet" href="../../assets/quota.css?v=1">
 </head>
 <body>
 <header><a data-model-link href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../api-quota/">English</a></header>
@@ -35,7 +36,7 @@
 <h1>查询数据 API 免费次数和重置时间</h1>
 <p>SandBase 每个组织每天有 100 次免费调用机会，适用的数据 API 共用这份额度。调用前先查接口资格，再查组织剩余次数。下面两条命令都不会执行数据 API。</p>
 <p><a data-model-link href="../#install">先配置 CLI 并登录（Node.js 20 或更高版本）</a></p>
-<p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">浏览快照中适用免费额度的数据 API</a></p>
+<p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">浏览快照中适用免费额度的数据 API</a> · <a href="#examples">按平台浏览</a></p>
 <p>npm 镜像返回 E404？请查看 <a data-model-link href="../#resume">macOS 或 Linux 安装方法</a>或 <a data-model-link href="../windows/#registry">Windows 安装方法</a>。</p>
 <h2 id="eligibility">这个 API 适用免费额度吗？</h2>
 <p><span id="quota-example">以 App Store Search 为例。你可以替换为其他接口的 ID，见 </span><a data-model-link data-fixed-model href="../catalog/#filters=type=api">数据 API 目录</a>。</p>
@@ -52,6 +53,38 @@
 <h2 id="examples">哪些数据 API 支持免费额度？</h2>
 <p>以下是目录快照中的示例。点击接口名查看代码和必填参数，或按平台筛选。执行前请核实最新资格和剩余次数。</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/browse/free-quota.md">查看适用免费额度的 API 和必填参数</a></p>
+<!-- quota platforms -->
+<h3>按平台查找接口</h3>
+<p>25 个平台，共 200 个接口 · 2026-12-28</p>
+<nav class="quota-platforms" aria-label="按平台查找接口">
+<a data-model-link data-fixed-model href="../catalog/#filters=q=App%20Store%20free%20API">App Store <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Bilibili%20free%20API">哔哩哔哩 <span>10</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Bing%20Maps%20free%20API">Bing Maps <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Douyin%20free%20API">抖音 <span>37</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=DuckDuckGo%20free%20API">DuckDuckGo <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=FRED%20free%20API">FRED <span>3</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Google%20Play%20free%20API">Google Play <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Instagram%20free%20API">Instagram <span>24</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Kuaishou%20free%20API">快手 <span>6</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Lemon8%20free%20API">Lemon8 <span>3</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Pipixia%20free%20API">皮皮虾 <span>4</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Polymarket%20free%20API">Polymarket <span>21</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Reddit%20free%20API">Reddit <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Semrush%20free%20API">Semrush <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Telegram%20free%20API">Telegram <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Threads%20free%20API">Threads <span>4</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=TikTok%20free%20API">TikTok <span>27</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Toutiao%20free%20API">今日头条 <span>2</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Twitter%20free%20API">Twitter <span>6</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Weibo%20free%20API">微博 <span>15</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Xigua%20free%20API">西瓜视频 <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Yelp%20free%20API">Yelp <span>1</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=YouTube%20free%20API">YouTube <span>11</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Zhihu%20free%20API">知乎 <span>13</span></a>
+<a data-model-link data-fixed-model href="../catalog/#filters=q=Zillow%20free%20API">Zillow <span>2</span></a>
+</nav>
+<!-- end quota platforms -->
+<h3>接口示例</h3>
 <ul>
 <li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/douyin/app-v3/one-video-by-share-url.md">抖音视频详情</a> · 必填参数 <code>share_url</code> · <a data-model-link data-fixed-model href="../catalog/#filters=q=Douyin+free+API">筛选抖音接口</a></li>
 <li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/tiktok/app-v3/general-search-result.md">TikTok 搜索</a> · 必填参数 <code>keyword</code> · <a data-model-link data-fixed-model href="../catalog/#filters=q=TikTok+free+API">筛选TikTok接口</a></li>
