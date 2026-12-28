@@ -9,7 +9,8 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/search/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/search/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<script defer src="../../assets/setup.js?v=10"></script>
+<link rel="stylesheet" href="../../assets/search-guide.css?v=1">
+<script defer src="../../assets/setup.js?v=37"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/search/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -33,14 +34,22 @@
 <main>
 <p class="label">SandBase CLI</p>
 <h1>搜索模型并在调用前核对 API 价格</h1>
-<p>用 <code>sandbase search</code> 按任务查找 ID。已有 ID 时，直接跳到<a href="#inspect">查询价格和参数</a>。下面的命令只读取目录信息，不会运行模型或向 Exa 发送搜索请求。</p>
-<p><a href="#embeddings">查找文本向量模型</a> · <a href="#coming-soon">为什么显示 Coming soon？</a></p>
+<p>用 <code>sandbase search</code> 按任务查找模型 ID，再核对价格和必填参数。下方查询命令不会调用模型或执行网页搜索。</p>
+<nav class="guide-sections" aria-label="本页导航">
+<a href="#snapshot">免登录浏览</a>
+<a href="#terminal">终端搜索</a>
+<a href="#exa">网页搜索</a>
+<a href="#inspect">查价与参数</a>
+<a href="#embeddings">文本向量</a>
+<a href="#coming-soon">待上线模型</a>
+<a href="#troubleshooting">搜索排错</a>
+</nav>
 <h2 id="snapshot">免登录查看目录快照</h2>
 <p>打开<a href="../catalog/#filters=q=exa%2Fsearch">目录中的 Exa 网页搜索</a>，找到必填参数 <code>query</code>。展开「参数类型与查价命令」，点击「加载参数类型和限制」，即可看到它需要字符串。页面价格来自标有日期的快照。</p>
 <p>查商家评价时，先用<a href="../catalog/#filters=q=谷歌地图搜索">谷歌地图搜索</a>定位商家，再用 <code>place_id</code> 或 <code>data_id</code> 查<a href="../catalog/#filters=q=谷歌地图评论">地点评论</a>。要比较不同店铺的商品，可按平台浏览<a href="../catalog/#filters=q=商品搜索">商品搜索接口</a>，或用 <a href="../catalog/#filters=q=跨平台商品搜索">Channel3 跨平台搜索</a>。</p>
 <p>以 Amazon 为例，用 <code>k</code> 传入关键词<a href="../catalog/#filters=q=amazon%2Fsearch">搜索商品</a>，保存结果中的 ASIN。查<a href="../catalog/#filters=q=亚马逊商品详情">商品详情</a>时把它填入 <code>asin</code>，查<a href="../catalog/#filters=q=亚马逊商品评论">评论</a>或<a href="../catalog/#filters=q=amazon%2Foffers">报价</a>时填入 <code>product</code>。</p>
 <h2 id="terminal">在终端按任务搜索</h2>
-<p>使用 Node.js 20 或更新版本，先<a href="../#install">登录 SandBase</a>。下面的命令只查找数据 API，最多显示 3 条结果。</p>
+<p>请使用 Node.js 20 或更新版本。首次使用时，<a href="../#connect">连接客户端并登录</a>，或在当前终端<a href="../api-key/#format">设置 API 密钥</a>。下面的命令只查找数据 API，最多显示 3 条结果。</p>
 <pre data-copy="复制搜索命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
 <p>也可把这条命令或 SandBase 目录分享链接粘贴到<a href="../catalog/#filters=q=web+search+vendor%3Aexa&amp;type=api&amp;limit=3">免登录目录</a>。目录只解析筛选条件，用 <code>vendor:exa</code> 限定 ID 前缀。快照结果可能与实时搜索不同。</p>
 <p>在 TOOL 列找到 <code>sandbase_exa_search</code>。这个工具名和模型 ID <code>exa/search</code> 指向同一个接口。去掉 <code>--vendor exa</code> 可查看其他厂商。<code>search</code> 是 <code>discover</code> 的别名，参数相同。</p>

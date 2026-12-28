@@ -2007,6 +2007,10 @@ test("localized troubleshooting headings have matching deep links", async () => 
         assert.ok(home.includes('href="search/#coming-soon"'));
         assert.ok(html.includes('href="../catalog/#filters=type=multimodal"'));
         assert.ok(ids.includes("coming-soon"));
+        const navigation = html.split('<nav class="guide-sections"')[1]!.split("</nav>")[0]!;
+        assert.deepEqual([...navigation.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), ids);
+        const terminal = html.split('<h2 id="terminal">')[1]!.split("<h2")[0]!;
+        assert.ok(terminal.includes('href="../#connect"') && terminal.includes('href="../api-key/#format"'));
         const embeddings = html.split('<h2 id="embeddings">')[1]?.split("<h2")[0] ?? "";
         for (const token of ['href="../catalog/#filters=type=embedding"', "search -t embedding", "POST /v1/embeddings",
           "data[0].embedding", "openai/text-embedding-3-large.md#call-it", "alibaba/text-embedding-v4.md#call-it"]) {
