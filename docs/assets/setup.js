@@ -200,4 +200,10 @@
     if (event.persisted) restoreLocation();
   });
   restoreLocation();
+  const picker = document.querySelector("#client-picker");
+  const fallback = document.querySelector("#client-fallback");
+  if (picker && fallback && !fallback.open) {
+    picker.hidden = false;
+    fallback.hidden = true;
+  }
 })();

@@ -146,6 +146,9 @@
     #query-input { display: block; width: 100%; padding: 12px; margin-top: 8px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
     #query-json { overflow-wrap: anywhere; white-space: pre-wrap; }
     #query-json[hidden] { display: none; }
+    #client-fallback summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+    #client-fallback li { margin: .25rem 0; list-style: none; }
+    #client-fallback ul { padding-inline-start: 1.2rem; }
     #install select { width: 100%; margin: 12px 0; }
     #install button { margin-top: 8px; background: var(--accent); color: var(--accent-text); }
     #install button:hover { border-color: currentColor; }
@@ -166,7 +169,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 26 个 AI 客户端与 5,200+ AI 模型和 API 的开源 MCP 桥接器。"}
   </script>
-  <script defer src="../assets/setup.js?v=11"></script>
+  <script defer src="../assets/setup.js?v=12"></script>
 </head>
 <body>
   <a class="skip" href="#install">跳到安装步骤</a>
@@ -220,6 +223,7 @@
 sandbase --version
 sandbase catalog --json</code></pre></div>
         <aside class="client-panel">
+          <div id="client-picker" hidden>
           <label for="client">只连接一个客户端</label>
           <select id="client" disabled>
             <option value="">选择客户端</option>
@@ -250,6 +254,39 @@ sandbase catalog --json</code></pre></div>
             <option value="cowork" data-delivery="desktop_import">Cowork</option>
             <option value="chatgpt" data-delivery="remote_workspace">ChatGPT</option>
           </select>
+          </div>
+          <details id="client-fallback">
+            <summary>选择客户端查看连接命令</summary>
+            <p>安装后，只需使用对应客户端的命令。</p>
+            <ul>
+              <li><details><summary>Codex</summary><code>sandbase connect --client codex</code><br><code>sandbase doctor --client codex</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Claude Code</summary><code>sandbase connect --client claude-code</code><br><code>sandbase doctor --client claude-code</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Cursor</summary><code>sandbase connect --client cursor</code><br><code>sandbase doctor --client cursor</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Windsurf</summary><code>sandbase connect --client windsurf</code><br><code>sandbase doctor --client windsurf</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Gemini CLI</summary><code>sandbase connect --client gemini-cli</code><br><code>sandbase doctor --client gemini-cli</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>OpenCode</summary><code>sandbase connect --client opencode</code><br><code>sandbase doctor --client opencode</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Hermes</summary><code>sandbase connect --client hermes</code><br><code>sandbase doctor --client hermes</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>OpenClaw</summary><code>sandbase connect --client openclaw</code><br><code>sandbase doctor --client openclaw</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Cursor CLI</summary><code>sandbase connect --client cursor-cli</code><br><code>sandbase doctor --client cursor-cli</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Warp</summary><code>sandbase connect --client warp</code><br><code>sandbase doctor --client warp</code><br>在 Warp 内按提示使用 /agent-add-mcp。</details></li>
+              <li><details><summary>Kimi CLI</summary><code>sandbase connect --client kimi-cli</code><br><code>sandbase doctor --client kimi-cli</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>MiniMax Code</summary><code>sandbase connect --client minimax-code</code><br><code>sandbase doctor --client minimax-code</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Qwen Code</summary><code>sandbase connect --client qwen-code</code><br><code>sandbase doctor --client qwen-code</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Kiro IDE</summary><code>sandbase connect --client kiro</code><br><code>sandbase doctor --client kiro</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Kiro CLI</summary><code>sandbase connect --client kiro-cli</code><br><code>sandbase doctor --client kiro-cli</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Amp</summary><code>sandbase connect --client amp</code><br><code>sandbase doctor --client amp</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>Crush</summary><code>sandbase connect --client crush</code><br><code>sandbase doctor --client crush</code><br>按提示登录并重启客户端。用 doctor 检查连接。</details></li>
+              <li><details><summary>iFlow CLI (legacy)</summary><code>sandbase connect --client iflow-cli</code><br><code>sandbase doctor --client iflow-cli</code><br>仅适用于已有安装。</details></li>
+              <li><details><summary>Antigravity</summary><code>sandbase connect --client antigravity</code><br>将生成的提示词粘贴到客户端。</details></li>
+              <li><details><summary>Trae</summary><code>sandbase connect --client trae</code><br>将生成的提示词粘贴到客户端。</details></li>
+              <li><details><summary>Qoder</summary><code>sandbase connect --client qoder</code><br>将生成的提示词粘贴到客户端。</details></li>
+              <li><details><summary>WorkBuddy</summary><code>sandbase connect --client workbuddy</code><br>将生成的提示词粘贴到客户端。</details></li>
+              <li><details><summary>Pi</summary><code>sandbase connect --client pi</code><br>将生成的提示词粘贴到客户端。</details></li>
+              <li><details><summary>Claude Desktop</summary><code>sandbase connect --client claude-desktop</code><br>按提示手动导入配置并重启应用。</details></li>
+              <li><details><summary>Cowork</summary><code>sandbase connect --client cowork</code><br>按提示手动导入配置并重启应用。</details></li>
+              <li><details><summary>ChatGPT</summary><code>sandbase connect --client chatgpt</code><br>在支持 MCP 的 ChatGPT 工作区配置并验证工具。</details></li>
+            </ul>
+          </details>
           <p><a href="https://github.com/sandbaseai/cli">CLI 安装指南</a></p>
         </aside>
       </div>

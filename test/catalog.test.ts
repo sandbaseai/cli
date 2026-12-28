@@ -41,6 +41,12 @@ test("both setup pages offer the catalog's exact client IDs and delivery methods
     const html = await readFile(path, "utf8");
     const options = [...html.matchAll(/<option value="([^"]+)" data-delivery="([^"]+)">([^<]+)<\/option>/g)];
     assert.deepEqual(options.map(match => match.slice(1)), clientCatalog.map(c => [c.id, c.delivery, c.label]));
+    const fallback = html.split('<details id="client-fallback">')[1]?.split("</details>")[0] ?? "";
+    for (const action of ["connect", "doctor"]) {
+      const expected = clientCatalog.filter(c => action === "connect" || c.delivery === "adapter");
+      const commands = [...fallback.matchAll(new RegExp("sandbase " + action + " --client ([a-z0-9-]+)<", "g"))];
+      assert.deepEqual(commands.map(m => m[1]), expected.map(c => c.id));
+    }
     assert.doesNotMatch(html, /cli#quick-start/);
   }
 });
