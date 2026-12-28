@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<link rel="stylesheet" href="../assets/client-directory.css?v=2">
+<link rel="stylesheet" href="../assets/client-directory.css?v=3">
 <script defer src="../assets/setup.js?v=29"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
@@ -28,6 +28,7 @@
 <meta name="twitter:description" content="Find setup instructions for 27 AI clients, including Windsurf, OpenCode, Claude Desktop and ChatGPT. Check MCP connections and troubleshoot missing tools.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/guides.png">
 <meta name="twitter:image:alt" content="MCP setup and troubleshooting guides by client | SandBase CLI">
+<script defer src="../assets/client-directory.js?v=1"></script>
 </head>
 <body>
 <header><a data-model-link href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/guides/">中文</a></header>
@@ -36,6 +37,12 @@
 
 <h1>MCP setup by client</h1>
 <p>Choose from 27 supported clients.</p>
+<div id="client-search" hidden>
+<label for="client-query">Find a client</label>
+<div><input type="search" id="client-query" placeholder="Claude Code, cursor-cli…" autocomplete="off" spellcheck="false">
+<button type="button" id="client-clear">Clear</button></div>
+<span role="status" id="client-count"></span>
+</div>
 <nav aria-label="On this page"><a href="#more">More clients and workspace setup</a><a href="#help">Installation errors</a></nav>
 <p>Tutorial · <a href="https://github.com/sandbaseai/cli/blob/main/handbook/first-client.md">Connect one client and verify access</a></p>
 <h2 id="walkthroughs">Step-by-step MCP guides</h2>

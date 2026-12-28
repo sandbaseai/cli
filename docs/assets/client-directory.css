@@ -25,3 +25,21 @@ h3 { margin: 1.6rem 0 .25rem; }
   .walkthroughs li { grid-template-columns: 1fr 1.4fr; }
   .walkthroughs a:first-child { grid-column: 1 / -1; }
 }
+
+[hidden] { display: none !important; }
+#client-search { margin: 1.5rem 0 .5rem; }
+#client-search label { font-weight: 500; }
+#client-search div { display: flex; gap: .625rem; margin-top: .5rem; }
+#client-query {
+  flex: 1;
+  min-width: 0;
+  padding: .65rem .75rem;
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control);
+  border-radius: 0;
+}
+#client-query::placeholder { color: var(--muted); }
+#client-clear { margin: 0; padding-inline: 1rem; }
+#client-count { display: block; margin-top: .5rem; color: var(--muted); }
