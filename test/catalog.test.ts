@@ -372,17 +372,29 @@ test("homepage derives inspection commands from public links without copying oth
   const catalog = { hash: "", textContent: "Browse catalog" };
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   const nodes: Record<string, unknown> = {
-    "#client": { options: [], selectedOptions: [], addEventListener() {} },
+    "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
   };
+  const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
+  let restore = () => {};
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
     document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
       querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : [], createElement: () => new Block() },
-    URL, URLSearchParams, location: new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch"), window: { addEventListener() {} }
+    URL, URLSearchParams, location, window: { addEventListener(name: string, fn: typeof restore) {
+      if (name === "hashchange") restore = fn;
+    } }
   });
+  const picker = nodes["#client"] as { value: string };
+  assert.equal(picker.value, "");
+  location.searchParams.set("client", "codex");
+  restore();
+  assert.equal(picker.value, "codex");
+  location.searchParams.delete("client");
+  restore();
+  assert.equal(picker.value, "");
   const keyHelp = nodes["#key-help"] as URL;
   assert.equal(keyHelp.searchParams.get("model"), "exa/search");
   assert.equal(guide.searchParams.get("model"), "exa/search");

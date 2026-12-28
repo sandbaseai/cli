@@ -166,3 +166,30 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   #install .install-commands + button span { display: block; grid-column: 2; }
   #install .install-commands + button:focus-visible { outline-offset: -3px; }
 }
+
+@media (max-width: 480px) {
+  /* Align each copy control with its heading, above the selectable command. */
+  .client-commands > div { display: grid; grid-template-columns: minmax(0,1fr) 48px; }
+  .client-commands .command-wrap { display: contents; }
+  .client-commands h3 {
+    grid-area: 1 / 1 / 2 / -1;
+    margin: 0;
+    padding: 11px 52px 11px 8px;
+    font-size: .9375rem;
+    color: #f4f4f5;
+    background: #18181b;
+    border-bottom: 1px solid #52525b;
+  }
+  #install .client-commands .command-wrap button {
+    position: static;
+    grid-area: 1 / 2;
+    align-self: center;
+    z-index: 1;
+  }
+  .client-commands :is(.command,.copy-status) { grid-column: 1 / -1; }
+  #install .client-commands .command-wrap .command {
+    padding: 12px 8px;
+    font-size: .8125rem;
+    word-break: keep-all;
+  }
+}
