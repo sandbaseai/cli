@@ -71,6 +71,8 @@ Skip upcoming listings when `inspect --json` reports `"status": "coming_soon"`. 
 
 ## Search the public snapshot without an API key
 
+- [Text embeddings](https://sandbaseai.github.io/cli/search/#embeddings) · [向量模型](https://sandbaseai.github.io/cli/zh/search/#embeddings). Browse [embedding IDs](https://sandbaseai.github.io/cli/catalog/#filters=type=embedding) without signing in. After sign-in, use `sandbase search -t embedding`. Send `model` and `input` to `POST /v1/embeddings` and read `data[0].embedding`.
+- [Look up an MCP tool name](https://sandbaseai.github.io/cli/catalog/#filters=q=sandbase_bing_reverse_image). Use the model ID for HTTP requests.
 - [Model and API catalog](https://sandbaseai.github.io/cli/catalog/)
 - [模型与 API 目录](https://sandbaseai.github.io/cli/zh/catalog/)
 
