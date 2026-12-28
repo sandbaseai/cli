@@ -214,14 +214,20 @@
     return { required, properties: Object.fromEntries([...optional, ...required.map((key, i) => [key, fields[i]])]) };
   }
 
-  async function loadSchema(item, signal) {
+  async function loadSchema(item, signal, stopped) {
     const page = get("samples")?.dataset;
     const sample = sampleSchema(item);
     if (sample) return { schema: sample, date: page.date };
-    const live = () => fetchSchema(item, signal).then(schema => ({ schema }));
+    const live = async () => {
+      if (stopped()) throw new Error("Stopped");
+      return { schema: await fetchSchema(item, signal) };
+    };
     if (!page?.revision || index?.generated_at !== page.generatedAt ||
         (index.revision && index.revision !== page.revision)) return live();
-    const fallback = () => snapshotSchema(item, page).then(schema => ({ schema, date: page.date }));
+    const fallback = async () => {
+      if (stopped()) throw new Error("Stopped");
+      return { schema: await snapshotSchema(item, page), date: page.date };
+    };
     if (inputSnapshot) return fallback().catch(live);
     let start;
     const ready = new Promise(resolve => { start = resolve; });
@@ -242,14 +248,30 @@
     button.type = "button";
     const status = element("div", "");
     status.setAttribute("role", "status");
+    let active;
     button.onclick = async () => {
-      if (button.disabled || usingLocalFile()) return;
-      button.disabled = true;
-      status.textContent = t("Reading the public schema…", "正在读取公开参数说明…");
+      if (active) {
+        active.abort();
+        active = null;
+        button.textContent = label;
+        status.textContent = t("Stopped waiting. Load again to retry.", "已停止等待，可重新加载。");
+        return;
+      }
+      if (usingLocalFile()) return;
       const controller = new AbortController();
+      active = controller;
+      // Only the live request belongs to this row. Other rows can share the snapshot.
+      const stopped = () => active !== controller;
+      button.textContent = t("Stop waiting", "停止等待");
+      status.textContent = t("Reading the public schema…", "正在读取公开参数说明…");
       const timer = setTimeout(() => controller.abort(), 15000);
+      const slow = setTimeout(() => {
+        if (!stopped()) status.textContent = t("Still loading. You can inspect another result while you wait.",
+          "仍在加载，等待期间可以查看其他结果。");
+      }, 4000);
       try {
-        const { schema, date } = await loadSchema(item, controller.signal);
+        const { schema, date } = await loadSchema(item, controller.signal, stopped);
+        if (stopped()) return;
         if (!Array.isArray(schema?.required) ||
             JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs ?? [])) throw new Error();
         const renderField = key => {
@@ -304,10 +326,13 @@
           "其他条件限制请查看完整参数说明。")));
         button.hidden = true;
       } catch {
+        if (stopped()) return;
         status.textContent = t("Could not verify the fields. Open Schema and pricing or retry.",
           "未能核对字段，请查看「参数与价格」或重试。");
-        button.disabled = false;
+        button.textContent = label;
       } finally {
+        if (!stopped()) active = null;
+        clearTimeout(slow);
         controller.abort();
         clearTimeout(timer);
       }
