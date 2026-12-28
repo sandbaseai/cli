@@ -41,7 +41,7 @@
 <p><span id="quota-example">Use App Store Search as an example. Replace its ID with one from the </span><a href="../catalog/#filters=type=api">data API catalog</a>.</p>
 <p hidden id="catalog-return"><a id="catalog-entry" href="../catalog/">View catalog snapshot</a></p>
 <pre data-copy="Copy inspection command"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
-<p>Look for <code>pricing.free_quota</code>. For App Store Search, <code>daily_limit</code> is shared across eligible APIs in your organization. It does not tell you how many calls are left. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
+<p>Look for <code>pricing.free_quota</code>. <code>daily_limit</code> is shared across eligible APIs in your organization. It does not tell you how many calls are left. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
 <h2>How many calls are left?</h2>
 <p>With CLI v0.3.24 or later installed, run <code>sandbase balance</code> for remaining calls and the reset time. If usage is unknown, verify the allowance before calling an API. For JSON, use the command below.</p>
 <pre data-copy="Copy balance command"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
