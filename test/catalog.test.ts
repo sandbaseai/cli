@@ -546,7 +546,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const lang of ["en", "zh-CN"]) {
-    for (const search of ["?model=deepseek%2Fchat%3Afree&other=ignored&python=py", "?python=py", "?model=x/y&model=a/b", "?model=a%2Fb%20x", ""]) {
+    for (const search of ["?model=deepseek%2Fchat%3Afree&other=ignored&python=py", "?model=deepseek%2Fchat%3Afree&shell=cmd&client=cursor", "?python=py", "?model=x/y&model=a/b", "?model=a%2Fb%20x", ""]) {
       const entry = { hash: "", textContent: "Catalog" };
       const panel = { hidden: true };
       const quota = { textContent: "original" };
@@ -564,7 +564,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
       };
       runInNewContext(script, { document, URL, URLSearchParams, location: new URL("https://example.org/" + search) });
       const valid = search.startsWith("?model=deepseek");
-      assert.equal(quota.textContent, valid ? "npx -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" : "original");
+      assert.equal(quota.textContent, valid ? (search.includes("shell=cmd") ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" : "original");
       assert.equal(example.textContent.includes("deepseek/chat:free"), valid);
       assert.equal(panel.hidden, !valid);
       assert.equal(entry.hash, valid ? "filters=q=deepseek%2Fchat%3Afree" : "");
@@ -573,7 +573,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
       assert.equal(prompt.textContent.includes("deepseek/chat:free"), valid);
       const local = new URL(links[0]!.href);
       assert.equal(local.searchParams.get("model"), valid ? "deepseek/chat:free" : null);
-      assert.equal(local.searchParams.get("client"), "codex");
+      assert.equal(local.searchParams.get("client"), search.includes("client=cursor") ? "cursor" : "codex");
       assert.equal(local.searchParams.has("other"), false);
       assert.equal(local.searchParams.get("python"), search.includes("python=py") ? "py" : null);
       assert.equal(links[1]!.href, "https://github.com/sandbaseai/cli");
@@ -2098,6 +2098,11 @@ test("data API quota guides distinguish eligibility from remaining calls without
       "npx -y @sandbaseai/cli@latest inspect app-store/search --json",
       "npx -y @sandbaseai/cli@latest balance --json",
     ]);
+    assert.ok(guide.includes('id="catalog-entry" data-model-link data-fixed-model'));
+    assert.ok(guide.includes('<main class="quota-guide">'));
+    for (const anchor of ["eligibility", "remaining", "exhausted", "examples", "chat"]) {
+      assert.ok(guide.includes('<h2 id="' + anchor + '">'));
+    }
     for (const key of ["pricing.free_quota", "free_api_quota", "remaining", "daily_limit", "resets_at"]) {
       assert.ok(guide.includes("<code>" + key + "</code>"));
     }
