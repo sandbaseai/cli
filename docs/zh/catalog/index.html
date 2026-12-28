@@ -48,6 +48,7 @@ li div { margin: .25rem 0; }
 #refresh { margin: .25rem 0 1rem; }
 
 #samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid #bdd6ca; border-radius: .75rem; background: white; }
+#input-help summary { padding-block: .5rem; color: #006346; cursor: pointer; }
 #samples summary { cursor: pointer; font-weight: 600; }
 #samples p { padding-top: .75rem; border-top: 1px solid #bdd6ca; margin: .75rem 0 0; }
 :is(#results, #preview) button { margin: .35rem 0; padding: .4rem .75rem; }
@@ -118,7 +119,10 @@ li div { margin: .25rem 0; }
 <details><summary>选择本地 catalog/index.json 文件</summary>
 <label>本地索引（不会上传） <input id="file" type="file" accept=".json"></label></details>
 <div id="preview" hidden></div>
+<details id="input-help">
+<summary>部分参数需组合填写，查看示例</summary>
 <p><small>展开「参数类型与查价命令」，按需查看允许值、字符长度、数值范围、数组大小和每项限制。必填参数只列出快照明确标记的顶层字段。未列出时，请查看完整参数说明。部分模型要求组合参数。例如 Seedance 2.5 图生视频可同时提供 prompt 和 image，也可使用 draft_id。其他条件请查看完整说明。</small></p>
+</details>
 <p id="request-model" hidden><a rel="noreferrer" href="https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml">缺少模型或 API？在 GitHub 提交需求</a> · 公开表单，不会自动填入搜索词。</p>
 <ul id="results"></ul>
 <button id="more" hidden>显示更多</button>
