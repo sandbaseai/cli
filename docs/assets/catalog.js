@@ -51,6 +51,8 @@
     "地图评论": "google-maps/reviews", "地图评价": "google-maps/reviews",
     "谷歌地图搜索": "google-maps/search", "谷歌地图": "google-maps/",
     "商品搜索": "product-search", "搜索商品": "product-search",
+    "商品详情": "product-details", "商品评论": "product-reviews", "商品评价": "product-reviews",
+    "亚马逊报价": "amazon/offers", "亚马逊商品报价": "amazon/offers",
     "跨平台商品搜索": "channel3/search", "跨平台搜商品": "channel3/search",
     "谷歌反向搜图": "google/lens",
     "公众号文章搜索": "wechat-mp/article-search",
@@ -732,6 +734,8 @@
   };
   function parseQuery(input) {
     const tokens = inspectionQuery(input).toLowerCase().split(/\s+/).filter(Boolean);
+    const amazon = /^(?:亚马逊|amazon)(商品搜索|商品详情|商品评论|商品评价|评论|评价)$/.exec(tokens.join(""));
+    if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
     if (vendorSlug) tokens.pop();
     let quotaApi = false;
@@ -821,7 +825,14 @@
     return !filter || filter === kind;
   }
 
+  const shoppingTasks = {
+    "product-search": ["/search", "/search-products"],
+    "product-details": ["/product", "/product-detail"],
+    "product-reviews": ["/reviews", "/product-reviews"]
+  };
+
   function rankModels(models, { words, terms, query, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
+    const shopping = terms.filter(term => Object.hasOwn(shoppingTasks, term));
     const phrase = terms.join(" ");
     const tag = terms.join("-");
     const byTool = toolName.test(query);
@@ -861,10 +872,12 @@
         tags.push("upscaling");
       }
       if (terms.includes("google-maps/reviews") && name !== "google-maps/reviews") continue;
-      if (terms.includes("product-search")) {
-        if (name === "channel3/search" || (name.endsWith("/search") && tags.includes("ecommerce"))) tags.push("product-search");
-        if (!tags.includes("product-search")) continue;
+      for (const task of shopping) {
+        if (task === "product-reviews" && name === "etsy/reviews") continue; // Storefront feedback
+        if ((task === "product-search" && name === "channel3/search") ||
+            (tags.includes("ecommerce") && shoppingTasks[task].some(path => name.endsWith(path)))) tags.push(task);
       }
+      if (shopping.some(task => !tags.includes(task))) continue;
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
