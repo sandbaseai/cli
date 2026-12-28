@@ -375,6 +375,7 @@ test("homepage derives inspection commands from public links without copying oth
     if (name === "input") input = fn;
   } };
   const live = new Block(), offline = new Block(), installReturn = new Block();
+  const launcher = { checked: false, onchange() {} };
   const catalog = { hash: "", textContent: "Browse catalog" };
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   const nodes: Record<string, unknown> = {
@@ -383,6 +384,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
+    "#python-windows": launcher, "#python-choice": new Block(),
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
   };
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
@@ -390,6 +392,7 @@ test("homepage derives inspection commands from public links without copying oth
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
     document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
       querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : [], createElement: () => new Block() },
+    history: { replaceState(_: unknown, title: string, url: URL) { location.href = url.href; } },
     URL, URLSearchParams, location, window: { addEventListener(name: string, fn: typeof restore) {
       if (name === "hashchange") restore = fn;
     } }
@@ -437,10 +440,21 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(live.textContent, "sandbase inspect MODEL_ID");
     assert.equal(installReturn.hidden, true);
   }
+  launcher.checked = true;
+  launcher.onchange();
+  assert.equal(location.searchParams.get("python"), "py");
+  assert.equal(guide.searchParams.get("python"), "py");
+  assert.equal(offline.textContent, "py -3 examples/python/import_catalog.py --show MODEL_ID --json");
   field.value = "sandbase inspect -n sandbase_bing_reverse_image -j";
   input();
   assert.equal(installReturn.hidden, false);
   assert.equal(live.textContent, "sandbase inspect sandbase_bing_reverse_image");
+  assert.equal(offline.textContent, "py -3 examples/python/import_catalog.py --show sandbase_bing_reverse_image --json");
+  launcher.checked = false;
+  launcher.onchange();
+  assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show sandbase_bing_reverse_image --json");
+  assert.equal(location.searchParams.has("python"), false);
+  assert.equal(guide.searchParams.has("python"), false);
   assert.equal(catalog.hash, "filters=q=sandbase_bing_reverse_image");
   field.value = "exa/search";
   input();
