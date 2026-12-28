@@ -380,6 +380,7 @@ test("homepage derives inspection commands from public links without copying oth
   const nodes: Record<string, unknown> = {
     "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
+    "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
@@ -398,9 +399,14 @@ test("homepage derives inspection commands from public links without copying oth
   location.searchParams.set("client", "codex");
   restore();
   assert.equal(picker.value, "codex");
+  const upgradeWindows = nodes["#upgrade-windows"] as URL;
+  assert.equal(upgradeWindows.hash, "#install");
+  assert.equal(upgradeWindows.searchParams.get("client"), "codex");
+  assert.equal(upgradeWindows.searchParams.get("model"), "exa/search");
   location.searchParams.delete("client");
   restore();
   assert.equal(picker.value, "");
+  assert.equal(upgradeWindows.searchParams.has("client"), false);
   const keyHelp = nodes["#key-help"] as URL;
   assert.equal(keyHelp.searchParams.get("model"), "exa/search");
   assert.equal(guide.searchParams.get("model"), "exa/search");
