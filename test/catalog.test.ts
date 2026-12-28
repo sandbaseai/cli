@@ -13,6 +13,23 @@ test("catalog is the stable unique 26-client authority with 18/5/2/1 delivery cl
   assert.deepEqual(JSON.parse(stableCatalog()).clients, clientCatalog);
 });
 
+test("installation copy blocks stop before optional client checks", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const lang of ["", "zh/"]) {
+    const home = await readFile("docs/" + lang + "index.html", "utf8");
+    const install = home.split('<section id="install"')[1]!;
+    assert.equal(install.match(/<pre[^>]*><code>([^<]*)/)?.[1],
+      "npm install -g @sandbaseai/cli@latest\nsandbase --version");
+    const checks = install.split('id="compat">')[1]!.split("</details>")[0]!;
+    assert.deepEqual([...checks.matchAll(/data-copy="[^"]+"><code>([^<]+)/g)].map(m => m[1]),
+      ["sandbase catalog --json", "npx -y @sandbaseai/cli@latest catalog --json"]);
+    const windows = await readFile("docs/" + lang + "windows/index.html", "utf8");
+    assert.ok(windows.includes("sandbase.cmd --version</code></pre>"));
+    assert.ok(windows.includes("<code>sandbase.cmd catalog --json</code></pre>"));
+    assert.ok(windows.includes('href="../#connect"'));
+  }
+});
+
 test("localized README setup links cover the client catalog by delivery method", async () => {
   const { readFile, readdir } = await import("node:fs/promises");
   const files = (await readdir(".")).filter(file => /^README(?:\.[\w-]+)?\.md$/.test(file));
@@ -78,7 +95,8 @@ test("both recovery guides pin the same archive and verify it before local insta
     const version = page.match(/releases\/tag\/v(\d+\.\d+\.\d+)/)?.[1];
     assert.ok(version);
     const archive = `sandbaseai-cli-${version}.tgz`;
-    const commands = [...page.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
+    const recovery = page.split('<details id="resume">')[1]!.split("</details>")[0]!;
+    const commands = [...recovery.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
     assert.equal(commands.length, 5);
     const [mirror, download, alternative, install, session] = commands as [string, string, string, string, string];
     assert.ok(mirror.startsWith('npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;'));

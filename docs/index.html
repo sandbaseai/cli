@@ -187,7 +187,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 26 AI clients and 5,200+ AI models and APIs."}
   </script>
-  <script defer src="assets/setup.js?v=16"></script>
+  <script defer src="assets/setup.js?v=17"></script>
   <link rel="stylesheet" href="assets/install.css?v=2">
 </head>
 <body>
@@ -224,10 +224,9 @@
     </div>
 
     <section id="install" tabindex="-1" class="shell">
-      <div class="intro"><h2>Install the CLI</h2><p>Run these commands with Node.js 20+ to install the CLI, check the version and list clients without signing in.</p></div>
+      <div class="intro"><h2>Install the CLI</h2><p>Run these commands with Node.js 20+ to install the CLI and check the version without signing in.</p></div>
       <pre class="command"><code>npm install -g @sandbaseai/cli@latest
-sandbase --version
-sandbase catalog --json</code></pre>
+sandbase --version</code></pre>
       <div class="help-row">
       <a href="windows/">Windows PowerShell installation and permission errors</a>
       <details id="resume">
@@ -250,6 +249,13 @@ npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp
 sandbase --version</code></pre>
       </details>
       </div>
+      <details class="compat" id="compat">
+        <summary>Optional client compatibility check</summary>
+        <p>Already installed? List the clients supported by your version without signing in.</p>
+        <pre class="command" data-copy="Copy installed client catalog command"><code>sandbase catalog --json</code></pre>
+        <p>Before installing, use npx to run the latest npm version. MiniMax Code requires v0.3.15 or newer.</p>
+        <pre class="command" data-copy="Copy latest npm client catalog command"><code>npx -y @sandbaseai/cli@latest catalog --json</code></pre>
+      </details>
       <div class="client-panel" id="connect">
       <div class="intro"><h2>Connect a client</h2><p>Select a client to see its commands. New here? <a href="#install">Install the CLI first</a>.</p></div>
       <div id="client-picker" hidden>
@@ -327,7 +333,6 @@ sandbase --version</code></pre>
         <a data-guide="openclaw" data-model-link href="guides/openclaw/">OpenClaw</a>
         <a data-guide="hermes" data-model-link href="guides/hermes/">Hermes</a>
       </div>
-      <details class="compat"><summary>Check client compatibility before installing</summary><p>Just checking compatibility? Run <code>npx -y @sandbaseai/cli@latest catalog --json</code> for the npm version’s list. MiniMax Code requires v0.3.15 or newer.</p></details>
       </div>
       <div class="inspection" id="inspect">
       <div class="intro"><h2>Check pricing and inputs</h2><p>Inspect a model or API without running it. Choose live pricing or a local catalog snapshot.</p></div>

@@ -45,11 +45,13 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <p>If the download URL points to a mirror and returns E404, retry the profile installation below. This selects the public npm registry for one command. Keep using your approved registry if required. If the previous install succeeded, skip to <a href="#path">the PATH check</a>.</p>
 <pre data-copy="Copy npm mirror recovery"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest</code></pre>
 <h2 id="path">PowerShell cannot find sandbase</h2>
-<p>After installation succeeds, add the folder to this terminal’s PATH. Repeat this block in each new terminal. The catalog lists supported clients without signing in.</p>
-<pre data-copy="Copy catalog check"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"
-sandbase.cmd --version
-sandbase.cmd catalog --json</code></pre>
-<p>Now <a href="../#install">choose your client</a>. Use <code>sandbase.cmd</code> in place of <code>sandbase</code> in PowerShell. For authentication, see <a href="../api-key/#powershell">enter a key privately</a>.</p>
+<p>After installation succeeds, add the folder to this terminal’s PATH. Repeat this block in each new terminal.</p>
+<pre data-copy="Copy PATH and version check"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"
+sandbase.cmd --version</code></pre>
+<details><summary>Optional client list without signing in</summary>
+<pre data-copy="Copy client catalog command"><code>sandbase.cmd catalog --json</code></pre>
+</details>
+<p>Now <a href="../#connect">choose your client</a>. Use <code>sandbase.cmd</code> in place of <code>sandbase</code> in PowerShell. For authentication, see <a href="../api-key/#powershell">enter a key privately</a>.</p>
 </main>
 </body>
 </html>
