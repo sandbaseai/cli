@@ -759,7 +759,10 @@
     哔哩哔哩: "bilibili", b站: "bilibili", 油管: "youtube", 推特: "twitter"
   };
   function parseQuery(input) {
-    const tokens = inspectionQuery(input).toLowerCase().split(/\s+/).filter(Boolean);
+    // Platform pages group by exact display name, including case and spaces.
+    const text = inspectionQuery(input);
+    const platform = /^platform:"([^"]+)"(?:\s+|$)/i.exec(text);
+    const tokens = text.slice(platform?.[0].length || 0).toLowerCase().split(/\s+/).filter(Boolean);
     const amazon = /^(?:亚马逊|amazon)(商品搜索|商品详情|商品评论|商品评价|评论|评价)$/.exec(tokens.join(""));
     if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
@@ -835,7 +838,7 @@
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi) types.push("api");
-    return { words, terms, free, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
+    return { words, terms, free, platform: platform?.[1], vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -857,7 +860,7 @@
     "product-reviews": ["/reviews", "/product-reviews"]
   };
 
-  function rankModels(models, { words, terms, query, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
+  function rankModels(models, { words, terms, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
     const shopping = terms.filter(term => Object.hasOwn(shoppingTasks, term));
     const phrase = terms.join(" ");
     const tag = terms.join("-");
@@ -877,6 +880,7 @@
     for (const item of models) {
       if (!matchesType(type, item.type) || onlyFree && !item.name.endsWith(":free")) continue;
       if (quotaApi && item.price?.free_quota !== true) continue;
+      if (platform && item.vendor !== platform) continue;
       if (vendorSlug && !item.name.toLowerCase().startsWith(vendorSlug + "/")) continue;
       if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
       if (types.some(kind => kind !== item.type)) continue;
@@ -938,7 +942,7 @@
 
   // Descriptions cannot affect these exhaustive tag or vendor filters.
   function embeddedScope(parsed) {
-    if (parsed.free || get("free").checked) return null;
+    if (parsed.platform || parsed.free || get("free").checked) return null;
     if (parsed.quotaApi) {
       if (!parsed.query || embeddedModels("quota").some(row => row.vendor.toLowerCase() === parsed.query)) return "quota";
       return null;
@@ -952,7 +956,7 @@
     const type = get("type").value;
     const parsed = parseQuery(get("query").value);
     const { terms, types, quotaApi } = parsed;
-    if (quotaApi || !terms.length || !samples?.dataset) return;
+    if (parsed.platform || quotaApi || !terms.length || !samples?.dataset) return;
     const nodes = new Map();
     const id = inspectionQuery(get("query").value);
     const onlyFree = wantsFree();
