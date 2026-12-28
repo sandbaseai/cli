@@ -570,11 +570,25 @@
   // Parse only the documented search form. Never interpret shell expressions.
   const searchPrefix = /^(?:sandbase|npx (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+(?:search|discover)(?:[ \t]+|$)/;
   function pastedSearch(value) {
-    const match = /^(?:(?:-q|--query)[ \t]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+))(?:[ \t]+(?:-t|--type)[ \t]+(api|llm|embedding))?(?:[ \t]+--vendor[ \t]+([a-zA-Z0-9][a-zA-Z0-9._-]*))?(?:[ \t]+(?:-l|--limit)[ \t]+([1-9][0-9]?|100))?(?:[ \t]+(?:-j|--json))?$/.exec(value.replace(searchPrefix, ""));
-    if (!match) return null;
-    const query = (match[1] || match[2] || match[3]).trim();
-    if (!query || query.startsWith("-") || query.includes("://")) return null;
-    return { query: match[5] ? query + " vendor:" + match[5] : query, type: match[4], limit: match[6] || "" };
+    const command = value.replace(searchPrefix, "");
+    // Consume one complete argument at a time. A second occurrence is ambiguous.
+    const arg = /(?:(?:-t|--type)[ \t]+(api|llm|embedding)|--vendor[ \t]+([a-zA-Z0-9][a-zA-Z0-9._-]*)|(?:-l|--limit)[ \t]+([1-9][0-9]?|100)|(-j|--json)|(?:(?:-q|--query)[ \t]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+)))(?:[ \t]+|$)/y;
+    const keys = ["type", "vendor", "limit", "json", "query", "query", "query"];
+    const options = new Map();
+    while (arg.lastIndex < command.length) {
+      const match = arg.exec(command);
+      if (!match) return null;
+      const index = match.slice(1).findIndex(part => part !== undefined);
+      const key = keys[index];
+      const text = match[index + 1].trim();
+      if (!text || (text.startsWith("-") && key !== "json") || text.includes("://") || options.has(key)) return null;
+      options.set(key, text);
+    }
+    const query = options.get("query") || "";
+    const vendor = options.get("vendor");
+    if (!query && !vendor) return null;
+    return { query: vendor ? (query + " vendor:" + vendor).trim() : query,
+      type: options.get("type"), limit: options.get("limit") || "" };
   }
   let sharedLimit = "";
 
