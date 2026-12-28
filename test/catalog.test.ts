@@ -487,6 +487,7 @@ test("both browser catalogs are discoverable and use the same local search scrip
     const source = await readFile("docs/assets/catalog.js", "utf8");
     const ids = source.match(/const clients = new Set\((\[.*?\])\);/)?.[1];
     assert.deepEqual(JSON.parse(ids ?? "[]"), clientCatalog.map(entry => entry.id));
+    assert.ok((await readFile("docs/assets/text-cost.js", "utf8")).includes("const clients = new Set(" + ids + ")"));
     const [fallback, interactive] = html.split('<div id="interactive-directory" hidden>');
     assert.ok(fallback?.includes('id="static-directory"'));
     for (const file of ["INDEX.md", "platforms/README.md", "browse/free-quota.md"]) {
@@ -1740,7 +1741,7 @@ test("estimate links use public URLs and discard unrelated parameters, including
     };
     const navigator = { clipboard: { async writeText(value: string) { copied = value; } } };
     runInNewContext(script, {
-      URLSearchParams, URL, navigator, Option: class {}, location: { search: "?model=a/b:free&extra=private", hash: "#catalog=2020-01-01T00:00:00Z" },
+      URLSearchParams, URL, navigator, Option: class {}, location: { search: "?model=a/b:free&extra=private&shell=cmd&client=cursor", hash: "#catalog=2020-01-01T00:00:00Z" },
       document: { documentElement: { lang }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
     });
     await click();
@@ -1754,6 +1755,8 @@ test("estimate links use public URLs and discard unrelated parameters, including
     nodes["python-launcher"].onchange();
     assert.equal(nodes["compare-python-launcher"].checked, true);
     assert.equal(new URL(nodes.language.href).searchParams.get("python"), "py");
+    assert.equal(new URL(nodes.language.href).searchParams.get("shell"), "cmd");
+    assert.equal(new URL(nodes.language.href).searchParams.get("client"), "cursor");
     await click();
     assert.equal(copied, link);
     await nodes["copy-estimate-python"].onclick();
