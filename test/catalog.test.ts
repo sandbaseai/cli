@@ -737,6 +737,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     const commands = preview.children[1]!.children;
     assert.equal(commands[2]!.textContent, "python3 examples/python/import_catalog.py --show exa/search --json");
     assert.equal(commands[3]!.textContent, "复制 Python 命令");
+    assert.equal(commands[1]!.children[0]!.href, "https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip");
     assert.equal(commands[5]!.textContent, "sandbase inspect exa/search");
     assert.equal(commands[6]!.textContent, "复制 CLI 命令");
     await lookupPending;
@@ -1030,14 +1031,20 @@ test("catalog shares only explicit filters and restores validated fragments", as
   const type = { value: "api", options: [{value: ""}, {value: "api"}] };
   const free = { checked: false };
   const sort = { value: "call" };
-  const links: {textContent: string, href: string}[] = [];
+  class ShareNode {
+    textContent = "";
+    href = "";
+    children: ShareNode[] = [];
+    append(...items: ShareNode[]) { this.children.push(...items); }
+  }
+  const links: ShareNode[] = [];
   const nodes: Record<string, object> = {
     "filter-error": warning, language, sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
   runInNewContext(script, { location, URL, URLSearchParams,
     window: { addEventListener: (_: string, fn: () => void) => { restore = fn; } },
-    document: { documentElement: {lang: "en"}, createElement: () => ({}), getElementById: (id: string) => nodes[id] ??= {} }
+    document: { documentElement: {lang: "en"}, createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
   });
   assert.equal(submissions, 0);
   assert.equal(links.length, 0);
@@ -1049,6 +1056,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   sort.value = "";
   assert.equal(links[5]!.textContent, 'python3 examples/python/import_catalog.py --search "' + shared.href + '"');
   assert.ok(links[7]!.href.endsWith("/offline-catalog.md"));
+  assert.equal(links[4]!.children[0]!.href, "https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip");
   query.value = 'quote " & $() ' + String.fromCharCode(96);
   sharing.ontoggle();
   assert.match(links[5]!.textContent, /q=quote\+%22\+%26\+%24%28%29\+%60&type=api"$/);
