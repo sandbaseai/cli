@@ -214,6 +214,10 @@
     link.searchParams.set("model", id);
     for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
     get("language").href = link.href;
+    const selected = get("estimate-model");
+    selected.textContent = "";
+    selected.href = "";
+    selected.hidden = true;
     get("details").hidden = true;
     get("estimate").textContent = "";
     get("python").textContent = "";
@@ -226,10 +230,16 @@
     get("error").textContent = error;
     if (error) return;
     const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
+    selected.textContent = id;
+    selected.href = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "") +
+      "catalog/#filters=q=" + encodeURIComponent(id);
+    selected.hidden = false;
+    get("eligibility").hidden = !id.endsWith(":free");
     get("estimate").textContent = usd(a + b);
     get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
-    get("tier").textContent = t("From ", "输入达到 ") + threshold +
-      t(" input tokens · USD per million tokens, input / output ", " token 的档位 · 每百万 token 输入 / 输出美元价 ") + inputRate + " / " + outputRate;
+    get("tier").textContent = (threshold > 0 ? t("From ", "输入达到 ") + threshold +
+      t(" input tokens · ", " token 起 · ") : "") +
+      t("USD per million tokens · Input / output ", "每百万 token 美元价 · 输入 / 输出 ") + inputRate + " / " + outputRate;
     get("inspect").href = "../?model=" + encodeURIComponent(id) + "#inspect";
     get("examples").href = "https://github.com/sandbaseai/sandbase/blob/main/" + row.doc + "#call-it";
     get("python").textContent = offlineCommand(false);

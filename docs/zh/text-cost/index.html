@@ -65,7 +65,17 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 #ranking li{padding:.5rem 0;border-top:1px solid var(--line)}
 #ranking button{margin:0;padding:.35rem 0;border:0;text-align:left;overflow-wrap:anywhere;max-width:100%}
 #more{margin:1rem 0}
-#estimate{display:block;font-size:2rem;font-weight:700;color:var(--accent)}
+#result{border:1px solid var(--line);padding:clamp(1rem,4vw,1.5rem);font-variant-numeric:tabular-nums}
+#result strong{font-weight:500}
+#estimate-model:not([hidden]){display:block;margin:.5rem 0;font:500 .9375rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#estimate{display:block;font-size:2.4rem;font-weight:500;letter-spacing:-.025em;line-height:1.3}
+#tier{text-wrap:balance}
+#tier,#eligibility,.share-note{color:var(--muted);font-size:.92rem}
+.estimate-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0 .75rem;padding-top:1rem;border-top:1px solid var(--line)}
+.estimate-actions :is(a,button){display:flex;align-items:center;justify-content:center;text-align:center;margin:0;min-height:44px;padding:.5rem .75rem;font:500 .9rem/1.4 system-ui,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink)}
+.estimate-actions button{background:var(--ink);color:var(--surface)}
+.estimate-actions :is(a,button):hover{color:var(--canvas);background:var(--accent)}
+@media(max-width:36rem){.estimate-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.estimate-actions button{grid-column:1/-1}}
 #error{color:var(--error)}section p{margin:.45rem 0}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiA1NiI+CiAgPHJlY3Qgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTAiIGZpbGw9IiNkOWZmNDMiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4LjM1LCAzLjYyKSI+CiAgPHBhdGggZD0iTTkuMjc3MzJlLTA1IDE0LjMyMDJDMC4wNDU0MjczIDE0LjI5MDQgMC4wOTE2NDk1IDE0LjI2MTUgMC4xMzg5MTMgMTQuMjMzOEMxLjMwNDcgMTMuNTUyMSAyLjc3NTMzIDEzLjcyMDYgNC4xOTQ4NyAxNC41MjlDNC4yMDY5NCAxNC41MzU5IDQuMjE5MTYgMTQuNTQyOCA0LjIzMTM3IDE0LjU0OTlMMTUuNDQ3NSAyMS4wMjU1QzE2LjU3OCAyMS42NjgxIDE4LjEwMTggMjIuMDEwMiAxOS42NjYxIDIyLjAwNzNDMjEuMjMyNSAyMi4wMDQzIDIyLjc1MzkgMjEuNjU1NyAyMy44Nzc2IDIxLjAwNjlMMzcuNzc0OSAxMi45ODMzQzM4LjkwOCAxMi4zMjkxIDM5LjI5MjYgMTEuNTgzOSAzOS4yOTI2IDExLjAwMzZDMzkuMjkyNiAxMC40MjMzIDM4LjkwOCA5LjY3ODEyIDM3Ljc3NDkgOS4wMjM5N0wyMy44Nzc2IDEuMDAwMzRDMjIuNzQ5IDAuMzQ4Nzg5IDIxLjIxOTQgNC44MjU2M2UtMDYgMTkuNjQ2NCAwQzE4LjA3MzMgMCAxNi41NDM2IDAuMzQ4Nzg0IDE1LjQxNTEgMS4wMDAzNEwxLjUxNzcxIDkuMDIzOTdDMC4zODUxMDQgOS42Nzc4OSAwLjAwMDM3MzUzNCAxMC40MjI4IDkuMjc3MzJlLTA1IDExLjAwM1YxNC4zMjAyWiIgZmlsbD0iIzExMTEwZiIvPgogIDxwYXRoIGQ9Ik0wIDI0LjM3N0wwLjAwMDMyNjQ4MiAyNC40MDQzQzAuMDEyNTAzMyAyNC45ODA0IDAuNDAyNjg5IDI1LjcxMjMgMS41MTc2MiAyNi4zNTZMMTUuNDE1IDM0LjM3OTZDMTcuMTg1NiAzNS40MDE5IDE5LjkwNTkgMzUuNjU4NCAyMi4xNTYxIDM1LjA2NzdDMjIuNzg5NyAzNC45MDEzIDIzLjM2OTUgMzQuNjcxNiAyMy44NjgxIDM0LjM4NTFMMzUuMDYxMiAyNy45MjI3TDM1LjA2MTkgMjcuOTIyM0wzNS4wNzM0IDI3LjkxNTdMMzUuMDc0MSAyNy45MTUzQzM2LjQ5NzQgMjcuMDk3NSAzNy45NzMyIDI2LjkyMiAzOS4xNDQzIDI3LjYwMTJDMzkuMTk0OCAyNy42MzA1IDM5LjI0NDIgMjcuNjYxMSAzOS4yOTI1IDI3LjY5M1YyNC4zNzYzQzM5LjI5MjUgMjMuNzk2MSAzOC45MDc5IDIzLjA1MDggMzcuNzc0OCAyMi4zOTY3TDMxLjIyNzMgMTguNjE2NEwyNC42Nzk4IDIyLjM5NjZDMjMuMjU1OSAyMy4yMTg3IDIxLjQ0MTcgMjMuNjA4NiAxOS42NjkxIDIzLjYxMTlDMTcuODk2MyAyMy42MTUyIDE2LjA3OTQgMjMuMjMyMSAxNC42NDk0IDIyLjQxNzdDMTQuNjM3MiAyMi40MTA4IDE0LjYyNDkgMjIuNDAzNyAxNC42MTI2IDIyLjM5NjZMMy40MDA3IDE1LjkyMzRDMi4yNzY3IDE1LjI4MzMgMS40NDcyNyAxNS4zMjc2IDAuOTQ4ODg4IDE1LjYxOTFDMC40NDk0MjMgMTUuOTExMiA1LjY5MDA2ZS0wNiAxNi42MTY1IDAgMTcuOTE5MlYyNC4zNzdaIiBmaWxsPSIjMTExMTBmIi8+CiAgPHBhdGggZD0iTTM5LjI5MjUgMzEuMjkyMUMzOS4yOTI1IDI5Ljk4NTggMzguODQwNyAyOS4yODAyIDM4LjMzOTIgMjguOTg5NEMzNy44MzgyIDI4LjY5ODggMzcuMDAzNyAyOC42NTc1IDM1Ljg3NDIgMjkuMzA2MkwzNS44NzQzIDI5LjMwNjNMMzUuODYyOCAyOS4zMTI5TDM1Ljg2MjggMjkuMzEyOEwyNC42Nzk4IDM1Ljc2OTRMMjQuNjc5MyAzNS43Njk3TDI0LjY2ODUgMzUuNzc1OUwyNC42Njc3IDM1Ljc3NjRDMjMuMjM3NyAzNi41OTgyIDIxLjQxNjQgMzYuOTg1OCAxOS42Mzg3IDM2Ljk4NDdDMTcuODYxIDM2Ljk4MzYgMTYuMDQwNSAzNi41OTM4IDE0LjYxMjYgMzUuNzY5NEw4LjA2NTA5IDMxLjk4OTJMMS41MTc2MiAzNS43Njk0QzAuMzg0NjAyIDM2LjQyMzYgMS4yNzUzMWUtMDcgMzcuMTY4OCAwIDM3Ljc0OTFDMy45MjkzN2UtMDYgMzguMzI5NCAwLjM4NDYgMzkuMDc0NiAxLjUxNzYyIDM5LjcyODdMMTUuNDE1IDQ3Ljc1MjRDMTUuOTE1NiA0OC4wNDE0IDE2LjQ5ODggNDguMjczIDE3LjEzNjQgNDguNDQwNEMxOS4zODY2IDQ5LjAzMTIgMjIuMTA2OCA0OC43NzQ2IDIzLjg3NzUgNDcuNzUyNEwzNy43NzQ4IDM5LjcyODdDMzguOTA3OSAzOS4wNzQ2IDM5LjI5MjUgMzguMzI5NCAzOS4yOTI1IDM3Ljc0OTFWMzEuMjkyMVoiIGZpbGw9IiMxMTExMGYiLz4KICA8L2c+Cjwvc3ZnPg==" type="image/svg+xml">
@@ -124,15 +134,19 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 </details>
 <section id="result" tabindex="-1" aria-live="polite">
 <strong>单次请求估算（美元）</strong>
+<a id="estimate-model" hidden></a>
 <span id="estimate"></span><p id="error"></p>
 <div id="details" hidden>
 <p id="breakdown"></p><p id="tier"></p>
-<p>链接包含模型 ID、匹配的筛选词、token 数和快照时间。打开时会重新估算，若价格快照已更新，页面会提示你。</p>
-<button type="button" style="margin-top:.6rem" id="share">复制估算链接</button>
+<p id="eligibility" hidden>估算不代表账户有免费调用资格。<a href="https://sandbaseai.github.io/cli/zh/free-models/#http-402">查看资格说明</a></p>
+<div class="estimate-actions">
+<button type="button" id="share">复制估算链接</button>
+<a id="examples" href="https://github.com/sandbaseai/sandbase/blob/main/docs/INDEX.md">调用示例</a>
+<a id="inspect" href="../#inspect">用 CLI 查价</a>
+</div>
 <p id="status"></p>
 <input type="text" aria-label="复制估算链接" id="manual" readonly hidden>
-<a id="examples" href="https://github.com/sandbaseai/sandbase/blob/main/docs/INDEX.md">查看该模型的调用示例</a> ·
-<a id="inspect" href="../#inspect">用 CLI 核对实时价格</a>
+<p class="share-note">链接包含模型 ID、匹配的筛选词、token 数和快照时间。打开时会重新估算，若价格快照已更新，页面会提示你。</p>
 <h2>离线复算</h2>
 <p>在最新的 SandBase SDK 仓库根目录运行。脚本只读取本地价格文件，若快照时间不同会显示提示。</p>
 <pre><code id="python"></code></pre>
@@ -365,6 +379,10 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     link.searchParams.set("model", id);
     for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
     get("language").href = link.href;
+    const selected = get("estimate-model");
+    selected.textContent = "";
+    selected.href = "";
+    selected.hidden = true;
     get("details").hidden = true;
     get("estimate").textContent = "";
     get("python").textContent = "";
@@ -377,10 +395,16 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     get("error").textContent = error;
     if (error) return;
     const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
+    selected.textContent = id;
+    selected.href = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "") +
+      "catalog/#filters=q=" + encodeURIComponent(id);
+    selected.hidden = false;
+    get("eligibility").hidden = !id.endsWith(":free");
     get("estimate").textContent = usd(a + b);
     get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
-    get("tier").textContent = t("From ", "输入达到 ") + threshold +
-      t(" input tokens · USD per million tokens, input / output ", " token 的档位 · 每百万 token 输入 / 输出美元价 ") + inputRate + " / " + outputRate;
+    get("tier").textContent = (threshold > 0 ? t("From ", "输入达到 ") + threshold +
+      t(" input tokens · ", " token 起 · ") : "") +
+      t("USD per million tokens · Input / output ", "每百万 token 美元价 · 输入 / 输出 ") + inputRate + " / " + outputRate;
     get("inspect").href = "../?model=" + encodeURIComponent(id) + "#inspect";
     get("examples").href = "https://github.com/sandbaseai/sandbase/blob/main/" + row.doc + "#call-it";
     get("python").textContent = offlineCommand(false);
