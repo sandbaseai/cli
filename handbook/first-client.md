@@ -25,6 +25,8 @@ These checks leave the CLI uninstalled globally. If installation below hits the 
 
 ## Configure a single application
 
+With v0.3.30 or later, run `sandbase catalog` to browse clients by setup method. Preview the steps for Codex with `sandbase catalog --client codex`. Both commands work offline without changing your configuration.
+
 Install the CLI, then use one row below. The connection step writes client configuration and may ask you to approve a browser sign-in.
 
 ```sh

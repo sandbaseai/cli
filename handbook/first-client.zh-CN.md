@@ -25,6 +25,8 @@ npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --js
 
 ## 只配置选中的应用
 
+从 v0.3.30 起，运行 `sandbase catalog` 按接入方式浏览客户端。运行 `sandbase catalog --client codex` 可预览 Codex 的接入步骤，无需登录，也不会修改配置。
+
 安装 CLI 后，从表中选一行执行。连接命令会写入该客户端的配置，按提示在浏览器授权。
 
 ```sh

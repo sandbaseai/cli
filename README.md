@@ -69,7 +69,9 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase --version
 ```
 
-This optional read-only check lists supported clients without signing in. For an interactive menu, run `sandbase` in your terminal.
+With v0.3.30 or later, run `sandbase catalog` to browse clients by setup method. Preview the steps for Codex with `sandbase catalog --client codex`. Both commands work offline without changing your configuration.
+
+For older versions or scripts, use the JSON list.
 
 ```sh
 sandbase catalog --json
@@ -95,10 +97,10 @@ Homebrew can lag behind GitHub releases. Check `brew info sandbaseai/tap/sandbas
 
 [Check an API price without running it](https://sandbaseai.github.io/cli/#inspect) or [browse the offline catalog without a key](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
 
-To verify v0.3.29 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
+To verify v0.3.30 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
 
 ```sh
-V=0.3.29
+V=0.3.30
 curl -fL -O "https://github.com/sandbaseai/cli/releases/download/v$V/sandbaseai-cli-$V.tgz"
 openssl dgst -sha256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
 ```
