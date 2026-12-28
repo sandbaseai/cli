@@ -56,33 +56,40 @@ It reads the SandBase Skill, runs `connect` itself, and asks you to approve one 
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase --version
-sandbase catalog --json
-sandbase connect
 ```
-
-**Want to connect just one client?** Replace the final command above with the following example for [MiniMax Code](https://sandbaseai.github.io/cli/?client=minimax-code#install). If no browser opens, use the printed link on a trusted device. [GitHub v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18) adds a read-only setup menu. Run `sandbase` in a terminal to choose your client.
-
-```sh
-sandbase connect --client minimax-code
-```
-
-[Choose your client and copy its setup commands](https://sandbaseai.github.io/cli/#install). Homebrew can lag behind GitHub releases. Check `brew info sandbaseai/tap/sandbaseai-cli` before installing if you need MiniMax Code (v0.3.15+).
-
-[Recover from a GitHub download timeout, npm E404 or permission error on macOS or Linux](https://sandbaseai.github.io/cli/#resume) · [Windows PowerShell installation and permission errors](https://sandbaseai.github.io/cli/windows/).
-
-[Check an API price without running it](https://sandbaseai.github.io/cli/#inspect) or [browse the offline catalog without a key](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
 
 Or install the official Homebrew formula on macOS or Linux:
 
 ```sh
 brew install sandbaseai/tap/sandbaseai-cli
+sandbase --version
+```
+
+This optional read-only check lists supported clients without signing in. For an interactive menu, run `sandbase` in your terminal.
+
+```sh
+sandbase catalog --json
+```
+
+**[Choose one client](https://sandbaseai.github.io/cli/#connect)** · Example for MiniMax Code
+
+```sh
+sandbase connect --client minimax-code
+```
+
+**Alternatively, set up eligible detected clients automatically**
+
+```sh
 sandbase connect
 ```
 
+Approve the browser sign-in. If no browser opens, use the printed link on a trusted device. Restart the client and start a new session to load the SandBase tools.
 
-Approve the browser authorization once; each supported client can then discover,
-inspect, and run available SandBase models and APIs through the local MCP bridge.
-Start a new session afterwards so the `sandbase_*` tools load.
+Homebrew can lag behind GitHub releases. Check `brew info sandbaseai/tap/sandbaseai-cli` before installing if you need MiniMax Code (v0.3.15+).
+
+[Recover from a GitHub download timeout, npm E404 or permission error on macOS or Linux](https://sandbaseai.github.io/cli/#resume) · [Windows PowerShell installation and permission errors](https://sandbaseai.github.io/cli/windows/).
+
+[Check an API price without running it](https://sandbaseai.github.io/cli/#inspect) or [browse the offline catalog without a key](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
 
 To verify v0.3.27 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
 
@@ -93,13 +100,6 @@ openssl dgst -sha256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on
 ```
 
 Only after the digest matches, run `npm install -g "./sandbaseai-cli-$V.tgz"` and check `sandbase --version`.
-
-Want to inspect compatibility before signing in or changing configuration? The
-client catalog is a read-only command — it writes nothing and needs no account:
-
-```sh
-sandbase catalog --json
-```
 
 <p align="center">
   <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp" alt="Read-only SandBase CLI catalog audit showing 26 client targets" width="49%"></a>

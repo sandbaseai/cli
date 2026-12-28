@@ -36,18 +36,34 @@ set up https://www.sandbase.ai/SKILL.md
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase --version
-sandbase catalog --json
-sandbase connect
 ```
 
 macOS または Linux では、公式 Homebrew Formula も利用できます：
 
 ```sh
 brew install sandbaseai/tap/sandbaseai-cli
+sandbase --version
+```
+
+対応クライアントの確認は任意です。ログインや設定の変更は不要です。
+
+```sh
+sandbase catalog --json
+```
+
+**[クライアントを1つ選ぶ](https://sandbaseai.github.io/cli/#connect)** · MiniMax Code の例
+
+```sh
+sandbase connect --client minimax-code
+```
+
+**検出した対応クライアントを自動設定する場合はこちら**
+
+```sh
 sandbase connect
 ```
 
-これだけ。あなたのエージェントはすべてにアクセスできるようになりました。
+ブラウザでログインを承認し、クライアントを再起動して新しいセッションを開きます。
 
 ## SandBase オープンソーススタック
 

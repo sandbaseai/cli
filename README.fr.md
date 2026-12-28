@@ -36,18 +36,34 @@ Pour le faire vous-même :
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase --version
-sandbase catalog --json
-sandbase connect
 ```
 
 Ou installez la formule Homebrew officielle sur macOS ou Linux :
 
 ```sh
 brew install sandbaseai/tap/sandbaseai-cli
+sandbase --version
+```
+
+Vérification facultative des clients compatibles, sans connexion ni modification de la configuration.
+
+```sh
+sandbase catalog --json
+```
+
+**[Choisir un client](https://sandbaseai.github.io/cli/#connect)** · Exemple pour MiniMax Code
+
+```sh
+sandbase connect --client minimax-code
+```
+
+**Vous pouvez aussi configurer automatiquement les clients compatibles détectés**
+
+```sh
 sandbase connect
 ```
 
-C'est tout. Votre agent a maintenant accès à tout.
+Validez la connexion dans le navigateur. Redémarrez le client et ouvrez une nouvelle session.
 
 ## Stack open source SandBase
 

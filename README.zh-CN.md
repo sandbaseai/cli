@@ -45,39 +45,45 @@
 set up https://www.sandbase.ai/SKILL.md
 ```
 
-想自己动手：
+手动安装时，选择 npm 或 Homebrew 即可。
 
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase --version
-sandbase catalog --json
-sandbase connect
 ```
 
-**只连接一个客户端？** 以 [MiniMax Code](https://sandbaseai.github.io/cli/zh/?client=minimax-code#install) 为例，用下面的命令替换上面的最后一行。如果本机无法打开浏览器，可在可信设备上打开授权链接。[GitHub v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18) 新增只读引导菜单，在终端运行 `sandbase` 即可选择客户端。
+macOS 或 Linux 用户也可以使用 Homebrew。
+
+```sh
+brew install sandbaseai/tap/sandbaseai-cli
+sandbase --version
+```
+
+想先确认兼容性？运行以下只读命令列出当前版本支持的客户端，无需登录。也可以直接运行 `sandbase` 打开交互菜单。
+
+```sh
+sandbase catalog --json
+```
+
+**[选择一个客户端](https://sandbaseai.github.io/cli/zh/#connect)** · 以 MiniMax Code 为例
 
 ```sh
 sandbase connect --client minimax-code
 ```
 
-[选择客户端并复制对应命令](https://sandbaseai.github.io/cli/zh/#install)。Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安装前请用 `brew info sandbaseai/tap/sandbaseai-cli` 核对。
+**也可以自动配置检测到且支持自动配置的客户端**
+
+```sh
+sandbase connect
+```
+
+在浏览器中确认登录。如果浏览器没有自动打开，可在可信设备上打开终端显示的授权链接。重启客户端并新建会话，加载 SandBase 工具。
+
+Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安装前请用 `brew info sandbaseai/tap/sandbaseai-cli` 核对。
 
 [GitHub 下载超时、npm E404 或权限不足时的安装方法（macOS 和 Linux）](https://sandbaseai.github.io/cli/zh/#resume) · [Windows PowerShell 安装与权限排障](https://sandbaseai.github.io/cli/zh/windows/)。
 
 [调用前查看 API 价格](https://sandbaseai.github.io/cli/zh/#inspect)，也可[不使用密钥离线浏览目录](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md)。
-
-在 macOS 或 Linux 上使用官方 Homebrew Formula：
-
-```sh
-brew install sandbaseai/tap/sandbaseai-cli
-sandbase connect
-```
-
-想先验证兼容性、暂不登录也不修改本地配置？运行只读目录命令，查看本机已安装版本支持的客户端：
-
-```sh
-sandbase catalog --json
-```
 
 <p align="center">
   <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp" alt="SandBase CLI 只读目录审计显示 26 个客户端目标" width="49%"></a>
@@ -90,8 +96,6 @@ sandbase catalog --json
 项目已进入[官方 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)，并被[中国独立开发者项目（程序员版）](https://github.com/1c7/chinese-independent-developer/blob/master/.github/pages/README-Programmer-Edition.md#sandbase---github)独立收录。
 
 查看[中文项目页](https://sandbaseai.github.io/cli/zh/)和[Claude Code 接入指南](https://www.sandbase.ai/zh-CN/guides/mcp-claude)。如果 SandBase CLI 对你有帮助，请[给仓库一个 Star](https://github.com/sandbaseai/cli)，让更多开发者发现它。
-
-就这样。你的 Agent 现在能访问一切。
 
 ## SandBase 开源技术栈
 
