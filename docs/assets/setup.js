@@ -78,9 +78,13 @@
     for (const link of document.querySelectorAll("a[data-model-link]")) {
       const url = new URL(link.href);
       if (url.origin !== location.origin) continue;
-      const acceptsModel = link.id !== "free-help" || model.endsWith(":free");
-      if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
-      else if (model) url.searchParams.delete("model");
+      if (link.id === "free-snapshot") {
+        if (model) url.hash = "filters=" + new URLSearchParams({ q: model, free: "1" });
+      } else if (link.dataset?.fixedModel === undefined) {
+        const acceptsModel = link.id !== "free-help" || model.endsWith(":free");
+        if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
+        else if (model) url.searchParams.delete("model");
+      }
       if ((keyGuide || freeLookup) && selected) url.searchParams.set("client", selected);
       if (python === "py -3") url.searchParams.set("python", "py");
       if (windows) url.searchParams.set("shell", "cmd");

@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=32"></script>
+<script defer src="../assets/setup.js?v=33"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -49,11 +49,11 @@
 <h2 id="preview">2. Preview the chat request</h2>
 <p>Choose one command matching the full ID from step 1. Check the model ID, prompt and output limit in the JSON preview. No request is sent.</p>
 <h3 id="flash-1214">Flash-1214</h3>
-<p><a href="#offline">Set up Python and project files</a> · <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free">View pricing</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash-1214%3Afree#inspect">Check price with the CLI after signing in</a></p>
+<p><a href="#offline">Set up Python and project files</a> · <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-1214-free">View pricing</a> · <a data-model-link data-fixed-model href="../?model=deepseek%2Fdeepseek-v4.1-flash-1214%3Afree#inspect">Check price with the CLI after signing in</a></p>
 <pre data-copy="Copy Flash-1214 preview"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash-1214:free</code></pre>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md#flash-1214">Flash-1214 live test guide (may use quota)</a></p>
 <h3 id="flash">Flash</h3>
-<p><a href="#offline">Set up Python and project files</a> · <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">View pricing</a> · <a href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">Check price with the CLI after signing in</a></p>
+<p><a href="#offline">Set up Python and project files</a> · <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free">View pricing</a> · <a data-model-link data-fixed-model href="../?model=deepseek%2Fdeepseek-v4.1-flash%3Afree#inspect">Check price with the CLI after signing in</a></p>
 <pre data-copy="Copy Flash preview"><code>python3 examples/python/check_free_chat.py --model deepseek/deepseek-v4.1-flash:free</code></pre>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md#flash">Flash live test guide (may use quota)</a></p>
 <p><code>Preview only</code> confirms a local preview. It does not test account access. Check pricing, terms and workspace eligibility for the selected ID before a live request, which may consume quota.</p>
@@ -68,7 +68,8 @@
 </ul>
 <h3 id="http-402">Why did a free request return HTTP 402?</h3>
 <p id="free-options">Check pricing for the version in your request · <a href="#flash">Flash</a> · <a href="#flash-1214">Flash-1214</a></p>
-<p hidden id="free-lookup"><a data-model-link href="../#inspect">Check the original model price with the CLI</a> · <code></code></p>
+<p hidden id="free-lookup"><code></code><br>
+<a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">Check the snapshot without signing in</a> · <a data-model-link href="../#inspect">Check live pricing with the CLI after sign-in</a><br>The snapshot cannot confirm workspace eligibility.</p>
 <p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
 <p>Still have the diagnostic in your terminal? Run this command from the <a href="#offline">latest repository root</a> first. At the prompt, paste the single JSON line from the original script and press Enter. No second request is needed.</p>
 <pre data-copy="Copy command to paste a diagnostic"><code>python3 examples/python/check_free_chat.py --support-report -</code></pre>

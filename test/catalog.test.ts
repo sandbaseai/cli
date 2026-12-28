@@ -278,23 +278,35 @@ test("402 guidance only preselects one exact free ID and keeps it across languag
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const id of ["demo/a:free", "demo/a", "demo/a:free-preview", "demo/../a:free", "a/b:free&model=c/d:free"]) {
-    const location = new URL("https://example.org/free-models/?model=" + id + "&extra=private#http-402");
+    const location = new URL("https://example.org/free-models/?model=" + id + "&extra=private&client=codex&shell=cmd#http-402");
     const code = { textContent: "" };
     const panel = { hidden: true, querySelector: () => code };
     const options = { hidden: false };
     const alternate = new URL("../zh/free-models/", location);
     const inspect = new URL("../#inspect", location);
+    const snapshot = Object.assign(new URL("../catalog/#filters=free=1", location), { id: "free-snapshot" });
+    const fixed = Object.assign(new URL("../?model=demo/other:free#inspect", location), { dataset: { fixedModel: "" } });
     const nodes: Record<string, unknown> = {
       "#free-lookup": panel, "#free-options": options, "header a[lang]": alternate
     };
     const document = {
       documentElement: { lang: "en" },
       querySelector: (s: string) => nodes[s],
-      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [alternate, inspect] : [],
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [alternate, inspect, fixed, snapshot] : [],
       getElementById: () => ({ matches: () => true })
     };
     runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
     const valid = id === "demo/a:free";
+    const filters = new URLSearchParams(snapshot.hash.slice("#filters=".length));
+    assert.equal(filters.get("q"), valid ? id : null);
+    assert.equal(filters.get("free"), "1");
+    assert.equal(snapshot.searchParams.has("model"), false);
+    assert.equal(fixed.searchParams.get("model"), "demo/other:free");
+    for (const link of [fixed, snapshot, inspect]) {
+      assert.equal(link.searchParams.get("shell"), "cmd");
+      assert.equal(link.searchParams.get("client"), "codex");
+      assert.equal(link.searchParams.has("extra"), false);
+    }
     assert.equal(panel.hidden, !valid);
     assert.equal(options.hidden, valid);
     assert.equal(code.textContent, valid ? id : "");
