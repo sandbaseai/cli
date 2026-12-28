@@ -178,8 +178,11 @@ test("localized guides preserve the selected client and language during recovery
       const page = await readFile("docs/" + lang + path + "index.html", "utf8");
       const home = await readFile("docs/" + lang + "index.html", "utf8");
       const setup = page.split('id="compatibility">')[1]!.split('id="sign-in">')[0]!;
-      assert.deepEqual([...setup.matchAll(/<pre data-copy="[^"]+"><code>([^<]+)<\/code>/g)].map(m => m[1]),
-        ["npm install -g @sandbaseai/cli@latest\nsandbase --version", "sandbase catalog --json"], id);
+      const commands = [...setup.matchAll(/<pre(?: class="install-commands")? data-copy="[^"]+">([\s\S]*?)<\/pre>/g)].map(m => m[1]);
+      assert.deepEqual(commands, [
+        '<code>npm install -g @sandbaseai/cli@latest</code>\n<code class="version-check">sandbase --version</code>',
+        "<code>sandbase catalog --json</code>",
+      ], id);
       const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
       assert.ok(optional.includes('"id": "' + id + '"') && optional.includes("sandbase catalog --json"));
       assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));

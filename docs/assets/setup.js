@@ -4,7 +4,7 @@
   const client = document.querySelector("#client");
   const steps = document.querySelector("#steps");
 
-  function addCopy(pre, label) {
+  function addCopy(pre, label, anchor = pre) {
     const button = document.createElement("button");
     button.type = "button";
     const compact = Boolean(client);
@@ -44,7 +44,7 @@
         } else button.textContent = label;
       }, 3000);
     };
-    pre.after(button);
+    anchor.after(button);
     return button;
   }
 
@@ -157,6 +157,14 @@
     }
     for (const block of document.querySelectorAll("[data-copy]")) {
       const button = addCopy(block, block.dataset.copy);
+      const version = block.classList?.contains("install-commands") && block.querySelector("code.version-check");
+      if (version) {
+        const check = addCopy(version, t("Copy version check only", "仅复制版本检查"), button);
+        const actions = document.createElement("div");
+        actions.className = "install-actions";
+        block.after(actions);
+        actions.append(button, check);
+      }
       if (!launcher) continue;
       const code = block.querySelector("code");
       if (!code?.textContent.startsWith("python3 ")) continue;

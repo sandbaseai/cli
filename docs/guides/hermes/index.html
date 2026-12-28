@@ -7,8 +7,8 @@
 <meta name="description" content="Connect Hermes Agent to SandBase MCP and verify the local Skill. Locate config.yaml with HERMES_HOME, resolve server conflicts and check prices before a run.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<link rel="stylesheet" href="../../assets/client-steps.css?v=3">
-<script defer src="../../assets/setup.js?v=29"></script>
+<link rel="stylesheet" href="../../assets/client-steps.css?v=4">
+<script defer src="../../assets/setup.js?v=31"></script>
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/hermes/">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/hermes/">
@@ -45,9 +45,9 @@
 <pre><code>hermes --help</code></pre>
 <p>Confirm that the Hermes CLI is available. By default the adapter reads <code>~/.hermes/config.yaml</code> and manages <code>~/.hermes/skills/sandbase</code>. When <code>HERMES_HOME</code> is set, both paths start there instead.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
-<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line.</p>
-<pre data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest
-sandbase --version</code></pre>
+<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, run only the version check.</p>
+<pre class="install-commands" data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest</code>
+<code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>Optional check for <code>hermes</code> support</summary>
 <p>Look for <code>"id": "hermes"</code> in the output. No sign-in is required. If the ID is missing, upgrade SandBase CLI using your original installation method.</p>
