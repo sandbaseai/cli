@@ -559,7 +559,11 @@
   }
 
   // Keep query interpretation and ranking aligned with import_catalog.py.
+  const quotaTerms = ["免费api", "免费接口", "免费额度"];
   const platforms = {
+    "今日头条": "toutiao", "头条": "toutiao", "皮皮虾": "pipixia", "西瓜视频": "xigua",
+    "苹果商店": "app store", "苹果应用商店": "app store", "谷歌应用商店": "google play",
+    "谷歌商店": "google play", "必应地图": "bing maps",
     抖音: "douyin", 微博: "weibo", 知乎: "zhihu", 快手: "kuaishou",
     哔哩哔哩: "bilibili", b站: "bilibili", 油管: "youtube", 推特: "twitter"
   };
@@ -567,12 +571,14 @@
     const tokens = inspectionQuery(input).toLowerCase().split(/\s+/).filter(Boolean);
     let quotaApi = false;
     for (const [i, token] of tokens.entries()) {
-      if (["免费api", "免费接口", "免费额度"].includes(token)) {
+      if (quotaTerms.includes(token)) {
         tokens.splice(i, 1);
       } else if (["free", "免费"].includes(token) && ["api", "apis", "接口"].includes(tokens[i + 1])) {
         tokens.splice(i, 2);
       } else {
-        const platform = Object.keys(platforms).find(key => token === key + "免费api" || token === "免费api" + key);
+        if (!token.includes("免费")) continue;
+        const platform = Object.keys(platforms).find(key =>
+          quotaTerms.some(term => token === key + term || token === term + key));
         if (!platform) continue;
         tokens[i] = platform;
       }
