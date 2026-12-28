@@ -487,6 +487,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const snapshot = JSON.parse(gunzipSync(compressed).toString());
   const extra = JSON.parse(gunzipSync(descriptions).toString());
   const inputs = JSON.parse(gunzipSync(await readFile("docs/assets/search-inputs.json.gz")).toString());
+  const count = (Math.floor(snapshot.models.length / 100) * 100).toLocaleString("en-US");
+  for (const file of ["README.md", "README.zh-CN.md", "docs/index.html", "docs/zh/index.html",
+    "docs/llms.txt", "server.json", "package.json", "skills/sandbase/skill.json"]) {
+    assert.ok((await readFile(file, "utf8")).includes(count), file);
+  }
   assert.equal(inputs.revision, snapshot.revision);
   assert.equal(inputs.generated_at, snapshot.generated_at);
   for (const row of snapshot.models) {
@@ -1042,12 +1047,13 @@ test("every sitemap page has reciprocal language links and a localized share pre
   const sitemap = await readFile("docs/sitemap.xml", "utf8");
   const urls = files.map(f => root + f.slice(0, -"index.html".length));
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(), [...urls].sort());
-  const card = "assets/sandbase-cli-social-card.webp";
+  const card = "assets/sandbase-cli-mcp.webp";
   const bytes = await readFile("docs/" + card);
-  // The current social image uses a lossy WebP (VP8) frame.
-  assert.equal(bytes.toString("ascii", 12, 16), "VP8 ");
-  const width = bytes.readUInt16LE(26) & 0x3fff;
-  const height = bytes.readUInt16LE(28) & 0x3fff;
+  // Extended WebP stores 24-bit canvas dimensions minus one.
+  assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8X");
+  const width = bytes.readUIntLE(24, 3) + 1;
+  const height = bytes.readUIntLE(27, 3) + 1;
+  assert.deepEqual([width, height], [1200, 630]);
   for (const [i, file] of files.entries()) {
     const html = await readFile("docs/" + file, "utf8");
     const path = file.replace(/^zh\//, "").replace(/index\.html$/, "");

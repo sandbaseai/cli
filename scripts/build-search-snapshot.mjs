@@ -110,5 +110,25 @@ for (const path of ["catalog", "zh/catalog"]) {
   outputs.set(url, updated.replace(tag, () => '<script type="application/json" id="free-index">' + json + '</script>'));
 }
 
+// Keep the public lower bound in sync with the catalog, including localized grouping.
+const root = new URL("../", import.meta.url);
+const manifest = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
+const previous = manifest.description.match(/Discover ([\d,]+)\+ models and APIs/)?.[1];
+if (!previous || count < 1000) throw new Error("Check the catalog size before updating public counts");
+const current = (Math.floor(count / 100) * 100).toLocaleString("en-US");
+for (const file of [
+  "package.json", "server.json", "skills/sandbase/SKILL.md", "skills/sandbase/skill.json",
+  "llms-install.md", "docs/llms.txt", "docs/index.html", "docs/zh/index.html",
+  "README.md", "README.zh-CN.md", "README.es.md", "README.fr.md", "README.de.md",
+  "README.ja.md", "README.ko.md", "README.pt-BR.md"
+]) {
+  const url = new URL(file, root);
+  const text = await readFile(url, "utf8");
+  const separator = file === "README.fr.md" ? " " : /^README\.(de|pt-BR)\./.test(file) ? "." : ",";
+  const before = previous.replaceAll(",", separator);
+  if (!text.includes(before)) throw new Error("Missing catalog count in " + file);
+  outputs.set(url, text.replaceAll(before, current.replaceAll(",", separator)));
+}
+
 // Validate both languages and both snapshots before touching deployed assets.
 for (const [url, payload] of outputs) await writeFile(url, payload);
