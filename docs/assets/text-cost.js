@@ -114,6 +114,10 @@
     get("request-size").textContent = "";
     more.hidden = true;
     compareShare.disabled = true;
+    compareShare.hidden = true;
+    get("comparison-help").hidden = true;
+    const recover = get("recover-comparison");
+    recover.hidden = true;
     get("offline-comparison").hidden = true;
     get("compare-python").textContent = "";
     if (!get("input").validity.valid || !get("output").validity.valid) {
@@ -127,10 +131,12 @@
     get("request-size").textContent = counts + (filter.value.trim() ? " · " + filter.value.trim() : "");
     const query = get("filter").value.trim().toLowerCase();
     let skipped = 0;
+    let largest = 0;
     const rows = [];
     for (const [id, row] of Object.entries(models)) {
       if (!id.toLowerCase().includes(query)) continue;
       if (row.context && prompt + output > row.context) {
+        largest = Math.max(largest, row.context);
         skipped++;
         continue;
       }
@@ -143,11 +149,37 @@
       if (index < 0) selection = "";
       else expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
     }
-    compareShare.disabled = !rows.length;
-    if (rows.length) {
-      get("offline-comparison").hidden = false;
-      get("compare-python").textContent = offlineCommand(true);
+    if (!rows.length) {
+      recover.hidden = false;
+      if (skipped) {
+        const excess = prompt + output - largest;
+        note.textContent = t(
+          "All matches exceed their limits. The largest context is " + largest.toLocaleString("en-US") +
+            " tokens. Reduce combined input and output by at least " + excess.toLocaleString("en-US") + " tokens.",
+          "所有匹配模型均超限。最大上下文为 " + largest.toLocaleString("zh-CN") +
+            " token，输入和输出合计至少需减少 " + excess.toLocaleString("zh-CN") + " token。");
+        recover.textContent = t("Edit token counts", "修改 token 数");
+        recover.onclick = () => {
+          const field = get(output >= largest ? "output" : "input");
+          field.focus();
+          field.scrollIntoView({ block: "center" });
+        };
+      } else {
+        note.textContent = t("No text prices match this filter. Try a shorter model ID.", "没有匹配的文本报价，请缩短模型 ID 或清除筛选。");
+        recover.textContent = t("Clear filter and keep token counts", "清除筛选并保留 token 数");
+        recover.onclick = () => {
+          filter.value = "";
+          applyFilter();
+          compare.querySelector("summary").focus();
+        };
+      }
+      return;
     }
+    compareShare.disabled = false;
+    compareShare.hidden = false;
+    get("comparison-help").hidden = false;
+    get("offline-comparison").hidden = false;
+    get("compare-python").textContent = offlineCommand(true);
     note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
       t(" over the context limit", " 个超过上下文上限");
     let shown = 0;

@@ -1799,7 +1799,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
       "c/d": { tiers: [[0, 2, 2]], context: 100 }
     } }) },
     "compare-python": { textContent: "" }, "copy-python": { onclick: async () => {} },
-    "request-size": { textContent: "" },
+    "request-size": { textContent: "" }, coverage: { textContent: "" }, "recover-comparison": { hidden: true },
     "return-ranking": { hidden: true, onclick() {} }, result: { focus() {} },
     compare: { open: false, ontoggle() {} }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
     output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
@@ -1840,6 +1840,14 @@ test("request comparison sorts by the active tier and excludes over-limit models
   update();
   assert.equal(new URL(nodes.language.href).hash, "#filter=a%2F");
   nodes.compare.open = true;
+  input.valueAsNumber = 105;
+  update();
+  assert.match(nodes.coverage.textContent, /101 tokens.*at least 4 tokens/);
+  assert.equal(nodes["recover-comparison"].hidden, false);
+  assert.ok(compareShare.disabled);
+  nodes.filter.value = "missing";
+  update();
+  assert.match(nodes.coverage.textContent, /No text prices match/);
   input.validity.valid = false;
   update();
   assert.ok(compareShare.disabled);
