@@ -236,10 +236,12 @@
     addCopy(block, block.dataset.copy);
   }
   // Parse public links as text only. Never follow a URL or run a pasted command.
+  const validReference = value => validId(value) ||
+    (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
   function inspectionId(value) {
-    if (validId(value)) return value;
+    if (validReference(value)) return value;
     const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
-    if (command) return validId(command[2]) ? command[2] : "";
+    if (command) return validReference(command[2]) ? command[2] : "";
     if (!/^https:\/\/(?:sandbaseai\.github\.io|github\.com)\//.test(value) ||
         /[\s\\]/.test(value) || /\/(?:\.|%2e){1,2}(?:\/|$)/i.test(value)) return "";
     const url = new URL(value);
@@ -285,8 +287,8 @@
       if (changedLink || changedAvailability) update();
       const invalid = !valid && !!value;
       field.setAttribute("aria-invalid", String(invalid));
-      error.textContent = invalid ? t("Use vendor/model or a SandBase link for one model.",
-        "请填写 vendor/model 格式的 ID，或仅指向一个型号的 SandBase 链接。") : "";
+      error.textContent = invalid ? t("Use vendor/model, an MCP tool name or a link to one model.",
+        "请输入 vendor/model 格式的 ID、MCP 工具名或单个模型的链接。") : "";
       // Keep edits in the fragment, out of the request URL and referrer.
       catalog.hash = valid ? "filters=" + new URLSearchParams({ q: id }) : "";
       catalog.textContent = valid ? t("View this ID in the catalog", "在目录中查看此 ID") : browse;

@@ -42,6 +42,7 @@
 <pre data-copy="复制搜索命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
 <p>也可把这条命令粘贴到<a href="../catalog/#filters=q=web+search+vendor%3Aexa&amp;type=api&amp;limit=3">免登录目录</a>。目录只解析筛选条件，用 <code>vendor:exa</code> 限定 ID 前缀。快照结果可能与实时搜索不同。</p>
 <p>在 TOOL 列找到 <code>sandbase_exa_search</code>。这个工具名和模型 ID <code>exa/search</code> 指向同一个接口。去掉 <code>--vendor exa</code> 可查看其他厂商。<code>search</code> 是 <code>discover</code> 的别名，参数相同。</p>
+<p>将 MCP 工具名直接粘贴到目录，例如 <a href="../catalog/#filters=q=sandbase_bing_reverse_image">sandbase_bing_reverse_image</a> 对应 <code>bing/reverse-image</code>。如果多个 ID 匹配，请用完整 ID 查价。</p>
 <h2 id="inspect">查询价格和必填参数</h2>
 <p>以已知 ID <code>exa/search</code> 为例，以下命令返回 JSON 格式的元数据。</p>
 <pre data-copy="复制查价命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
