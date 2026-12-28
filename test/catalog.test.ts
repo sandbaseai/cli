@@ -1351,6 +1351,8 @@ test("every sitemap page has reciprocal language links and a localized share pre
   const sitemap = await readFile("docs/sitemap.xml", "utf8");
   const urls = files.map(f => root + f.slice(0, -"index.html".length));
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(), [...urls].sort());
+  const mark = "assets/sandbase.svg";
+  const inlineMark = "data:image/svg+xml;base64," + (await readFile("docs/" + mark)).toString("base64");
   const card = "assets/sandbase-cli-mcp.webp";
   const bytes = await readFile("docs/" + card);
   // Extended WebP stores 24-bit canvas dimensions minus one.
@@ -1361,6 +1363,11 @@ test("every sitemap page has reciprocal language links and a localized share pre
   for (const [i, file] of files.entries()) {
     const html = await readFile("docs/" + file, "utf8");
     const path = file.replace(/^zh\//, "").replace(/index\.html$/, "");
+    const icon = html.match(/<link rel="icon" href="([^"]+)"/)?.[1];
+    const logo = html.match(/<header[^>]*>[\s\S]*?<img src="([^"]+)"/)?.[1];
+    assert.ok(icon && logo, file);
+    const expected = path === "text-cost/" ? inlineMark : root + mark;
+    for (const src of [icon, logo]) assert.equal(new URL(src, urls[i]).href, expected, file);
     assert.ok(html.includes('rel="canonical" href="' + urls[i] + '"'), file);
     for (const lang of ["en", "zh-CN", "x-default"]) {
       const url = root + (lang === "zh-CN" ? "zh/" : "") + path;

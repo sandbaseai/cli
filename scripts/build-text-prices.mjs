@@ -20,9 +20,17 @@ export async function preparePrices(filePath, expectedDate) {
     }
   }
   const json = JSON.stringify(data).replaceAll("<", "\\u003c");
+  const mark = await readFile(new URL("../docs/assets/sandbase.svg", import.meta.url));
+  const icon = "data:image/svg+xml;base64," + mark.toString("base64");
   for (const path of ["text-cost", "zh/text-cost"]) {
     const file = new URL("../docs/" + path + "/index.html", import.meta.url);
     let html = await readFile(file, "utf8");
+    // A standalone calculator must not depend on a sibling assets directory.
+    const favicon = /<link rel="icon" [^>]*>/;
+    const logo = /(<header><a [^>]+><img src=")[^"]+"/;
+    if (!favicon.test(html) || !logo.test(html)) throw new Error("Missing calculator branding");
+    html = html.replace(favicon, '<link rel="icon" href="' + icon + '" type="image/svg+xml">')
+      .replace(logo, '$1' + icon + '"');
     // Keep saved calculators usable without a network connection.
     for (const [tag, id, asset] of [["style", "guide", "guide.css"], ["script", "calculator", "text-cost.js"]]) {
       const source = await readFile(new URL("../docs/assets/" + asset, import.meta.url), "utf8");
