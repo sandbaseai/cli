@@ -200,8 +200,26 @@
     for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
     return url.href;
   }
+  let windowsPython = params.get("python") === "py";
+  const launchers = [get("python-launcher"), get("compare-python-launcher")];
+  function syncLauncher() {
+    for (const toggle of launchers) toggle.checked = windowsPython;
+    for (const anchor of [get("catalog-prices"), get("free-eligibility")]) {
+      if (!anchor?.href) continue;
+      const url = new URL(anchor.href);
+      if (windowsPython) url.searchParams.set("python", "py");
+      else url.searchParams.delete("python");
+      anchor.href = url.href;
+    }
+  }
+  syncLauncher();
+  for (const toggle of launchers) toggle.onchange = () => {
+    windowsPython = toggle.checked;
+    syncLauncher();
+    update();
+  };
   function offlineCommand(comparing) {
-    return "python3 examples/python/estimate_text.py '" + shareUrl(comparing) + "'";
+    return (windowsPython ? "py -3" : "python3") + " examples/python/estimate_text.py '" + shareUrl(comparing) + "'";
   }
   async function copyLink(comparing, status, manual, command = false) {
     if (comparing ? !compare.open || compareShare.disabled : get("details").hidden) return;
@@ -246,6 +264,7 @@
     link.hash = calculatorHash(compare.open, originalStamp);
     link.searchParams.set("model", id);
     for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
+    if (windowsPython) link.searchParams.set("python", "py");
     get("language").href = link.href;
     const selected = get("estimate-model");
     selected.textContent = "";
@@ -265,7 +284,7 @@
     const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
     selected.textContent = id;
     selected.href = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "") +
-      "catalog/#filters=q=" + encodeURIComponent(id);
+      "catalog/" + (windowsPython ? "?python=py" : "") + "#filters=q=" + encodeURIComponent(id);
     selected.hidden = false;
     get("eligibility").hidden = !id.endsWith(":free");
     get("estimate").textContent = usd(a + b);
