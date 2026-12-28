@@ -1409,12 +1409,21 @@ test("estimate links use public URLs and discard unrelated parameters, including
 test("localized troubleshooting headings have matching deep links", async () => {
   const { readFile } = await import("node:fs/promises");
   const guides = ["codex", "cursor", "claude-code", "minimax-code", "hermes", "openclaw", "gemini-cli"];
-  for (const path of ["windows", "api-key", "free-models", ...guides.map(id => "guides/" + id)]) {
+  for (const path of ["search", "windows", "api-key", "free-models", ...guides.map(id => "guides/" + id)]) {
     const pairs = [];
     for (const lang of ["", "zh/"]) {
       const html = await readFile("docs/" + lang + path + "/index.html", "utf8");
       const ids = [...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1]);
       assert.ok(ids.length && new Set(ids).size === ids.length);
+      if (path === "search") {
+        const home = await readFile("docs/" + lang + "index.html", "utf8");
+        assert.ok(home.includes('href="search/#coming-soon"'));
+        assert.ok(ids.includes("coming-soon"));
+        const section = html.split('<h2 id="coming-soon">')[1]?.split("<h2")[0] ?? "";
+        for (const token of ['"status": "coming_soon"', "example_arguments", "<code>cli</code>"]) {
+          assert.ok(section.includes(token));
+        }
+      }
       if (path === "api-key") {
         assert.ok(ids.includes("sdk") && html.includes("GET /v1/models"));
         for (const id of ["format", "http-401", "curl"]) assert.ok(ids.includes(id));
