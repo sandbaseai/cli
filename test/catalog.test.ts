@@ -771,6 +771,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1, term);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+    assert.ok(results.children[0]?.children.some(node => node.textContent.includes("适用共享免费额度，超额可能收费")));
     assert.match((nodes.get("notice") as Element).textContent, /sandbase balance/);
   }
   for (const [vendor, term] of [["Bing Maps", "必应地图免费接口"], ["App Store", "免费额度苹果商店"],

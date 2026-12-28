@@ -608,3 +608,36 @@ test("discovery keeps native matches, unrecognized phrases, warnings and origina
     assert.equal(calls.length, expected);
   }
 });
+
+test("free API search filters a single live batch before limiting, without matching paid names", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const eligible = { name: "app-store/search", pricing: { free_quota: { daily_limit: 100 } } };
+  const rows = [{ name: "freelancer/search" }, { ...eligible, status: "coming_soon" },
+    ...[0, -1, "100", null].map(daily_limit => ({ name: "invalid", pricing: { free_quota: { daily_limit } } })),
+    eligible, { ...eligible, name: "other" }];
+  for (const query of ["免费 API", "免费接口", "free APIs", "Free API"]) {
+    const { fetch, calls } = fakeFetch(() => toolResult({ data: rows, count: rows.length, warnings: ["partial"] }));
+    const result = await cli("search", [query, "--vendor", "app-store", "-l", "1", "-j"], env, fetch);
+    assert.equal(result.code, 0);
+    assert.deepEqual(calls.map(c => c.params), [{ name: "sandbase_discover", arguments: { type: "api", vendor: "app-store", limit: 100 } }]);
+    const parsed = JSON.parse(result.out);
+    assert.deepEqual(parsed.data, [eligible]);
+    assert.equal(parsed.count, 1);
+    assert.equal(parsed.scanned, rows.length);
+    assert.deepEqual(parsed.warnings, ["partial"]);
+    assert.match(result.out, /sandbase balance/);
+  }
+});
+
+test("quota search distinguishes missing sign-in, incompatible type and an empty batch", async () => {
+  const env = await home();
+  const { fetch, calls } = fakeFetch(() => toolResult({ count: 1, data: [{ name: "paid" }] }));
+  assert.equal((await cli("search", ["免费API", "-t", "llm"], env, fetch)).code, 2);
+  assert.match((await cli("discover", ["free API"], env, fetch)).err, /catalog\/#filters=q=free\+API/);
+  assert.equal(calls.length, 0);
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const empty = await cli("search", ["免费额度"], env, fetch);
+  assert.match(empty.out, /本批结果.*[\s\S]*超额可能收费/);
+  assert.doesNotMatch(empty.out, /paid/);
+});

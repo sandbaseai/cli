@@ -585,6 +585,9 @@
     const safe = safeId(item.name);
     row.append(id);
     if (safe) row.append(copyButton(t("Copy ID", "复制 ID"), id, item.name));
+    if (!upcoming && item.type === "api" && price.free_quota === true) {
+      label += t(" · Shared free quota applies. Extra calls may be billed.", " · 适用共享免费额度，超额可能收费。");
+    }
     const tiers = textTiers(item);
     if (tiers) label += t(" (base tier)", "（基础档）");
     row.append(element("div", label));
