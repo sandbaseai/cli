@@ -13,7 +13,7 @@
   <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SandBase CLI | One MCP bridge to 5,200+ AI models and APIs">
-  <meta property="og:description" content="Discover, compare, run, and track AI models from the clients you already use.">
+  <meta property="og:description" content="Compare prices without an API key. Connect your AI client with the CLI.">
   <meta property="og:url" content="https://sandbaseai.github.io/cli/">
   <meta property="og:locale" content="en_US">
   <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SandBase CLI | One MCP bridge to 5,200+ AI models and APIs">
-  <meta name="twitter:description" content="Discover, compare, run, and track AI models from the clients you already use.">
+  <meta name="twitter:description" content="Compare prices without an API key. Connect your AI client with the CLI.">
   <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
   <meta name="twitter:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
   <link rel="icon" href="assets/icon-96.webp">
@@ -187,7 +187,12 @@
     #install label { font-weight: 700; }
     #steps a { overflow-wrap: anywhere; }
     #steps .command { margin-top: 16px; }
-    @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
+    @media(max-width: 420px) {
+      .hero { padding-top: 24px; gap: 24px; }
+      .actions { gap: 8px; }
+      .actions .button { padding-inline: 10px; font-size: .95rem; }
+      .nav-links { gap: 10px; font-size: .8rem; }
+    }
     #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
     #resume summary { cursor: pointer; font-weight: 700; }
     #resume .command { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -207,7 +212,7 @@
         <a href="#workflow">Workflow</a>
         <a href="#tools">MCP tools</a>
         <a href="zh/" lang="zh-CN">中文</a>
-        <a href="https://github.com/sandbaseai/cli">GitHub</a>
+        <a href="https://github.com/sandbaseai/cli">Star on GitHub</a>
       </div>
     </nav>
   </header>
@@ -217,10 +222,10 @@
       <div class="hero-copy">
         <p class="eyebrow">SandBase CLI · Open-source MCP server</p>
         <h1>One bridge. <span>5,200+ models and APIs.</span></h1>
-        <p class="lede">Discover, compare, run, and track AI models from the clients you already use.</p>
+        <p class="lede">Compare prices without an API key. Connect your AI client with the CLI.</p>
         <div class="actions">
-          <a class="button primary" href="#install">Install the bridge</a>
-          <a class="button" href="https://github.com/sandbaseai/cli">Star on GitHub</a>
+          <a class="button primary" href="#install">Install CLI</a>
+          <a class="button" href="catalog/">Browse catalog</a>
         </div>
       </div>
       <figure class="hero-media">
