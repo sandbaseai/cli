@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>用 SandBase CLI 和 MCP 连接 26 个 AI 客户端，搜索 4,500+ 个模型与 API，查看参数、价格和运行结果。</strong>
+    <strong>用 SandBase CLI 和 MCP 连接 26 个 AI 客户端，搜索 5,200+ 个模型与 API，查看参数、价格和运行结果。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | 中文 | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -213,7 +213,7 @@ sandbase unregister --client hermes
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │   你的 Agent    │  MCP    │  本地 Bridge  │  HTTPS  │    SandBase API     │
-│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 4,500+ 模型/API    │
+│  (Cursor 等)    │────────▶│  (按需启动)   │────────▶│ 5,200+ 模型/API    │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -321,7 +321,7 @@ sandbase runs get -r RUN_ID -w -o result.json
 
 | 工具 | 用途 |
 |------|------|
-| `sandbase_discover` | 搜索全部 4,500+ 可用 AI 模型与 API |
+| `sandbase_discover` | 搜索全部 5,200+ 可用 AI 模型与 API |
 | `sandbase_inspect` | 获取输入参数、定价和调用模板 |
 | `sandbase_run` | 执行模型或 API |
 | `sandbase_run_get` | 轮询异步任务状态/结果（视频生成等） |
