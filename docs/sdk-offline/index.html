@@ -62,5 +62,11 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <p>Save <code>example.go</code> at the repository root. Inside <code>sdk/go</code>, the example’s <code>main</code> package would conflict with the SDK package.</p>
 <pre data-copy="Copy Go static check"><code>go -C sdk/go vet ../../example.go</code></pre>
 <h2 id="next">Before your first request</h2>
-<p>These tests check local code. When online, <a href="../api-key/#sdk-auth">verify the key with your SDK</a> and <a href="../catalog/#sdk">find a code example</a>. Live calls may consume credits.</p>
+<p>Offline checks only test local code. Once online, choose your shell and enter the key at the hidden prompt. Checking access to the model list requires no SDK and does not run a model.</p>
+<ul>
+<li><a href="../api-key/#shell">Bash or Zsh · Set the key and check with curl</a></li>
+<li><a href="../api-key/#powershell">Windows PowerShell · Set and check the key</a></li>
+<li><a href="../api-key/#sdk-auth">Installed SDK · Verify authentication in the same terminal</a></li>
+</ul>
+<p>After verification, <a href="../catalog/#sdk">find a code example</a> and review pricing. Live calls may consume credits.</p>
 </main></body></html>

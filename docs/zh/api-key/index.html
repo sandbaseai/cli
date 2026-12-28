@@ -57,6 +57,8 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>下面的命令只读取模型列表，无需安装 SDK。</p>
 <pre data-copy="复制 PowerShell 验证命令"><code>if ([string]::IsNullOrWhiteSpace($env:SANDBASE_API_KEY)) {
     'Set SANDBASE_API_KEY first'
+} elseif ($env:SANDBASE_API_KEY -cnotmatch '\A[!-~]+\z') {
+    'Invalid key format. Paste only the raw key without spaces or Bearer.'
 } else {
     try {
         $null = Invoke-RestMethod -Method Get -Uri 'https://api.sandbase.ai/v1/models' -Headers @{ Authorization = "Bearer $env:SANDBASE_API_KEY" } -TimeoutSec 20 -MaximumRedirection 0 -ErrorAction Stop
@@ -79,6 +81,11 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>在<a href="#shell">设置密钥</a>的终端中运行。只请求 <code>GET /v1/models</code>，无需安装 SDK。</p>
 <pre data-copy="复制 curl 验证命令"><code>(set +x
 : "${SANDBASE_API_KEY:?Set SANDBASE_API_KEY first}"
+LC_ALL=C
+if ! [[ "$SANDBASE_API_KEY" =~ ^[[:graph:]]+$ ]]; then
+  printf '%s\n' 'Invalid key format. Paste only the raw key without spaces or Bearer.' &gt;&amp;2
+  exit 2
+fi
 printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
   curl -q -sS --max-time 20 -H @- -o /dev/null \
     -w 'HTTP %{http_code}\n' https://api.sandbase.ai/v1/models)</code></pre>
@@ -98,6 +105,7 @@ printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
 <li><code>go get</code> · <code>proxy.golang.org</code> 连接超时 · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#go-get-timeout">通过 GitHub ZIP 离线安装并测试 Go SDK</a></li>
 </ul>
 <h3 id="sdk-auth">用已安装的 SDK 验证身份</h3>
+<p>尚未安装 SDK？在 <a href="#shell">Bash 或 Zsh</a> 或 <a href="#powershell">PowerShell</a> 中设置密钥并检查模型列表访问权限。请在同一终端启动 SDK 示例。</p>
 <p>如果已安装 SDK，也可以运行下方示例查看语言模型数量。后面的实际搜索示例可能消耗额度。</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md#check-your-api-key">Python SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md#check-your-api-key">TypeScript SDK 身份验证示例</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#check-your-api-key">Go SDK 身份验证示例</a></p>
 <p>需要帮助时，提供 UTC 时间、HTTP 状态码和可用的请求 ID。不要附上密钥、请求头或配置文件。</p>

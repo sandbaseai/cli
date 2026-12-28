@@ -2049,3 +2049,36 @@ test("both offline SDK guides keep every copied check at the repository root", a
     ]);
   }
 });
+
+test("the SDK handoff offers shell checks that reject malformed keys before curl", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { spawnSync } = await import("node:child_process");
+  for (const lang of ["", "zh/"]) {
+    const root = "docs/" + lang;
+    const offline = await readFile(root + "sdk-offline/index.html", "utf8");
+    const guide = await readFile(root + "api-key/index.html", "utf8");
+    for (const section of ["shell", "powershell", "sdk-auth"]) {
+      assert.ok(offline.includes('href="../api-key/#' + section + '"'));
+      assert.ok(guide.includes('id="' + section + '"'));
+    }
+    const block = guide.split('<h3 id="curl">')[1]!.split("<pre")[1]!.split("<code>")[1]!.split("</code>")[0]!;
+    const command = block.replaceAll("&gt;", ">").replaceAll("&amp;", "&");
+    const stub = 'curl() { local line; IFS= read -r line; [[ "$line" == "Authorization: Bearer fixture-only" ]] || return 3; echo mock-request; }';
+    for (const shell of ["/bin/bash", "/bin/zsh"]) {
+      const run = (key: string) => spawnSync(shell, ["-fc", stub + "\n" + command], {
+        encoding: "utf8", env: { HOME: "/nonexistent", PATH: "", SANDBASE_API_KEY: key }, timeout: 3000
+      });
+      const good = run("fixture-only");
+      if ((good.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") continue;
+      assert.equal(good.status, 0, good.stderr);
+      assert.equal(good.stdout.trim(), "mock-request");
+      for (const key of ["", "Bearer fixture-only", "fixture-only\n", "fixture-only\tvalue"]) {
+        const result = run(key);
+        assert.notEqual(result.status, 0);
+        assert.equal(result.stdout, "");
+        assert.match(result.stderr, /Set SANDBASE_API_KEY first|Invalid key format/);
+        assert.ok(!result.stderr.includes("fixture-only"));
+      }
+    }
+  }
+});

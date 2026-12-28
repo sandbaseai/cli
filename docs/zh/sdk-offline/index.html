@@ -62,5 +62,11 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <p>将 <code>example.go</code> 保存在仓库根目录。放进 <code>sdk/go</code> 会导致示例的 <code>main</code> 包与 SDK 包冲突。</p>
 <pre data-copy="复制 Go 静态检查命令"><code>go -C sdk/go vet ../../example.go</code></pre>
 <h2 id="next">首次请求前</h2>
-<p>以上测试只检查本地代码。联网后，先<a href="../api-key/#sdk-auth">用 SDK 验证密钥</a>，再<a href="../catalog/#sdk">查看调用示例</a>。实际调用可能消耗额度。</p>
+<p>离线检查只验证本地代码。联网后，选择当前终端，在隐藏输入提示下设置密钥。检查模型列表访问权限无需安装 SDK，也不会运行模型。</p>
+<ul>
+<li><a href="../api-key/#shell">Bash 或 Zsh · 设置密钥后用 curl 检查</a></li>
+<li><a href="../api-key/#powershell">Windows PowerShell · 设置密钥并检查</a></li>
+<li><a href="../api-key/#sdk-auth">已安装 SDK · 使用同一终端验证身份</a></li>
+</ul>
+<p>验证通过后，<a href="../catalog/#sdk">查看调用示例</a>并核对价格。实际调用可能消耗额度。</p>
 </main></body></html>
