@@ -48,6 +48,7 @@ li div { margin: .25rem 0; }
 #refresh { margin: .25rem 0 1rem; }
 
 #samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid #bdd6ca; border-radius: .75rem; background: white; }
+#input-help summary { padding-block: .5rem; color: #006346; cursor: pointer; }
 #samples summary { cursor: pointer; font-weight: 600; }
 #samples p { padding-top: .75rem; border-top: 1px solid #bdd6ca; margin: .75rem 0 0; }
 :is(#results, #preview) button { margin: .35rem 0; padding: .4rem .75rem; }
@@ -118,7 +119,10 @@ li div { margin: .25rem 0; }
 <details><summary>Use a local catalog/index.json instead</summary>
 <label>Local index (never uploaded) <input id="file" type="file" accept=".json"></label></details>
 <div id="preview" hidden></div>
+<details id="input-help">
+<summary>Some inputs are required together. See examples</summary>
 <p><small>Open “Input types and inspection commands” to load allowed values, character limits, number ranges, array sizes and per-item limits. Required inputs list only top-level fields marked in the snapshot. Some models require a combination of inputs. For example, Seedance 2.5 image-to-video accepts prompt and image together or a draft_id. Check the full schema for additional rules.</small></p>
+</details>
 <p id="request-model" hidden><a rel="noreferrer" href="https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml">Missing a model or API? Request it on GitHub</a> · Public form. Your search terms are not included.</p>
 <ul id="results"></ul>
 <button id="more" hidden>Show more</button>

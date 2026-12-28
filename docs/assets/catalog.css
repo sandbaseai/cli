@@ -20,6 +20,7 @@ li div { margin: .25rem 0; }
 #refresh { margin: .25rem 0 1rem; }
 
 #samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid #bdd6ca; border-radius: .75rem; background: white; }
+#input-help summary { padding-block: .5rem; color: #006346; cursor: pointer; }
 #samples summary { cursor: pointer; font-weight: 600; }
 #samples p { padding-top: .75rem; border-top: 1px solid #bdd6ca; margin: .75rem 0 0; }
 :is(#results, #preview) button { margin: .35rem 0; padding: .4rem .75rem; }
