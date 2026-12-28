@@ -26,6 +26,18 @@ fi
 npx -y @sandbaseai/cli@latest --version | grep -Fx "$version"
 npx -y @sandbaseai/cli@latest catalog --json > clients.json
 jq -e 'any(.clients[]; .id == "minimax-code") and any(.clients[]; .id == "rovo" and .autoEligible)' clients.json
+echo "Checking offline client previews from the published package"
+npx -y @sandbaseai/cli@latest catalog > supported.txt
+npx -y @sandbaseai/cli@latest catalog --client codex > preview.txt
+grep -Fxq '  sandbase connect --client codex' preview.txt
+grep -Fxq '  sandbase doctor --client codex' preview.txt
+node --input-type=module <<'NODE'
+import { readFileSync } from "node:fs";
+const rows = readFileSync("supported.txt", "utf8").split("\n").map(line => line.trim().replace(/\s+/g, " "));
+for (const {id, label} of JSON.parse(readFileSync("clients.json", "utf8")).clients) {
+  if (!rows.includes(id + " " + label)) throw new Error("Missing client in readable catalog: " + id);
+}
+NODE
 echo "Checking GitHub client count against the published catalog"
 clients=$(jq -er '.clients | map(.id) | unique | length' clients.json)
 listed=$(get https://api.github.com/repos/sandbaseai/cli |
