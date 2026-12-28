@@ -1404,3 +1404,16 @@ test("guide directories lead to client checks and the error page has working rec
     }
   }
 });
+
+test("each client has one named guide or preselected setup link in each language", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const lang of ["", "zh/"]) {
+    const html = await readFile("docs/" + lang + "guides/index.html", "utf8");
+    const links = [...html.matchAll(/<a data-model-link href="([^"]+)">([^<]+)<\/a>/g)];
+    for (const { id, label } of clientCatalog) {
+      const targets = links.filter(m => m[2] === label).map(m => m[1]);
+      assert.equal(targets.length, 1, label);
+      assert.ok(targets[0] === id + "/" || targets[0] === "../?client=" + id + "#install", label);
+    }
+  }
+});
