@@ -107,6 +107,8 @@ test("free model guides expose offline checks in both languages", async () => {
     const path = lang + "free-models/";
     const guide = await readFile("docs/" + path + "index.html", "utf8");
     assert.ok(guide.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
+    const browser = guide.indexOf('href="../catalog/#filters=q=deepseek&amp;type=llm&amp;free=1"');
+    assert.ok(browser >= 0 && browser < guide.indexOf("main.zip"));
     assert.ok(guide.includes("--free-only --type llm --search deepseek"));
     for (const suffix of ["-1214", ""]) {
       const model = "deepseek/deepseek-v4.1-flash" + suffix + ":free";
