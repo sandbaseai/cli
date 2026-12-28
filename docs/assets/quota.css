@@ -1,0 +1,25 @@
+.quota-platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0 1.25rem;
+  border-top: 1px solid var(--ink);
+  margin-bottom: 2rem;
+}
+.quota-platforms a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .5rem .25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .9375rem;
+  text-decoration: none;
+}
+.quota-platforms span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.quota-platforms a:is(:hover, :focus-visible) { color: var(--accent); background: var(--alt); }
+@media (max-width: 26rem) {
+  .quota-platforms { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: .75rem; }
+  .quota-platforms a { font-size: .875rem; padding-inline: 0; overflow-wrap: anywhere; }
+}

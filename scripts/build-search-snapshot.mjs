@@ -65,6 +65,30 @@ const json = JSON.stringify({ scope: "free", generated_at, count: free.length, m
 // Model and keyword lookups can show dated pricing before either network request finishes.
 const llms = summaries.filter(item => item.type === "llm");
 const quotaRows = summaries.filter(item => item.type === "api" && item.price?.free_quota === true);
+const vendorCounts = new Map();
+for (const { vendor } of quotaRows) vendorCounts.set(vendor, (vendorCounts.get(vendor) || 0) + 1);
+const labels = new Map(Object.entries({
+  Bilibili: "哔哩哔哩", Douyin: "抖音", Kuaishou: "快手", Pipixia: "皮皮虾",
+  Toutiao: "今日头条", Weibo: "微博", Xigua: "西瓜视频", Zhihu: "知乎"
+}));
+for (const zh of [false, true]) {
+  const url = new URL("../docs/" + (zh ? "zh/" : "") + "api-quota/index.html", import.meta.url);
+  const template = await readFile(url, "utf8");
+  const block = /<!-- quota platforms -->[\s\S]*?<!-- end quota platforms -->/;
+  if (!block.test(template)) throw new Error("Missing platform markers in " + url);
+  const title = zh ? "按平台查找接口" : "Browse APIs by platform";
+  const count = zh ? `${vendorCounts.size} 个平台，共 ${quotaRows.length} 个接口` :
+    `${quotaRows.length} APIs across ${vendorCounts.size} platforms`;
+  const lines = [`<h3>${title}</h3>`, `<p>${count} · ${generated_at.slice(0, 10)}</p>`,
+    `<nav class="quota-platforms" aria-label="${title}">`];
+  for (const vendor of [...vendorCounts.keys()].sort()) {
+    const name = (zh && labels.get(vendor) || vendor).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+    const filter = encodeURIComponent(vendor + " free API");
+    lines.push(`<a data-model-link data-fixed-model href="../catalog/#filters=q=${filter}">${name} <span>${vendorCounts.get(vendor)}</span></a>`);
+  }
+  lines.push("</nav>");
+  outputs.set(url, template.replace(block, () => "<!-- quota platforms -->\n" + lines.join("\n") + "\n<!-- end quota platforms -->"));
+}
 const quotaJson = JSON.stringify(quotaRows).replaceAll("<", "\\u003c");
 const llmJson = JSON.stringify(llms).replaceAll("<", "\\u003c");
 // Inline the two small stylesheets to avoid blocking first paint on two requests.
