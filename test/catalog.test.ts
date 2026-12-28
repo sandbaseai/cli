@@ -406,8 +406,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   items.pop();
 
   const fieldRequests: string[] = [];
-  runInNewContext(script, { ...context, fetch: async (url: string) => {
+  let finishFirst!: (value: Response) => void;
+  let firstSignal: AbortSignal | undefined;
+  runInNewContext(script, { ...context, fetch: async (url: string, options: RequestInit) => {
     fieldRequests.push(url);
+    if (fieldRequests.length === 2) {
+      firstSignal = options.signal ?? undefined;
+      return new Promise<Response>(resolve => { finishFirst = resolve; });
+    }
     if (url.endsWith("/index.json")) return Response.json({generated_at: "now", models: [{
       ...items[0], name: "demo/batch", required_inputs: ["targets", "cookie"], record: "catalog/models/demo/batch.json"
     }]});
@@ -421,7 +427,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.ok(results.children[0]!.children.some(child => child.textContent.includes("会话 Cookie")));
   const fields = results.children[0]!.children.at(-1)!.children;
   assert.equal(fieldRequests.length, 1);
-  await (fields[1] as unknown as { onclick(): Promise<void> }).onclick();
+  const load = fields[1] as unknown as { onclick(): Promise<void>; textContent: string };
+  const first = load.onclick();
+  assert.equal(load.textContent, "停止等待");
+  await load.onclick();
+  assert.ok(firstSignal?.aborted);
+  assert.match(fields[2]!.textContent, /已停止等待/);
+  await load.onclick();
+  finishFirst(Response.json({ name: "stale" }));
+  await first;
+  assert.doesNotMatch(fields[2]!.textContent, /未能核对/);
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
   assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
 
