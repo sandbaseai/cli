@@ -240,6 +240,7 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     assert.ok(html.includes('<div id="model-check">'));
     const manual = html.split('<div id="model-check">')[1]?.split("</div>")[0] ?? "";
     assert.ok(manual.includes('id="model-placeholder"'));
+    assert.ok(manual.includes('id="inspect-npx" type="checkbox"'));
     assert.ok(manual.includes('<label for="model-id">'));
     assert.ok(manual.includes('<textarea id="model-id"'));
     assert.ok(manual.includes('id="model-error" role="status"'));
@@ -374,6 +375,7 @@ test("homepage derives inspection commands from public links without copying oth
   const field = { value: "", setAttribute() {}, addEventListener(name: string, fn: typeof input) {
     if (name === "input") input = fn;
   } };
+  const npx = { checked: false, onchange() {} };
   const live = new Block(), offline = new Block(), installReturn = new Block();
   const launcher = { checked: false, onchange() {} };
   const catalog = { hash: "", textContent: "Browse catalog" };
@@ -385,6 +387,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
+    "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
   };
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
@@ -397,6 +400,13 @@ test("homepage derives inspection commands from public links without copying oth
       if (name === "hashchange") restore = fn;
     } }
   });
+  npx.checked = true;
+  npx.onchange();
+  assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
+  assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show exa/search --json");
+  npx.checked = false;
+  npx.onchange();
+  assert.equal(live.textContent, "sandbase inspect exa/search");
   const picker = nodes["#client"] as { value: string };
   assert.equal(picker.value, "");
   location.searchParams.set("client", "codex");
