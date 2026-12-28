@@ -23,8 +23,8 @@ body:
     id: version
     attributes:
       label: SandBase CLI version
-      description: Paste the installed package version or the exact npx command you ran.
-      placeholder: "@sandbaseai/cli@0.3.14"
+      description: Run `sandbase --version` and enter only the version number. If installation failed, enter the attempted version or unknown.
+      placeholder: "0.3.x"
     validations:
       required: true
   - type: input
@@ -39,7 +39,7 @@ body:
     id: steps
     attributes:
       label: Reproduction steps
-      description: Provide the smallest sequence that reliably reproduces the problem.
+      description: List the minimum steps. Replace private arguments, file paths and sign-in URLs with placeholders.
       placeholder: |
         1. Run ...
         2. Select ...
@@ -56,11 +56,11 @@ body:
     id: actual
     attributes:
       label: Actual behavior
-      description: Include sanitized error output if useful.
+      description: Summarize the error and HTTP status. Keep headers, prompts, raw responses and workspace IDs private.
     validations:
       required: true
   - type: textarea
     id: additional
     attributes:
       label: Additional context
-      description: Add sanitized configuration excerpts, screenshots, or related links if needed.
+      description: Link to related public issues or documentation. Do not attach diagnostic files or private configuration.

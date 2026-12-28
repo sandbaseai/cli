@@ -64,6 +64,7 @@
 <p>从原诊断结果中取出 <code>utc</code> 和 <code>request_id</code>。没有请求 ID 时只提供时间即可，无需再次调用。</p>
 <p>如果已将原诊断脚本的 JSON 输出保存为 report.json，请在仓库根目录运行以下命令。它只在本地提取 UTC 时间和可用的请求 ID。发送前请核对输出，保留原文件，不要上传。</p>
 <pre data-copy="复制离线提取命令"><code>python3 examples/python/check_free_chat.py --support-report report.json</code></pre>
+<p>零余额工作区遇到 402？先查看<a href="https://github.com/sandbaseai/sandbase/issues/3">已有反馈 #3</a>，同一问题请在原帖补充新线索。其他故障可用<a href="https://github.com/sandbaseai/sandbase/issues/new?template=free-model.yml">免费模型反馈表</a>。GitHub 内容公开，请勿上传诊断文件。</p>
 <h3 id="http-503">503 表示需要充值吗？</h3>
 <p>503 表示本次请求时服务不可用，无法判断零余额账户是否符合条件。稍后再试时保留原有 <code>:free</code> 后缀，避免切换到付费型号。</p>
 <h3 id="http-429">429 时多久能重试？</h3>
