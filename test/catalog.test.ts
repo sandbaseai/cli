@@ -859,6 +859,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py#remaining", "exa/search"],
     ["sandbase inspect exa/search", "exa/search"],
     ["py -3 examples/python/import_catalog.py --show sandbase_exa_search --json", "exa/search"],
     ["python3 examples/python/import_catalog.py --show exa/search --json", "exa/search"],
@@ -1010,6 +1011,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   for (const command of ["python3 examples/python/import_catalog.py --show exa/search --json",
     "sandbase inspect exa/search", "https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch",
+    "https://sandbaseai.github.io/cli/api-quota/?model=exa%2Fsearch#eligibility",
     'sandbase.cmd search "web search" --vendor exa -t api',
     'npx.cmd -y @sandbaseai/cli@latest discover "web search" --vendor exa -t api',
     'sandbase search "web search" --vendor exa -t api']) {
