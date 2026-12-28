@@ -14,6 +14,15 @@ npx -y @sandbaseai/cli@latest catalog --json
 
 Use Node.js 20 or later. The last command lists supported clients independently of which apps you installed. The first npx invocation may download the package. If PowerShell blocks npm scripts, follow the [Windows guide](https://sandbaseai.github.io/cli/windows/) for npx.cmd.
 
+If a mirror returns `E404` for the CLI archive and your network permits public npm access, retry with these one-off registry settings.
+
+```sh
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --json
+```
+
+These checks leave the CLI uninstalled globally. If installation below hits the same mirror error, run `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`.
+
 ## Configure a single application
 
 Install the CLI, then use one row below. The connection step writes client configuration and may ask you to approve a browser sign-in.

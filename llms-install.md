@@ -31,7 +31,7 @@ sandbase connect --client <client-id>
 
 The formula verifies the archive pinned by the tap. Check `brew info sandbaseai/tap/sandbaseai-cli` first because the tap can lag behind GitHub.
 
-If npm returns E404 for a `cli-*.tgz` file just after a release, retry in a few minutes. For immediate access, or if the download stalls or a global install fails with EACCES, follow the [verified user-directory installation steps for macOS and Linux](https://sandbaseai.github.io/cli/#resume).
+If a mirror returns E404 for a `cli-*.tgz` file, check whether public npm access is permitted. If so, retry the version check with `npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version`. Keep the configured registry unchanged. For immediate access, or if the download stalls or a global install fails with EACCES, follow the [verified user-directory installation steps for macOS and Linux](https://sandbaseai.github.io/cli/#resume).
 
 ## Connect a client
 

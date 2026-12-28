@@ -14,6 +14,15 @@ npx -y @sandbaseai/cli@latest catalog --json
 
 Node.js 需要 20 或更高版本。最后一条列出 CLI 支持的客户端，不能用它判断本机是否安装了某个应用。首次使用 npx 会下载软件包。PowerShell 若拦截 npm 脚本，请按 [Windows 指南](https://sandbaseai.github.io/cli/zh/windows/) 使用 npx.cmd。
 
+如果镜像下载 CLI 压缩包时返回 `E404`，且允许使用 npm 官方源，可用下面的命令重试。仅对本次命令生效。
+
+```sh
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --json
+```
+
+这两条命令不会全局安装 CLI。下一步安装时如果同样遇到镜像错误，运行 `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`。
+
 ## 只配置选中的应用
 
 安装 CLI 后，从表中选一行执行。连接命令会写入该客户端的配置，按提示在浏览器授权。

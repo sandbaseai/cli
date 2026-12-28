@@ -229,6 +229,8 @@ sandbase --version</code></pre>
         <pre class="command" data-copy="复制本机客户端清单命令"><code>sandbase catalog --json</code></pre>
         <p>尚未安装？用 npx 临时运行 npm 最新版。MiniMax Code 需要 v0.3.15 或更高版本。</p>
         <pre class="command" data-copy="复制 npm 最新版客户端清单命令"><code>npx -y @sandbaseai/cli@latest catalog --json</code></pre>
+        <p>镜像下载时报 E404？如果允许访问 npm 官方源，可仅为本次查询切换来源，无需全局安装。</p>
+        <pre class="command" data-copy="复制官方源客户端清单命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --json</code></pre>
       </details>
       </div></div>
       <div class="client-panel" id="connect">
