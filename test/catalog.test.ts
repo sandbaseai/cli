@@ -991,9 +991,10 @@ test("both calculators share rates and apply whole-request input thresholds", as
       model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
     };
     const warning = { hidden: true, textContent: "" };
-    Object.assign(nodes, { "snapshot-warning": warning });
-    const run = () => runInNewContext(script, {
-      URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b", hash: "#catalog=2026-12-26T01:00:00Z" },
+    const linkWarning = { hidden: true, textContent: "" };
+    Object.assign(nodes, { "snapshot-warning": warning, "link-warning": linkWarning });
+    const run = (search = "?model=a/b", hash = "#catalog=2026-12-26T01:00:00Z") => runInNewContext(script, {
+      URLSearchParams, URL, Option: class {}, location: { search, hash },
       document: { documentElement: { lang }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
     });
     run();
@@ -1008,6 +1009,19 @@ test("both calculators share rates and apply whole-request input thresholds", as
     run();
     assert.equal(nodes.estimate.textContent, "");
     assert.ok(nodes.details.hidden);
+    nodes.input.valueAsNumber = 99;
+    run("?model=a/b&model=private");
+    assert.ok(nodes.details.hidden && !linkWarning.hidden);
+    assert.ok(!linkWarning.textContent.includes("private"));
+    run("?model=a/b", "#compare&filter=a&filter=b");
+    assert.ok(nodes.details.hidden && !linkWarning.hidden);
+    for (const query of ["input=99&input=100&output=0", "output=0", "input=1e2&output=0"]) {
+      const input = Object.assign(nodes.input, { value: "99" });
+      input.validity.valid = false;
+      run("?model=a/b&" + query);
+      assert.equal(input.value, "");
+      assert.ok(nodes.details.hidden && !linkWarning.hidden);
+    }
   }
 });
 
