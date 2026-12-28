@@ -710,8 +710,14 @@
 
   const toolName = /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
+  const offlinePrefix = /^(?:python3|py -3) examples\/python\/import_catalog\.py(?:\s|$)/;
+
   function inspectionQuery(input) {
     const value = input.trim();
+    if (offlinePrefix.test(value)) {
+      const match = /^--show ([^\s]+) --json$/.exec(value.replace(offlinePrefix, ""));
+      return match && (safeId(match[1]) || toolName.test(match[1])) ? match[1] : value;
+    }
     const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
     if (command) return safeId(command[2]) || toolName.test(command[2]) ? command[2] : value;
     // Decode the repository's Windows-safe model paths locally, without fetching a URL.
@@ -1521,15 +1527,17 @@
       }
     } else if (inspected !== value) {
       preset = { query: inspected };
-    } else if (searchPrefix.test(value)) {
-      const pasted = pastedSearch(value);
+    } else if (searchPrefix.test(value) || offlinePrefix.test(value)) {
+      const pasted = offlinePrefix.test(value) ? null : pastedSearch(value);
       if (!pasted) {
         clearPreview();
         get("results").replaceChildren();
         get("more").hidden = true;
         shown = 0;
-        get("notice").textContent = t('Paste just the keywords or use sandbase search "web search" -t api.',
-          '请只粘贴关键词，或使用 sandbase search "网页搜索" -t api。');
+        get("notice").textContent = offlinePrefix.test(value)
+          ? t("Paste only the model ID or MCP tool name after --show.", "请只粘贴 --show 后面的模型 ID 或 MCP 工具名。")
+          : t('Paste just the keywords or use sandbase search "web search" -t api.',
+              '请只粘贴关键词，或使用 sandbase search "网页搜索" -t api。');
         revealStatus();
         return;
       }
@@ -1670,7 +1678,7 @@
     const output = get("share-output");
     output.replaceChildren();
     const value = get("query").value.trim();
-    if (comparisonLink(value) !== undefined || catalogLink.test(value) || searchPrefix.test(value) || inspectionQuery(value) !== value) {
+    if (comparisonLink(value) !== undefined || catalogLink.test(value) || searchPrefix.test(value) || offlinePrefix.test(value) || inspectionQuery(value) !== value) {
       output.textContent = t("Search first to share just the filters.", "请先搜索，再分享筛选条件。");
       return;
     }
