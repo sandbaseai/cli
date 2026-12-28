@@ -187,7 +187,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 26 AI clients and 5,200+ AI models and APIs."}
   </script>
-  <script defer src="assets/setup.js?v=15"></script>
+  <script defer src="assets/setup.js?v=16"></script>
   <link rel="stylesheet" href="assets/install.css?v=2">
 </head>
 <body>
@@ -250,8 +250,8 @@ npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp
 sandbase --version</code></pre>
       </details>
       </div>
-      <div class="client-panel">
-      <div class="intro"><h2>Connect a client</h2><p>Select your client to see its setup commands, or open a step-by-step guide below.</p></div>
+      <div class="client-panel" id="connect">
+      <div class="intro"><h2>Connect a client</h2><p>Select a client to see its commands. New here? <a href="#install">Install the CLI first</a>.</p></div>
       <div id="client-picker" hidden>
           <label for="client">AI client</label>
           <select id="client" disabled>
