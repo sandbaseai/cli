@@ -112,7 +112,9 @@ test("free model guides expose offline checks in both languages", async () => {
     assert.ok(guide.includes("--free-only --type llm --search deepseek"));
     for (const suffix of ["-1214", ""]) {
       const model = "deepseek/deepseek-v4.1-flash" + suffix + ":free";
-      assert.ok(guide.includes("check_free_chat.py --model " + model + "</code>"));
+      const section = guide.split('<h3 id="flash' + suffix + '">')[1]?.split(/<h[23]/)[0];
+      assert.ok(section?.includes('href="#offline"'));
+      assert.ok(section?.includes("check_free_chat.py --model " + model + "</code>"));
       const file = lang ? "free-chat.zh-CN.md" : "free-chat.md";
       assert.ok(guide.includes(file + "#flash" + suffix + '"'));
       assert.ok(guide.includes("../?model=" + encodeURIComponent(model) + "#inspect"));
@@ -767,6 +769,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.match((nodes.get("notice") as Element).textContent, /备用快照/);
     assert.equal(results.children.length, Math.min(15, freeRows.length));
+    for (const row of results.children) {
+      const id = row.children[0]!.textContent;
+      const preview = row.children.find(child => child.href?.startsWith("../free-models/#flash"));
+      const match = /^deepseek\/deepseek-v4\.1-(flash(?:-1214)?):free$/.exec(id);
+      assert.equal(preview?.href, match ? "../free-models/#" + match[1] : undefined);
+    }
   }
   // The embedded subset must be usable synchronously, even on a slow network.
   const embeddedFree = new Element();
