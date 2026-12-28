@@ -656,7 +656,7 @@
   function pastedSearch(value) {
     const command = value.replace(searchPrefix, "");
     // Consume one complete argument at a time. A second occurrence is ambiguous.
-    const arg = /(?:(?:-t|--type)[ \t]+(api|llm|embedding)|--vendor[ \t]+([a-zA-Z0-9][a-zA-Z0-9._-]*)|(?:-l|--limit)[ \t]+([1-9][0-9]?|100)|(-j|--json)|(?:(?:-q|--query)[ \t]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+)))(?:[ \t]+|$)/y;
+    const arg = /(?:(?:-t[ \t]*|--type(?:[ \t]+|=))(api|llm|embedding)|--vendor(?:[ \t]+|=)([a-zA-Z0-9][a-zA-Z0-9._-]*)|(?:-l[ \t]*|--limit(?:[ \t]+|=))([1-9][0-9]?|100)|(-j|--json)|(?:(?:-q[ \t]*|--query(?:[ \t]+|=)))?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+)))(?:[ \t]+|$)/y;
     const keys = ["type", "vendor", "limit", "json", "query", "query", "query"];
     const options = new Map();
     while (arg.lastIndex < command.length) {
@@ -670,7 +670,7 @@
     }
     const query = options.get("query") || "";
     const vendor = options.get("vendor");
-    if (!query && !vendor) return null;
+    if (!query && !vendor && !options.has("type")) return null;
     return { query: vendor ? (query + " vendor:" + vendor).trim() : query,
       type: options.get("type"), limit: options.get("limit") || "" };
   }

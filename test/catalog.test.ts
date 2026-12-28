@@ -822,6 +822,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(selectedType.value, command.endsWith("-t api") ? "api" : "");
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   }
+  items.push({ ...eligible, name: "demo/vector", type: "embedding" });
+  for (const command of ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search -t embedding",
+    "sandbase.cmd discover --type=embedding -j", "sandbase search -tembedding --limit=1"]) {
+    query.value = command;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(query.value, "");
+    assert.equal(selectedType.value, "embedding");
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["demo/vector"]);
+  }
+  for (const args of ["--json", "-l 1", "-t api --type=embedding", "--type=unknown", "-t api && echo private"]) {
+    query.value = "sandbase search " + args;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 0);
+  }
+  items.pop();
   selectedType.value = "";
   nodes.delete("price-sort");
 
