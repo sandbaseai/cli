@@ -31,12 +31,14 @@ Füge diese Zeile in deinen Agent ein, er übernimmt den Rest: Er liest die Skil
 set up https://www.sandbase.ai/SKILL.md
 ```
 
-Wenn du es selbst machen willst:
+Für die Installation mit npm brauchst du **Node.js 20 oder neuer**. Prüfe die Version mit `node --version`.
 
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
+
+Hilfe bei Installationsfehlern auf Englisch · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/) · [macOS und Linux](https://sandbaseai.github.io/cli/#resume)
 
 Oder installiere die offizielle Homebrew-Formel unter macOS oder Linux:
 

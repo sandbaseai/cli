@@ -28,9 +28,9 @@
 
 [比较同时支持视觉和函数调用的模型](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89+%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8&sort=input&limit=5)。按每百万输入 token 的基础单价从低到高排列，先显示 5 个。点击「调用示例」查看代码。长输入可能触发更高的计价档位。
 
-[试试 Exa 网页搜索](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)。在 `exa/search` 下展开「参数类型与查价命令」，点击「加载必填参数类型和限制」，即可确认必填字段 `query` 是字符串。已登录 CLI 的用户可复制 `sandbase inspect exa/search` 查看实时价格，不会执行搜索。 [用 CLI 搜索模型并查询 API 价格](https://sandbaseai.github.io/cli/zh/search/)
+[试试 Exa 网页搜索](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)。在 `exa/search` 下展开「参数类型与查价命令」，点击「加载参数类型和限制」，即可确认必填字段 `query` 是字符串。已登录 CLI 的用户可复制 `sandbase inspect exa/search` 查看实时价格，不会执行搜索。 [用 CLI 搜索模型并查询 API 价格](https://sandbaseai.github.io/cli/zh/search/)
 
-本地安装需要 **Node.js 20 或更新版本**。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
+本地安装需要 **Node.js 20 或更新版本**。先用 `node --version` 检查版本。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
 
 - **客户端安装与排错** [Codex](https://sandbaseai.github.io/cli/zh/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/zh/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/zh/guides/cursor/) · [Gemini CLI](https://sandbaseai.github.io/cli/zh/guides/gemini-cli/) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/guides/minimax-code/) · [排查密钥错误与 HTTP 401](https://sandbaseai.github.io/cli/zh/api-key/)
 - **平台使用、API 调用、Agent 接入**：[Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart)。

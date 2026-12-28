@@ -31,12 +31,14 @@ Collez cette ligne dans votre agent, il fait le reste : il lit la Skill, exécut
 set up https://www.sandbase.ai/SKILL.md
 ```
 
-Pour le faire vous-même :
+L’installation avec npm nécessite **Node.js 20 ou une version ultérieure**. Vérifiez la version avec `node --version`.
 
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
+
+Aide en anglais pour les erreurs d’installation · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/) · [macOS et Linux](https://sandbaseai.github.io/cli/#resume)
 
 Ou installez la formule Homebrew officielle sur macOS ou Linux :
 

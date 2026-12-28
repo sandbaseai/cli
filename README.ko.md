@@ -31,12 +31,14 @@ SandBase CLI는 [MCP](https://modelcontextprotocol.io)를 통해 에이전트를
 set up https://www.sandbase.ai/SKILL.md
 ```
 
-직접 실행하려면:
+npm으로 설치하려면 **Node.js 20 이상**이 필요합니다. 버전 확인 명령은 `node --version`입니다.
 
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
+
+설치 오류 해결 가이드(영어) · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/) · [macOS 및 Linux](https://sandbaseai.github.io/cli/#resume)
 
 macOS 또는 Linux에서는 공식 Homebrew Formula로 설치할 수도 있습니다.
 

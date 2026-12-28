@@ -30,7 +30,7 @@
 
 [Try Exa web search](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch). Under `exa/search`, expand **Input types and inspection commands** and select **Load input types and limits** to verify that `query` is a required string. If you’re signed in to the CLI, copy `sandbase inspect exa/search` to check live pricing without running a search. [Search models and inspect API prices with the CLI](https://sandbaseai.github.io/cli/search/)
 
-Local CLI and MCP setup requires **Node.js 20 or newer**. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.
+Local CLI and MCP setup requires **Node.js 20 or newer**. Check with `node --version`. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.
 
 - **Client setup and troubleshooting** [Codex](https://sandbaseai.github.io/cli/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/guides/cursor/) · [Gemini CLI](https://sandbaseai.github.io/cli/guides/gemini-cli/) · [MiniMax Code](https://sandbaseai.github.io/cli/guides/minimax-code/) · [Fix API key errors and HTTP 401](https://sandbaseai.github.io/cli/api-key/)
 - **Website, API or agent setup**: [Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart).
