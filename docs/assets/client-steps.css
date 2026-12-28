@@ -1,0 +1,15 @@
+.client-guide :is(nav, footer) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.2rem;
+}
+.client-guide nav { padding-block: .6rem; border-block: 1px solid #bed2c7; }
+.client-guide :is(header, nav, footer) a {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  line-height: 1.35;
+}
+.client-guide header { padding-block: .5rem; }
+.client-guide a:focus-visible { outline: 3px solid #007451; outline-offset: 2px; }
