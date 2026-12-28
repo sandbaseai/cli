@@ -61,6 +61,11 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [Hermes MCP setup](https://sandbaseai.github.io/cli/guides/hermes/)
 - [OpenClaw MCP setup](https://sandbaseai.github.io/cli/guides/openclaw/)
 
+## Search models and inspect current prices without running a model
+
+- [SandBase CLI search and inspect guide](https://sandbaseai.github.io/cli/search/)
+- [搜索模型与查询价格](https://sandbaseai.github.io/cli/zh/search/)
+
 ## Search the public snapshot without an API key
 
 - [Model and API catalog](https://sandbaseai.github.io/cli/catalog/)

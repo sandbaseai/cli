@@ -38,4 +38,12 @@
   <url><loc>https://sandbaseai.github.io/cli/zh/windows/</loc></url>
   <url><loc>https://sandbaseai.github.io/cli/api-quota/</loc></url>
   <url><loc>https://sandbaseai.github.io/cli/zh/api-quota/</loc></url>
+  <url>
+    <loc>https://sandbaseai.github.io/cli/search/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://sandbaseai.github.io/cli/zh/search/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>

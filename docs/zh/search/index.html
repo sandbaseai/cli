@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 SandBase CLI 搜索模型、查询 API 价格和必填参数</title>
+<meta name="description" content="用 sandbase search 查找模型 ID，用 inspect 核对 API 当前价格和必填参数。以 Exa 网页搜索为例，了解免登录查询、命令区别及常见错误。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/search/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/search/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/search/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=10"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/search/">
+<link rel="icon" href="../../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/zh/search/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="用 SandBase CLI 搜索模型、查询 API 价格和必填参数">
+<meta property="og:description" content="用 sandbase search 查找模型 ID，用 inspect 核对 API 当前价格和必填参数。以 Exa 网页搜索为例，了解免登录查询、命令区别及常见错误。">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SandBase CLI 通过 MCP 将 AI 客户端连接到模型和 API。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="用 SandBase CLI 搜索模型、查询 API 价格和必填参数">
+<meta name="twitter:description" content="用 sandbase search 查找模型 ID，用 inspect 核对 API 当前价格和必填参数。以 Exa 网页搜索为例，了解免登录查询、命令区别及常见错误。">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
+<meta name="twitter:image:alt" content="SandBase CLI 通过 MCP 将 AI 客户端连接到模型和 API。">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="en" href="../../search/">English</a></header>
+<main>
+<p class="label">SandBase CLI</p>
+<h1>搜索模型并在调用前核对 API 价格</h1>
+<p>用 <code>sandbase search</code> 按任务查找 ID。已有 ID 时，直接跳到<a href="#inspect">查询价格和参数</a>。下面的命令只读取目录信息，不会运行模型或向 Exa 发送搜索请求。</p>
+<h2>免登录查看目录快照</h2>
+<p>打开<a href="../catalog/#filters=q=exa%2Fsearch">目录中的 Exa 网页搜索</a>，找到必填参数 <code>query</code>。展开「参数类型与查价命令」，点击「加载参数类型和限制」，即可看到它需要字符串。页面价格来自标有日期的快照。</p>
+<h2>在终端按任务搜索</h2>
+<p>使用 Node.js 20 或更新版本，先<a href="../#install">登录 SandBase</a>。下面的命令只查找数据 API，最多显示 3 条结果。</p>
+<pre data-copy="复制"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
+<p>在 TOOL 列找到 <code>sandbase_exa_search</code>。这个工具名和模型 ID <code>exa/search</code> 指向同一个接口。去掉 <code>--vendor exa</code> 可查看其他厂商。<code>search</code> 是 <code>discover</code> 的别名，参数相同。</p>
+<h2 id="inspect">查询价格和必填参数</h2>
+<p>以已知 ID <code>exa/search</code> 为例，以下命令返回 JSON 格式的元数据。</p>
+<pre data-copy="复制"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
+<p>将 Exa Search 的 <code>pricing.base_price</code> 与搜索结果中的每次调用价格对照，在 <code>inputSchema.required</code> 中查看必填字段。即使接口适用免费额度，组织也可能已用完当天的次数。调用前先<a href="../api-quota/">查询剩余额度</a>。</p>
+<h2>搜索结果不符合预期怎么办？</h2>
+<ul>
+<li><strong>只看到客户端名称。</strong><code>sandbase catalog --json</code> 离线列出支持的 AI 客户端。搜索模型和 API 请用 <code>search</code>。</li>
+<li><strong>没有结果。</strong>去掉 <code>-t api</code> 扩大范围，或用 <code>-t llm</code> 查找语言模型。也可以在浏览器中<a href="../catalog/#filters=q=视觉+函数调用">筛选支持视觉和函数调用的模型</a>。</li>
+<li><strong>命令无法识别。</strong>保留搜索词，改用 <code>sandbase discover</code>，或使用上面的最新版命令。</li>
+<li><strong>返回 HTTP 401。</strong>请<a href="../api-key/">检查登录凭据</a>，不要把密钥粘贴到搜索框或公开问题中。</li>
+</ul>
+<p>如果 npm 镜像下载包时返回 E404，可像上面这样用 <code>--registry</code> 单次指定 npm 官方源。此选项不会修改全局设置。使用公司内部源时，请遵循组织的安装要求。</p>
+</main>
+</body></html>
