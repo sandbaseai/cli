@@ -63,16 +63,19 @@
   const model = ids.length === 1 && validId(ids[0]) ? ids[0] : "";
   const python = params.get("python") === "py" ? "py -3" : "python3";
 
-  if (model || windows) {
-    // Keep setup choices on local links only.
+  let currentId = model;
+  function syncSetupLinks() {
+    // Keep typed IDs local. Only forward the original public model while it matches.
     for (const link of document.querySelectorAll("a[data-model-link]")) {
       const url = new URL(link.href);
       if (url.origin !== location.origin) continue;
-      if (model) url.searchParams.set("model", model);
+      if (model && currentId === model) url.searchParams.set("model", model);
+      else if (model) url.searchParams.delete("model");
       if (windows) url.searchParams.set("shell", "cmd");
       link.href = url.href;
     }
   }
+  if (model || windows) syncSetupLinks();
   if (model) {
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
@@ -163,7 +166,9 @@
     return;
   }
 
+  let renderedClient;
   function update() {
+    renderedClient = client.value;
     steps.replaceChildren();
     const option = client.selectedOptions[0];
     if (!option?.value) return;
@@ -205,11 +210,11 @@
       link.className = "client-help";
       steps.append(link);
     }
-    if (model) {
+    if (currentId) {
       const back = document.createElement("p");
       const link = document.createElement("a");
       link.href = "#inspect";
-      link.textContent = t("After setup, check pricing for ", "完成安装后查价 · ") + model;
+      link.textContent = t("Return to pricing and inputs", "返回查看价格与参数");
       back.append(link);
       steps.append(back);
     }
@@ -262,6 +267,11 @@
       const value = field.value.trim();
       const id = inspectionId(value);
       const valid = !!id;
+      const changedLink = model && (id === model) !== (currentId === model);
+      const changedAvailability = valid !== !!currentId;
+      currentId = id;
+      if (changedLink) syncSetupLinks();
+      if (changedLink || changedAvailability) update();
       const invalid = !valid && !!value;
       field.setAttribute("aria-invalid", String(invalid));
       error.textContent = invalid ? t("Use vendor/model or a SandBase link for one model.",
@@ -320,7 +330,7 @@
 
   function syncLanguageLinks() {
     // Carry only known setup choices across languages, never arbitrary query strings.
-    const keepModel = model && (!editor || document.querySelector("#model-id").value.trim() === model);
+    const keepModel = model && currentId === model;
     const help = document.querySelector("#windows-help");
     if (help) {
       const url = new URL("windows/", location.href);
@@ -348,12 +358,13 @@
       const example = document.querySelector(".example");
       if (example) example.open = true;
     }
-    update();
+    if (renderedClient !== client.value) update();
     syncLanguageLinks();
   }
 
   client.addEventListener("change", () => {
     const url = new URL(location.href);
+    if (model && currentId !== model) url.searchParams.delete("model");
     if (client.value) {
       url.searchParams.set("client", client.value);
       url.hash = "#connect";
