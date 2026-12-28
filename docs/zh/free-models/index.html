@@ -33,9 +33,10 @@
 <main>
 <p class="label">离线目录</p>
 <h1>查找 DeepSeek 免费模型</h1>
-<p>下面的命令只读取本地文件并预览请求，无需 API Key，也不会发送聊天数据。</p>
+<p>查找和预览无需密钥。已有报错？查看 <a href="#http-402">402 资格排查</a> 或 <a href="#http-401">401 身份验证</a>。</p>
 <h2>1. 找到完整模型 ID</h2>
 <p>下载 <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK 与目录压缩包</a>，解压后在 sandbase-main 文件夹打开终端。需要 Python 3.9 或更新版本。</p>
+<p>在 Windows 上使用 Python 启动器时，将 <code>python3</code> 换为 <code>py -3</code>。</p>
 <pre data-copy="复制查询命令"><code>python3 examples/python/import_catalog.py --free-only --type llm --search deepseek</code></pre>
 <p>查找以 <code>:free</code> 结尾的 ID，例如 <code>deepseek/deepseek-v4.1-flash:free</code>。去掉后缀会选中另一个可能收费的型号。没有结果时，请先更新本地目录。</p>
 <h2>2. 预览聊天请求</h2>
@@ -60,11 +61,15 @@
 </ul>
 <h3 id="http-402">免费模型返回 HTTP 402 怎么办？</h3>
 <p>对照请求中的完整型号，确认末尾有 <code>:free</code>，再核对当前价格与工作区资格。单凭 402 无法确定原因。反馈问题无需先充值，只向支持团队提供 UTC 时间和请求 ID。不要公开密钥、完整请求头或原始响应。</p>
+<p>从原诊断结果中取出 <code>utc</code> 和 <code>request_id</code>。没有请求 ID 时只提供时间即可，无需再次调用。</p>
 <h3 id="http-503">503 表示需要充值吗？</h3>
 <p>503 表示本次请求时服务不可用，无法判断零余额账户是否符合条件。稍后再试时保留原有 <code>:free</code> 后缀，避免切换到付费型号。</p>
 <h3 id="http-429">429 时多久能重试？</h3>
 <p>遇到 429 或 503 时，脚本会解析有效的 <code>Retry-After</code>。等待 <code>retry_after_seconds</code> 指定的秒数，或等到 <code>retry_at_utc</code> 指定的 UTC 时间。没有提示时请稍后再试，避免循环重试。</p>
 <h3 id="http-401">401 该查什么？</h3>
+<p>在解压目录的同一终端中，检查 <code>SANDBASE_API_KEY</code> 格式。不会显示密钥或发送请求。</p>
+<pre data-copy="复制本地格式检查命令"><code>python3 examples/python/check_free_chat.py --check-key</code></pre>
+<p>检查失败时，<a href="../api-key/#format">重新设置不带 Bearer 前缀的原始密钥</a>。格式通过无法确认密钥是否有效或所属工作区是否正确。</p>
 <p><a href="../api-key/#http-401">排查密钥错误与 HTTP 401</a></p>
 <p>确认当前终端设置了有效的 <code>SANDBASE_API_KEY</code>，并核对密钥所属工作区。不要打印密钥。</p>
 <h3 id="reply">怎么判断请求成功？</h3>
