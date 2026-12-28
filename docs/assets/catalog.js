@@ -609,24 +609,57 @@
     get("samples").hidden = false;
   }
 
+  function rankModels(models, { words, terms, query, types, quotaApi }, type, onlyFree) {
+    const phrase = terms.join(" ");
+    const tag = terms.join("-");
+    // A platform name like Threads can also appear in another vendor's description.
+    const vendorOnly = quotaApi && query && models.some(item =>
+      item.type === "api" && item.vendor?.toLowerCase() === query);
+    const groups = [[], [], [], []];
+    for (const item of models) {
+      if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
+      if (quotaApi && item.price?.free_quota !== true) continue;
+      if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
+      if (types.some(kind => kind !== item.type)) continue;
+      const title = (item.display_name || "").toLowerCase();
+      const name = item.name.toLowerCase();
+      if (!query || query === name || query === title || (query === "sandbase_exa_search" && name === "exa/search")) {
+        groups[0].push(item);
+        continue;
+      }
+      const tags = item.tags.map(value => value.toLowerCase());
+      if (imageLookups.has(name)) tags.push("reverse-image-search");
+      if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
+      const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
+      const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
+        text.includes(term.replaceAll("-", " ")));
+      const direct = terms.some(term => tags.includes(term) || (term === "remove-background" &&
+        (name.includes(term) || title.includes("remove background"))));
+      if (tags.includes(tag) || (all && direct)) groups[1].push(item);
+      else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
+      else if (all) groups[3].push(item);
+    }
+    return groups;
+  }
+
   let modelPreviews;
   function preview() {
     clearPreview();
     const samples = get("samples");
     const type = get("type").value;
-    const { terms, types, quotaApi } = parseQuery(get("query").value);
+    const parsed = parseQuery(get("query").value);
+    const { terms, types, quotaApi } = parsed;
     if (quotaApi || !terms.length || !samples?.dataset) return;
     const nodes = new Map();
     const id = inspectionQuery(get("query").value);
-    if ((!type || type === "llm") && types.every(kind => kind === "llm") && safeId(id)) {
-      modelPreviews ??= new Map(JSON.parse(get("llm-index")?.textContent || "[]")
-        .map(item => [item.name, item]));
-      if (modelPreviews.has(id)) {
-        nodes.set(id, modelPreviews.get(id));
-      }
+    const onlyFree = wantsFree();
+    if ((!type || type === "llm") && types.every(kind => kind === "llm")) {
+      modelPreviews ??= JSON.parse(get("llm-index")?.textContent || "[]");
+      const groups = rankModels(modelPreviews, parsed, type, onlyFree);
+      for (const item of groups[0].length ? groups[0] : groups.flat()) nodes.set(item.name, item);
     }
-    if (wantsFree() && !(nodes.has(id) && id.endsWith(":free"))) return;
-    for (const row of nodes.size ? [] : samples.querySelectorAll("[data-tag]")) {
+    if (onlyFree && !nodes.size) return;
+    for (const row of onlyFree || nodes.has(id) ? [] : samples.querySelectorAll("[data-tag]")) {
       if ((type && row.dataset.type !== type) || types.some(kind => kind !== row.dataset.type)) continue;
       const name = row.querySelector("code").textContent;
       const text = name.toLowerCase() + " " + row.dataset.tag;
@@ -635,7 +668,7 @@
       const record = row.querySelector("a").href.slice(repo.length);
       nodes.set(name, { name, type: row.dataset.type, vendor, price, required_inputs, record });
     }
-    const examples = comparePrices([...nodes.values()]);
+    const examples = comparePrices([...nodes.values()]).slice(0, Math.min(5, Number(sharedLimit || 5)));
     if (!examples.length) {
       // Build read-only commands locally without implying a match or a price.
       const name = inspectionQuery(get("query").value);
@@ -687,37 +720,10 @@
     const panel = get("preview");
     if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) clearPreview();
     const type = get("type").value;
-    const { words, terms, free, types, query, quotaApi } = parseQuery(get("query").value);
+    const parsed = parseQuery(get("query").value);
+    const { words, free, types, query, quotaApi } = parsed;
     const onlyFree = free || get("free").checked;
-    const phrase = terms.join(" ");
-    const tag = terms.join("-");
-    // A platform name like Threads can also appear in another vendor's description.
-    const vendorOnly = quotaApi && query && index.models.some(item =>
-      item.type === "api" && item.vendor?.toLowerCase() === query);
-    const groups = [[], [], [], []];
-    for (const item of index.models) {
-      if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
-      if (quotaApi && item.price?.free_quota !== true) continue;
-      if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
-      if (types.some(kind => kind !== item.type)) continue;
-      const title = (item.display_name || "").toLowerCase();
-      const name = item.name.toLowerCase();
-      if (!query || query === name || query === title || (query === "sandbase_exa_search" && name === "exa/search")) {
-        groups[0].push(item);
-        continue;
-      }
-      const tags = item.tags.map(value => value.toLowerCase());
-      if (imageLookups.has(name)) tags.push("reverse-image-search");
-      if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
-      const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
-      const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
-        text.includes(term.replaceAll("-", " ")));
-      const direct = terms.some(term => tags.includes(term) || (term === "remove-background" &&
-        (name.includes(term) || title.includes("remove background"))));
-      if (tags.includes(tag) || (all && direct)) groups[1].push(item);
-      else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
-      else if (all) groups[3].push(item);
-    }
+    const groups = rankModels(index.models, parsed, type, onlyFree);
     if (pendingId) {
       const { name, title } = pendingId;
       const found = groups[0].some(item => item.name === name);

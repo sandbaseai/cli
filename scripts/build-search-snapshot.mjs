@@ -51,9 +51,8 @@ outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),
 const free = rows.filter(row => row.name.endsWith(":free"));
 const json = JSON.stringify({ scope: "free", generated_at, count: free.length, models: free })
   .replaceAll("<", "\\u003c");
-// Exact model lookups can show dated pricing before either network request finishes.
-const llms = summaries.filter(item => item.type === "llm")
-  .map(({ display_name, tags, ...item }) => item);
+// Model and keyword lookups can show dated pricing before either network request finishes.
+const llms = summaries.filter(item => item.type === "llm");
 const llmJson = JSON.stringify(llms).replaceAll("<", "\\u003c");
 // Inline the two small stylesheets to avoid blocking first paint on two requests.
 const styles = await Promise.all(["guide", "catalog"].map(name =>
