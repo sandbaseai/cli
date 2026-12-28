@@ -1250,6 +1250,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     const nodes = {
       "text-prices": { textContent: JSON.stringify({ generated_at: table.generated_at,
         models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
+      "estimate-model": { href: "", textContent: "", hidden: true },
       share: field(0), filter: { value: "", addEventListener() {} }, input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
     };
@@ -1265,6 +1266,9 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.match(warning.textContent, /2026-12-26T01:00:00Z/);
     assert.equal(new URLSearchParams(new URL(nodes.language.href).hash.slice(1)).get("catalog"), "2026-12-26T01:00:00Z");
     assert.equal(nodes.estimate.textContent, "$0.0005");
+    assert.deepEqual(nodes["estimate-model"], {
+      href: "https://sandbaseai.github.io/cli/" + lang + "catalog/#filters=q=a%2Fb", textContent: "a/b", hidden: false
+    });
     nodes.input.valueAsNumber = 99;
     run();
     assert.equal(nodes.estimate.textContent, "$0.000199");
@@ -1274,6 +1278,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.ok(nodes.details.hidden);
     nodes.input.valueAsNumber = 99;
     run("?model=a/b&model=private");
+    assert.deepEqual(nodes["estimate-model"], { href: "", textContent: "", hidden: true });
     assert.ok(nodes.details.hidden && !linkWarning.hidden);
     assert.ok(!linkWarning.textContent.includes("private"));
     run("?model=a/b", "#compare&filter=a&filter=b");
