@@ -668,19 +668,22 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       : ["search-summary.json.gz"]);
   }
 
-  // Both downloads start before either response. A mismatched revision
+  // The summary renders before descriptions start. A mismatched revision
   // must leave the already visible summary intact.
   let partialNotice = "";
   let sendRows!: (r: Response) => void;
   let sendDescriptions!: (r: Response) => void;
   const waitingRows = new Promise<Response>(resolve => { sendRows = resolve; });
   const waitingDescriptions = new Promise<Response>(resolve => { sendDescriptions = resolve; });
-  const parallel: string[] = [];
+  const assetRequests: string[] = [];
   const retryContext = {
     ...context, Uint8Array, Response, Blob, DecompressionStream,
     fetch: async (url: string) => {
       if (url.endsWith("index.json")) throw new Error("offline");
-      parallel.push(url);
+      if (url.endsWith("descriptions.json.gz")) {
+        assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+      }
+      assetRequests.push(url);
       return url.endsWith("summary.json.gz") ? waitingRows : waitingDescriptions;
     }
   };
@@ -688,6 +691,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   embeddedModels.textContent = JSON.stringify(items.slice(0, 2));
   nodes.set("llm-index", embeddedModels);
   runInNewContext(script, retryContext);
+  results.replaceChildren();
   query.value = "聊天 Demo";
   const searching = lookup.onsubmit({ preventDefault() {} });
   const initialPreview = (nodes.get("preview") as Element).children[1]!.children;
@@ -695,13 +699,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   query.value = "sandbase_exa_search";
   await lookup.onsubmit({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(parallel, ["../../assets/search-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
+  assert.deepEqual(assetRequests, ["../../assets/search-summary.json.gz"]);
   sendRows(new Response(new Uint8Array(compressed)));
   const deadline = Date.now() + 3000;
   while (!(nodes.get("notice") as Element).textContent.includes("正在加载描述") && Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 10));
   }
   assert.match((nodes.get("notice") as Element).textContent, /正在加载描述/);
+  assert.deepEqual(assetRequests, ["../../assets/search-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
   const visibleRow = results.children[0];
   assert.ok(visibleRow);
   sendDescriptions(Response.json({ ...extra, revision: "different" }));
@@ -711,15 +716,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
 
   // Retry the missing part in place, even without Cache Storage.
-  parallel.length = 0;
+  assetRequests.length = 0;
   const retry = nodes.get("refresh") as { onclick(event: { preventDefault(): void }): Promise<void> };
   const restored = new Response(new Uint8Array(descriptions));
-  const retryFetch = async (url: string) => { parallel.push(url); return restored; };
+  const retryFetch = async (url: string) => { assetRequests.push(url); return restored; };
   // Replace the global fetch used by the existing page without reloading it.
   Object.assign(retryContext, { fetch: retryFetch });
   await retry.onclick({ preventDefault() {} });
   assert.equal(results.children[0], visibleRow);
-  assert.deepEqual(parallel, ["../../assets/search-descriptions.json.gz"]);
+  assert.deepEqual(assetRequests, ["../../assets/search-descriptions.json.gz"]);
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /描述未加载/);
 
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /正在加载描述/);
@@ -835,7 +840,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   }
 
-  for (const [term, saveData, delay] of [["exa/search", false, 0], ["web search", false, 300],
+  for (const [term, saveData, delay] of [["exa/search", false, 0], ["web search", false, 0],
     ["exa/search", true, 1200], ["web search", true, 1200]] as const) {
     const delays: number[] = [];
     runInNewContext(script, {
