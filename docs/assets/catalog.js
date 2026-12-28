@@ -1233,20 +1233,15 @@
     get("filter-error").hidden = true;
     if (get("request-model")) get("request-model").hidden = true;
     if (recover) recover.hidden = true;
-    if (event.submitter?.value) {
-      linkedFilters = false;
-      clearPreview();
-      sharedLimit = "";
-      // Examples start a new search. Keep the selected catalog source.
-      get("type").value = "";
-      get("free").checked = false;
-      if (get("price-sort")) get("price-sort").value = "";
-      get("query").value = event.submitter.value;
-      resetLanguage();
-      updateShare();
-    }
+    // Examples and complete commands define their own filters. Keep the catalog source.
     const value = get("query").value.trim();
-    if (searchPrefix.test(value)) {
+    const inspected = inspectionQuery(value);
+    let preset;
+    if (event.submitter?.value) {
+      preset = { query: event.submitter.value };
+    } else if (inspected !== value) {
+      preset = { query: inspected };
+    } else if (searchPrefix.test(value)) {
       const pasted = pastedSearch(value);
       if (!pasted) {
         clearPreview();
@@ -1258,9 +1253,16 @@
         revealStatus();
         return;
       }
-      get("query").value = pasted.query;
-      if (pasted.type) get("type").value = pasted.type;
-      sharedLimit = pasted.limit;
+      preset = pasted;
+    }
+    if (preset) {
+      linkedFilters = false;
+      clearPreview();
+      sharedLimit = preset.limit || "";
+      get("type").value = preset.type || "";
+      get("free").checked = false;
+      if (get("price-sort")) get("price-sort").value = "";
+      get("query").value = preset.query;
       resetLanguage();
       updateShare();
     }
@@ -1386,7 +1388,8 @@
     if (!sharing?.open || sharing.hidden) return;
     const output = get("share-output");
     output.replaceChildren();
-    if (searchPrefix.test(get("query").value.trim())) {
+    const value = get("query").value.trim();
+    if (searchPrefix.test(value) || inspectionQuery(value) !== value) {
       output.textContent = t("Search first to share just the filters.", "请先搜索，再分享筛选条件。");
       return;
     }
