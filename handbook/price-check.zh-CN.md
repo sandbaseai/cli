@@ -23,6 +23,25 @@ sandbase balance --json
 
 例如，若每次单价为 0.01 美元，计划执行 200 次，完全按标价估算为 2 美元。这是假设单价。按 token 计费的模型请用[文本费用计算器](https://sandbaseai.github.io/cli/zh/text-cost/)。
 
+## 估算一万次文本请求的费用
+
+打开[已填好用量的计算器](https://sandbaseai.github.io/cli/zh/text-cost/?model=alibaba%2Fqwen3.7-flash&input=1000&output=200)，核对单次请求的输入和输出。按每百万 token 输入 0.03 美元、输出 0.13 美元举例，单次费用为 `(1000 × 0.03 + 200 × 0.13) ÷ 1000000 = 0.000056` 美元。一万次相同请求约为 **0.56 美元**。先算单次再乘次数，合并输入可能误触长上下文价格档位。
+
+### 用 Python 复核并比较同系列模型
+
+已有 [sandbase 仓库](https://github.com/sandbaseai/sandbase)时，在仓库根目录直接运行最后两行。Windows 可将 `python3` 换成 `py -3`。下载仓库后可离线估算，无需 API 密钥。
+
+```sh
+git clone https://github.com/sandbaseai/sandbase.git
+cd sandbase
+python3 examples/python/estimate_text.py alibaba/qwen3.7-flash --input 1000 --output 200
+python3 examples/python/estimate_text.py --compare qwen --input 1000 --output 200
+```
+
+第一条 Python 命令显示单次价格和目录时间，第二条按单次费用排序。若与网页结果不同，先核对目录时间、完整模型 ID 和用量。若提示超过上下文上限，缩短单次输入、减少预留输出或换用更长上下文的模型。
+
+示例按未缓存文本计价。图片、额外推理费用和账户折扣可能影响账单。调用前用 `sandbase inspect alibaba/qwen3.7-flash` 核对实时价格。
+
 ## 出错后先停在哪一步
 
 - **401**　按[密钥排障指南](https://sandbaseai.github.io/cli/zh/api-key/)检查当前终端的授权来源，切勿公开完整请求头。
