@@ -569,6 +569,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       assert.ok(line.includes("/blob/main/" + row.record + '"'));
       assert.ok(line.includes("?model=" + encodeURIComponent(row.name) + "#inspect"));
     }
+    const llms = html.match(/id="llm-index">(.+?)<\/script>/)?.[1];
+    assert.ok(llms);
+    assert.deepEqual(JSON.parse(llms), snapshot.models.filter((row: {type: string}) => row.type === "llm")
+      .map(({ description, display_name, tags, ...item }: Record<string, unknown>) => item));
     const json = html.match(/id="free-index">(.+?)<\/script>/)?.[1];
     assert.ok(json);
     assert.deepEqual(JSON.parse(json), { scope: "free", generated_at: snapshot.generated_at,

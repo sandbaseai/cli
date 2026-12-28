@@ -51,6 +51,10 @@ outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),
 const free = rows.filter(row => row.name.endsWith(":free"));
 const json = JSON.stringify({ scope: "free", generated_at, count: free.length, models: free })
   .replaceAll("<", "\\u003c");
+// Exact model lookups can show dated pricing before either network request finishes.
+const llms = summaries.filter(item => item.type === "llm")
+  .map(({ display_name, tags, ...item }) => item);
+const llmJson = JSON.stringify(llms).replaceAll("<", "\\u003c");
 // Inline the two small stylesheets to avoid blocking first paint on two requests.
 const styles = await Promise.all(["guide", "catalog"].map(name =>
   readFile(new URL("../docs/assets/" + name + ".css", import.meta.url), "utf8")));
@@ -103,7 +107,7 @@ for (const path of ["catalog", "zh/catalog"]) {
       lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}"${fields}>${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
     }
   }
-  lines.push("</details>");
+  lines.push("</details>", '<script type="application/json" id="llm-index">' + llmJson + '</script>');
   const block = /<!-- snapshot examples -->[\s\S]*?<!-- end examples -->/;
   if (!block.test(page)) throw new Error("Missing example markers in " + path);
   const updated = page.replace(block, () => "<!-- snapshot examples -->\n" + lines.join("\n") + "\n<!-- end examples -->");

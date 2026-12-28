@@ -609,14 +609,24 @@
     get("samples").hidden = false;
   }
 
+  let modelPreviews;
   function preview() {
     clearPreview();
     const samples = get("samples");
     const type = get("type").value;
     const { terms, types, quotaApi } = parseQuery(get("query").value);
-    if (quotaApi || wantsFree() || !terms.length || !samples?.dataset) return;
+    if (quotaApi || !terms.length || !samples?.dataset) return;
     const nodes = new Map();
-    for (const row of samples.querySelectorAll("[data-tag]")) {
+    const id = inspectionQuery(get("query").value);
+    if ((!type || type === "llm") && types.every(kind => kind === "llm") && safeId(id)) {
+      modelPreviews ??= new Map(JSON.parse(get("llm-index")?.textContent || "[]")
+        .map(item => [item.name, item]));
+      if (modelPreviews.has(id)) {
+        nodes.set(id, modelPreviews.get(id));
+      }
+    }
+    if (wantsFree() && !(nodes.has(id) && id.endsWith(":free"))) return;
+    for (const row of nodes.size ? [] : samples.querySelectorAll("[data-tag]")) {
       if ((type && row.dataset.type !== type) || types.some(kind => kind !== row.dataset.type)) continue;
       const name = row.querySelector("code").textContent;
       const text = name.toLowerCase() + " " + row.dataset.tag;
