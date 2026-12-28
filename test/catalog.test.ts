@@ -987,7 +987,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     const nodes = {
       "text-prices": { textContent: JSON.stringify({ generated_at: table.generated_at,
         models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
-      share: field(0), filter: field(0), input: field(100), output: field(50), language: { href: "https://example.org/" },
+      share: field(0), filter: { value: "", addEventListener() {} }, input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
     };
     const warning = { hidden: true, textContent: "" };
@@ -1000,7 +1000,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     run();
     assert.equal(warning.hidden, false);
     assert.match(warning.textContent, /2026-12-26T01:00:00Z/);
-    assert.equal(new URL(nodes.language.href).hash, "#catalog=2026-12-26T01:00:00Z");
+    assert.equal(new URLSearchParams(new URL(nodes.language.href).hash.slice(1)).get("catalog"), "2026-12-26T01:00:00Z");
     assert.equal(nodes.estimate.textContent, "$0.0005");
     nodes.input.valueAsNumber = 99;
     run();
@@ -1072,6 +1072,10 @@ test("request comparison sorts by the active tier and excludes over-limit models
   const expected = "python3 examples/python/estimate_text.py '" + copied + "'";
   await nodes["copy-python"].onclick();
   assert.equal(copied, expected);
+  nodes.compare.open = false;
+  update();
+  assert.equal(new URL(nodes.language.href).hash, "#filter=a%2F");
+  nodes.compare.open = true;
   input.validity.valid = false;
   update();
   assert.ok(compareShare.disabled);
@@ -1131,7 +1135,7 @@ test("estimate links use public URLs and discard unrelated parameters, including
     const field = (valueAsNumber: number) => ({ valueAsNumber, validity: { valid: true }, addEventListener() {} });
     const nodes = {
       "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27T12:27:24Z", models: { "a/b:free": { tiers: [[0, 0, 0]] } } }) },
-      input: field(20), output: field(0), filter: field(0), manual,
+      input: field(20), output: field(0), filter: { value: "", addEventListener() {} }, manual,
       python: { textContent: "" }, "copy-estimate-python": { onclick: async () => {} },
       "estimate-command-manual": { ...manual },
       language: { href: "file:///local/example.html" }, model: { ...field(0), add() {} },

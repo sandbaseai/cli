@@ -13,17 +13,15 @@
   get("date").textContent = generated_at.replace("T", " ").replace(/Z$/, " UTC");
   const fragment = new URLSearchParams((location.hash || "").slice(1));
   const catalog = fragment.get("catalog");
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(catalog) &&
-      Number.isFinite(Date.parse(catalog)) && catalog !== generated_at) {
+  const validStamp = fragment.getAll("catalog").length === 1 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(catalog) &&
+      Number.isFinite(Date.parse(catalog));
+  if (validStamp && catalog !== generated_at) {
     const warning = get("snapshot-warning");
     warning.hidden = false;
     warning.textContent = t(
       "The catalog used a different snapshot (" + catalog + "). This estimate uses the prices dated above. Check live prices before sending a request.",
       "目录使用的是另一份快照（" + catalog + "）。本页按上方时间的价格估算，发送请求前请核对实时价格。"
     );
-    const other = new URL(get("language").href);
-    other.hash = "catalog=" + catalog;
-    get("language").href = other.href;
   }
   if (params.has("model")) {
     get("input").value = "1000";
@@ -60,18 +58,21 @@
   const compare = get("compare");
   const filter = get("filter");
   const compareShare = get("compare-share");
-  const originalStamp = new URL(get("language").href).hash;
+  const originalStamp = validStamp ? catalog : null;
   const requestedFilter = fragment.get("filter") || "";
-  const invalidComparison = fragment.has("compare") && (fragment.getAll("compare").length !== 1 ||
-    fragment.get("compare") !== "" || fragment.getAll("filter").length > 1 ||
-    !/^[A-Za-z0-9._:/-]{0,160}$/.test(requestedFilter));
+  const validFilter = value => /^[A-Za-z0-9._:/-]{0,160}$/.test(value);
+  const invalidComparison = fragment.getAll("filter").length > 1 || !validFilter(requestedFilter) ||
+    (fragment.has("compare") && (fragment.getAll("compare").length !== 1 || fragment.get("compare") !== "")) ||
+    (!fragment.has("compare") && requestedFilter && initial && !initial.toLowerCase().includes(requestedFilter.toLowerCase()));
   if (invalidComparison) model.value = "";
   else if (fragment.has("compare")) compare.open = true;
-  function comparisonHash(stamp) {
-    const fields = new URLSearchParams();
+  function calculatorHash(comparing, stamp) {
     const query = filter.value.trim().toLowerCase();
-    if (query && Object.keys(models).some(id => id.toLowerCase().includes(query))) fields.set("filter", query);
+    const fields = new URLSearchParams();
+    if (query && validFilter(query) && Object.keys(models).some(id =>
+      (comparing || !model.value || model.value === id) && id.toLowerCase().includes(query))) fields.set("filter", query);
     if (stamp) fields.set("catalog", stamp);
+    if (!comparing) return fields.toString();
     return "#compare" + (fields.toString() ? "&" + fields : "");
   }
   compare.ontoggle = update;
@@ -158,10 +159,10 @@
   get("copy-estimate-python").onclick = () => copyLink(false, estimateStatus, estimateManual, true);
   function shareUrl(comparing) {
     const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
-    if (comparing) url.hash = comparisonHash(generated_at);
+    if (comparing) url.hash = calculatorHash(true, generated_at);
     else {
       url.searchParams.set("model", model.value);
-      url.hash = "catalog=" + encodeURIComponent(generated_at);
+      url.hash = calculatorHash(false, generated_at);
     }
     for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
     return url.href;
@@ -209,7 +210,7 @@
     const output = get("output").valueAsNumber;
     const link = new URL(get("language").href);
     link.search = "";
-    link.hash = compare.open ? comparisonHash(originalStamp ? catalog : null) : originalStamp;
+    link.hash = calculatorHash(compare.open, originalStamp);
     link.searchParams.set("model", id);
     for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
     get("language").href = link.href;
@@ -247,7 +248,7 @@
     update();
   }
   filter.addEventListener("input", applyFilter);
-  if (compare.open && requestedFilter) {
+  if (!ambiguousModel && !invalidComparison && requestedFilter) {
     filter.value = requestedFilter;
     applyFilter();
   } else update();
