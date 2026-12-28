@@ -60,6 +60,8 @@ npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
 
+If a mirror returns `E404` for the CLI archive and your network permits public npm access, retry the installation with `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`. This leaves your registry settings unchanged. Run `sandbase --version` to verify the install.
+
 Or install the official Homebrew formula on macOS or Linux:
 
 ```sh

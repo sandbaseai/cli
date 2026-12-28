@@ -54,6 +54,8 @@ npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
 
+如果镜像下载 CLI 压缩包时返回 `E404`，且允许使用 npm 官方源，可运行 `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest` 临时切换来源，成功后运行 `sandbase --version`。
+
 macOS 或 Linux 用户也可以使用 Homebrew。
 
 ```sh

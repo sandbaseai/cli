@@ -258,6 +258,8 @@ sandbase --version</code></pre>
         <pre class="command" data-copy="Copy installed client catalog command"><code>sandbase catalog --json</code></pre>
         <p>Before installing, use npx to run the latest npm version. MiniMax Code requires v0.3.15 or newer.</p>
         <pre class="command" data-copy="Copy latest npm client catalog command"><code>npx -y @sandbaseai/cli@latest catalog --json</code></pre>
+        <p>Mirror download failed with E404? If permitted, retry this check against the public npm registry without a global install.</p>
+        <pre class="command" data-copy="Copy catalog check using the public npm registry"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --json</code></pre>
       </details>
       </div></div>
       <div class="client-panel" id="connect">

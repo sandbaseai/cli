@@ -38,6 +38,8 @@
 <pre data-copy="Copy version check"><code>node.exe --version
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <p>Expect Node.js 20 or later and a CLI version. If node.exe or npx.cmd is missing, install <a href="https://nodejs.org/en/download">Node.js LTS with npm</a> and open a new terminal. The first download needs internet access.</p>
+<p>If a mirror returns E404 and public npm access is permitted, retry just the version check without installing in your profile.</p>
+<pre data-copy="Copy version check using the public npm registry"><code>npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">Fix EPERM or access denied</h2>
 <p>If a global install cannot write to Program Files, install in your own profile. This leaves the default npm prefix unchanged.</p>
 <pre data-copy="Copy installation"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>

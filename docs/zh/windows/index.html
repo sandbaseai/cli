@@ -38,6 +38,8 @@
 <pre data-copy="复制版本检查"><code>node.exe --version
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <p>应依次显示 Node.js 版本（至少 20）和 CLI 版本。找不到 node.exe 或 npx.cmd 时，安装含 npm 的 <a href="https://nodejs.org/zh-cn/download">Node.js LTS</a> 并重新打开终端。首次下载需要联网。</p>
+<p>只想检查版本时，若镜像返回 E404 且允许访问 npm 官方源，可用以下命令重试。无需安装到用户目录。</p>
+<pre data-copy="复制官方源版本检查命令"><code>npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">解决 EPERM 或拒绝访问</h2>
 <p>全局安装无法写入 Program Files 时，可改装到个人目录。这条命令不会修改 npm 的默认安装位置。</p>
 <pre data-copy="复制安装命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
