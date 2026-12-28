@@ -339,3 +339,14 @@ test("invalid commands suggest only unambiguous help without echoing input", () 
     assert.equal(result.stderr.trim(), "Unknown command. Try `sandbase " + help + "`.");
   }
 });
+
+test("help topics match --help and discard trailing arguments", () => {
+  for (const topic of ["search", "inspect", "run", "keys", "connect", "unregister", "catalog"]) {
+    const expected = spawnSync(process.execPath, [cli, topic, "--help"], { encoding: "utf8" });
+    const result = spawnSync(process.execPath, [cli, "help", topic, "ignored"], { encoding: "utf8" });
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, "");
+    assert.ok(expected.stdout.length > 0);
+    assert.equal(result.stdout, expected.stdout);
+  }
+});

@@ -8,7 +8,10 @@ import { agentCommands, agentUsage, isAgentCommand, runAgentCommand } from "./ag
 import { cliVersion } from "./agent/update.js";
 
 if (Number(process.versions.node.split(".")[0]) < 20) { console.error("SandBase CLI requires Node.js 20 or newer. Upgrade Node.js and retry."); process.exit(1); }
-const [command, ...args] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+// Forward only the topic. Even "help run ..." must stay read-only.
+const [command, ...args] = argv[0] === "help" && argv[1] && !argv[1].startsWith("-")
+  ? [argv[1], "--help"] : argv;
 const usage = `Usage:
   sandbase catalog [--client <id>]             List supported clients or preview setup offline
   sandbase catalog --json                      Export the full client list as JSON
@@ -16,6 +19,7 @@ const usage = `Usage:
   sandbase setup [--client <client>]            Refresh the local MCP bridge and SandBase Skill after an update, then test connectivity
   sandbase doctor [--client <client>]           Check local configuration and make one real round trip to SandBase
   sandbase unregister [--client <client>]       Remove SandBase-managed local state
+  sandbase help <command>                     Show command help without running it
   sandbase --version
 
 ${agentUsage}
