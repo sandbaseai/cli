@@ -660,6 +660,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children.length, 1);
     assert.equal(results.children[0]?.children[0]?.textContent, "bing/reverse-image");
   }
+  items.push({ ...eligible, name: "demo/vector", type: "embedding", tags: [] },
+    { ...eligible, name: "demo/audio-embeddings", type: "audio", tags: ["embedding"] });
+  for (const term of ["文本向量", "向量模型", "语义搜索", "text embeddings", "semantic search", "demo embedding models"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["demo/vector"]);
+  }
+  const compatible = { ...eligible, name: "other/vector", type: "embedding", description: "demo-compatible", tags: [] };
+  items.push(compatible);
+  query.value = "文本向量 demo";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["demo/vector"]);
+  items.splice(-3);
   items.push({ ...eligible, name: "alibaba-com/image-search", tags: [] });
   query.value = "alibaba-com/image-search";
   await lookup.onsubmit({ preventDefault() {} });

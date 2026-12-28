@@ -29,7 +29,10 @@
     函数调用: "function_calling", 工具调用: "function_calling",
     结构化输出: "structured_output", 音频输入: "audio_input"
   };
+  const embeddingTasks = ["向量", "向量模型", "文本向量", "文本向量化", "文本嵌入", "嵌入模型", "语义搜索", "语义检索",
+    "embeddings", "text embedding", "text embeddings", "embedding model", "embedding models", "semantic search"];
   const aliases = {
+    ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...capabilities,
     "必应以图搜图": "bing/reverse-image",
     "必应识图": "bing/reverse-image",
@@ -100,7 +103,9 @@
     "audio transcription": "speech-to-text",
     "video editing": "video-edit",
     "music generation": "text-to-music" };
-  const taskTypes = {"图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
+  const taskTypes = {
+    ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
+    "图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
     "background removal": "image", "remove background": "image", "image upscaling": "image", "upscale image": "image", "video upscaling": "video", "upscale video": "video"};
   const taskTags = new Set(Object.values(aliases));
   let index, matches, shown, localIndex;
@@ -776,6 +781,13 @@
     // A platform name like Threads can also appear in another vendor's description.
     const vendorOnly = quotaApi && query && models.some(item =>
       item.type === "api" && item.vendor?.toLowerCase() === query);
+    // Compatibility claims in descriptions do not identify the provider.
+    if (!vendorSlug && types.includes("embedding") && terms.length === 2) {
+      const provider = terms.find(term => term !== "embedding");
+      if (provider && models.some(item => item.type === "embedding" && item.name.toLowerCase().startsWith(provider + "/"))) {
+        vendorSlug = provider;
+      }
+    }
     const groups = [[], [], [], []];
     for (const item of models) {
       if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
@@ -796,6 +808,7 @@
         continue;
       }
       const tags = item.tags.map(value => value.toLowerCase());
+      if (item.type === "embedding") tags.push("embedding");
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
