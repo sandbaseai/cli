@@ -393,7 +393,8 @@
   }
 
   function restoreLocation() {
-    const id = new URLSearchParams(location.search).get("client");
+    const ids = new URLSearchParams(location.search).getAll("client");
+    const id = ids.length === 1 ? ids[0] : "";
     client.value = [...client.options].some(option => option.value === id) ? id : "";
     if (recovery && location.hash === "#resume") recovery.open = true;
     if (location.hash === "#compat") document.getElementById("compat").open = true;
