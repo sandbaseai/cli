@@ -640,6 +640,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0]?.children[0]?.textContent, "wechat-channels/v2/video-detail");
   }
   items.pop();
+  for (const name of ["amazon/reviews", "amazon-de/reviews", "etsy/reviews", "amazon/product-detail", "amazon/search-products"]) {
+    items.push({ ...items[0]!, name, type: "api", tags: ["ecommerce"] });
+  }
+  for (const [term, name] of [["亚马逊 评论", "amazon/reviews"], ["亚马逊商品详情", "amazon/product-detail"],
+    ["亚马逊商品搜索", "amazon/search-products"]] as const) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), [name], term);
+  }
+  items.splice(-5);
   for (const [term, name] of [["谷歌地图 评论", "google-maps/reviews"], ["谷歌地图搜索", "google-maps/search"],
     ["商品搜索", "channel3/search"], ["跨平台商品搜索", "channel3/search"], ["必应 以图搜图", "bing/reverse-image"], ["谷歌识图", "google/lens"],
     ["视频号 评论", "wechat-channels/v2/video-comments"], ["公众号文章搜索", "wechat-mp/article-search"]] as const) {
