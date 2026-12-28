@@ -822,6 +822,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(selectedType.value, command.endsWith("-t api") ? "api" : "");
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   }
+  const media = ["audio", "image", "video"];
+  for (const kind of media) items.push({ ...eligible, name: "media/" + kind, type: kind, tags: [] });
+  for (const kind of ["multimodal", ...media]) {
+    query.value = "sandbase search --vendor media -t " + kind;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(selectedType.value, kind);
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent),
+      (kind === "multimodal" ? media : [kind]).map(name => "media/" + name));
+  }
+  items.splice(-3);
   items.push({ ...eligible, name: "demo/vector", type: "embedding" });
   for (const command of ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search -t embedding",
     "sandbase.cmd discover --type=embedding -j", "sandbase search -tembedding --limit=1"]) {
@@ -1798,6 +1808,7 @@ test("localized troubleshooting headings have matching deep links", async () => 
       if (path === "search") {
         const home = await readFile("docs/" + lang + "index.html", "utf8");
         assert.ok(home.includes('href="search/#coming-soon"'));
+        assert.ok(html.includes('href="../catalog/#filters=type=multimodal"'));
         assert.ok(ids.includes("coming-soon"));
         const embeddings = html.split('<h2 id="embeddings">')[1]?.split("<h2")[0] ?? "";
         for (const token of ['href="../catalog/#filters=type=embedding"', "search -t embedding", "POST /v1/embeddings",
