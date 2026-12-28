@@ -167,6 +167,26 @@
     return hint;
   }
 
+  function mcpName(id) {
+    return "sandbase_" + id.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "");
+  }
+
+  const toolOwners = new WeakMap();
+  function uniqueTool(item) {
+    if (!index?.models || usingLocalFile() || !item.type || isUpcoming(item)) return;
+    let owners = toolOwners.get(index.models);
+    if (!owners) {
+      owners = new Map();
+      for (const row of index.models) {
+        const tool = mcpName(row.name);
+        owners.set(tool, owners.has(tool) ? null : row.name);
+      }
+      toolOwners.set(index.models, owners);
+    }
+    const tool = mcpName(item.name);
+    if (owners.get(tool) === item.name) return tool;
+  }
+
   function commands(item, showInputs) {
     const name = item.name;
     const panel = element("details", "");
@@ -182,6 +202,13 @@
     ]) {
       const code = element("code", text);
       panel.append(text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint), code, copyButton(label, code, name));
+    }
+    const tool = uniqueTool(item);
+    if (tool) {
+      const code = element("code", tool);
+      panel.append(element("p", t("MCP tool name · Use with sandbase_inspect to check inputs and pricing.",
+        "MCP 工具名 · 可用 sandbase_inspect 查询参数与价格。")), code,
+        copyButton(t("Copy tool name", "复制工具名"), code, name));
     }
     return panel;
   }
@@ -761,7 +788,7 @@
       const name = item.name.toLowerCase();
       if (byTool) {
         // Compare every ID in the forward direction so collisions remain visible.
-        if ("sandbase_" + name.replace(/[^a-z0-9]+/g, "_").replace(/_$/, "") === query) groups[0].push(item);
+        if (mcpName(name) === query) groups[0].push(item);
         continue;
       }
       if (!query || query === name || query === title) {
