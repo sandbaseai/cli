@@ -215,6 +215,9 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     assert.ok(html.includes('<div id="model-check">'));
     const manual = html.split('<div id="model-check">')[1]?.split("</div>")[0] ?? "";
     assert.ok(manual.includes('id="model-placeholder"'));
+    assert.ok(manual.includes('<label for="model-id">'));
+    assert.ok(manual.includes('<textarea id="model-id"'));
+    assert.ok(manual.includes('id="model-error" role="status"'));
     assert.ok(manual.includes("<code>sandbase inspect MODEL_ID</code>"));
     assert.ok(manual.includes("<code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code>"));
     assert.ok(!manual.includes("exa/search"));
