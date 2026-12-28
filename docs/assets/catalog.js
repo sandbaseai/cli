@@ -18,6 +18,10 @@
   };
   const aliases = {
     ...capabilities,
+    "微信视频号": "wechat-channels/", "视频号": "wechat-channels/",
+    "微信公众号": "wechat-mp/", "公众号": "wechat-mp/",
+    "微信搜索": "wechat-search/", "微信搜一搜": "wechat-search/",
+    "微信视频号详情": "wechat-channels/v2/video-detail", "视频号详情": "wechat-channels/v2/video-detail",
     "以图搜图": "reverse-image-search",
     "反向搜图": "reverse-image-search",
     "反向图片搜索": "reverse-image-search",
