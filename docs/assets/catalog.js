@@ -793,6 +793,8 @@
       const fragment = new URLSearchParams(hash.slice(1));
       if ([...fragment.keys()].some(key => !["filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return value;
       allowed.push("input", "output");
+    } else if (pathname.endsWith("/api-quota/")) {
+      if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#examples", "#chat"].includes(hash)) return value;
     } else if (hash && hash !== "#inspect") return value;
     for (const [key, item] of params) {
       if (!allowed.includes(key) || params.getAll(key).length !== 1 ||
