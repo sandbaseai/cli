@@ -91,6 +91,13 @@
     文本转语音: "text-to-speech",
     语音转文本: "speech-to-text",
     音频转文字: "speech-to-text",
+    "super resolution": "upscaling", "super-resolution": "upscaling",
+    "image super resolution": "upscaling", "image super-resolution": "upscaling",
+    "video super resolution": "upscaling", "video super-resolution": "upscaling",
+    "超分辨率": "upscaling", "超分": "upscaling",
+    "图像放大": "upscaling", "图片超分": "upscaling", "图像超分": "upscaling",
+    "图片超分辨率": "upscaling", "图像超分辨率": "upscaling",
+    "视频超分": "upscaling", "视频超分辨率": "upscaling",
     图片放大: "upscaling",
     视频放大: "upscaling",
     图片去背景: "remove-background",
@@ -118,6 +125,10 @@
     "music generation": "text-to-music" };
   const taskTypes = {
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
+    "image super resolution": "image", "image super-resolution": "image",
+    "video super resolution": "video", "video super-resolution": "video",
+    "图像放大": "image", "图片超分": "image", "图像超分": "image",
+    "图片超分辨率": "image", "图像超分辨率": "image", "视频超分": "video", "视频超分辨率": "video",
     "图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
     "background removal": "image", "remove background": "image", "image upscaling": "image", "upscale image": "image", "video upscaling": "video", "upscale video": "video"};
   // A prompt writer may mention text-to-image without generating images.
@@ -837,6 +848,9 @@
       }
       const tags = item.tags.map(value => value.toLowerCase());
       if (item.type === "embedding") tags.push("embedding");
+      if (["image", "video"].includes(item.type) && name.split("/").includes("upscale") && !tags.includes("upscaling")) {
+        tags.push("upscaling");
+      }
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();

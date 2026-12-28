@@ -701,6 +701,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.ok(results.children[0]?.children.some(child => child.textContent.includes("5 MB")));
   items.splice(-3);
   for (const [term, first] of [["图片放大", "demo/image"], ["视频放大", "demo/video"],
+    ["image super resolution", "demo/image"], ["video super-resolution", "demo/video"],
+    ["图片超分", "demo/image"], ["图像放大", "demo/image"], ["视频超分辨率", "demo/video"],
     ["图片 放大", "demo/image"], ["upscale video", "demo/video"],
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
