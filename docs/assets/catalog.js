@@ -1237,6 +1237,10 @@
       linkedFilters = false;
       clearPreview();
       sharedLimit = "";
+      // Examples start a new search. Keep the selected catalog source.
+      get("type").value = "";
+      get("free").checked = false;
+      if (get("price-sort")) get("price-sort").value = "";
       get("query").value = event.submitter.value;
       resetLanguage();
       updateShare();
