@@ -111,11 +111,25 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   :is(.guide-links,.resource-list) a:is(:hover,:focus-visible)::after { transform: translateX(0); }
 }
 #steps:not(:empty) { margin-top: 20px; }
-.client-commands { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 25rem),1fr)); gap: 20px 24px; }
-.client-commands > div { display: flex; flex-direction: column; min-width: 0; }
-.client-commands .command-wrap { flex: 1; }
-.client-commands h3 { margin: 0 0 10px; font: 500 1.0625rem/1.5 system-ui,sans-serif; }
-.client-help { display: inline-block; margin-top: 16px; text-underline-offset: .2em; }
+.client-commands { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+/* Keep the selected guide and the full directory within reach of the commands. */
+#steps:not(:empty) + .guide-links { margin-top: 0; }
+#steps:not(:empty) + .guide-links a[data-guide] { display: none; }
+#steps:not(:empty) + .guide-links a:first-child, .client-help {
+  display: flex;
+  justify-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: .9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.client-help { margin-top: 8px; }
+.client-help::after { content: "→"; color: var(--muted); }
+.client-help:is(:hover,:focus-visible) { background: var(--surface-2); color: var(--accent); }
 .command-wrap { display: flex; flex-direction: column; }
 .command-wrap .command { flex: 1; }
 #install :is(#resume,#steps,.compat,.example) p, #model-check article p { color: var(--muted); margin: 16px 0; }
@@ -200,31 +214,30 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   #install .install-commands + button:focus-visible { outline-offset: -3px; }
 }
 
-@media (max-width: 480px) {
-  /* Align each copy control with its heading, above the selectable command. */
-  .client-commands > div { display: grid; grid-template-columns: minmax(0,1fr) 48px; }
-  .client-commands .command-wrap { display: contents; }
-  .client-commands h3 {
-    grid-area: 1 / 1 / 2 / -1;
-    margin: 0;
-    padding: 11px 52px 11px 8px;
-    font-size: .9375rem;
-    color: #f4f4f5;
-    background: #18181b;
-    border-bottom: 1px solid #52525b;
-  }
-  #install .client-commands .command-wrap button {
-    position: static;
-    grid-area: 1 / 2;
-    align-self: center;
-    z-index: 1;
-  }
-  .client-commands :is(.command,.copy-status) { grid-column: 1 / -1; }
-  #install .client-commands .command-wrap .command {
-    padding: 12px 8px;
-    font-size: .8125rem;
-    word-break: keep-all;
-  }
+/* Align each copy control with its heading, above the selectable command. */
+.client-commands > div { --command-inset: clamp(8px, 2vw, 20px); display: grid; grid-template-columns: minmax(0,1fr) 48px; }
+.client-commands .command-wrap { display: contents; }
+.client-commands h3 {
+  grid-area: 1 / 1 / 2 / -1;
+  margin: 0;
+  padding: 11px 52px 11px var(--command-inset);
+  line-height: 1.6;
+  font-size: .9375rem;
+  color: #f4f4f5;
+  background: #18181b;
+  border-bottom: 1px solid #52525b;
+}
+#install .client-commands .command-wrap button {
+  position: static;
+  grid-area: 1 / 2;
+  align-self: center;
+  z-index: 1;
+}
+.client-commands :is(.command,.copy-status) { grid-column: 1 / -1; }
+#install .client-commands .command-wrap .command {
+  padding: 14px var(--command-inset);
+  font-size: clamp(.8125rem, 1.4vw, .875rem);
+  word-break: keep-all;
 }
 
 @media (max-width: 359px) {

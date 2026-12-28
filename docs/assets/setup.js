@@ -371,7 +371,7 @@
       if (python === "py -3") choices.set("python", "py");
       catalog.search = choices.toString();
     }
-    for (const [selector, path] of [["#windows-help", "windows/"], ["#key-help", "api-key/#format"]]) {
+    for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"]]) {
       const help = document.querySelector(selector);
       if (!help) continue;
       const url = new URL(path, location.href);
