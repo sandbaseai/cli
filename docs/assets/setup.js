@@ -258,6 +258,8 @@
     (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
   function inspectionId(value) {
     if (validReference(value)) return value;
+    const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([^\s]+) --json$/.exec(value);
+    if (offline) return validReference(offline[1]) ? offline[1] : "";
     const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
     if (command) return validReference(command[2]) ? command[2] : "";
     if (!/^https:\/\/(?:sandbaseai\.github\.io|github\.com)\//.test(value) ||
@@ -273,7 +275,8 @@
     } else if (/^\/cli\/(?:zh\/)?catalog\/$/.test(url.pathname) && url.hash.startsWith("#filters=")) {
       const filters = new URLSearchParams(url.hash.slice(9));
       if (filters.getAll("q").length !== 1 || [...filters.keys()].some(key => key !== "q")) return "";
-      id = filters.get("q");
+      const query = filters.get("q");
+      return validReference(query) ? query : "";
     } else if (/^\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?$/.test(url.pathname)) {
       if (new URLSearchParams(url.hash.slice(1)).has("compare") || url.searchParams.getAll("model").length !== 1) return "";
       id = url.searchParams.get("model");

@@ -419,6 +419,8 @@ test("homepage derives inspection commands from public links without copying oth
     "npx -y @sandbaseai/cli@latest inspect -j -ndemo/a:free",
     base + "zh/?model=demo%2Fa%3Afree&extra=ignored#inspect",
     base + "catalog/#filters=q=demo%2Fa%3Afree",
+    "python3 examples/python/import_catalog.py --show demo/a:free --json",
+    "py -3 examples/python/import_catalog.py --show demo/a:free --json",
     base + "text-cost/?model=demo%2Fa%3Afree&input=1000&output=200",
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/a~3Afree.md#call-it"]) {
     field.value = value;
@@ -432,6 +434,9 @@ test("homepage derives inspection commands from public links without copying oth
   for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
     "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
     "sandbase inspect --name=demo/a:free -n demo/b",
+    "py -3 examples/python/import_catalog.py --show demo/a:free --json && echo test",
+    "python3 examples/python/import_catalog.py --show demo/a:free --remote --json",
+    base + "catalog/#filters=q=sandbase_bing_reverse_image&free=1",
     base + "text-cost/?model=a/b#compare", base + "text-cost/?model=a/b#filter=a&compare", "https://example.org/?model=a/b", "a/b;echo", "demo/../a"]) {
     field.value = value;
     input();
@@ -445,6 +450,9 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(location.searchParams.get("python"), "py");
   assert.equal(guide.searchParams.get("python"), "py");
   assert.equal(offline.textContent, "py -3 examples/python/import_catalog.py --show MODEL_ID --json");
+  field.value = base + "zh/catalog/?python=py#filters=q=sandbase_bing_reverse_image";
+  input();
+  assert.equal(live.textContent, "sandbase inspect sandbase_bing_reverse_image");
   field.value = "sandbase inspect -n sandbase_bing_reverse_image -j";
   input();
   assert.equal(installReturn.hidden, false);
