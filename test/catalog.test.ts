@@ -537,6 +537,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   assert.equal(inputs.revision, snapshot.revision);
   assert.equal(inputs.generated_at, snapshot.generated_at);
+  const quotaExample = snapshot.models.find((row: { name: string }) => row.name === "app-store/search");
+  assert.equal(quotaExample?.price.free_quota, true, "Choose a quota example with a published allowance");
   for (const row of snapshot.models) {
     const [required, fields, others] = inputs.constraints[row.name];
     assert.deepEqual(required, row.required_inputs ?? []);
@@ -1292,7 +1294,7 @@ test("data API quota guides distinguish eligibility from remaining calls without
   for (const lang of ["", "zh/"]) {
     const guide = await readFile("docs/" + lang + "api-quota/index.html", "utf8");
     assert.deepEqual([...guide.matchAll(/<pre data-copy="[^"]+"><code(?: id="quota-command")?>(.*?)<\/code>/g)].map(m => m[1]), [
-      "npx -y @sandbaseai/cli@latest inspect exa/search --json",
+      "npx -y @sandbaseai/cli@latest inspect app-store/search --json",
       "npx -y @sandbaseai/cli@latest balance --json",
     ]);
     for (const key of ["pricing.free_quota", "free_api_quota", "remaining", "daily_limit", "resets_at"]) {
