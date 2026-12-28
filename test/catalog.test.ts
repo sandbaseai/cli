@@ -572,7 +572,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     const llms = html.match(/id="llm-index">(.+?)<\/script>/)?.[1];
     assert.ok(llms);
     assert.deepEqual(JSON.parse(llms), snapshot.models.filter((row: {type: string}) => row.type === "llm")
-      .map(({ description, display_name, tags, ...item }: Record<string, unknown>) => item));
+      .map(({ description, ...item }: Record<string, unknown>) => item));
     const json = html.match(/id="free-index">(.+?)<\/script>/)?.[1];
     assert.ok(json);
     assert.deepEqual(JSON.parse(json), { scope: "free", generated_at: snapshot.generated_at,
@@ -684,9 +684,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       return url.endsWith("summary.json.gz") ? waitingRows : waitingDescriptions;
     }
   };
+  const embeddedModels = new Element();
+  embeddedModels.textContent = JSON.stringify(items.slice(0, 2));
+  nodes.set("llm-index", embeddedModels);
   runInNewContext(script, retryContext);
-  query.value = "sandbase_exa_search";
+  query.value = "聊天 Demo";
   const searching = lookup.onsubmit({ preventDefault() {} });
+  const initialPreview = (nodes.get("preview") as Element).children[1]!.children;
+  assert.deepEqual(initialPreview.map(row => row.children[0]!.textContent), items.slice(0, 2).map(item => item.name));
+  query.value = "sandbase_exa_search";
+  await lookup.onsubmit({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(parallel, ["../../assets/search-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
   sendRows(new Response(new Uint8Array(compressed)));
