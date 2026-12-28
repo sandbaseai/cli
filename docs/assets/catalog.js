@@ -655,7 +655,7 @@
     if (safe) {
       row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "") + "#inspect"));
       if (item.type === "api") {
-        row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
+        row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "")));
       }
       const preview = /^deepseek\/deepseek-v4\.1-(flash(?:-1214)?):free$/.exec(item.name);
       if (preview && item.type === "llm" && !upcoming) {

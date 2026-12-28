@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=29"></script>
+<script defer src="../assets/setup.js?v=40"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -29,35 +29,35 @@
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
 </head>
 <body>
-<header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/api-quota/">中文</a></header>
-<main>
+<header><a data-model-link href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/api-quota/">中文</a></header>
+<main class="quota-guide">
 <p class="label">SandBase CLI</p>
 <h1>Check free data API calls and reset time</h1>
 <p>SandBase offers 100 free calls a day per organization across eligible data APIs. Before a request, check both the API and the shared counter. Neither command below runs a data API.</p>
 <p><a data-model-link href="../#install">Set up the CLI and sign in with Node.js 20 or newer</a></p>
-<p><a href="../catalog/#filters=q=free+API">Browse data APIs with a free allowance in the snapshot</a></p>
-<p>If your npm mirror returns E404, see the installation steps for <a href="../#resume">macOS or Linux</a> or <a href="../windows/#registry">Windows</a>.</p>
-<h2>Does this API qualify?</h2>
-<p><span id="quota-example">Use App Store Search as an example. Replace its ID with one from the </span><a href="../catalog/#filters=type=api">data API catalog</a>.</p>
-<p hidden id="catalog-return"><a id="catalog-entry" href="../catalog/">View catalog snapshot</a></p>
+<p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">Browse data APIs with a free allowance in the snapshot</a></p>
+<p>If your npm mirror returns E404, see the installation steps for <a data-model-link href="../#resume">macOS or Linux</a> or <a data-model-link href="../windows/#registry">Windows</a>.</p>
+<h2 id="eligibility">Does this API qualify?</h2>
+<p><span id="quota-example">Use App Store Search as an example. Replace its ID with one from the </span><a data-model-link data-fixed-model href="../catalog/#filters=type=api">data API catalog</a>.</p>
+<p hidden id="catalog-return"><a id="catalog-entry" data-model-link data-fixed-model href="../catalog/">View catalog snapshot</a></p>
 <pre data-copy="Copy inspection command"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
 <p>Look for <code>pricing.free_quota</code>. <code>daily_limit</code> is shared across eligible APIs in your organization. It does not tell you how many calls are left. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
-<h2>How many calls are left?</h2>
+<h2 id="remaining">How many calls are left?</h2>
 <p>With CLI v0.3.24 or later installed, run <code>sandbase balance</code> for remaining calls and the reset time. If usage is unknown, verify the allowance before calling an API. For JSON, use the command below.</p>
 <pre data-copy="Copy balance command"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
 <p>In <code>free_api_quota</code>, read <code>remaining</code> for calls left, <code>daily_limit</code> for the daily allowance and <code>resets_at</code> for the next reset. The daily reset is at midnight UTC.</p>
-<h2>What if the counter is zero?</h2>
+<h2 id="exhausted">What if the counter is zero?</h2>
 <p>Further calls may be billed. Wait until the reset and check again to avoid charges. A missing counter means the quota is unknown. Keep the full account response private.</p>
 <p>Tutorial · <a href="https://github.com/sandbaseai/cli/blob/main/handbook/price-check.md">Estimate costs from prices and remaining quota</a></p>
 <h2 id="examples">Which data APIs have a free allowance?</h2>
 <p>These examples come from the catalog snapshot. Open the code examples to see required inputs, or browse by platform. Verify eligibility and remaining calls before use.</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/browse/free-quota.md">APIs with a shared allowance and required inputs</a></p>
 <ul>
-<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/douyin/app-v3/one-video-by-share-url.md">Douyin video details</a> · requires <code>share_url</code> · <a href="../catalog/#filters=q=Douyin+free+API">Browse Douyin APIs</a></li>
-<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/tiktok/app-v3/general-search-result.md">TikTok search</a> · requires <code>keyword</code> · <a href="../catalog/#filters=q=TikTok+free+API">Browse TikTok APIs</a></li>
-<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/youtube/web-v2/channel-videos.md">YouTube channel videos</a> · requires <code>channel_id</code> · <a href="../catalog/#filters=q=YouTube+free+API">Browse YouTube APIs</a></li>
+<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/douyin/app-v3/one-video-by-share-url.md">Douyin video details</a> · requires <code>share_url</code> · <a data-model-link data-fixed-model href="../catalog/#filters=q=Douyin+free+API">Browse Douyin APIs</a></li>
+<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/tiktok/app-v3/general-search-result.md">TikTok search</a> · requires <code>keyword</code> · <a data-model-link data-fixed-model href="../catalog/#filters=q=TikTok+free+API">Browse TikTok APIs</a></li>
+<li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/youtube/web-v2/channel-videos.md">YouTube channel videos</a> · requires <code>channel_id</code> · <a data-model-link data-fixed-model href="../catalog/#filters=q=YouTube+free+API">Browse YouTube APIs</a></li>
 </ul>
-<h2>Looking for free chat instead?</h2>
+<h2 id="chat">Looking for free chat instead?</h2>
 <p>Chat models ending in <code>:free</code> have separate limits. <a href="../free-models/">Find free DeepSeek models</a></p>
 </main>
 </body></html>
