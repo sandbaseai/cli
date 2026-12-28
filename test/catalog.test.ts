@@ -108,6 +108,13 @@ test("both recovery guides pin the same archive and verify it before local insta
     const recovery = page.split('<details id="resume">')[1]!.split("</details>")[0]!;
     const commands = [...recovery.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
     assert.equal(commands.length, 5);
+    assert.equal(recovery.match(/type="radio" name="recovery"/g)?.length, 2);
+    assert.ok(recovery.includes('href="#connect"'));
+    const archivePath = recovery.split('class="archive-path">')[1]!;
+    assert.equal(archivePath.match(/<h3>/g)?.length, 3);
+    assert.equal(archivePath.match(/<pre /g)?.length, 4);
+    assert.ok((await readFile("README.md", "utf8")).includes("V=" + version + "\n"));
+    assert.ok((await readFile("llms-install.md", "utf8")).includes("releases/tag/v" + version + ")"));
     const [mirror, download, alternative, install, session] = commands as [string, string, string, string, string];
     assert.ok(mirror.startsWith('npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;'));
     assert.ok(mirror.includes('export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;'));
