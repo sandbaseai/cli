@@ -35,7 +35,9 @@ If npm returns E404 for a `cli-*.tgz` file just after a release, retry in a few 
 
 ## Connect a client
 
-For all 26 targets, including `minimax-code`, use npm or the Homebrew formula above. Choose one installation method. Replace `<client-id>` with one ID from that list.
+For [Rovo CLI](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta), check that the installed catalog includes `rovo` before running `sandbase connect --client rovo`. SandBase checks `rovo --version` and uses the default personal paths `~/.rovo/mcp.json` (stdio) and `~/.rovo/skills/sandbase/`. It uses `HOME` or the OS home directory and does not follow a custom `mcpConfigPath`.
+
+For all 27 targets, including `rovo`, use npm or the Homebrew formula above. Choose one installation method. Replace `<client-id>` with one ID from that list.
 
 ```sh
 npm install -g @sandbaseai/cli@latest

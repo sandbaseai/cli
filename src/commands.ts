@@ -446,7 +446,7 @@ async function probeStoredCredentials(targets: Client[], store: CredentialStore,
   return ok;
 }
 
-const refreshableSkillClients: Client[] = ["claude-code", "cursor", "hermes", "kiro", "minimax-code"];
+const refreshableSkillClients: Client[] = ["claude-code", "cursor", "hermes", "kiro", "minimax-code", "rovo"];
 /**
  * `sandbase setup`: refresh everything a newer CLI ships without a new browser
  * sign-in — the shared MCP bridge and every SandBase-owned Skill copy — then

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { existsSync } from "node:fs";
 export function sandbaseHome(env = process.env): string { return env.SANDBASE_HOME || join(env.HOME || homedir(), ".sandbase"); }
 export function minimaxDataDir(env = process.env): string { return env.MINIMAX_DATA_DIR?.trim() || env.MAVIS_DATA_DIR?.trim() || join(env.HOME || homedir(), ".minimax"); }
+export function rovoHome(env = process.env): string { return join(env.HOME || homedir(), ".rovo"); }
 export function configPath(client: string, env = process.env): string {
   const home = env.HOME || homedir();
   if (client === "codex") return env.CODEX_HOME ? join(env.CODEX_HOME, "config.toml") : join(home, ".codex", "config.toml");
@@ -21,6 +22,7 @@ export function configPath(client: string, env = process.env): string {
   if (client === "cursor-cli") return join(home, ".cursor", "mcp.json");
   if (client === "kimi-cli") return join(env.KIMI_SHARE_DIR || join(home, ".kimi"), "mcp.json");
   if (client === "minimax-code") return join(minimaxDataDir(env), "mcp.json");
+  if (client === "rovo") return join(rovoHome(env), "mcp.json");
   if (client === "kiro-cli") return join(env.KIRO_HOME || join(home, ".kiro"), "settings", "mcp.json");
   if (client === "kiro") return join(home, ".kiro", "settings", "mcp.json");
   if (client === "amp") {
