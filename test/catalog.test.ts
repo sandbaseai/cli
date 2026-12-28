@@ -220,6 +220,7 @@ test("both landing pages keep the requested model separate from the Exa walkthro
   for (const path of ["docs/index.html", "docs/zh/index.html"]) {
     const html = await readFile(path, "utf8");
     assert.ok(html.includes('assets/install.css'));
+    assert.ok(html.includes('id="install-return" href="#inspect" hidden'));
     const panel = html.split('id="connect">')[1]?.split('id="client-picker"')[0];
     assert.ok(panel?.includes('href="#install"'));
     assert.ok(html.indexOf('class="help-row"') > html.indexOf('id="install"'));
@@ -290,7 +291,7 @@ test("free guide switches every Python launcher together without changing model 
   const document = {
     documentElement: { lang: "en" },
     querySelector: (key: string) => key === "header a[lang]" ? alternate : key === "[data-python-commands]",
-    querySelectorAll: () => blocks, getElementById: (id: string) => id === "free-catalog" ? catalog : ({ matches: () => true }),
+    querySelectorAll: (s: string) => s === "[data-copy]" ? blocks : [], getElementById: (id: string) => id === "free-catalog" ? catalog : ({ matches: () => true }),
     createElement(tag: string) {
       const node = { checked: false, onchange() {}, append() {}, setAttribute() {} };
       if (tag === "input") toggles.push(node);
@@ -327,7 +328,7 @@ test("homepage derives inspection commands from public links without copying oth
   const field = { value: "", setAttribute() {}, addEventListener(name: string, fn: typeof input) {
     if (name === "input") input = fn;
   } };
-  const live = new Block(), offline = new Block();
+  const live = new Block(), offline = new Block(), installReturn = new Block();
   const catalog = { hash: "", textContent: "Browse catalog" };
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   const nodes: Record<string, unknown> = {
@@ -335,7 +336,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
-    "#model-command": live, "#offline-command": offline
+    "#model-command": live, "#offline-command": offline, "#install-return": installReturn
   };
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
     document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
@@ -370,9 +371,11 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(catalog.hash, "");
     assert.equal(catalog.textContent, "Browse catalog");
     assert.equal(live.textContent, "sandbase inspect MODEL_ID");
+    assert.equal(installReturn.hidden, true);
   }
   field.value = "sandbase inspect -n sandbase_bing_reverse_image -j";
   input();
+  assert.equal(installReturn.hidden, false);
   assert.equal(live.textContent, "sandbase inspect sandbase_bing_reverse_image");
   assert.equal(catalog.hash, "filters=q=sandbase_bing_reverse_image");
   field.value = "exa/search";
@@ -439,7 +442,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const lang of ["en", "zh-CN"]) {
-    for (const search of ["?model=deepseek%2Fchat%3Afree&other=ignored", "?model=x/y&model=a/b", "?model=a%2Fb%20x", ""]) {
+    for (const search of ["?model=deepseek%2Fchat%3Afree&other=ignored&python=py", "?python=py", "?model=x/y&model=a/b", "?model=a%2Fb%20x", ""]) {
       const entry = { hash: "", textContent: "Catalog" };
       const panel = { hidden: true };
       const quota = { textContent: "original" };
@@ -468,6 +471,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
       assert.equal(local.searchParams.get("model"), valid ? "deepseek/chat:free" : null);
       assert.equal(local.searchParams.get("client"), "codex");
       assert.equal(local.searchParams.has("other"), false);
+      assert.equal(local.searchParams.get("python"), search.includes("python=py") ? "py" : null);
       assert.equal(links[1]!.href, "https://github.com/sandbaseai/cli");
     }
   }

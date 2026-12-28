@@ -82,12 +82,12 @@
       if (model && currentId === model) url.searchParams.set("model", model);
       else if (model) url.searchParams.delete("model");
       if ((keyGuide || freeLookup) && selected) url.searchParams.set("client", selected);
-      if (keyGuide && python === "py -3") url.searchParams.set("python", "py");
+      if (python === "py -3") url.searchParams.set("python", "py");
       if (windows) url.searchParams.set("shell", "cmd");
       link.href = url.href;
     }
   }
-  if (model || windows || keyGuide || freeLookup) syncSetupLinks();
+  if (model || windows || keyGuide || freeLookup || python === "py -3") syncSetupLinks();
   if (model) {
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
@@ -269,6 +269,8 @@
     const error = document.querySelector("#model-error");
     const catalog = document.querySelector("#inspect-catalog");
     const browse = catalog.textContent;
+    const installReturn = document.querySelector("#install-return");
+    if (python === "py -3") catalog.search = "?python=py";
     const commands = [
       ["#model-command", executable + " inspect ", "", t("Copy inspection command", "复制查价命令")],
       ["#offline-command", python + " examples/python/import_catalog.py --show ", " --json", t("Copy offline command", "复制离线命令")]
@@ -283,6 +285,7 @@
       const changedLink = model && (id === model) !== (currentId === model);
       const changedAvailability = valid !== !!currentId;
       currentId = id;
+      if (installReturn) installReturn.hidden = !valid;
       if (changedLink) syncSetupLinks();
       if (changedLink || changedAvailability) update();
       const invalid = !valid && !!value;
@@ -348,10 +351,8 @@
       const help = document.querySelector(selector);
       if (!help) continue;
       const url = new URL(path, location.href);
-      if (selector === "#key-help") {
-        if (windows) url.searchParams.set("shell", "cmd");
-        if (python === "py -3") url.searchParams.set("python", "py");
-      }
+      if (selector === "#key-help" && windows) url.searchParams.set("shell", "cmd");
+      if (python === "py -3") url.searchParams.set("python", "py");
       if (client.value) url.searchParams.set("client", client.value);
       if (keepModel) url.searchParams.set("model", model);
       help.href = url.href;
