@@ -45,7 +45,9 @@
 <h2 id="inspect">查询价格和必填参数</h2>
 <p>以已知 ID <code>exa/search</code> 为例，以下命令返回 JSON 格式的元数据。</p>
 <pre data-copy="复制查价命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
-<p>将 Exa Search 的 <code>pricing.base_price</code> 与搜索结果中的每次调用价格对照，在 <code>inputSchema.required</code> 中查看必填字段。即使接口适用免费额度，组织也可能已用完当天的次数。调用前先<a href="../api-quota/">查询剩余额度</a>。</p>
+<p>查看 Exa Search 的 <code>pricing.base_price</code>，与 CLI 搜索结果中的每次调用价格对照。<code>inputSchema.required</code> 列出了必填字段，例如 <code>query</code>。</p>
+<p><a href="../api-quota/?model=exa%2Fsearch">检查 Exa Search 是否适用免费额度，并查询组织剩余次数</a>。即使还有次数，也只能用于符合条件的接口。如果没有 <code>pricing.free_quota</code> 字段，请按标价估算费用。</p>
+<p>如果是按 token 计费的文本模型，可以<a href="../text-cost/#compare">用相同的输入和输出 token 数比较不同模型的费用</a>。计算器使用目录快照，不会调用模型。</p>
 <h2 id="coming-soon">为什么能搜到模型，却没有运行命令？</h2>
 <p>从 CLI 0.3.27 起，如果服务端将条目标记为即将上线，<code>search</code> 的价格栏会显示 <strong>Coming soon</strong>。这表示暂时无法调用，价格也不能按零元计算。</p>
 <p>如果 <code>inspect --json</code> 返回 <code>"status": "coming_soon"</code>，脚本应跳过该条目。此时没有 <code>cli</code> 或 <code>example_arguments</code> 字段。若只有一个待上线的结果，可在<a href="../catalog/#filters=type=llm">语言模型目录</a>中按任务查找替代型号，调用前再用 <code>inspect</code> 核对状态和价格。</p>

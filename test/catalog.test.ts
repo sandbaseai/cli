@@ -1636,6 +1636,10 @@ test("localized troubleshooting headings have matching deep links", async () => 
         const home = await readFile("docs/" + lang + "index.html", "utf8");
         assert.ok(home.includes('href="search/#coming-soon"'));
         assert.ok(ids.includes("coming-soon"));
+        const inspect = html.split('<h2 id="inspect">')[1]?.split("<h2")[0] ?? "";
+        assert.ok(inspect.includes("inspect exa/search --json"));
+        assert.ok(inspect.includes('href="../api-quota/?model=exa%2Fsearch"'));
+        assert.ok(inspect.includes('href="../text-cost/#compare"'));
         const section = html.split('<h2 id="coming-soon">')[1]?.split("<h2")[0] ?? "";
         for (const token of ['"status": "coming_soon"', "example_arguments", "<code>cli</code>"]) {
           assert.ok(section.includes(token));

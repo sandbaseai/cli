@@ -45,7 +45,9 @@
 <h2 id="inspect">Check price and required inputs</h2>
 <p>For the known ID <code>exa/search</code>, request machine-readable metadata.</p>
 <pre data-copy="Copy inspection command"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
-<p>For Exa Search, check <code>pricing.base_price</code> against the per-call price above. Check <code>inputSchema.required</code> for mandatory fields. A free allowance listed for an API may already be used up. <a href="../api-quota/">Check the remaining quota</a> before sending a request.</p>
+<p>For Exa Search, compare <code>pricing.base_price</code> with the per-call price in your CLI search results. Check <code>inputSchema.required</code> for mandatory fields such as <code>query</code>.</p>
+<p><a href="../api-quota/?model=exa%2Fsearch">Check Exa Search eligibility and your organization’s remaining calls</a>. A positive balance of free calls only applies to eligible APIs. If <code>pricing.free_quota</code> is missing, plan for the listed price.</p>
+<p>For a text model billed by token, <a href="../text-cost/#compare">compare LLM costs for the same input and output token counts</a>. The calculator uses a catalog snapshot and does not call the model.</p>
 <h2 id="coming-soon">Why is there no run command for a model I found?</h2>
 <p>From CLI 0.3.27, <code>search</code> shows <strong>Coming soon</strong> in the price column when the service marks a listing as upcoming. You cannot call it yet. A missing price does not mean the model is free.</p>
 <p>If <code>inspect --json</code> returns <code>"status": "coming_soon"</code>, skip that listing in your script. The response omits <code>cli</code> and <code>example_arguments</code>. To find an alternative, <a href="../catalog/#filters=type=llm">browse language models</a> by task and check availability and pricing with <code>inspect</code> before calling one.</p>
