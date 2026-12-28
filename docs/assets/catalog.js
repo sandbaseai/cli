@@ -516,6 +516,10 @@
       if (item.type === "api") {
         row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
+      const preview = /^deepseek\/deepseek-v4\.1-(flash(?:-1214)?):free$/.exec(item.name);
+      if (preview && item.type === "llm" && !upcoming) {
+        row.append(element("a", t("Preview offline", "离线预览请求"), "../free-models/#" + preview[1]));
+      }
       const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api"));
       if (!upcoming && item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
