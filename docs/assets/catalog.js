@@ -909,12 +909,8 @@
 
   const assets = zh ? "../../assets/" : "../assets/";
 
-  function descriptions(signal, refresh) {
-    return download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
-  }
-
-  async function completeSummary(summary, signal, refresh, started) {
-    const extra = await (started ?? descriptions(signal, refresh));
+  async function completeSummary(summary, signal, refresh) {
+    const extra = await download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
     if (!extra) throw new Error("Descriptions unavailable");
     if (extra.revision !== summary.revision || extra.generated_at !== summary.generated_at ||
         !Array.isArray(extra.descriptions) || extra.descriptions.length !== summary.count ||
@@ -938,7 +934,6 @@
     try {
       return await download(url, true, signal, false, refresh);
     } catch (error) {
-      // A lost connection can leave an otherwise usable description download stranded.
       // Retry the missing part once, never a cancelled request or invalid JSON.
       if (signal.aborted || !(error?.name === "TypeError" || error?.name === "AbortError" ||
           [502, 503, 504].includes(error?.status))) throw error;
@@ -996,10 +991,9 @@
     }
     let start;
     const ready = new Promise(resolve => { start = resolve; });
-    // Give upstream a head start without delaying cold searches a full second.
-    // Refresh already has visible results. Respect explicit data-saving preferences.
-    const byId = !refresh && !freeOnly && safeId(inspectionQuery(get("query").value));
-    const wait = refresh || globalThis.navigator?.connection?.saveData ? 1200 : byId ? 0 : 300;
+    // Cold searches can use the local snapshot while the version probe runs.
+    // Let explicit refreshes and data-saving connections favor upstream.
+    const wait = refresh || globalThis.navigator?.connection?.saveData ? 1200 : 0;
     const delay = setTimeout(start, freeOnly ? 800 : wait);
     signal.addEventListener("abort", start, { once: true });
     const freeUrl = source.replace("index.json", "free.json");
@@ -1010,14 +1004,9 @@
         const data = embedded || freeData(JSON.parse(get("free-index").textContent));
         return { data, backup: true };
       }
-      const rows = loadSummary(signal, refresh);
-      // Keep the summary usable even if the parallel request fails first.
-      const connection = globalThis.navigator?.connection;
-      const constrained = connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
-      // An exact ID can be resolved from the summary alone. Give it the available bandwidth.
-      const started = constrained || byId ? null :
-        descriptions(signal, refresh).catch(() => null);
-      const summary = validate(await rows);
+      // Fetch priority alone cannot prevent descriptions from occupying the
+      // connection first. Render searchable prices before requesting more data.
+      const summary = validate(await loadSummary(signal, refresh));
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
       if (page?.generatedAt && (summary.generated_at !== page.generatedAt || summary.revision !== page.revision)) {
         throw new Error("Snapshot changed during deployment");
@@ -1026,7 +1015,7 @@
         showSummary(summary, false);
         if (canCache()) void remember({ data: summary, backup: true }, summaryKey);
       }
-      return completeSummary(summary, signal, refresh, started);
+      return completeSummary(summary, signal, refresh);
     });
     async function upstream() {
       // free.json and index.json are generated together. Check the small file
