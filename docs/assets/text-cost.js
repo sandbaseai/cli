@@ -231,6 +231,7 @@
     get("tier").textContent = t("From ", "输入达到 ") + threshold +
       t(" input tokens · USD per million tokens, input / output ", " token 的档位 · 每百万 token 输入 / 输出美元价 ") + inputRate + " / " + outputRate;
     get("inspect").href = "../?model=" + encodeURIComponent(id) + "#inspect";
+    get("examples").href = "https://github.com/sandbaseai/sandbase/blob/main/" + row.doc + "#call-it";
     get("python").textContent = offlineCommand(false);
     get("details").hidden = false;
   }

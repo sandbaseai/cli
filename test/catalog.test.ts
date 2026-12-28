@@ -527,6 +527,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(prices.generated_at, snapshot.generated_at);
     for (const row of snapshot.models) {
       const tiers = prices.models[row.name]?.tiers;
+      if (tiers) assert.equal(prices.models[row.name].doc,
+        row.record.replace("catalog/models/", "docs/models/").replace(/\.json$/, ".md"));
       assert.deepEqual(row.price.text_tiers, tiers?.length > 1 ? tiers : undefined, row.name);
     }
   }
