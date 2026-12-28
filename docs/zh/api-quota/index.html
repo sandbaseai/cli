@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
 <link rel="stylesheet" href="../../assets/guide.css">
-<script defer src="../../assets/setup.js?v=10"></script>
+<script defer src="../../assets/setup.js?v=11"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="icon" href="../../assets/icon-96.webp">
 <meta property="og:type" content="website">
@@ -39,6 +39,7 @@
 <p>npm 镜像返回 E404？请查看 <a href="../#resume">macOS 或 Linux 安装方法</a>或 <a href="../windows/#registry">Windows 安装方法</a>。</p>
 <h2>这个 API 适用免费额度吗？</h2>
 <p><span id="quota-example">以 App Store Search 为例。你可以替换为其他接口的 ID，见 </span><a href="../catalog/#filters=type=api">数据 API 目录</a>。</p>
+<p hidden id="catalog-return"><a id="catalog-entry" href="../catalog/">查看目录快照</a></p>
 <pre data-copy="复制接口查价命令"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
 <p>查看 <code>pricing.free_quota</code>。以 App Store Search 为例，<code>daily_limit</code> 是组织内适用接口共用的每日上限，剩余次数需另查。如果没有这个字段，请先核实价格，不要假定本次调用免费。</p>
 <h2>今天还剩多少次？</h2>

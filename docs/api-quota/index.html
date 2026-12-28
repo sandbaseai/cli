@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
 <link rel="stylesheet" href="../assets/guide.css">
-<script defer src="../assets/setup.js?v=10"></script>
+<script defer src="../assets/setup.js?v=11"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="icon" href="../assets/icon-96.webp">
 <meta property="og:type" content="website">
@@ -39,6 +39,7 @@
 <p>If your npm mirror returns E404, see the installation steps for <a href="../#resume">macOS or Linux</a> or <a href="../windows/#registry">Windows</a>.</p>
 <h2>Does this API qualify?</h2>
 <p><span id="quota-example">Use App Store Search as an example. Replace its ID with one from the </span><a href="../catalog/#filters=type=api">data API catalog</a>.</p>
+<p hidden id="catalog-return"><a id="catalog-entry" href="../catalog/">View catalog snapshot</a></p>
 <pre data-copy="Copy inspection command"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
 <p>Look for <code>pricing.free_quota</code>. For App Store Search, <code>daily_limit</code> is shared across eligible APIs in your organization. It does not tell you how many calls are left. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
 <h2>How many calls are left?</h2>

@@ -36,6 +36,12 @@
       url.searchParams.set("model", model);
       link.href = url.href;
     }
+    const entry = document.querySelector("#catalog-entry");
+    if (entry) {
+      entry.hash = "filters=" + new URLSearchParams({ q: model });
+      entry.textContent += " · " + model;
+      document.querySelector("#catalog-return").hidden = false;
+    }
     const quota = document.querySelector("#quota-command");
     if (quota) {
       quota.textContent = "npx -y @sandbaseai/cli@latest inspect " + model + " --json";

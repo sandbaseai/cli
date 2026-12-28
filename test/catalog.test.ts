@@ -179,6 +179,8 @@ test("localized guide inspection keeps one model ID on local links only", async 
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const lang of ["en", "zh-CN"]) {
     for (const search of ["?model=deepseek%2Fchat%3Afree&other=ignored", "?model=x/y&model=a/b", "?model=a%2Fb%20x", ""]) {
+      const entry = { hash: "", textContent: "Catalog" };
+      const panel = { hidden: true };
       const quota = { textContent: "original" };
       const example = { textContent: "original" };
       const prompt = { textContent: "original" };
@@ -187,7 +189,8 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const document = {
         documentElement: { lang },
         getElementById: () => null,
-        querySelector: (s: string) => s === "#quota-command" ? quota : s === "#quota-example" ? example :
+        querySelector: (s: string) => s === "#catalog-entry" ? entry : s === "#catalog-return" ? panel :
+          s === "#quota-command" ? quota : s === "#quota-example" ? example :
           s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
         querySelectorAll: (s: string) => s === "a[data-model-link]" ? links : [],
       };
@@ -195,6 +198,9 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const valid = search.startsWith("?model=deepseek");
       assert.equal(quota.textContent, valid ? "npx -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" : "original");
       assert.equal(example.textContent.includes("deepseek/chat:free"), valid);
+      assert.equal(panel.hidden, !valid);
+      assert.equal(entry.hash, valid ? "filters=q=deepseek%2Fchat%3Afree" : "");
+      assert.equal(entry.textContent.includes("deepseek/chat:free"), valid);
       assert.equal(back.hidden, !valid);
       assert.equal(prompt.textContent.includes("deepseek/chat:free"), valid);
       const local = new URL(links[0]!.href);
