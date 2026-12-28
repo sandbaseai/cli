@@ -38,11 +38,11 @@
 <p>Open <a href="../catalog/#filters=q=exa%2Fsearch">Exa Search in the public catalog</a>. Look for the required input <code>query</code>. Expand <strong>Input types and inspection commands</strong> and select <strong>Load input types and limits</strong> to see that it takes a string. Prices here come from a dated snapshot.</p>
 <h2>Find an ID from the terminal</h2>
 <p>With Node.js 20 or newer, <a href="../#install">sign in to SandBase</a>. This example narrows a web search task to three data API results at most.</p>
-<pre data-copy="Copy"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
+<pre data-copy="Copy search command"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
 <p>Look for <code>sandbase_exa_search</code> in the TOOL column. This tool name and the model ID <code>exa/search</code> refer to the same API. Remove <code>--vendor exa</code> to include other providers. The <code>search</code> command is an alias for <code>discover</code>. Both accept the same options.</p>
 <h2 id="inspect">Check price and required inputs</h2>
 <p>For the known ID <code>exa/search</code>, request machine-readable metadata.</p>
-<pre data-copy="Copy"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
+<pre data-copy="Copy inspection command"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
 <p>For Exa Search, check <code>pricing.base_price</code> against the per-call price above. Check <code>inputSchema.required</code> for mandatory fields. A free allowance listed for an API may already be used up. <a href="../api-quota/">Check the remaining quota</a> before sending a request.</p>
 <h2>Why did I get the wrong results?</h2>
 <ul>

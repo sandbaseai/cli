@@ -38,11 +38,11 @@
 <p>打开<a href="../catalog/#filters=q=exa%2Fsearch">目录中的 Exa 网页搜索</a>，找到必填参数 <code>query</code>。展开「参数类型与查价命令」，点击「加载参数类型和限制」，即可看到它需要字符串。页面价格来自标有日期的快照。</p>
 <h2>在终端按任务搜索</h2>
 <p>使用 Node.js 20 或更新版本，先<a href="../#install">登录 SandBase</a>。下面的命令只查找数据 API，最多显示 3 条结果。</p>
-<pre data-copy="复制"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
+<pre data-copy="复制搜索命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
 <p>在 TOOL 列找到 <code>sandbase_exa_search</code>。这个工具名和模型 ID <code>exa/search</code> 指向同一个接口。去掉 <code>--vendor exa</code> 可查看其他厂商。<code>search</code> 是 <code>discover</code> 的别名，参数相同。</p>
 <h2 id="inspect">查询价格和必填参数</h2>
 <p>以已知 ID <code>exa/search</code> 为例，以下命令返回 JSON 格式的元数据。</p>
-<pre data-copy="复制"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
+<pre data-copy="复制查价命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
 <p>将 Exa Search 的 <code>pricing.base_price</code> 与搜索结果中的每次调用价格对照，在 <code>inputSchema.required</code> 中查看必填字段。即使接口适用免费额度，组织也可能已用完当天的次数。调用前先<a href="../api-quota/">查询剩余额度</a>。</p>
 <h2>搜索结果不符合预期怎么办？</h2>
 <ul>
