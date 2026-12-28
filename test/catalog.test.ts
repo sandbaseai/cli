@@ -567,11 +567,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.deepEqual(Object.fromEntries(failure.searchParams), {
     template: "free-model.yml", model: "demo/chat:free"
   });
-  for (const button of [firstRow[1], commands[3], commands[6]]) {
+  assert.equal(commands[8]!.textContent, "sandbase_demo_chat_free");
+  for (const button of [firstRow[1], commands[3], commands[6], commands[9]]) {
     await (button as unknown as { onclick(): Promise<void> }).onclick();
   }
   assert.deepEqual(copied, ["demo/chat:free",
-    "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free"]);
+    "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free",
+    "sandbase_demo_chat_free"]);
   Object.assign(items[0]!, { description: "reasoning function_calling", tags: ["chat", "vision"] });
   items[1]!.tags.push("vision", "reasoning", "function_calling");
   for (const term of ["推理 视觉", "免费推理", "工具调用", "视觉模型 函数调用",
@@ -591,6 +593,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.ok(planned.some(child => child.textContent.includes("尚不可调用")));
   assert.ok(planned.some(child => child.href?.endsWith("demo/chat~3Afree.md")));
   assert.ok(!planned.some(child => child.href?.endsWith("#call-it")));
+  assert.ok(!planned.at(-1)!.children.some(child => child.textContent === "sandbase_demo_chat_free"));
   items[1]!.tags.pop();
   items.push({ ...items[0]!, name: "demo/unsafe;exit" });
   query.value = "unsafe";
@@ -1354,6 +1357,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(idle.size, 0);
   assert.match((nodes.get("notice") as Element).textContent, /已停止下载/);
 
+  const collisions = ["demo/a-b", "demo/a_b"].map(name => ({ ...items[0], name }));
+  runInNewContext(script, { ...context, fetch: async () => ({ ok: true, json: async () => ({
+    generated_at: "test", models: collisions
+  }) }) });
+  query.value = "sandbase_demo_a_b";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, 2);
+  for (const result of results.children) {
+    assert.ok(!result.children.at(-1)!.children.some(child => child.textContent === "sandbase_demo_a_b"));
+  }
+
   let resolveRemote!: (value: unknown) => void;
   const remote = new Promise(resolve => { resolveRemote = resolve; });
   const file = { files: [{ text: async () => JSON.stringify({
@@ -1375,6 +1389,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const localRow = results.children[0]!;
   assert.ok(localRow.children.some(child => child.textContent === items[0]!.record));
   function checkLocalLinks(node: Element) {
+    assert.notEqual(node.textContent, "sandbase_local_model");
     if (node.href) assert.equal(node.href, "https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip");
     for (const child of node.children ?? []) checkLocalLinks(child);
   }
