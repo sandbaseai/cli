@@ -50,8 +50,10 @@
 
   // Accept one public catalog ID, never arbitrary shell arguments.
   const ids = new URLSearchParams(location.search).getAll("model");
-  const model = ids.length === 1 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(ids[0])
-    && ids[0].length <= 160 && !ids[0].split("/").some(part => part === "." || part === "..") ? ids[0] : "";
+  const validId = value => value.length <= 160 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(value)
+    && !value.split("/").some(part => part === "." || part === "..");
+  const model = ids.length === 1 && validId(ids[0]) ? ids[0] : "";
+  const python = new URLSearchParams(location.search).get("python") === "py" ? "py -3" : "python3";
 
   if (model) {
     // Forward only the validated ID to local guide and setup links.
@@ -189,19 +191,37 @@
   for (const block of document.querySelectorAll("#resume pre[data-copy], #compat pre[data-copy]")) {
     addCopy(block, block.dataset.copy);
   }
-  const modelCheck = document.querySelector("#model-check");
-  if (model && modelCheck) {
-    const command = document.querySelector("#model-command");
-    command.textContent = "sandbase inspect " + model;
-    addCopy(command, t("Copy inspection command", "复制查价命令"));
-    const offline = document.querySelector("#offline-command");
-    if (offline) {
-      offline.textContent = "python3 examples/python/import_catalog.py --show " + model + " --json";
-      addCopy(offline, t("Copy offline command", "复制离线命令"));
+  const editor = document.querySelector("#model-editor");
+  if (editor) {
+    const field = document.querySelector("#model-id");
+    const error = document.querySelector("#model-error");
+    const commands = [
+      ["#model-command", "sandbase inspect ", "", t("Copy inspection command", "复制查价命令")],
+      ["#offline-command", python + " examples/python/import_catalog.py --show ", " --json", t("Copy offline command", "复制离线命令")]
+    ].map(([selector, prefix, suffix, label]) => {
+      const block = document.querySelector(selector);
+      return { block, prefix, suffix, button: addCopy(block, label) };
+    });
+    function renderId() {
+      const id = field.value.trim();
+      const valid = validId(id);
+      const invalid = !valid && !!id;
+      field.setAttribute("aria-invalid", String(invalid));
+      error.textContent = invalid ? t("Use the full ID in vendor/model format, without spaces or a URL.",
+        "请填写完整 ID，格式为 vendor/model，不要包含空格或网址。") : "";
+      document.querySelector("#catalog-return").hidden = !model || model !== id;
+      for (const { block, prefix, suffix, button } of commands) {
+        block.textContent = prefix + (valid ? id : "MODEL_ID") + suffix;
+        button.hidden = !valid;
+        delete button.dataset.feedback;
+        button.nextElementSibling.textContent = "";
+      }
     }
-    const placeholder = document.querySelector("#model-placeholder");
-    if (placeholder) placeholder.hidden = true;
-    modelCheck.hidden = false;
+    field.value = model;
+    field.addEventListener("input", () => { renderId(); syncLanguageLinks(); });
+    renderId();
+    document.querySelector("#model-placeholder").hidden = true;
+    editor.hidden = false;
   }
   const example = document.querySelector("#inspect-example");
   if (example) addCopy(example, t("Copy discovery and inspection commands", "复制查找和检查命令"));
@@ -235,7 +255,8 @@
     for (const { link, base } of languageLinks) {
       const next = new URL(base);
       if (client.value) next.searchParams.set("client", client.value);
-      if (model) next.searchParams.set("model", model);
+      if (model && (!editor || document.querySelector("#model-id").value.trim() === model)) next.searchParams.set("model", model);
+      if (python === "py -3") next.searchParams.set("python", "py");
       if (sections.has(location.hash)) next.hash = location.hash;
       link.href = next.href;
     }

@@ -40,6 +40,10 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #install .inspection a, .help-row a { text-underline-offset: .2em; }
 #install .inspection a:hover,.help-row a:hover { color: var(--accent); }
 #model-check { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+#model-editor { grid-column: 1/-1; padding: 0; min-width: 0; }
+#model-editor textarea { display: block; resize: vertical; field-sizing: content; overflow-wrap: anywhere; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px; border: 1px solid var(--text); border-radius: 0; color: var(--text); background: var(--bg); font: 1rem/1.5 ui-monospace,monospace; }
+#install #model-editor p { margin: 0; font-size: .94rem; color: var(--muted); }
+#install #model-editor #model-error:not(:empty) { margin-top: 8px; font-weight: 600; color: var(--text); }
 #model-placeholder, #catalog-return { grid-column: 1/-1; }
 #install #model-placeholder { margin: 0; }
 #model-check article { min-width: 0; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; }

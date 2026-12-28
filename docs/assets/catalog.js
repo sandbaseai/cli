@@ -525,7 +525,7 @@
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
     if (safe) {
-      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
+      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + (windowsPython ? "&python=py" : "") + "#inspect"));
       if (item.type === "api") {
         row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
