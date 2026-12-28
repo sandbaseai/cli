@@ -24,7 +24,7 @@ if [[ "$integrity" != "sha512-$(openssl dgst -sha512 -binary cli.tgz | openssl b
   exit 1
 fi
 npx -y @sandbaseai/cli@latest --version | grep -Fx "$version"
-npx -y @sandbaseai/cli@latest catalog --json | jq -e 'any(.. | objects; .id == "minimax-code")'
+npx -y @sandbaseai/cli@latest catalog --json | jq -e 'any(.clients[]; .id == "minimax-code") and any(.clients[]; .id == "rovo" and .autoEligible)'
 echo "Checking MCP Registry"
 get 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sandbaseai%2Fcli/versions/latest' |
   jq -e --arg v "$version" '.server | .name == "io.github.sandbaseai/cli" and .version == $v and
