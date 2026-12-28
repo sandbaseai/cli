@@ -291,8 +291,10 @@
     const catalog = document.querySelector("#inspect-catalog");
     const browse = catalog.textContent;
     const installReturn = document.querySelector("#install-return");
+    const npx = document.querySelector("#inspect-npx");
+    const runner = () => npx?.checked ? (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest" : executable;
     const commands = [
-      ["#model-command", id => executable + " inspect " + id, t("Copy inspection command", "复制查价命令")],
+      ["#model-command", id => runner() + " inspect " + id, t("Copy inspection command", "复制查价命令")],
       ["#offline-command", id => python + " examples/python/import_catalog.py --show " + id + " --json", t("Copy offline command", "复制离线命令")]
     ].map(([selector, format, label]) => {
       const block = document.querySelector(selector);
@@ -331,6 +333,15 @@
       field.value = id;
       field.dispatchEvent(new Event("input"));
     });
+    if (npx) {
+      npx.checked = false;
+      npx.onchange = () => {
+        document.querySelector("#inspect-install").hidden = npx.checked;
+        document.querySelector("#inspect-temporary").hidden = !npx.checked;
+        renderId();
+      };
+      document.querySelector("#npx-choice").hidden = false;
+    }
     const launcher = document.querySelector("#python-windows");
     if (launcher) {
       launcher.checked = python === "py -3";
