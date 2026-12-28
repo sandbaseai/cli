@@ -12,8 +12,11 @@
 #install .command-wrap button:hover, #install .command-wrap button:focus-visible { border-color: #71717a; color: #d9ff43; }
 .command-wrap button::before, .command-wrap button::after { content: ""; grid-area: 1/1; width: 12px; height: 14px; border: 1.5px solid; border-radius: 2px; transform: translate(-2px,-2px); }
 .command-wrap button::after { background: #18181b; transform: translate(2px,2px); }
-#install .command-wrap button[data-feedback] { background: #18181b; color: #d9ff43; font-size: .85rem; padding: 0 8px; }
-.command-wrap button[data-feedback]::before, .command-wrap button[data-feedback]::after { content: none; }
+.copy-status { display: block; background: #18181b; color: #d9ff43; font-size: .875rem; }
+button[data-feedback="manual"] + .copy-status { padding: 0 16px 12px; }
+button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.command-wrap button[data-feedback="copied"]::before { width: 16px; height: 8px; border: solid #d9ff43; border-width: 0 0 2px 2px; border-radius: 0; transform: rotate(-45deg); }
+.command-wrap button[data-feedback="copied"]::after { content: none; }
 #install .help-row { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 16px; font-size: .94rem; color: var(--muted); }
 #resume[open] { flex-basis: 100%; }
 #resume summary, .example summary { cursor: pointer; font-weight: 500; }
@@ -26,7 +29,13 @@
 .guide-links a { border: 1px solid var(--line); padding: .5rem .8rem; text-decoration: none; font: .8125rem/1.25rem ui-monospace,monospace; }
 .guide-links a:hover, .guide-links a:focus-visible { background: var(--text); color: var(--bg); }
 #steps:not(:empty) { margin-top: 20px; }
-#steps .command-wrap { margin-top: 12px; }
+.client-commands { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 25rem),1fr)); gap: 20px 24px; }
+.client-commands > div { display: flex; flex-direction: column; min-width: 0; }
+.client-commands .command-wrap { flex: 1; }
+.client-commands h3 { margin: 0 0 10px; font: 500 1.0625rem/1.5 system-ui,sans-serif; }
+.client-help { display: inline-block; margin-top: 16px; text-underline-offset: .2em; }
+.command-wrap { display: flex; flex-direction: column; }
+.command-wrap .command { flex: 1; }
 #install :is(#resume,#steps,.compat,.example) p, #model-check article p { color: var(--muted); margin: 16px 0; }
 #install .inspection a, .help-row a { text-underline-offset: .2em; }
 #install .inspection a:hover,.help-row a:hover { color: var(--accent); }
@@ -62,6 +71,5 @@
 @media (min-width: 821px) {
   @supports (grid-template-rows: subgrid) {
     #model-check article { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
-    #model-check article .command { height: 100%; }
   }
 }

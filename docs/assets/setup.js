@@ -8,35 +8,40 @@
     const button = document.createElement("button");
     button.type = "button";
     const compact = Boolean(client);
-    if (compact) {
+    const status = compact ? document.createElement("span") : null;
+    if (status) {
+      status.className = "copy-status";
+      status.setAttribute("role", "status");
       const wrapper = document.createElement("div");
       wrapper.className = "command-wrap";
       pre.before(wrapper);
-      wrapper.append(pre);
+      wrapper.append(pre, status);
       button.title = label;
       button.setAttribute("aria-label", label);
     } else button.textContent = label;
     let timer;
-    button.setAttribute("aria-live", "polite");
+    if (!status) button.setAttribute("aria-live", "polite");
     button.onclick = async () => {
+      const text = pre.textContent;
+      let copied = false;
       try {
-        await navigator.clipboard.writeText(pre.textContent);
-        button.textContent = t("Copied", "已复制");
+        await navigator.clipboard.writeText(text);
+        copied = true;
       } catch {
-        window.getSelection().selectAllChildren(pre);
-        button.textContent = t("Selected — copy manually", "已选中，请手动复制");
+        if (pre.isConnected && pre.textContent === text) window.getSelection().selectAllChildren(pre);
       }
-      if (compact) {
-        button.dataset.feedback = "";
-        button.setAttribute("aria-label", button.textContent);
-      }
+      if (!pre.isConnected || pre.textContent !== text) return;
+      const message = copied ? t("Copied", "已复制") : t("Selected — copy manually", "已选中，请手动复制");
+      if (status) {
+        status.textContent = message;
+        button.dataset.feedback = copied ? "copied" : "manual";
+      } else button.textContent = message;
       clearTimeout(timer);
       timer = setTimeout(() => {
-        button.textContent = compact ? "" : label;
-        if (compact) {
+        if (status) {
           delete button.dataset.feedback;
-          button.setAttribute("aria-label", label);
-        }
+          status.textContent = "";
+        } else button.textContent = label;
       }, 3000);
     };
     pre.after(button);
@@ -113,17 +118,29 @@
     const hint = document.createElement("p");
     hint.textContent = hints[id] || hints[option.dataset.delivery];
     steps.append(hint);
+    const commands = document.createElement("div");
+    commands.className = "client-commands";
     function command(action, label) {
+      const group = document.createElement("div");
+      const heading = document.createElement("h3");
+      heading.textContent = action === "connect" ? t("Connect", "连接客户端") : t("Check connection", "检查连接");
+      commands.append(group);
       const pre = document.createElement("pre");
       pre.className = "command";
       pre.textContent = "sandbase " + action + " --client " + id;
-      steps.append(pre);
+      group.append(heading, pre);
       addCopy(pre, label);
     }
+    command("connect", t("Copy setup command", "复制连接命令"));
+    if (option.dataset.delivery === "adapter") {
+      command("doctor", t("Copy diagnostics command", "复制诊断命令"));
+    }
+    steps.append(commands);
     const guide = document.querySelector('a[data-guide="' + id + '"]');
     if (guide) {
       const link = guide.cloneNode(false);
       link.textContent = t("Setup and troubleshooting for ", "安装与排错 · ") + guide.textContent;
+      link.className = "client-help";
       steps.append(link);
     }
     if (model) {
@@ -133,10 +150,6 @@
       link.textContent = t("After setup, check pricing for ", "完成安装后查价 · ") + model;
       back.append(link);
       steps.append(back);
-    }
-    command("connect", t("Copy setup command", "复制连接命令"));
-    if (option.dataset.delivery === "adapter") {
-      command("doctor", t("Copy diagnostics command", "复制诊断命令"));
     }
   }
 
@@ -171,9 +184,8 @@
       input.setAttribute("aria-invalid", String(empty));
       error.textContent = empty ? t("Enter a query to preview JSON.", "请输入搜索内容以预览 JSON。") : "";
       output.hidden = copy.hidden = empty;
-      copy.textContent = "";
       delete copy.dataset.feedback;
-      copy.setAttribute("aria-label", label);
+      copy.nextElementSibling.textContent = "";
       output.textContent = empty ? "" : JSON.stringify({ query: input.value });
     }
     input.addEventListener("input", preview);
