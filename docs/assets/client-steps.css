@@ -41,3 +41,26 @@
 @media (max-width: 30rem) {
   .client-guide .install-actions button { flex: 1 1 100%; }
 }
+
+.client-guide .breadcrumbs { padding: 0; border: 0; margin: 1.5rem 0 .5rem; }
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .9375rem;
+  color: var(--muted);
+}
+.breadcrumbs li { display: flex; align-items: center; margin: 0; }
+.breadcrumbs li + li::before {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+  margin: 0 .875rem 0 .625rem;
+}
+.client-guide h1 + nav { margin-top: 1.25rem; }

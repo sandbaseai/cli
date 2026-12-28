@@ -1990,7 +1990,12 @@ test("guide directories lead to client checks and the error page has working rec
     for (const [, client, section] of links) {
       const page = await readFile(dir + client + "/index.html", "utf8");
       assert.ok(page.includes('id="' + section + '"'));
-      assert.ok(page.includes('data-model-link href="../"'));
+      const trail = page.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>\s*<h1>/)?.[1] ?? "";
+      assert.ok(trail.includes('itemtype="https://schema.org/BreadcrumbList"'));
+      assert.ok(trail.includes('itemprop="item" data-model-link href="../"'));
+      assert.deepEqual([...trail.matchAll(/itemprop="position" content="(\d+)"/g)].map(m => m[1]), ["1", "2"]);
+      const label = clientCatalog.find(c => c.id === client)?.label;
+      assert.ok(trail.includes('<span itemprop="name">' + label + '</span>'));
     }
   }
 });
