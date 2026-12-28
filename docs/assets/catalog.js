@@ -10,6 +10,8 @@
   if (windowsPython) {
     const examples = get("offline-examples");
     if (examples) examples.textContent = examples.textContent.replace(/^python3 /gm, "py -3 ");
+    const costs = get("compare-costs");
+    if (costs) costs.href = "../text-cost/" + preference + "#compare";
     const guide = get("free-guide");
     if (guide) guide.href = freeGuide;
   }
@@ -537,7 +539,7 @@
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";
         row.append(element("a", t("Estimate text cost", "估算文本费用"),
-          "../text-cost/?model=" + encodeURIComponent(item.name) + fragment));
+          "../text-cost/?model=" + encodeURIComponent(item.name) + (windowsPython ? "&python=py" : "") + fragment));
       }
       if (validRecord) {
         const help = element("p", "");
