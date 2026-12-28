@@ -9,8 +9,10 @@ export async function preparePrices(filePath, expectedDate) {
     throw new Error("Catalog and text prices must come from the same snapshot");
   }
   if (!Number.isFinite(Date.parse(data.generated_at)) || !Object.keys(data.models).length) throw new Error("Missing text price snapshot");
-  for (const [id, { tiers }] of Object.entries(data.models)) {
+  for (const [id, { tiers, doc }] of Object.entries(data.models)) {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(id) ||
+        typeof doc !== "string" || !/^docs\/models\/[a-zA-Z0-9._~/-]+\.md$/.test(doc) ||
+        doc.split("/").some(part => !part || part === "." || part === "..") ||
         !tiers.length || tiers[0][0] !== 0 || !tiers.every(([n, a, b], i) =>
           Number.isSafeInteger(n) && (!i || n > tiers[i - 1][0]) &&
           [a,b].every(v => Number.isFinite(v) && v >= 0 && v <= 1e6 && Math.round(v * 1e6) / 1e6 === v))) {
