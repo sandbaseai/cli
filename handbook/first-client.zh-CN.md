@@ -1,0 +1,41 @@
+# 只给一个 AI 客户端接入 SandBase MCP
+
+[English](first-client.md) · [项目首页](../README.zh-CN.md)
+
+以 Codex 为例，目标是让它能查看 Exa Search 的必填字段，不执行网页搜索。只想看目录时，直接打开[公开快照](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)，无需安装或登录。
+
+## 先确认客户端 ID
+
+```sh
+node --version
+npx -y @sandbaseai/cli@latest --version
+npx -y @sandbaseai/cli@latest catalog --json
+```
+
+Node.js 需要 20 或更高版本。最后一条列出 CLI 支持的客户端，不能用它判断本机是否安装了某个应用。首次使用 npx 会下载软件包。PowerShell 若拦截 npm 脚本，请按 [Windows 指南](https://sandbaseai.github.io/cli/zh/windows/) 使用 npx.cmd。
+
+## 只配置选中的应用
+
+安装 CLI 后，从表中选一行执行。连接命令会写入该客户端的配置，按提示在浏览器授权。
+
+```sh
+npm install -g @sandbaseai/cli@latest
+```
+
+| 应用 | 连接命令 | 检查命令 |
+|---|---|---|
+| [Codex](https://sandbaseai.github.io/cli/zh/guides/codex/) | `sandbase connect --client codex` | `sandbase doctor --client codex` |
+| [Claude Code](https://sandbaseai.github.io/cli/zh/guides/claude-code/) | `sandbase connect --client claude-code` | `sandbase doctor --client claude-code` |
+| [Cursor](https://sandbaseai.github.io/cli/zh/guides/cursor/) | `sandbase connect --client cursor` | `sandbase doctor --client cursor` |
+
+保留 `--client`。省略它会进入自动模式。其他应用见[客户端选择器](https://sandbaseai.github.io/cli/zh/#connect)，部分应用需要手动导入或粘贴提示词。
+
+## 在新会话里验证
+
+重启客户端或打开新会话，发送下面这句话。
+
+> 只使用 sandbase_inspect 查看 exa/search 的价格和必填字段。不要运行搜索，也不要调用 sandbase_run。
+
+查看工具记录，确认调用的是检查工具，结果应包含必填字符串 `query`。若终端检查成功、客户端却看不到工具，先核对当前应用和配置文件所属用户，再看表中的对应指南。无需把密钥发给助手。
+
+[继续查看价格、额度与错误处理](price-check.zh-CN.md)

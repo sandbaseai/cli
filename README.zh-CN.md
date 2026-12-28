@@ -24,6 +24,8 @@
 
 ## 从这里开始
 
+[单客户端接入](handbook/first-client.zh-CN.md) · [查价与排障](handbook/price-check.zh-CN.md) · [媒体模型选型](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.zh-CN.md) · [语义检索](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.zh-CN.md)
+
 **免安装试用，无需 API Key。** [搜索模型和 API](https://sandbaseai.github.io/cli/zh/catalog/)，或[比较 Qwen 模型的单次请求费用](https://sandbaseai.github.io/cli/zh/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000#compare&filter=qwen)。把输入从 32,000 改为 31,999 个 token，观察跨档后费用排名的变化。计算使用价格快照，不会发送模型请求。
 
 [比较同时支持视觉和函数调用的模型](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89+%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8&sort=input&limit=5)。按每百万输入 token 的基础单价从低到高排列，先显示 5 个。点击「调用示例」查看代码。长输入可能触发更高的计价档位。
