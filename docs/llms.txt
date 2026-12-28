@@ -58,7 +58,7 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [Cursor MCP setup](https://sandbaseai.github.io/cli/guides/cursor/)
 - [Gemini CLI MCP setup](https://sandbaseai.github.io/cli/guides/gemini-cli/)
 - [MiniMax Code MCP setup](https://sandbaseai.github.io/cli/guides/minimax-code/)
-- [Rovo CLI personal MCP setup](https://sandbaseai.github.io/cli/?client=rovo#connect)
+- [Rovo CLI personal MCP setup](https://sandbaseai.github.io/cli/guides/rovo/)
 - [Hermes MCP setup](https://sandbaseai.github.io/cli/guides/hermes/)
 - [OpenClaw MCP setup](https://sandbaseai.github.io/cli/guides/openclaw/)
 
@@ -91,7 +91,7 @@ Skip upcoming listings when `inspect --json` reports `"status": "coming_soon"`. 
 - [Cursor 接入与排错](https://sandbaseai.github.io/cli/zh/guides/cursor/)
 - [Gemini CLI 接入与排错](https://sandbaseai.github.io/cli/zh/guides/gemini-cli/)
 - [MiniMax Code 接入与排错](https://sandbaseai.github.io/cli/zh/guides/minimax-code/)
-- [Rovo CLI 个人 MCP 配置](https://sandbaseai.github.io/cli/zh/?client=rovo#connect)
+- [Rovo CLI 个人 MCP 配置](https://sandbaseai.github.io/cli/zh/guides/rovo/)
 - [Hermes 接入与排错](https://sandbaseai.github.io/cli/zh/guides/hermes/)
 - [OpenClaw 接入与排错](https://sandbaseai.github.io/cli/zh/guides/openclaw/)
 
