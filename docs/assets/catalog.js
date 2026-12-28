@@ -519,6 +519,16 @@
         const help = element("p", "");
         help.append(feedbackLink(item.name, index?.generated_at || get("samples")?.dataset?.generatedAt),
           t(" · Public issue. Omit credentials and full headers.", " · 反馈内容公开，请勿填写密钥或完整请求头。"));
+        if (item.name.endsWith(":free") && !upcoming) {
+          const issue = new URL("https://github.com/sandbaseai/sandbase/issues/new");
+          issue.searchParams.set("template", "free-model.yml");
+          issue.searchParams.set("model", item.name);
+          const report = element("a", t("Report another free model failure", "反馈其他免费模型故障"), issue.href);
+          report.setAttribute("rel", "noreferrer");
+          help.append(element("br", ""),
+            element("a", t("Troubleshoot HTTP 402", "排查 HTTP 402"), "../free-models/#http-402"),
+            " · ", report);
+        }
         panel.append(help);
       }
       row.append(panel);

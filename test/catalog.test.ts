@@ -306,6 +306,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.deepEqual(Object.fromEntries(report.searchParams), {
     template: "catalog-issue.yml", model: "demo/chat:free", title: "[catalog] demo/chat:free"
   });
+  const feedback = commands.at(-1)!.children;
+  assert.ok(feedback.some(link => link.href === "../free-models/#http-402"));
+  const failure = new URL(feedback.at(-1)!.href);
+  assert.equal(failure.origin + failure.pathname, "https://github.com/sandbaseai/sandbase/issues/new");
+  assert.deepEqual(Object.fromEntries(failure.searchParams), {
+    template: "free-model.yml", model: "demo/chat:free"
+  });
   for (const button of [firstRow[1], commands[3], commands[6]]) {
     await (button as unknown as { onclick(): Promise<void> }).onclick();
   }
