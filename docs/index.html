@@ -303,14 +303,14 @@ export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
 sandbase --version</code></pre>
         <p>If a version appears, continue with <a href="#install">setup</a> and skip the archive steps. For a pinned release with SHA-256 verification, use the alternative below.</p>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
-        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.26/sandbaseai-cli-0.3.26.tgz</code></pre>
+        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.27/sandbaseai-cli-0.3.27.tgz</code></pre>
         <p>If the GitHub download times out, run this alternative in a new empty folder to download the same version from npm. Use just one download method. Once the filename appears, stay in that folder for verification. Installing dependencies still requires network access.</p>
-        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.26 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
-        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.26">v0.3.26 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
-        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.26.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "fd59b4f40c06a95fc4b2b8e5cd8bc7ef5f12774bce9c1ffd11056f903e57c40c") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.26.tgz &amp;&amp;
+        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.27 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.27">v0.3.27 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
+        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.27.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "0b35e3b5c2c6ce1abd6b56b5404d282846a9a489dd68b26028dded7eb69c426e") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>Expect 0.3.26. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
+        <p>Expect 0.3.27. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
         <pre class="command" data-copy="Copy session settings"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
       </details>
