@@ -1254,6 +1254,9 @@ test("every sitemap page has reciprocal language links and a localized share pre
       assert.ok(urls.includes(url) && html.includes('hreflang="' + lang + '" href="' + url + '"'), file);
     }
     const meta = (key: string) => html.match(new RegExp('(?:name|property)="' + key + '" content="([^"]+)"'))?.[1];
+    const copyLabels = [...html.matchAll(/data-copy="([^"]*)"/g)].map(match => match[1]);
+    assert.equal(new Set(copyLabels).size, copyLabels.length, file);
+    assert.ok(copyLabels.every(label => label?.trim() && !/^(Copy|复制)$/i.test(label.trim())), file);
     assert.equal(meta("og:url"), urls[i]);
     assert.equal(meta("og:locale"), file.startsWith("zh/") ? "zh_CN" : "en_US");
     assert.equal(meta("og:image:width"), String(width));

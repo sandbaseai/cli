@@ -39,11 +39,11 @@
 <p>If your npm mirror returns E404, see the installation steps for <a href="../#resume">macOS or Linux</a> or <a href="../windows/#registry">Windows</a>.</p>
 <h2>Does this API qualify?</h2>
 <p><span id="quota-example">Use App Store Search as an example. Replace its ID with one from the </span><a href="../catalog/#filters=type=api">data API catalog</a>.</p>
-<pre data-copy="Copy"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
+<pre data-copy="Copy inspection command"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
 <p>Look for <code>pricing.free_quota</code>. For App Store Search, <code>daily_limit</code> is shared across eligible APIs in your organization. It does not tell you how many calls are left. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
 <h2>How many calls are left?</h2>
 <p>With CLI v0.3.24 or later installed, run <code>sandbase balance</code> for remaining calls and the reset time. If usage is unknown, verify the allowance before calling an API. For JSON, use the command below.</p>
-<pre data-copy="Copy"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
+<pre data-copy="Copy balance command"><code>npx -y @sandbaseai/cli@latest balance --json</code></pre>
 <p>In <code>free_api_quota</code>, read <code>remaining</code> for calls left, <code>daily_limit</code> for the daily allowance and <code>resets_at</code> for the next reset. The daily reset is at midnight UTC.</p>
 <h2>What if the counter is zero?</h2>
 <p>Further calls may be billed. Wait until the reset and check again to avoid charges. A missing counter means the quota is unknown. Keep the full account response private.</p>

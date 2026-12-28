@@ -38,20 +38,20 @@
 <p>Start each block in a new terminal in <code>sandbase-main</code>. Choose <a href="#python">Python</a>, <a href="#js">JavaScript</a> or <a href="#go">Go</a>.</p>
 <h2 id="python">Python 3.9+ without pip</h2>
 <p>macOS / Linux</p>
-<pre data-copy="Copy"><code>cd sdk/python
+<pre data-copy="Copy Python · macOS/Linux"><code>cd sdk/python
 python3 -S -m unittest discover -s tests</code></pre>
 <p>Windows PowerShell</p>
-<pre data-copy="Copy"><code>cd sdk/python
+<pre data-copy="Copy Python · PowerShell"><code>cd sdk/python
 py -3 -S -m unittest discover -s tests</code></pre>
 <p>Look for <code>OK</code> after the tests. If zero tests run, check that you are in <code>sdk/python</code> and the <code>tests</code> folder exists.</p>
 <h2 id="js">JavaScript without npm</h2>
 <p>Use a recent Node.js 22 or newer with <code>stripTypeScriptTypes</code>.</p>
-<pre data-copy="Copy"><code>cd sdk/typescript
+<pre data-copy="Copy JavaScript checks"><code>cd sdk/typescript
 node build-offline.mjs
 node --test test/client.test.mjs</code></pre>
 <p>Expect <code>dist/index.js</code> and zero failures. If the type stripping function is unavailable, update Node.js. Use the regular TypeScript build for type declarations.</p>
 <h2 id="go">Go 1.21+ without a module proxy</h2>
-<pre data-copy="Copy"><code>cd sdk/go
+<pre data-copy="Copy Go checks"><code>cd sdk/go
 go test ./...</code></pre>
 <p>Look for <code>ok</code> beside the SDK package. The examples may report <code>no test files</code>. If Go cannot find the module, check for <code>sdk/go/go.mod</code>.</p>
 <h2 id="next">Before your first request</h2>

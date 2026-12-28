@@ -38,20 +38,20 @@
 <p>每组命令都从 <code>sandbase-main</code> 文件夹新开的终端运行。选择 <a href="#python">Python</a>、<a href="#js">JavaScript</a> 或 <a href="#go">Go</a>。</p>
 <h2 id="python">Python 3.9+ 无需 pip</h2>
 <p>macOS / Linux</p>
-<pre data-copy="复制"><code>cd sdk/python
+<pre data-copy="复制 Python · macOS/Linux"><code>cd sdk/python
 python3 -S -m unittest discover -s tests</code></pre>
 <p>Windows PowerShell</p>
-<pre data-copy="复制"><code>cd sdk/python
+<pre data-copy="复制 Python · PowerShell"><code>cd sdk/python
 py -3 -S -m unittest discover -s tests</code></pre>
 <p>测试结束应显示 <code>OK</code>。如果运行了 0 项测试，请确认当前目录是 <code>sdk/python</code>，且包含 <code>tests</code> 文件夹。</p>
 <h2 id="js">JavaScript 无需 npm</h2>
 <p>使用支持 <code>stripTypeScriptTypes</code> 的较新 Node.js 22 或更高版本。</p>
-<pre data-copy="复制"><code>cd sdk/typescript
+<pre data-copy="复制 JavaScript 测试命令"><code>cd sdk/typescript
 node build-offline.mjs
 node --test test/client.test.mjs</code></pre>
 <p>应生成 <code>dist/index.js</code> 且失败数为 0。若缺少类型擦除功能，请升级 Node.js。需要类型声明时请使用常规 TypeScript 构建。</p>
 <h2 id="go">Go 1.21+ 无需模块代理</h2>
-<pre data-copy="复制"><code>cd sdk/go
+<pre data-copy="复制 Go 测试命令"><code>cd sdk/go
 go test ./...</code></pre>
 <p>SDK 包名旁应显示 <code>ok</code>，示例目录显示 <code>no test files</code> 属正常情况。若找不到模块，请检查 <code>sdk/go/go.mod</code> 是否存在。</p>
 <h2 id="next">首次请求前</h2>
