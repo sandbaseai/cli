@@ -581,6 +581,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["sandbase inspect exa/search", "exa/search"],
+    ["sandbase.cmd inspect --name exa/search -j", "exa/search"],
+    ["npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/?shell=cmd&client=codex&model=exa%2Fsearch&python=py#inspect", "exa/search"],
     ["sandbase inspect --name exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
     ["sandbase_exa_search", "exa/search"]] as const) {
@@ -683,6 +686,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(priorSort.value, "");
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   for (const command of ["sandbase inspect exa/search", "https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch",
+    'sandbase.cmd search "web search" --vendor exa -t api',
+    'npx.cmd -y @sandbaseai/cli@latest discover "web search" --vendor exa -t api',
     'sandbase search "web search" --vendor exa -t api']) {
     selectedType.value = "llm";
     freeFilter.checked = true;
@@ -691,7 +696,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(freeFilter.checked, false);
     assert.equal(priorSort.value, "");
-    assert.equal(selectedType.value, command.startsWith("sandbase search") ? "api" : "");
+    assert.equal(selectedType.value, command.endsWith("-t api") ? "api" : "");
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   }
   selectedType.value = "";
