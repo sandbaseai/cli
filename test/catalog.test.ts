@@ -900,6 +900,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children.length, units.length);
   assert.equal(results.children.at(-1)?.children[2]?.textContent, "audio · Demo · 示例价格 $0.04");
 
+  const vector = { ...units[5], type: "embedding", name: "demo/vector" };
+  runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: [vector, units[5]] }) });
+  sort.value = "input";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.match(results.children[0]!.children[2]!.textContent, /每百万输入 token 美元价 1$/);
+  sort.value = "output";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["demo/5"]);
+  sort.value = "";
+
   const compressed = await readFile("docs/assets/search-v2-summary.json.gz");
   const descriptions = await readFile("docs/assets/search-descriptions.json.gz");
   const { gunzipSync } = await import("node:zlib");
