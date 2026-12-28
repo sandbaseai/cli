@@ -1746,6 +1746,11 @@ test("localized troubleshooting headings have matching deep links", async () => 
         const home = await readFile("docs/" + lang + "index.html", "utf8");
         assert.ok(home.includes('href="search/#coming-soon"'));
         assert.ok(ids.includes("coming-soon"));
+        const embeddings = html.split('<h2 id="embeddings">')[1]?.split("<h2")[0] ?? "";
+        for (const token of ['href="../catalog/#filters=type=embedding"', "search -t embedding", "POST /v1/embeddings",
+          "data[0].embedding", "openai/text-embedding-3-large.md#call-it", "alibaba/text-embedding-v4.md#call-it"]) {
+          assert.ok(embeddings.includes(token), token);
+        }
         const inspect = html.split('<h2 id="inspect">')[1]?.split("<h2")[0] ?? "";
         assert.ok(inspect.includes("inspect exa/search --json"));
         assert.ok(inspect.includes('href="../api-quota/?model=exa%2Fsearch"'));

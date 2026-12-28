@@ -34,7 +34,7 @@
 <p class="label">SandBase CLI</p>
 <h1>搜索模型并在调用前核对 API 价格</h1>
 <p>用 <code>sandbase search</code> 按任务查找 ID。已有 ID 时，直接跳到<a href="#inspect">查询价格和参数</a>。下面的命令只读取目录信息，不会运行模型或向 Exa 发送搜索请求。</p>
-<p><a href="#coming-soon">为什么显示 Coming soon？</a></p>
+<p><a href="#embeddings">查找文本向量模型</a> · <a href="#coming-soon">为什么显示 Coming soon？</a></p>
 <h2 id="snapshot">免登录查看目录快照</h2>
 <p>打开<a href="../catalog/#filters=q=exa%2Fsearch">目录中的 Exa 网页搜索</a>，找到必填参数 <code>query</code>。展开「参数类型与查价命令」，点击「加载参数类型和限制」，即可看到它需要字符串。页面价格来自标有日期的快照。</p>
 <h2 id="terminal">在终端按任务搜索</h2>
@@ -49,6 +49,11 @@
 <p>查看 Exa Search 的 <code>pricing.base_price</code>，与 CLI 搜索结果中的每次调用价格对照。<code>inputSchema.required</code> 列出了必填字段，例如 <code>query</code>。</p>
 <p><a href="../api-quota/?model=exa%2Fsearch">检查 Exa Search 是否适用免费额度，并查询组织剩余次数</a>。即使还有次数，也只能用于符合条件的接口。如果没有 <code>pricing.free_quota</code> 字段，请按标价估算费用。</p>
 <p>如果是按 token 计费的文本模型，可以<a href="../text-cost/#compare">用相同的输入和输出 token 数比较不同模型的费用</a>。计算器使用目录快照，不会调用模型。</p>
+<h2 id="embeddings">查找文本向量模型</h2>
+<p><a href="../catalog/#filters=type=embedding">免登录浏览向量模型</a>。已登录时，也可以用 CLI 按类型筛选。</p>
+<pre data-copy="复制向量模型筛选命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search -t embedding</code></pre>
+<p>做语义搜索时，用 <code>POST /v1/embeddings</code> 提交模型 ID（<code>model</code>）和文本（<code>input</code>）。从 <code>data[0].embedding</code> 读取第一条向量。运行以下示例可能消耗额度。</p>
+<ul><li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/openai/text-embedding-3-large.md#call-it">openai/text-embedding-3-large</a></li><li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/alibaba/text-embedding-v4.md#call-it">alibaba/text-embedding-v4</a></li></ul>
 <h2 id="coming-soon">为什么能搜到模型，却没有运行命令？</h2>
 <p>从 CLI 0.3.27 起，如果服务端将条目标记为即将上线，<code>search</code> 的价格栏会显示 <strong>Coming soon</strong>。这表示暂时无法调用，价格也不能按零元计算。</p>
 <p>如果 <code>inspect --json</code> 返回 <code>"status": "coming_soon"</code>，脚本应跳过该条目。此时没有 <code>cli</code> 或 <code>example_arguments</code> 字段。若只有一个待上线的结果，可在<a href="../catalog/#filters=type=llm">语言模型目录</a>中按任务查找替代型号，调用前再用 <code>inspect</code> 核对状态和价格。</p>
