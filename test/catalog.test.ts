@@ -336,6 +336,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children.length, 1);
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   items.pop();
+  items.push({ ...items[0]!, name: "wechat-channels/v2/video-detail", type: "api" });
+  for (const term of ["微信视频号", "视频号详情"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1);
+    assert.equal(results.children[0]?.children[0]?.textContent, "wechat-channels/v2/video-detail");
+  }
+  items.pop();
   const eligible = items.find(item => item.name === "exa/search")!;
   Object.assign(eligible, { vendor: "Douyin", price: { free_quota: true } });
   for (const term of ["free APIs", "免费 API", "免费接口", "free api exa", "免费API exa/search", "exa free APIs", "抖音 免费 API", "免费API抖音", "抖音免费API", "抖音免费接口", "免费额度抖音"]) {
