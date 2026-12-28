@@ -722,10 +722,17 @@
         return safeId(id) ? id : value;
       } catch { return value; }
     }
-    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?[^#]+(?:#inspect)?$/.test(value)) return value;
-    const params = new URL(value).searchParams;
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?\?[^\s\\]+$/.test(value)) return value;
+    const { pathname, hash, searchParams: params } = new URL(value);
+    const allowed = ["model", "shell", "python", "client"];
+    if (pathname.endsWith("/text-cost/")) {
+      // Look up the model only. A comparison may also carry a selected model.
+      const fragment = new URLSearchParams(hash.slice(1));
+      if ([...fragment.keys()].some(key => !["filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return value;
+      allowed.push("input", "output");
+    } else if (hash && hash !== "#inspect") return value;
     for (const [key, item] of params) {
-      if (!["model", "shell", "python", "client"].includes(key) || params.getAll(key).length !== 1 ||
+      if (!allowed.includes(key) || params.getAll(key).length !== 1 ||
           (key === "shell" && item !== "cmd") || (key === "python" && item !== "py") ||
           (key === "client" && !/^[\w-]+$/.test(item))) return value;
     }
