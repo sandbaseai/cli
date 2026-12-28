@@ -507,23 +507,21 @@
     if (validRecord) {
       if (safe) {
         const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, upcoming ? ".md" : ".md#call-it");
-        row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example), " · ");
+        row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example));
       }
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
     if (safe) {
-      row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
-    }
-    if (safe) {
+      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
       if (item.type === "api") {
-        row.append(" · ", element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
+        row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
       const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api"));
       if (!upcoming && item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";
-        panel.append(element("a", t("Estimate text cost", "估算文本费用"),
+        row.append(element("a", t("Estimate text cost", "估算文本费用"),
           "../text-cost/?model=" + encodeURIComponent(item.name) + fragment));
       }
       if (validRecord) {
