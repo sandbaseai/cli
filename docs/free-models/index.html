@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=9"></script>
+<script defer src="../assets/setup.js?v=10"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -27,10 +27,15 @@
 <meta name="twitter:description" content="List exact :free model IDs offline, preview a chat request without a key and check what to do if a free DeepSeek request returns HTTP 402.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/free-models.png">
 <meta name="twitter:image:alt" content="Find free DeepSeek models and diagnose HTTP 402 | SandBase">
+<style>
+.launcher { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; font-size: .9rem; color: var(--muted); }
+.launcher input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.launcher + pre { margin-top: 0; }
+</style>
 </head>
 <body>
 <header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a lang="zh-CN" href="../zh/free-models/">中文</a></header>
-<main>
+<main data-python-commands>
 <p class="label">Model catalog</p>
 <h1>Find a free DeepSeek model</h1>
 <p>Search and preview without an API key. Already received an error? Check <a href="#http-402">402 eligibility</a> or <a href="#http-401">401 authentication</a>.</p>
@@ -38,7 +43,7 @@
 <p><a href="../catalog/#filters=q=deepseek&amp;type=llm&amp;free=1">Browse free DeepSeek chat models</a> without installing anything or signing in. Select <strong>Copy ID</strong> to keep the full <code>:free</code> suffix. The snapshot cannot confirm account eligibility.</p>
 <h3 id="offline">Set up offline search and request previews</h3>
 <p>Download the <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK and catalog ZIP</a>, extract it and open a terminal in the sandbase-main folder. Use Python 3.9 or newer.</p>
-<p>On Windows with the Python launcher, replace <code>python3</code> with <code>py -3</code>.</p>
+<p id="launcher-help">On Windows with the Python launcher, replace <code>python3</code> with <code>py -3</code>.</p>
 <pre data-copy="Copy search command"><code>python3 examples/python/import_catalog.py --free-only --type llm --search deepseek</code></pre>
 <p>Look for an ID ending in <code>:free</code> such as <code>deepseek/deepseek-v4.1-flash:free</code>. Removing the suffix selects a different model that may cost money. If no results appear, refresh your snapshot before continuing.</p>
 <h2 id="preview">2. Preview the chat request</h2>

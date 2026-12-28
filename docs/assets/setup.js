@@ -96,8 +96,39 @@
   }
 
   if (!client) {
+    const commands = [];
+    const launcher = document.querySelector("[data-python-commands]");
+    function setLauncher(windows) {
+      for (const { toggle, code, original, button, label } of commands) {
+        toggle.checked = windows;
+        code.textContent = windows ? original.replace(/^python3 /, "py -3 ") : original;
+        button.textContent = label;
+      }
+      if (alternate) {
+        const url = new URL(alternate.href);
+        if (windows) url.searchParams.set("python", "py");
+        else url.searchParams.delete("python");
+        alternate.href = url.href;
+      }
+    }
     for (const block of document.querySelectorAll("[data-copy]")) {
-      addCopy(block, block.dataset.copy);
+      const button = addCopy(block, block.dataset.copy);
+      if (!launcher) continue;
+      const code = block.querySelector("code");
+      if (!code?.textContent.startsWith("python3 ")) continue;
+      const label = document.createElement("label");
+      label.className = "launcher";
+      const toggle = document.createElement("input");
+      toggle.type = "checkbox";
+      toggle.autocomplete = "off";
+      toggle.onchange = () => setLauncher(toggle.checked);
+      label.append(toggle, t("Use py -3 for all commands (Windows)", "全部命令使用 py -3（Windows）"));
+      block.before(label);
+      commands.push({ toggle, code, original: code.textContent, button, label: block.dataset.copy });
+    }
+    if (commands.length) {
+      document.getElementById("launcher-help").hidden = true;
+      setLauncher(new URLSearchParams(location.search).get("python") === "py");
     }
     return;
   }
