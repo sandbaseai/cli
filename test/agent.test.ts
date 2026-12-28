@@ -570,3 +570,41 @@ test("inspect distinguishes shared allowance from remaining calls", async () => 
     assert.equal(result.out.includes("sandbase balance"), limit === 50);
   }
 });
+
+test("Chinese discovery retries one empty task with identical filters and clean JSON", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const found = { count: 1, data: [{ name: "exa/search" }] };
+  for (const json of [true, false]) {
+    const { fetch, calls } = fakeFetch(call => toolResult((call.params?.arguments as { q: string }).q === "web search"
+      ? found : { count: 0, data: null }));
+    const result = await cli(json ? "search" : "discover", ["网页搜索", "--vendor", "exa", "-t", "api", "-l", "3", ...(json ? ["-j"] : [])], env, fetch);
+    assert.equal(result.code, 0);
+    assert.deepEqual(calls.map(c => c.params), ["网页搜索", "web search"].map(q => ({
+      name: "sandbase_discover", arguments: { q, vendor: "exa", type: "api", limit: 3 },
+    })));
+    if (json) assert.deepEqual(JSON.parse(result.out), found);
+    else assert.match(result.out, /网页搜索.*web search[\s\S]*exa\/search/);
+  }
+});
+
+test("discovery keeps native matches, unrecognized phrases, warnings and original empty hints", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const empty = { count: 0, data: [], hints: ["original"] };
+  for (const [query, response, expected] of [
+    ["文生图", { count: 1, data: [{ name: "native" }] }, 1],
+    ["网页搜索 exa", empty, 1], ["网页搜索", { ...empty, warnings: ["partial"] }, 1],
+    ["图生视频", empty, 2],
+  ] as const) {
+    let first = true;
+    const { fetch, calls } = fakeFetch(() => {
+      const value = first ? response : { ...empty, hints: ["retry"] };
+      first = false;
+      return toolResult(value);
+    });
+    const result = await cli("search", [query, "--json"], env, fetch);
+    assert.deepEqual(JSON.parse(result.out), response);
+    assert.equal(calls.length, expected);
+  }
+});

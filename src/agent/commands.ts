@@ -244,8 +244,29 @@ function isUpcoming(item: Record<string, unknown>): boolean {
     [item.tags, item.capability_tags].some(tags => Array.isArray(tags) && tags.includes("coming-soon"));
 }
 
+// Exact task names only. Never rewrite model IDs or free-form search terms.
+const discoveryAliases = new Map<string, string>([
+  ["网页搜索", "web search"], ["网络搜索", "web search"], ["联网搜索", "web search"],
+  ["搜网页", "web search"], ["搜索网页", "web search"],
+  ["文生图", "text-to-image"], ["图生图", "image-to-image"],
+  ["文生视频", "text-to-video"], ["图生视频", "image-to-video"],
+  ["语音识别", "speech-to-text"], ["语音合成", "text-to-speech"],
+  ["语音转文字", "speech-to-text"], ["文字转语音", "text-to-speech"],
+]);
+
 async function discover({ q, limit, values, api }: ReturnType<typeof parseDiscovery> & { api: SandBaseMCPClient }, out: Output): Promise<number> {
-  const { data } = await api.tool("sandbase_discover", { ...(q ? { q } : {}), ...(values.type ? { type: values.type } : {}), ...(values.vendor ? { vendor: values.vendor } : {}), limit });
+  const filters = { ...(values.type ? { type: values.type } : {}), ...(values.vendor ? { vendor: values.vendor } : {}), limit };
+  const lookup = (query: string) => api.tool("sandbase_discover", { ...(query ? { q: query } : {}), ...filters });
+  let { data } = await lookup(q);
+  const alias = discoveryAliases.get(q);
+  if (alias && data.count === 0 && (data.data === null || (Array.isArray(data.data) && !data.data.length))
+      && !hintLines(data.warnings).length && !data.error) {
+    const retry = await lookup(alias);
+    if (Array.isArray(retry.data.data) && retry.data.data.length) {
+      data = retry.data;
+      if (!out.json) out.print(`「${q}」没有直接匹配，以下是英文关键词“${alias}”的结果。`);
+    }
+  }
   const items = (Array.isArray(data.data) ? data.data : []) as Array<Record<string, unknown>>;
   if (out.json) { out.data(data); return 0; }
   if (!items.length) {
@@ -301,6 +322,7 @@ const discoverUsage = `Usage: sandbase discover [QUERY] [-q <text>] [-t <type>] 
 
 Alias: sandbase search [QUERY] with the same options.
 Search live models and APIs after signing in. Use a short task in English or Chinese.
+If a known Chinese task returns no matches, retry once in English with the same filters.
   sandbase discover "web search" -t api
   sandbase discover -q "文生图" -l 5
   sandbase discover --vendor exa --json
