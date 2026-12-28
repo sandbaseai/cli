@@ -63,6 +63,9 @@
   const model = ids.length === 1 && validId(ids[0]) ? ids[0] : "";
   const python = params.get("python") === "py" ? "py -3" : "python3";
 
+  const keyGuide = document.querySelector("#key-guide");
+  const clients = params.getAll("client");
+  const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
   let currentId = model;
   function syncSetupLinks() {
     // Keep typed IDs local. Only forward the original public model while it matches.
@@ -71,11 +74,13 @@
       if (url.origin !== location.origin) continue;
       if (model && currentId === model) url.searchParams.set("model", model);
       else if (model) url.searchParams.delete("model");
+      if (keyGuide && selected) url.searchParams.set("client", selected);
+      if (keyGuide && python === "py -3") url.searchParams.set("python", "py");
       if (windows) url.searchParams.set("shell", "cmd");
       link.href = url.href;
     }
   }
-  if (model || windows) syncSetupLinks();
+  if (model || windows || keyGuide) syncSetupLinks();
   if (model) {
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
@@ -103,14 +108,11 @@
 
   const alternate = !client && document.querySelector("header a[lang]");
   const windowsReturn = document.querySelector("#windows-return");
-  if (windowsReturn) {
-    const clients = params.getAll("client");
-    if (clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0])) {
-      for (const link of [windowsReturn, alternate]) {
-        const url = new URL(link.href);
-        url.searchParams.set("client", clients[0]);
-        link.href = url.href;
-      }
+  if (windowsReturn && selected) {
+    for (const link of [windowsReturn, alternate]) {
+      const url = new URL(link.href);
+      url.searchParams.set("client", selected);
+      link.href = url.href;
     }
   }
   if (alternate) {
@@ -331,9 +333,14 @@
   function syncLanguageLinks() {
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
-    const help = document.querySelector("#windows-help");
-    if (help) {
-      const url = new URL("windows/", location.href);
+    for (const [selector, path] of [["#windows-help", "windows/"], ["#key-help", "api-key/#format"]]) {
+      const help = document.querySelector(selector);
+      if (!help) continue;
+      const url = new URL(path, location.href);
+      if (selector === "#key-help") {
+        if (windows) url.searchParams.set("shell", "cmd");
+        if (python === "py -3") url.searchParams.set("python", "py");
+      }
       if (client.value) url.searchParams.set("client", client.value);
       if (keepModel) url.searchParams.set("model", model);
       help.href = url.href;
