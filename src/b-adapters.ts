@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { spawnSync } from "node:child_process";
 import { rm } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
@@ -12,7 +13,7 @@ export interface BCommandResult { code: number | null; stdout: string; stderr: s
 export type BCommandRunner = (client: BClient, args: readonly string[]) => Promise<BCommandResult>;
 export interface BAdapterResult { path: string; backup?: string; changed: boolean; identityPath: string; identityPrevious?: string; identityChanged: boolean }
 export interface BUnregisterSnapshot { client: BClient; path: string; config: string; identityPath: string; identity?: string }
-export type BInspection = { state: "configured" | "missing" | "conflict" | "invalid" | "confirmation_required"; detail: string };
+export type BInspection = { runtime?: "disabled" | "disconnected"; state: "configured" | "missing" | "conflict" | "invalid" | "confirmation_required"; detail: string };
 
 const executables: Record<BClient, string> = { "gemini-cli": "gemini", "cursor-cli": "cursor-agent", "kimi-cli": "kimi", "kiro-cli": "kiro-cli" };
 export const defaultBRunner: BCommandRunner = async (client, args) => { const result = spawnSync(executables[client], [...args], { encoding: "utf8", timeout: 10_000 }); return { code: result.status, stdout: result.stdout || "", stderr: result.stderr || "" }; };
@@ -50,13 +51,32 @@ async function capability(client: BClient, runner: BCommandRunner): Promise<void
   const results = await Promise.all(probes[client].map(args => runner(client, args))); if (results.some(result => result.code !== 0)) throw new Error(`${client} persistent MCP capability is unavailable; no changes were made`);
   if (client === "gemini-cli" && ![results[1], results[3]].every(result => /--scope/.test(`${result?.stdout}${result?.stderr}`))) throw new Error("Gemini user-scope MCP capability is unavailable; no changes were made");
 }
+// Gemini exits successfully even when workspace trust suppresses every server.
+// Match the server label, never a path, an unrelated server or a warning.
+async function geminiReadback(runner: BCommandRunner): Promise<BInspection> {
+  const result = await runner("gemini-cli", ["mcp", "list"]);
+  const lines = stripVTControlCharacters(result.stdout + "\n" + result.stderr).split(/\r?\n/);
+  const server = lines.find(line => /^\s*[^\w\s]*\s*sandbase(?:\s*:|\s+|$)/i.test(line));
+  if (result.code !== 0 || !server) return { state: "invalid", detail: "gemini-cli CLI readback failed" };
+  if (/(?:^|\s)disabled\b/i.test(server.split(" - ").at(-1) ?? "")) {
+    const untrusted = lines.some(line => /folder is untrusted|untrusted folders/i.test(line));
+    return { state: "configured", runtime: "disabled", detail: untrusted
+      ? "Gemini disabled MCP in this untrusted folder. Open a project you already trust and run gemini mcp list."
+      : "Gemini disabled SandBase. Check MCP policy and run gemini mcp list." };
+  }
+  if (/\bdisconnected\b/i.test(server.split(" - ").at(-1) ?? "")) {
+    return { state: "configured", runtime: "disconnected", detail: "Gemini cannot connect to SandBase. Run gemini mcp list and check the bridge before retrying." };
+  }
+  return { state: "configured", detail: "managed bridge ownership verified" };
+}
+
 async function readback(client: BClient, runner: BCommandRunner): Promise<boolean> {
-  if (client === "gemini-cli") { const list = await runner(client,["mcp","list"]); return list.code === 0 && /(^|\W)sandbase(\W|$)/i.test(`${list.stdout}${list.stderr}`); }
+  if (client === "gemini-cli") return (await geminiReadback(runner)).state === "configured";
   if (client === "cursor-cli") { const list=await runner(client,["mcp","list"]), tools=await runner(client,["mcp","list-tools","sandbase"]); return list.code===0&&tools.code===0&&/(^|\W)sandbase(\W|$)/i.test(`${list.stdout}${list.stderr}`); }
   if (client === "kimi-cli") { const list=await runner(client,["mcp","list"]), test=await runner(client,["mcp","test","sandbase"]); return list.code===0&&test.code===0&&/(^|\W)sandbase(\W|$)/i.test(`${list.stdout}${list.stderr}`); }
   const list=await runner(client,["mcp","list","global"]), status=await runner(client,["mcp","status","--name","sandbase"]); return list.code===0&&status.code===0&&/(^|\W)sandbase(\W|$)/i.test(`${list.stdout}${list.stderr}`);
 }
-export async function inspectB(client: BClient, env=process.env, runner:BCommandRunner=defaultBRunner):Promise<BInspection>{const state=await inspectConfig(client,env);if(state.state!=="configured")return state;return await readback(client,runner)?state:{state:"invalid",detail:`${client} CLI readback failed`};}
+export async function inspectB(client: BClient, env=process.env, runner:BCommandRunner=defaultBRunner):Promise<BInspection>{const state=await inspectConfig(client,env);if(state.state!=="configured")return state;if(client==="gemini-cli")return geminiReadback(runner);return await readback(client,runner)?state:{state:"invalid",detail:`${client} CLI readback failed`};}
 export async function installB(client:BClient,bridge:string,env=process.env,runner:BCommandRunner=defaultBRunner):Promise<BAdapterResult>{
   if(!isAbsolute(bridge))throw new Error(`${client} managed bridge path must be absolute; no changes were made`);await capability(client,runner);const before=await inspectConfig(client,env,bridge);if(before.state==="conflict"||before.state==="invalid"||before.state==="confirmation_required")throw new Error(`${client}: ${before.detail}; no changes were made`);
   const path=configPath(client,env),raw=await readOptional(path),text=raw===undefined||!raw.trim()?"{}\n":raw,backupPath=before.state==="configured"?undefined:await backup(path);const idPath=ownerPath(client,env),idPrevious=await readOptional(idPath),idNext=JSON.stringify({marker:"sandbase-cli-b-v1",client,bridge},null,2)+"\n",identityChanged=idPrevious!==idNext;const result={path,...(backupPath?{backup:backupPath}:{}),changed:before.state!=="configured",identityPath:idPath,...(idPrevious===undefined?{}:{identityPrevious:idPrevious}),identityChanged};

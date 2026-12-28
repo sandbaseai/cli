@@ -22,3 +22,25 @@ test("Kiro honors KIRO_HOME and command-only global lifecycle with status hot re
 for(const client of ["gemini-cli","cursor-cli","kimi-cli","kiro-cli"] as const)test(`${client} lookalike bridge ownership is rejected without mutation`,async()=>{const home=await mkdtemp(join(tmpdir(),"sandbase-b-forged-")),env={HOME:home,SANDBASE_HOME:join(home,".sandbase"),PWD:join(home,"project")},path=configPath(client,env),expected=join(env.SANDBASE_HOME,"bin","sandbase-mcp-bridge.mjs"),forged="/third-party/sandbase-mcp-bridge.mjs",original=JSON.stringify({mcpServers:{sandbase:entry(client,forged)}})+"\n";await mkdir(join(path,".."),{recursive:true});await writeFile(path,original);const f=fixture((_client,args)=>ok(client==="gemini-cli"&&args.at(-1)==="--help"?"--scope":"supported"));await assert.rejects(installB(client,expected,env,f.runner),/not SandBase-owned/);assert.equal(await readFile(path,"utf8"),original);assert.ok(!f.calls.some(call=>call.args[1]==="add"&&call.args.at(-1)!=="--help"));});
 
 for(const client of ["gemini-cli","cursor-cli","kimi-cli","kiro-cli"] as const)test(`${client} invalid configuration and verified repeat install are mutation-safe`,async()=>{const home=await mkdtemp(join(tmpdir(),"sandbase-b-idempotent-")),env={HOME:home,SANDBASE_HOME:join(home,".sandbase"),PWD:join(home,"project")},path=configPath(client,env),bridge=join(env.SANDBASE_HOME,"bin","sandbase-mcp-bridge.mjs"),f=fixture((_client,args)=>ok(client==="gemini-cli"&&args.at(-1)==="--help"?"--scope":"sandbase supported"));await mkdir(join(path,".."),{recursive:true});await writeFile(path,"{broken");await assert.rejects(installB(client,bridge,env,f.runner),/invalid/);assert.equal(await readFile(path,"utf8"),"{broken");assert.ok(!f.calls.some(call=>call.args[1]==="add"&&call.args.at(-1)!=="--help"));await writeConfig(path,entry(client,bridge));const first=await installB(client,bridge,env,f.runner),second=await installB(client,bridge,env,f.runner);assert.equal(first.changed,false);assert.equal(second.changed,false);assert.ok(!f.calls.some(call=>call.args[1]==="add"&&call.args.at(-1)!=="--help"));});
+
+test("Gemini distinguishes a registered bridge from a disabled or disconnected runtime", async () => {
+  const home = await mkdtemp(join(tmpdir(), "sandbase-gemini-status-"));
+  const env = { HOME: home, SANDBASE_HOME: join(home, ".sandbase"), PWD: join(home, "project") };
+  const path = configPath("gemini-cli", env);
+  const bridge = join(env.SANDBASE_HOME, "bin", "sandbase-mcp-bridge.mjs");
+  await writeConfig(path, entry("gemini-cli", bridge));
+  const before = await readFile(path, "utf8");
+  const runner: BCommandRunner = async (_, args) => args.at(-1) === "--help" ? ok("--scope") :
+    { code: 0, stdout: "", stderr: "Warning: this folder is untrusted.\n○ sandbase: node private-path (stdio) - Disabled\n" };
+  const installed = await installB("gemini-cli", bridge, env, runner);
+  assert.equal(installed.changed, false);
+  const disabled = await inspectB("gemini-cli", env, runner);
+  assert.equal(disabled.runtime, "disabled");
+  assert.match(disabled.detail, /untrusted folder/);
+  assert.doesNotMatch(disabled.detail, /private-path/);
+  const inspect = (text: string) => inspectB("gemini-cli", env, async () => ok(text));
+  assert.equal((await inspect("✗ sandbase: node /bridge - Disconnected")).runtime, "disconnected");
+  assert.equal((await inspect("○ other: disabled\n✓ sandbase: node /bridge - Connected")).runtime, undefined);
+  assert.equal((await inspect("○ sandbase-other: node /sandbase/bin - Connected")).state, "invalid");
+  assert.equal(await readFile(path, "utf8"), before);
+});
