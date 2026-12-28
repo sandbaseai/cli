@@ -14,3 +14,19 @@ blockquote { margin: 1.4rem 0; padding: .6rem 1.2rem; border-left: .25rem solid 
 button { display: block; min-height: 44px; margin: -.45rem 0 1.15rem; padding: .5rem .95rem; border: 1px solid #007451; border-radius: .6rem; background: #fff; color: #006346; font: 650 .95rem/1.4 system-ui,sans-serif; cursor: pointer; }
 button:hover { background: #e3f4ec; }
 button:focus-visible { outline: 3px solid #007451; outline-offset: 3px; }
+
+.client-guide :is(nav, footer) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.2rem;
+}
+.client-guide nav { padding-block: .6rem; border-block: 1px solid #bed2c7; }
+.client-guide :is(header, nav, footer) a {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  line-height: 1.35;
+}
+.client-guide header { padding-block: .5rem; }
+.client-guide a:focus-visible { outline: 3px solid #007451; outline-offset: 2px; }

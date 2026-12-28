@@ -6,7 +6,7 @@
 <title>Hermes MCP setup and troubleshooting | SandBase CLI</title>
 <meta name="description" content="Connect Hermes Agent to SandBase MCP and verify the local Skill. Locate config.yaml with HERMES_HOME, resolve server conflicts and check prices before a run.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/hermes/">
-<link rel="stylesheet" href="../../assets/guide.css">
+<link rel="stylesheet" href="../../assets/guide.css?v=2">
 <script defer src="../../assets/setup.js?v=9"></script>
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/hermes/">
@@ -28,12 +28,18 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
 <meta name="twitter:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
 </head>
-<body>
+<body class="client-guide">
 <header><a data-model-link href="../../?client=hermes#install">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/hermes/">中文指南</a></header>
 <main>
 <p class="label">MCP setup guide</p>
 <h1>Connect Hermes to SandBase</h1>
-<nav aria-label="On this page"><a href="#compatibility">Compatibility</a> · <a href="#sign-in">Sign in</a> · <a href="#verify">Verify connection</a> · <a href="#missing-tools">Missing tools</a> · <a href="#unregister">Unregister</a> · <a href="#restore">Restore after upgrade</a> · <a href="#explore">Explore APIs</a></nav>
+<nav aria-label="On this page"><a href="#compatibility">Compatibility</a>
+<a href="#sign-in">Sign in</a>
+<a href="#verify">Verify connection</a>
+<a href="#missing-tools">Missing tools</a>
+<a href="#unregister">Unregister</a>
+<a href="#restore">Restore after upgrade</a>
+<a href="#explore">Explore APIs</a></nav>
 <p>Run setup from the same environment you use to start Hermes Agent. Check the active profile before editing any files.</p>
 <pre><code>hermes --help</code></pre>
 <p>Confirm that the Hermes CLI is available. By default the adapter reads <code>~/.hermes/config.yaml</code> and manages <code>~/.hermes/skills/sandbase</code>. When <code>HERMES_HOME</code> is set, both paths start there instead.</p>
@@ -64,6 +70,8 @@ sandbase catalog --json</code></pre>
 <p><a data-model-link href="../../?client=hermes#preview">Preview Exa Search input without signing in</a></p>
 <p><a href="../../catalog/">Browse model IDs and snapshot prices</a></p>
 <p><a href="../../api-key/#http-401">Troubleshoot API keys and HTTP 401</a></p>
-<footer><a data-model-link href="../">All MCP guides</a> · <a data-model-link href="../../?client=hermes#install">Copy Hermes setup commands</a> · <a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
+<footer><a data-model-link href="../">All MCP guides</a>
+<a data-model-link href="../../?client=hermes#install">Copy Hermes setup commands</a>
+<a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
 </main>
 </body></html>

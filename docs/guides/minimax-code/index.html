@@ -6,7 +6,7 @@
 <title>MiniMax Code MCP setup and troubleshooting | SandBase CLI</title>
 <meta name="description" content="Connect MiniMax Code to SandBase with npm, check ~/.minimax/mcp.json, verify the MCP tools and inspect an API price before running a task.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/minimax-code/">
-<link rel="stylesheet" href="../../assets/guide.css">
+<link rel="stylesheet" href="../../assets/guide.css?v=2">
 <script defer src="../../assets/setup.js?v=9"></script>
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/minimax-code/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/minimax-code/">
@@ -28,12 +28,16 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
 <meta name="twitter:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
 </head>
-<body>
+<body class="client-guide">
 <header><a data-model-link href="../../?client=minimax-code#install">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/minimax-code/">中文指南</a></header>
 <main>
 <p class="label">MCP setup guide</p>
 <h1>Connect MiniMax Code to SandBase</h1>
-<nav aria-label="On this page"><a href="#compatibility">Compatibility</a> · <a href="#sign-in">Sign in</a> · <a href="#verify">Verify connection</a> · <a href="#missing-tools">Missing tools</a> · <a href="#explore">Explore APIs</a></nav>
+<nav aria-label="On this page"><a href="#compatibility">Compatibility</a>
+<a href="#sign-in">Sign in</a>
+<a href="#verify">Verify connection</a>
+<a href="#missing-tools">Missing tools</a>
+<a href="#explore">Explore APIs</a></nav>
 <p>Run sandbase --version first. MiniMax Code requires at least 0.3.15. If the ID is missing, upgrade through your original installation method.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
 <p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line. The catalog lists supported clients without signing in.</p>
@@ -58,6 +62,8 @@ sandbase catalog --json</code></pre>
 <p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
 <p><a data-model-link href="../../?client=minimax-code#preview">Preview Exa Search input without signing in</a></p>
 <p><a href="../../api-key/#http-401">Troubleshoot API keys and HTTP 401</a></p>
-<footer><a data-model-link href="../">All MCP guides</a> · <a data-model-link href="../../?client=minimax-code#install">Copy MiniMax Code setup commands</a> · <a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
+<footer><a data-model-link href="../">All MCP guides</a>
+<a data-model-link href="../../?client=minimax-code#install">Copy MiniMax Code setup commands</a>
+<a href="https://github.com/sandbaseai/cli">Source and releases on GitHub</a></footer>
 </main>
 </body></html>
