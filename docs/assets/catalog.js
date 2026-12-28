@@ -677,10 +677,13 @@
     }
     get("notice").textContent += priceNotice;
     get("refresh").textContent = index.scope === "summary"
-      ? t("Retry descriptions", "重新加载描述") : t("Refresh catalog", "刷新目录");
+      ? t("Retry descriptions", "重新加载描述") : t("Refresh", "刷新");
     get("refresh").hidden = index.scope === "summary" ? Boolean(pending) : !(cached || (backup && index.scope !== "free"));
     if (cached) get("notice").textContent += t(" · Browser cache", " · 浏览器缓存");
-    get("notice").textContent += (backup ? t(" · Backup snapshot ", " · 备用快照 ") : t(" · Snapshot ", " · 快照 ")) + index.generated_at;
+    const sourceLabel = usingLocalFile() ? t("Local file", "本地文件")
+      : backup ? t("Site snapshot", "站点快照") : t("Upstream index", "上游索引");
+    const stamp = index.generated_at.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d):\d\d(?:\.\d+)?Z$/, "$1 $2 UTC");
+    get("notice").textContent += " · " + sourceLabel + " " + stamp;
   }
 
   // Parse only the documented search form. Never interpret shell expressions.

@@ -12,11 +12,9 @@ li code { font-weight: bold; font-size: 1.05rem; }
 li div { margin: .25rem 0; }
 .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .examples button { margin: 0; padding: .4rem .7rem; color: var(--ink); background: var(--surface); font-size: .92rem; }
-#notice { scroll-margin-top: 1rem; font-weight: 600; }
-#edit:not([hidden]) { display: inline-block; margin-bottom: .75rem; }
+#notice { scroll-margin-top: 1rem; }
 #query { scroll-margin-top: 4rem; }
 
-#refresh { margin: .25rem 0 1rem; }
 
 #samples, #preview { margin-block: 1.25rem; padding: 1rem; border: 1px solid var(--line); border-radius:0; background: var(--surface); }
 #input-help summary { padding-block: .5rem; color: var(--accent); cursor: pointer; }
@@ -66,4 +64,48 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 @media (max-width: 36rem) {
   :is(#results, #preview ul) > li { padding: .875rem; }
   :is(#results, #preview ul) > li > a { flex: 1 1 calc(50% - .25rem); padding-inline: .35rem; }
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.result-actions > button, #edit:not([hidden]), #result-tools > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font: 500 .9375rem/1.4 system-ui,sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.result-actions > button[hidden] { display: none; }
+#result-tools:has(#sharing[hidden]) > summary span { display: none; }
+#result-tools > summary { list-style: none; gap: 0; width: fit-content; }
+#result-tools > summary::after { margin-inline-start: 8px; }
+#result-tools > summary::-webkit-details-marker { display: none; }
+#result-tools > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#result-tools[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+#result-tools[open] { flex: 1 0 100%; min-width: 0; }
+#result-tools details summary { padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--ink); }
+.result-actions > button:hover, #edit:hover, #result-tools summary:hover { color: var(--accent); border-color: var(--accent); }
+#notice { font-weight: 500; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .result-actions { gap: 6px; }
+  .result-actions > button, #edit:not([hidden]), #result-tools > summary { padding-inline: 8px; font-size: .875rem; }
 }
