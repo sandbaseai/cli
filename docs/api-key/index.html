@@ -57,6 +57,8 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>Check access to the model list without installing an SDK or running a model.</p>
 <pre data-copy="Copy PowerShell check"><code>if ([string]::IsNullOrWhiteSpace($env:SANDBASE_API_KEY)) {
     'Set SANDBASE_API_KEY first'
+} elseif ($env:SANDBASE_API_KEY -cnotmatch '\A[!-~]+\z') {
+    'Invalid key format. Paste only the raw key without spaces or Bearer.'
 } else {
     try {
         $null = Invoke-RestMethod -Method Get -Uri 'https://api.sandbase.ai/v1/models' -Headers @{ Authorization = "Bearer $env:SANDBASE_API_KEY" } -TimeoutSec 20 -MaximumRedirection 0 -ErrorAction Stop
@@ -79,6 +81,11 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>Run this where you <a href="#shell">set the key</a>. It only calls <code>GET /v1/models</code> and requires no SDK.</p>
 <pre data-copy="Copy curl key check"><code>(set +x
 : "${SANDBASE_API_KEY:?Set SANDBASE_API_KEY first}"
+LC_ALL=C
+if ! [[ "$SANDBASE_API_KEY" =~ ^[[:graph:]]+$ ]]; then
+  printf '%s\n' 'Invalid key format. Paste only the raw key without spaces or Bearer.' &gt;&amp;2
+  exit 2
+fi
 printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
   curl -q -sS --max-time 20 -H @- -o /dev/null \
     -w 'HTTP %{http_code}\n' https://api.sandbase.ai/v1/models)</code></pre>
@@ -98,6 +105,7 @@ printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
 <li><code>go get</code> · <code>proxy.golang.org</code> timeout · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#go-get-timeout">Build and test the Go SDK offline from a GitHub ZIP</a></li>
 </ul>
 <h3 id="sdk-auth">Verify authentication with an installed SDK</h3>
+<p>No SDK installed? Set the key and check access to the model list in <a href="#shell">Bash or Zsh</a> or <a href="#powershell">PowerShell</a>. Start SDK examples from that same terminal.</p>
 <p>If you already have an SDK, use its example to count the language models returned. The optional live searches further down can consume quota.</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/python/README.md#check-your-api-key">Python SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/typescript/README.md#check-your-api-key">TypeScript SDK authentication example</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/sdk/go/README.md#check-your-api-key">Go SDK authentication example</a></p>
 <p>For support, share the UTC time, HTTP status and request ID if available. Keep keys, headers and configuration files private.</p>

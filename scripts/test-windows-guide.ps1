@@ -30,6 +30,10 @@ try {
         $script:failure = $false
         $env:SANDBASE_API_KEY = $null
         if ((& $check) -ne 'Set SANDBASE_API_KEY first' -or $script:calls) { throw 'Missing key' }
+        foreach ($invalid in @('Bearer fixture-only', 'fixture only', "fixture-only`n")) {
+            $env:SANDBASE_API_KEY = $invalid
+            if ((& $check) -notlike 'Invalid key format.*' -or $script:calls) { throw 'Malformed key accepted' }
+        }
         if ((& $setup) -or $env:SANDBASE_API_KEY -cne 'fixture-only') { throw 'Prompt failed' }
         if ((& $check) -ne 'Model list accessible' -or $script:calls -ne 1) { throw 'Read failed' }
         $script:failure = $true
