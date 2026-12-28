@@ -604,7 +604,7 @@
   }
 
   // Parse only the documented search form. Never interpret shell expressions.
-  const searchPrefix = /^(?:sandbase|npx (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+(?:search|discover)(?:[ \t]+|$)/;
+  const searchPrefix = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+(?:search|discover)(?:[ \t]+|$)/;
   function pastedSearch(value) {
     const command = value.replace(searchPrefix, "");
     // Consume one complete argument at a time. A second occurrence is ambiguous.
@@ -630,14 +630,17 @@
 
   function inspectionQuery(input) {
     const value = input.trim();
-    const command = /^(?:sandbase|npx (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
-    const link = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?(?:client=[\w-]+&)?model=([^&#]+)(?:#inspect)?$/.exec(value);
-    if (!command && !link) return value;
-    try {
-      const id = command ? command[1] : decodeURIComponent(link[1]);
-      if (safeId(id)) return id;
-    } catch { /* Leave malformed URI escapes as plain text. */ }
-    return value;
+    const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    if (command) return safeId(command[1]) ? command[1] : value;
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?[^#]+(?:#inspect)?$/.test(value)) return value;
+    const params = new URL(value).searchParams;
+    for (const [key, item] of params) {
+      if (!["model", "shell", "python", "client"].includes(key) || params.getAll(key).length !== 1 ||
+          (key === "shell" && item !== "cmd") || (key === "python" && item !== "py") ||
+          (key === "client" && !/^[\w-]+$/.test(item))) return value;
+    }
+    const id = params.get("model");
+    return id && safeId(id) ? id : value;
   }
 
   // Keep query interpretation and ranking aligned with import_catalog.py.
