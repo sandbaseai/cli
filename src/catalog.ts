@@ -33,3 +33,39 @@ export type CatalogClient = ClientCatalogEntry["id"];
 export function stableCatalog(): string {
   return JSON.stringify({ schemaVersion: 1, clients: clientCatalog }, null, 2) + "\n";
 }
+
+const instructions = {
+  adapter: "Connect with the CLI, then restart the client",
+  prompt: "Paste the generated prompt into the client",
+  desktop_import: "Import the configuration in the desktop app",
+  remote_workspace: "Configure MCP in a supported workspace",
+};
+
+export function readableCatalog(id?: CatalogClient): string {
+  if (id) {
+    const entry = clientCatalog.find(item => item.id === id)!;
+    const lines = [
+      entry.label + " (" + id + ")",
+      instructions[entry.delivery] + ".",
+      "",
+      "To start setup:",
+      "  sandbase connect --client " + id,
+    ];
+    if (entry.delivery === "adapter") {
+      lines.push("To check the connection after setup:", "  sandbase doctor --client " + id);
+    }
+    lines.push("", "https://sandbaseai.github.io/cli/?client=" + id + "#connect");
+    return lines.join("\n") + "\n";
+  }
+  const lines = [clientCatalog.length + " supported clients (not a scan of installed apps)"];
+  for (const [delivery, title] of Object.entries(instructions)) {
+    lines.push("", title);
+    for (const entry of clientCatalog) {
+      if (entry.delivery === delivery) lines.push("  " + entry.id.padEnd(17) + entry.label);
+    }
+  }
+  lines.push("", "Preview setup for one ID: sandbase catalog --client codex",
+    "Client guides: https://sandbaseai.github.io/cli/guides/",
+    "Models and APIs: https://sandbaseai.github.io/cli/catalog/");
+  return lines.join("\n") + "\n";
+}
