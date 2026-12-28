@@ -9,6 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/">
 <link rel="stylesheet" href="../../assets/guide.css">
+<link rel="stylesheet" href="../../assets/client-directory.css">
 <script defer src="../../assets/setup.js?v=10"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/">
 <link rel="icon" href="../../assets/icon-96.webp">
@@ -34,27 +35,57 @@
 <p class="label">SandBase CLI</p>
 
 <h1>按客户端查找 MCP 接入指南</h1>
-<p>从 26 个客户端中选择你的工具。可跳至<a href="#more">其他客户端和工作区设置</a>或<a href="#help">安装报错</a>。</p>
+<p>从 26 个客户端中选择你的工具。</p>
+<nav aria-label="本页导航"><a href="#more">其他客户端和工作区设置</a><a href="#help">安装报错</a></nav>
 <h2 id="walkthroughs">MCP 分步指南</h2>
-<ul>
-<li><a data-model-link href="codex/">Codex</a> · <a data-model-link href="codex/#verify" aria-label="验证连接 · Codex">验证连接</a> · <a data-model-link href="codex/#missing-tools" aria-label="工具未显示 · Codex">工具未显示</a></li>
-<li><a data-model-link href="claude-code/">Claude Code</a> · <a data-model-link href="claude-code/#verify" aria-label="验证连接 · Claude Code">验证连接</a> · <a data-model-link href="claude-code/#missing-tools" aria-label="工具未显示 · Claude Code">工具未显示</a></li>
-<li><a data-model-link href="cursor/">Cursor</a> · <a data-model-link href="cursor/#verify" aria-label="验证连接 · Cursor">验证连接</a> · <a data-model-link href="cursor/#missing-tools" aria-label="工具未显示 · Cursor">工具未显示</a></li>
-<li><a data-model-link href="gemini-cli/">Gemini CLI</a> · <a data-model-link href="gemini-cli/#verify" aria-label="验证连接 · Gemini CLI">验证连接</a> · <a data-model-link href="gemini-cli/#missing-tools" aria-label="工具未显示 · Gemini CLI">工具未显示</a></li>
-<li><a data-model-link href="hermes/">Hermes</a> · <a data-model-link href="hermes/#verify" aria-label="验证连接 · Hermes">验证连接</a> · <a data-model-link href="hermes/#missing-tools" aria-label="工具未显示 · Hermes">工具未显示</a></li>
-<li><a data-model-link href="minimax-code/">MiniMax Code</a> · <a data-model-link href="minimax-code/#verify" aria-label="验证连接 · MiniMax Code">验证连接</a> · <a data-model-link href="minimax-code/#missing-tools" aria-label="工具未显示 · MiniMax Code">工具未显示</a></li>
-<li><a data-model-link href="openclaw/">OpenClaw</a> · <a data-model-link href="openclaw/#verify" aria-label="验证连接 · OpenClaw">验证连接</a> · <a data-model-link href="openclaw/#missing-tools" aria-label="工具未显示 · OpenClaw">工具未显示</a></li>
+<ul class="walkthroughs">
+<li><a data-model-link href="codex/">Codex</a>
+<a data-model-link href="codex/#verify" aria-label="验证连接 · Codex">验证连接</a>
+<a data-model-link href="codex/#missing-tools" aria-label="工具未显示 · Codex">工具未显示</a></li>
+<li><a data-model-link href="claude-code/">Claude Code</a>
+<a data-model-link href="claude-code/#verify" aria-label="验证连接 · Claude Code">验证连接</a>
+<a data-model-link href="claude-code/#missing-tools" aria-label="工具未显示 · Claude Code">工具未显示</a></li>
+<li><a data-model-link href="cursor/">Cursor</a>
+<a data-model-link href="cursor/#verify" aria-label="验证连接 · Cursor">验证连接</a>
+<a data-model-link href="cursor/#missing-tools" aria-label="工具未显示 · Cursor">工具未显示</a></li>
+<li><a data-model-link href="gemini-cli/">Gemini CLI</a>
+<a data-model-link href="gemini-cli/#verify" aria-label="验证连接 · Gemini CLI">验证连接</a>
+<a data-model-link href="gemini-cli/#missing-tools" aria-label="工具未显示 · Gemini CLI">工具未显示</a></li>
+<li><a data-model-link href="hermes/">Hermes</a>
+<a data-model-link href="hermes/#verify" aria-label="验证连接 · Hermes">验证连接</a>
+<a data-model-link href="hermes/#missing-tools" aria-label="工具未显示 · Hermes">工具未显示</a></li>
+<li><a data-model-link href="minimax-code/">MiniMax Code</a>
+<a data-model-link href="minimax-code/#verify" aria-label="验证连接 · MiniMax Code">验证连接</a>
+<a data-model-link href="minimax-code/#missing-tools" aria-label="工具未显示 · MiniMax Code">工具未显示</a></li>
+<li><a data-model-link href="openclaw/">OpenClaw</a>
+<a data-model-link href="openclaw/#verify" aria-label="验证连接 · OpenClaw">验证连接</a>
+<a data-model-link href="openclaw/#missing-tools" aria-label="工具未显示 · OpenClaw">工具未显示</a></li>
 </ul>
 <h2 id="more">其他客户端和工作区设置</h2>
 <p>点击客户端名称可查看对应的连接命令。iFlow CLI 仅适用于已安装的用户。</p>
 <h3>使用 CLI 连接并诊断</h3>
-<p><a data-model-link href="../?client=windsurf#install">Windsurf</a> · <a data-model-link href="../?client=opencode#install">OpenCode</a> · <a data-model-link href="../?client=cursor-cli#install">Cursor CLI</a> · <a data-model-link href="../?client=warp#install">Warp</a> · <a data-model-link href="../?client=kimi-cli#install">Kimi CLI</a> · <a data-model-link href="../?client=qwen-code#install">Qwen Code</a> · <a data-model-link href="../?client=kiro#install">Kiro IDE</a> · <a data-model-link href="../?client=kiro-cli#install">Kiro CLI</a> · <a data-model-link href="../?client=amp#install">Amp</a> · <a data-model-link href="../?client=crush#install">Crush</a> · <a data-model-link href="../?client=iflow-cli#install">iFlow CLI (legacy)</a></p>
+<p class="clients"><a data-model-link href="../?client=windsurf#install">Windsurf</a>
+<a data-model-link href="../?client=opencode#install">OpenCode</a>
+<a data-model-link href="../?client=cursor-cli#install">Cursor CLI</a>
+<a data-model-link href="../?client=warp#install">Warp</a>
+<a data-model-link href="../?client=kimi-cli#install">Kimi CLI</a>
+<a data-model-link href="../?client=qwen-code#install">Qwen Code</a>
+<a data-model-link href="../?client=kiro#install">Kiro IDE</a>
+<a data-model-link href="../?client=kiro-cli#install">Kiro CLI</a>
+<a data-model-link href="../?client=amp#install">Amp</a>
+<a data-model-link href="../?client=crush#install">Crush</a>
+<a data-model-link href="../?client=iflow-cli#install">iFlow CLI (legacy)</a></p>
 <h3>将生成的提示词粘贴到客户端</h3>
-<p><a data-model-link href="../?client=antigravity#install">Antigravity</a> · <a data-model-link href="../?client=trae#install">Trae</a> · <a data-model-link href="../?client=qoder#install">Qoder</a> · <a data-model-link href="../?client=workbuddy#install">WorkBuddy</a> · <a data-model-link href="../?client=pi#install">Pi</a></p>
+<p class="clients"><a data-model-link href="../?client=antigravity#install">Antigravity</a>
+<a data-model-link href="../?client=trae#install">Trae</a>
+<a data-model-link href="../?client=qoder#install">Qoder</a>
+<a data-model-link href="../?client=workbuddy#install">WorkBuddy</a>
+<a data-model-link href="../?client=pi#install">Pi</a></p>
 <h3>在桌面应用中导入配置</h3>
-<p><a data-model-link href="../?client=claude-desktop#install">Claude Desktop</a> · <a data-model-link href="../?client=cowork#install">Cowork</a></p>
+<p class="clients"><a data-model-link href="../?client=claude-desktop#install">Claude Desktop</a>
+<a data-model-link href="../?client=cowork#install">Cowork</a></p>
 <h3>在支持 MCP 的工作区配置</h3>
-<p><a data-model-link href="../?client=chatgpt#install">ChatGPT</a></p>
+<p class="clients"><a data-model-link href="../?client=chatgpt#install">ChatGPT</a></p>
 <h2 id="help">在哪一步遇到了问题？</h2>
 <ul>
 <li><a href="../#resume">macOS 或 Linux 下载或安装失败</a></li>
