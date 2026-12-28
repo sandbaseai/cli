@@ -58,6 +58,10 @@
   const compare = get("compare");
   const filter = get("filter");
   const compareShare = get("compare-share");
+  get("edit-request").onclick = () => {
+    filter.focus({ preventScroll: true });
+    filter.scrollIntoView({ block: "start" });
+  };
   const originalStamp = validStamp ? catalog : null;
   const requestedFilter = fragment.get("filter") || "";
   const validFilter = value => /^[A-Za-z0-9._:/-]{0,160}$/.test(value);
@@ -107,6 +111,7 @@
     const note = get("coverage");
     const more = get("more");
     list.replaceChildren();
+    get("request-size").textContent = "";
     more.hidden = true;
     compareShare.disabled = true;
     get("offline-comparison").hidden = true;
@@ -117,6 +122,9 @@
     }
     const prompt = get("input").valueAsNumber;
     const output = get("output").valueAsNumber;
+    const counts = zh ? "输入 " + prompt.toLocaleString("zh-CN") + " · 输出 " + output.toLocaleString("zh-CN") + " token"
+      : prompt.toLocaleString("en-US") + " input · " + output.toLocaleString("en-US") + " output tokens";
+    get("request-size").textContent = counts + (filter.value.trim() ? " · " + filter.value.trim() : "");
     const query = get("filter").value.trim().toLowerCase();
     let skipped = 0;
     const rows = [];
@@ -160,8 +168,14 @@
         const amount = document.createElement("strong");
         amount.textContent = usd(row.total);
         item.append(select, amount);
-        if (!row.context) item.append(t(" · Context unknown", " · 上下文上限未知"));
-        if (row.id.endsWith(":free")) item.append(t(" · Verify free eligibility", " · 请核实免费资格"));
+        const warnings = [];
+        if (!row.context) warnings.push(t("Context unknown", "上下文上限未知"));
+        if (row.id.endsWith(":free")) warnings.push(t("Verify free eligibility", "请核实免费资格"));
+        if (warnings.length) {
+          const note = document.createElement("small");
+          note.textContent = warnings.join(" · ");
+          item.append(note);
+        }
         list.append(item);
         shown++;
       }
