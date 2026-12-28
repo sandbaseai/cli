@@ -45,6 +45,7 @@
 <p>Paste an MCP tool name into the catalog. For example, <a href="../catalog/#filters=q=sandbase_bing_reverse_image">sandbase_bing_reverse_image</a> matches <code>bing/reverse-image</code>. To go from an ID to a tool name, expand the inspection commands in a catalog result and select <strong>Copy tool name</strong>. If several IDs match, inspect the exact ID.</p>
 <p><a href="../catalog/#filters=type=multimodal">Browse image, video and audio models</a>. The web and offline catalogs group these under <code>multimodal</code>. Choose <code>image</code>, <code>video</code> or <code>audio</code> to narrow the results. Live CLI searches use server categories and may differ.</p>
 <p>To create an image from a prompt, try <a href="../catalog/#filters=q=text-to-image">text to image</a>. To describe an existing picture as a prompt, try <a href="../catalog/#filters=q=image-to-prompt">image to prompt</a>.</p>
+<p>Tutorial · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md">Choose a media model by input and output</a></p>
 <h2 id="inspect">Check price and required inputs</h2>
 <p>For the known ID <code>exa/search</code>, request machine-readable metadata.</p>
 <pre data-copy="Copy inspection command"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
@@ -56,6 +57,7 @@
 <pre data-copy="Copy embedding search command"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search -t embedding</code></pre>
 <p>For semantic search, send a model ID (<code>model</code>) and text (<code>input</code>) to <code>POST /v1/embeddings</code>. Read the first vector from <code>data[0].embedding</code>. Running these examples may use credits.</p>
 <ul><li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/openai/text-embedding-3-large.md#call-it">openai/text-embedding-3-large</a></li><li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/alibaba/text-embedding-v4.md#call-it">alibaba/text-embedding-v4</a></li></ul>
+<p>Tutorial · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.md">Rank search results offline with Python</a></p>
 <h2 id="coming-soon">Why is there no run command for a model I found?</h2>
 <p>From CLI 0.3.27, <code>search</code> shows <strong>Coming soon</strong> in the price column when the service marks a listing as upcoming. You cannot call it yet. A missing price does not mean the model is free.</p>
 <p>If <code>inspect --json</code> returns <code>"status": "coming_soon"</code>, skip that listing in your script. The response omits <code>cli</code> and <code>example_arguments</code>. To find an alternative, <a href="../catalog/#filters=type=llm">browse language models</a> by task and check availability and pricing with <code>inspect</code> before calling one.</p>
