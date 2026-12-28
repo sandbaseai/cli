@@ -92,9 +92,6 @@
     section { padding-block: clamp(36px, 5vw, 60px); }
     h2 { margin-bottom: 18px; font: 500 clamp(1.75rem,3vw,2.25rem)/1.155 system-ui,sans-serif; letter-spacing: -.02em; }
     .intro { margin-bottom: 24px; }
-    @media (min-width: 821px) {
-      #install .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-    }
     .intro p { color: var(--muted); font-size: 1.08rem; }
     .workflow { display: grid; grid-template-columns: minmax(250px, 0.7fr) minmax(0, 1.3fr); gap: clamp(36px, 8vw, 110px); align-items: start; }
     .workflow-copy { position: sticky; top: 28px; }
@@ -103,12 +100,8 @@
     .step::before { content: counter(step, decimal-leading-zero); color: var(--accent); font-family: ui-monospace, monospace; font-weight: 800; }
     .step h3 { margin-bottom: 7px; font-size: 1.25rem; }
     .step p { margin: 0; color: var(--muted); }
-    .install-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: stretch; }
     .command { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; margin: 0; padding: 24px; overflow-x: auto; border-radius: var(--radius); background: var(--code); color: var(--code-text); font-size: clamp(0.78rem, 1.3vw, 0.95rem); box-shadow: var(--shadow); }
     .command .prompt { color: #d9ff43; }
-    .client-panel { padding: 28px; border-radius: var(--radius); background: var(--surface-2); }
-    .client-panel strong { display: block; margin-bottom: 12px; font-size: 2.6rem; line-height: 1; letter-spacing: -0.05em; }
-    .client-panel p { margin: 0; color: var(--muted); }
     .tools { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
     .tool-primary { padding: clamp(28px, 5vw, 58px); border-radius: var(--radius); background: var(--accent); color: var(--accent-text); }
     .tool-primary h3 { max-width: 430px; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.08; letter-spacing: -0.04em; }
@@ -136,7 +129,7 @@
       .hero { grid-template-columns: 1fr; margin-top: 24px; }
       .hero-meta { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; gap: 8px; }
       h1 { font-size: clamp(1.95rem, 8vw, 2.5rem); }
-      .workflow, .install-grid, .tools, .proof { grid-template-columns: 1fr; }
+      .workflow, .tools, .proof { grid-template-columns: 1fr; }
       .workflow-copy { position: static; }
       .tool-list { grid-template-columns: 1fr; }
       footer { flex-direction: column; }
@@ -152,13 +145,8 @@
     #client-fallback summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
     #client-fallback li { margin: .25rem 0; list-style: none; }
     #client-fallback ul { padding-inline-start: 1.2rem; }
-    #install select { width: 100%; margin: 12px 0; }
-    #install button { margin-top: 8px; background: var(--accent); color: var(--accent-text); }
-    #install button:hover { border-color: currentColor; }
-    #install .client-panel { min-width: 0; }
-    #install label { font-weight: 700; }
+    #install select { width: 100%; }
     #steps a { overflow-wrap: anywhere; }
-    #steps .command { margin-top: 16px; }
     @media(max-width: 420px) {
       .hero { padding-top: 24px; gap: 24px; }
       .brand { font-size: 1rem; gap: 6px; white-space: nowrap; }
@@ -167,14 +155,13 @@
       .actions .button { padding-inline: 10px; font-size: .95rem; }
       .nav-links { gap: 10px; font-size: .8rem; }
     }
-    #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
-    #resume summary { cursor: pointer; font-weight: 700; }
     #resume .command { white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 26 个 AI 客户端与 5,200+ AI 模型和 API 的开源 MCP 桥接器。"}
   </script>
-  <script defer src="../assets/setup.js?v=13"></script>
+  <script defer src="../assets/setup.js?v=14"></script>
+  <link rel="stylesheet" href="../assets/install.css">
 </head>
 <body>
   <a class="skip" href="#install">跳到安装步骤</a>
@@ -208,19 +195,38 @@
       </div>
     </div>
     <section id="install" tabindex="-1" class="shell">
-      <div class="intro">
-        <h2>安装与连接</h2>
-        <p>使用 Node.js 20+ 从 npm 安装最新版，无需登录即可列出客户端。只连接 MiniMax Code 时运行 <code>sandbase connect --client minimax-code</code>。</p>
-      </div>
-      <div class="install-grid">
-        <div><pre class="command"><code>npm install -g @sandbaseai/cli@latest
+      <div class="intro"><h2>安装 CLI</h2><p>使用 Node.js 20 或更高版本，在终端安装 CLI、检查版本并列出支持的客户端。无需登录。</p></div>
+      <pre class="command"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version
-sandbase catalog --json</code></pre></div>
-        <aside class="client-panel">
-          <div id="client-picker" hidden>
-          <label for="client">只连接一个客户端</label>
+sandbase catalog --json</code></pre>
+      <div class="help-row">
+      <a href="windows/">Windows PowerShell 安装与权限排障</a>
+      <details id="resume">
+        <summary>macOS 和 Linux · E404、下载超时或权限问题</summary>
+        <p>若 npm 镜像下载 CLI 安装包时返回 E404，可仅在本次安装使用 npm 官方源。以下命令安装到用户目录，只修改当前终端的 PATH。若组织要求使用内部源，请遵循组织规定。</p>
+        <pre class="command" data-copy="复制镜像故障恢复命令"><code>npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;
+export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
+sandbase --version</code></pre>
+        <p>显示版本号后即可跳过压缩包步骤，回到<a href="#install">配置流程</a>。如需安装固定版本并校验 SHA-256，请使用下方备用方法。</p>
+        <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
+        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.27/sandbaseai-cli-0.3.27.tgz</code></pre>
+        <p>如果 GitHub 下载超时，请在另一个空目录里运行下方命令，从 npm 下载相同版本。两种下载方式任选一种。看到文件名后，留在下载成功的目录里继续校验。安装依赖时仍需联网。</p>
+        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.27 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.27">v0.3.27 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
+        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.27.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "0b35e3b5c2c6ce1abd6b56b5404d282846a9a489dd68b26028dded7eb69c426e") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp;
+"$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
+        <p>应显示 0.3.27。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
+        <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
+sandbase --version</code></pre>
+      </details>
+      </div>
+      <div class="client-panel">
+      <div class="intro"><h2>连接客户端</h2><p>选择客户端查看专属连接命令，也可以直接打开下方的接入指南。</p></div>
+      <div id="client-picker" hidden>
+          <label for="client">选择客户端</label>
           <select id="client" disabled>
-            <option value="">选择客户端</option>
+            <option value="">请选择应用</option>
             <option value="codex" data-delivery="adapter">Codex</option>
             <option value="claude-code" data-delivery="adapter">Claude Code</option>
             <option value="cursor" data-delivery="adapter">Cursor</option>
@@ -281,45 +287,37 @@ sandbase catalog --json</code></pre></div>
               <li><details><summary>ChatGPT</summary><code>sandbase connect --client chatgpt</code><br>在支持 MCP 的 ChatGPT 工作区配置并验证工具。</details></li>
             </ul>
           </details>
-          <p><a href="https://github.com/sandbaseai/cli">CLI 安装指南</a></p>
-        </aside>
-      </div>
       <div id="steps" aria-live="polite"></div>
-      <p><a data-model-link href="guides/">全部接入指南</a> · <a data-guide="codex" data-model-link href="guides/codex/">Codex MCP</a> · <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code MCP</a> · <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor MCP</a> · <a data-guide="gemini-cli" data-model-link href="guides/gemini-cli/">Gemini CLI MCP</a> · <a data-guide="minimax-code" data-model-link href="guides/minimax-code/">MiniMax Code MCP</a> · <a data-guide="openclaw" data-model-link href="guides/openclaw/">OpenClaw MCP</a> · <a data-guide="hermes" data-model-link href="guides/hermes/">Hermes MCP</a></p>
-      <p><a href="windows/">Windows PowerShell 安装与权限排障</a></p>
-      <details id="resume">
-        <summary>遇到 E404、下载卡住或没有管理员权限？在 macOS 或 Linux 上安装</summary>
-        <p>若 npm 镜像下载 CLI 安装包时返回 E404，可仅在本次安装使用 npm 官方源。以下命令安装到用户目录，只修改当前终端的 PATH。若组织要求使用内部源，请遵循组织规定。</p>
-        <pre class="command" data-copy="复制镜像故障恢复命令"><code>npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;
-export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
-sandbase --version</code></pre>
-        <p>显示版本号后即可跳过压缩包步骤，回到<a href="#install">配置流程</a>。如需安装固定版本并校验 SHA-256，请使用下方备用方法。</p>
-        <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
-        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.27/sandbaseai-cli-0.3.27.tgz</code></pre>
-        <p>如果 GitHub 下载超时，请在另一个空目录里运行下方命令，从 npm 下载相同版本。两种下载方式任选一种。看到文件名后，留在下载成功的目录里继续校验。安装依赖时仍需联网。</p>
-        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.27 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
-        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.27">v0.3.27 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
-        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.27.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "0b35e3b5c2c6ce1abd6b56b5404d282846a9a489dd68b26028dded7eb69c426e") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp;
-"$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>应显示 0.3.27。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
-        <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
-sandbase --version</code></pre>
-      </details>
-      <p>只想查看兼容性？用 <code>npx -y @sandbaseai/cli@latest catalog --json</code> 查看 npm 版本的客户端列表。MiniMax Code 需要 v0.3.15 或更高版本。</p>
-
-      <h3 id="inspect">如何在调用 API 前查看价格？</h3>
-      <div id="model-check">
-        <p id="model-placeholder">请将下方两条命令中的 <code>MODEL_ID</code> 换成<a href="catalog/">目录</a>或模型详情页上的完整 ID，保留斜杠和 <code>:free</code> 等后缀。</p>
-        <p>登录后，使用下面的命令查看当前型号的价格和输入参数。这条命令不会运行模型。</p>
-        <pre class="command" id="model-command"><code>sandbase inspect MODEL_ID</code></pre>
-        <p><a href="search/#coming-soon">看到 Coming soon 或缺少运行命令？</a></p>
-        <p hidden id="catalog-return"><a id="catalog-entry" href="catalog/">查看目录快照</a></p>
-        <p><a href="#install">安装 CLI 并登录</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/platforms/README.md">按平台浏览目录</a></p>
-        <p>无需登录。在 <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">SandBase 仓库根目录</a>运行以下命令，查看这个型号的离线参数和价格快照。</p>
-        <pre class="command" id="offline-command"><code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code></pre>
+      <div class="guide-links">
+      <a data-model-link href="guides/">全部接入指南</a>
+        <a data-guide="codex" data-model-link href="guides/codex/">Codex</a>
+        <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code</a>
+        <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor</a>
+        <a data-guide="gemini-cli" data-model-link href="guides/gemini-cli/">Gemini CLI</a>
+        <a data-guide="minimax-code" data-model-link href="guides/minimax-code/">MiniMax Code</a>
+        <a data-guide="openclaw" data-model-link href="guides/openclaw/">OpenClaw</a>
+        <a data-guide="hermes" data-model-link href="guides/hermes/">Hermes</a>
       </div>
-      <h4 id="preview">免登录预览 Exa Search 参数</h4>
+      <details class="compat"><summary>安装前检查客户端兼容性</summary><p>只想查看兼容性？用 <code>npx -y @sandbaseai/cli@latest catalog --json</code> 查看 npm 版本的客户端列表。MiniMax Code 需要 v0.3.15 或更高版本。</p></details>
+      </div>
+      <div class="inspection" id="inspect">
+      <div class="intro"><h2>查看价格与参数</h2><p>登录后查实时价格，或离线查看目录快照。查询不会发起模型调用。</p></div>
+      <div id="model-check">
+      <p id="model-placeholder">请将下方两条命令中的 <code>MODEL_ID</code> 换成<a href="catalog/">目录</a>或模型详情页上的完整 ID，保留斜杠和 <code>:free</code> 等后缀。</p>
+      <p hidden id="catalog-return"><a id="catalog-entry" href="catalog/">查看目录快照</a></p>
+      <article><h3>实时查价</h3>
+      <p>登录 CLI 后，在终端运行以下命令。</p>
+      <pre class="command" id="model-command"><code>sandbase inspect MODEL_ID</code></pre>
+        <p><a href="search/#coming-soon">看到 Coming soon 或缺少运行命令？</a></p>
+      </article>
+      <article><h3>离线查询</h3>
+      <p>在 SandBase 仓库根目录运行，无需登录。</p>
+      <pre class="command" id="offline-command"><code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code></pre>
+      <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">SandBase 仓库根目录</a></p>
+      </article>
+      </div>
+      <details class="example">
+      <summary id="preview">免登录预览 Exa Search 参数</summary>
       <p>必填字段是字符串 <code>query</code>。以下 JSON 示例不会发送内容或执行搜索。</p>
       <div id="query-editor" hidden>
         <label for="query-input">搜索内容（必填）</label>
@@ -334,13 +332,18 @@ sandbase --version</code></pre>
 sandbase inspect exa/search</code></pre>
       <p>模型 ID <code>exa/search</code> 和 MCP 工具名 <code>sandbase_exa_search</code> 指向同一个接口。 <code>sandbase catalog --json</code> 列出的是支持的客户端。</p>
       <p>还没注册？ <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json">查看 Exa Search 参数快照</a> 或 <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查目录</a>。</p>
-      <p><a href="text-cost/">大模型文本请求费用计算器</a></p>
-<p><a href="sdk-offline/">无需密钥，离线测试 SDK</a></p>
-<p><a href="search/">用 CLI 搜索模型并查询 API 价格</a></p>
-<p><a href="catalog/">无需密钥，在线搜索模型和 API</a></p>
-      <p><a href="api-key/">排查密钥错误与 HTTP 401</a></p>
-<p><a href="api-quota/">查询数据 API 免费次数和重置时间</a></p>
-      <p><a href="free-models/">查询 DeepSeek 免费模型并排查 HTTP 402</a></p>
+      </details>
+      </div>
+      <div class="resources"><h2>相关指南</h2><div class="resource-list">
+      <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/platforms/README.md">按平台浏览目录</a>
+      <a href="text-cost/">大模型文本请求费用计算器</a>
+      <a href="sdk-offline/">无需密钥，离线测试 SDK</a>
+      <a href="search/">用 CLI 搜索模型并查询 API 价格</a>
+      <a href="catalog/">无需密钥，在线搜索模型和 API</a>
+      <a href="api-key/">排查密钥错误与 HTTP 401</a>
+      <a href="api-quota/">查询数据 API 免费次数和重置时间</a>
+      <a href="free-models/">查询 DeepSeek 免费模型并排查 HTTP 402</a>
+      </div></div>
     </section>
     <section id="workflow" class="shell workflow">
       <div class="workflow-copy">

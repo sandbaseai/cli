@@ -110,9 +110,6 @@
 
     section { padding-block: clamp(36px, 5vw, 60px); }
     .intro { margin-bottom: 24px; }
-    @media (min-width: 821px) {
-      #install .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-    }
     h2 { margin-bottom: 18px; font: 500 clamp(1.75rem,3vw,2.25rem)/1.155 system-ui,sans-serif; letter-spacing: -.02em; }
     .intro p { color: var(--muted); font-size: 1.08rem; }
 
@@ -126,10 +123,6 @@
 
     .command { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; margin: 0; padding: 24px; overflow-x: auto; border-radius: var(--radius); background: var(--code); color: var(--code-text); font-size: clamp(0.78rem, 1.3vw, 0.95rem); box-shadow: var(--shadow); }
     .command .prompt { color: #d9ff43; }
-    .install-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: stretch; }
-    .client-panel { padding: 28px; border-radius: var(--radius); background: var(--surface-2); }
-    .client-panel strong { display: block; margin-bottom: 12px; font-size: 2.6rem; line-height: 1; letter-spacing: -0.05em; }
-    .client-panel p { margin: 0; color: var(--muted); }
 
     .tools { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
     .tool-primary { padding: clamp(28px, 5vw, 58px); border-radius: var(--radius); background: var(--accent); color: var(--accent-text); }
@@ -162,7 +155,7 @@
       .hero { grid-template-columns: 1fr; margin-top: 24px; }
       .hero-meta { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; gap: 8px; }
       h1 { font-size: clamp(1.95rem, 8vw, 2.5rem); }
-      .workflow, .install-grid, .tools, .proof { grid-template-columns: 1fr; }
+      .workflow, .tools, .proof { grid-template-columns: 1fr; }
       .workflow-copy { position: static; }
       .tool-list { grid-template-columns: 1fr; }
       footer { flex-direction: column; }
@@ -179,13 +172,8 @@
     #client-fallback summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
     #client-fallback li { margin: .25rem 0; list-style: none; }
     #client-fallback ul { padding-inline-start: 1.2rem; }
-    #install select { width: 100%; margin: 12px 0; }
-    #install button { margin-top: 8px; background: var(--accent); color: var(--accent-text); }
-    #install button:hover { border-color: currentColor; }
-    #install .client-panel { min-width: 0; }
-    #install label { font-weight: 700; }
+    #install select { width: 100%; }
     #steps a { overflow-wrap: anywhere; }
-    #steps .command { margin-top: 16px; }
     @media(max-width: 420px) {
       .hero { padding-top: 24px; gap: 24px; }
       .brand { font-size: 1rem; gap: 6px; white-space: nowrap; }
@@ -194,14 +182,13 @@
       .actions .button { padding-inline: 10px; font-size: .95rem; }
       .nav-links { gap: 10px; font-size: .8rem; }
     }
-    #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
-    #resume summary { cursor: pointer; font-weight: 700; }
     #resume .command { white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 26 AI clients and 5,200+ AI models and APIs."}
   </script>
-  <script defer src="assets/setup.js?v=13"></script>
+  <script defer src="assets/setup.js?v=14"></script>
+  <link rel="stylesheet" href="assets/install.css">
 </head>
 <body>
   <a class="skip" href="#install">Skip to installation</a>
@@ -237,17 +224,36 @@
     </div>
 
     <section id="install" tabindex="-1" class="shell">
-      <div class="intro">
-        <h2>Install and connect</h2>
-        <p>Install from npm with Node.js 20+ and list supported clients without signing in. To connect just MiniMax Code, run <code>sandbase connect --client minimax-code</code>.</p>
-      </div>
-      <div class="install-grid">
-        <div><pre class="command"><code>npm install -g @sandbaseai/cli@latest
+      <div class="intro"><h2>Install the CLI</h2><p>Run these commands with Node.js 20+ to install the CLI, check the version and list clients without signing in.</p></div>
+      <pre class="command"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version
-sandbase catalog --json</code></pre></div>
-        <aside class="client-panel">
-          <div id="client-picker" hidden>
-          <label for="client">Connect one client</label>
+sandbase catalog --json</code></pre>
+      <div class="help-row">
+      <a href="windows/">Windows PowerShell installation and permission errors</a>
+      <details id="resume">
+        <summary>macOS and Linux · E404, timeouts or permissions</summary>
+        <p>If your npm mirror returns E404 for the CLI archive, try the public npm registry for this installation only. This installs under your home directory and updates PATH in this terminal. Keep using your approved registry if your organization requires one.</p>
+        <pre class="command" data-copy="Copy npm mirror recovery"><code>npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;
+export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
+sandbase --version</code></pre>
+        <p>If a version appears, continue with <a href="#install">setup</a> and skip the archive steps. For a pinned release with SHA-256 verification, use the alternative below.</p>
+        <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
+        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.27/sandbaseai-cli-0.3.27.tgz</code></pre>
+        <p>If the GitHub download times out, run this alternative in a new empty folder to download the same version from npm. Use just one download method. Once the filename appears, stay in that folder for verification. Installing dependencies still requires network access.</p>
+        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.27 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.27">v0.3.27 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
+        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.27.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "0b35e3b5c2c6ce1abd6b56b5404d282846a9a489dd68b26028dded7eb69c426e") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp;
+"$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
+        <p>Expect 0.3.27. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
+        <pre class="command" data-copy="Copy session settings"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
+sandbase --version</code></pre>
+      </details>
+      </div>
+      <div class="client-panel">
+      <div class="intro"><h2>Connect a client</h2><p>Select your client to see its setup commands, or open a step-by-step guide below.</p></div>
+      <div id="client-picker" hidden>
+          <label for="client">AI client</label>
           <select id="client" disabled>
             <option value="">Choose a client</option>
             <option value="codex" data-delivery="adapter">Codex</option>
@@ -310,45 +316,37 @@ sandbase catalog --json</code></pre></div>
               <li><details><summary>ChatGPT</summary><code>sandbase connect --client chatgpt</code><br>Configure and verify MCP in an eligible ChatGPT workspace.</details></li>
             </ul>
           </details>
-          <p><a href="https://github.com/sandbaseai/cli">CLI setup guide</a></p>
-        </aside>
-      </div>
       <div id="steps" aria-live="polite"></div>
-      <p><a data-model-link href="guides/">All setup guides</a> · <a data-guide="codex" data-model-link href="guides/codex/">Codex MCP</a> · <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code MCP</a> · <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor MCP</a> · <a data-guide="gemini-cli" data-model-link href="guides/gemini-cli/">Gemini CLI MCP</a> · <a data-guide="minimax-code" data-model-link href="guides/minimax-code/">MiniMax Code MCP</a> · <a data-guide="openclaw" data-model-link href="guides/openclaw/">OpenClaw MCP</a> · <a data-guide="hermes" data-model-link href="guides/hermes/">Hermes MCP</a></p>
-      <p><a href="windows/">Windows PowerShell installation and permission errors</a></p>
-      <details id="resume">
-        <summary>E404, stalled download or permission denied? Install without sudo on macOS or Linux</summary>
-        <p>If your npm mirror returns E404 for the CLI archive, try the public npm registry for this installation only. This installs under your home directory and updates PATH in this terminal. Keep using your approved registry if your organization requires one.</p>
-        <pre class="command" data-copy="Copy npm mirror recovery"><code>npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;
-export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
-sandbase --version</code></pre>
-        <p>If a version appears, continue with <a href="#install">setup</a> and skip the archive steps. For a pinned release with SHA-256 verification, use the alternative below.</p>
-        <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
-        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.27/sandbaseai-cli-0.3.27.tgz</code></pre>
-        <p>If the GitHub download times out, run this alternative in a new empty folder to download the same version from npm. Use just one download method. Once the filename appears, stay in that folder for verification. Installing dependencies still requires network access.</p>
-        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.27 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
-        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.27">v0.3.27 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
-        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.27.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "0b35e3b5c2c6ce1abd6b56b5404d282846a9a489dd68b26028dded7eb69c426e") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp;
-"$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>Expect 0.3.27. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
-        <pre class="command" data-copy="Copy session settings"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
-sandbase --version</code></pre>
-      </details>
-      <p>Just checking compatibility? Run <code>npx -y @sandbaseai/cli@latest catalog --json</code> for the npm version’s list. MiniMax Code requires v0.3.15 or newer.</p>
-
-      <h3 id="inspect">How do I check an API price before running it?</h3>
-      <div id="model-check">
-        <p id="model-placeholder">Replace <code>MODEL_ID</code> in both commands with the full ID from the <a href="catalog/">catalog</a> or model page. Keep the slash and any suffix such as <code>:free</code>.</p>
-        <p>After signing in, inspect this catalog entry to check its current price and inputs. This command does not run the model.</p>
-        <pre class="command" id="model-command"><code>sandbase inspect MODEL_ID</code></pre>
-        <p><a href="search/#coming-soon">Seeing Coming soon or missing a run command?</a></p>
-        <p hidden id="catalog-return"><a id="catalog-entry" href="catalog/">View catalog snapshot</a></p>
-        <p><a href="#install">Install the CLI and sign in</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/platforms/README.md">Browse all platforms</a></p>
-        <p>Without signing in, run this from the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">SandBase repository root</a> to see this model’s offline schema and snapshot price.</p>
-        <pre class="command" id="offline-command"><code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code></pre>
+      <div class="guide-links">
+      <a data-model-link href="guides/">All setup guides</a>
+        <a data-guide="codex" data-model-link href="guides/codex/">Codex</a>
+        <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code</a>
+        <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor</a>
+        <a data-guide="gemini-cli" data-model-link href="guides/gemini-cli/">Gemini CLI</a>
+        <a data-guide="minimax-code" data-model-link href="guides/minimax-code/">MiniMax Code</a>
+        <a data-guide="openclaw" data-model-link href="guides/openclaw/">OpenClaw</a>
+        <a data-guide="hermes" data-model-link href="guides/hermes/">Hermes</a>
       </div>
-      <h4 id="preview">Preview Exa Search input without signing in</h4>
+      <details class="compat"><summary>Check client compatibility before installing</summary><p>Just checking compatibility? Run <code>npx -y @sandbaseai/cli@latest catalog --json</code> for the npm version’s list. MiniMax Code requires v0.3.15 or newer.</p></details>
+      </div>
+      <div class="inspection" id="inspect">
+      <div class="intro"><h2>Check pricing and inputs</h2><p>Inspect a model or API without running it. Choose live pricing or a local catalog snapshot.</p></div>
+      <div id="model-check">
+      <p id="model-placeholder">Replace <code>MODEL_ID</code> in both commands with the full ID from the <a href="catalog/">catalog</a> or model page. Keep the slash and any suffix such as <code>:free</code>.</p>
+      <p hidden id="catalog-return"><a id="catalog-entry" href="catalog/">View catalog snapshot</a></p>
+      <article><h3>Live CLI lookup</h3>
+      <p>After signing in, run this command in your terminal.</p>
+      <pre class="command" id="model-command"><code>sandbase inspect MODEL_ID</code></pre>
+        <p><a href="search/#coming-soon">Seeing Coming soon or missing a run command?</a></p>
+      </article>
+      <article><h3>Offline Python lookup</h3>
+      <p>Run from the SandBase repository root without signing in.</p>
+      <pre class="command" id="offline-command"><code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code></pre>
+      <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">SandBase repository root</a></p>
+      </article>
+      </div>
+      <details class="example">
+      <summary id="preview">Preview Exa Search input without signing in</summary>
       <p>The required field is a text string called <code>query</code>. This preview sends nothing to Exa and runs no search.</p>
       <div id="query-editor" hidden>
         <label for="query-input">Search query (required)</label>
@@ -363,13 +361,18 @@ sandbase --version</code></pre>
 sandbase inspect exa/search</code></pre>
       <p>The model ID <code>exa/search</code> and MCP tool name <code>sandbase_exa_search</code> refer to the same API. The <code>sandbase catalog --json</code> command lists supported clients.</p>
       <p>No account yet? <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json">View the Exa Search snapshot</a> or <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">browse the catalog offline with Python</a>.</p>
-      <p><a href="text-cost/">LLM token cost calculator for text requests</a></p>
-<p><a href="sdk-offline/">Test the SDKs offline without an API key</a></p>
-<p><a href="search/">Search models and inspect API prices with the CLI</a></p>
-<p><a href="catalog/">Search models and APIs without a key</a></p>
-      <p><a href="api-key/">Fix API key errors and HTTP 401</a></p>
-<p><a href="api-quota/">Check free data API calls and reset time</a></p>
-      <p><a href="free-models/">Find free DeepSeek model IDs and troubleshoot HTTP 402</a></p>
+      </details>
+      </div>
+      <div class="resources"><h2>Related guides</h2><div class="resource-list">
+      <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/platforms/README.md">Browse models and APIs by platform</a>
+      <a href="text-cost/">LLM token cost calculator for text requests</a>
+      <a href="sdk-offline/">Test the SDKs offline without an API key</a>
+      <a href="search/">Search models and inspect API prices with the CLI</a>
+      <a href="catalog/">Search models and APIs without a key</a>
+      <a href="api-key/">Fix API key errors and HTTP 401</a>
+      <a href="api-quota/">Check free data API calls and reset time</a>
+      <a href="free-models/">Find free DeepSeek model IDs and troubleshoot HTTP 402</a>
+      </div></div>
     </section>
 
     <section id="workflow" class="shell workflow">
