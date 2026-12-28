@@ -104,11 +104,12 @@
         code.textContent = windows ? original.replace(/^python3 /, "py -3 ") : original;
         button.textContent = label;
       }
-      if (alternate) {
-        const url = new URL(alternate.href);
+      for (const link of [alternate, document.getElementById("free-catalog")]) {
+        if (!link) continue;
+        const url = new URL(link.href);
         if (windows) url.searchParams.set("python", "py");
         else url.searchParams.delete("python");
-        alternate.href = url.href;
+        link.href = url.href;
       }
     }
     for (const block of document.querySelectorAll("[data-copy]")) {

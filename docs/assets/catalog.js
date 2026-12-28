@@ -2,6 +2,17 @@
   const zh = document.documentElement.lang.startsWith("zh");
   const t = (en, cn) => zh ? cn : en;
   const get = id => document.getElementById(id);
+  const windowsPython = typeof location !== "undefined" && location.search &&
+    new URLSearchParams(location.search).get("python") === "py";
+  const launcher = windowsPython ? "py -3" : "python3";
+  const preference = windowsPython ? "?python=py" : "";
+  const freeGuide = "../free-models/" + preference;
+  if (windowsPython) {
+    const examples = get("offline-examples");
+    if (examples) examples.textContent = examples.textContent.replace(/^python3 /gm, "py -3 ");
+    const guide = get("free-guide");
+    if (guide) guide.href = freeGuide;
+  }
   const source = "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json";
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
   const imageLookups = new Set(["bing/reverse-image", "google/lens", "alibaba-com/image-search", "channel3/image-search"]);
@@ -162,13 +173,13 @@
     if (showInputs) inputDetails(panel, item);
     for (const [hint, text, label] of [
       [t("Offline · Run from the SandBase SDK repository root.", "离线查看参数 · 在 SandBase SDK 仓库根目录运行。"),
-        "python3 examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
+        launcher + " examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
       [usingLocalFile() ? t("Running this command sends the ID to SandBase. Use only public IDs.",
         "执行此命令会将型号发送到 SandBase，请仅用于公开型号。") : t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
         "sandbase inspect " + name, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
-      panel.append(text.startsWith("python3 ") ? offlineHint(hint) : element("p", hint), code, copyButton(label, code, name));
+      panel.append(text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint), code, copyButton(label, code, name));
     }
     return panel;
   }
@@ -518,7 +529,7 @@
       }
       const preview = /^deepseek\/deepseek-v4\.1-(flash(?:-1214)?):free$/.exec(item.name);
       if (preview && item.type === "llm" && !upcoming) {
-        row.append(element("a", t("Preview offline", "离线预览请求"), "../free-models/#" + preview[1]));
+        row.append(element("a", t("Preview offline", "离线预览请求"), freeGuide + "#" + preview[1]));
       }
       const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api"));
       if (!upcoming && item.type === "llm" && tokens) {
@@ -539,7 +550,7 @@
           const report = element("a", t("Report another free model failure", "反馈其他免费模型故障"), issue.href);
           report.setAttribute("rel", "noreferrer");
           help.append(element("br", ""),
-            element("a", t("Troubleshoot HTTP 402", "排查 HTTP 402"), "../free-models/#http-402"),
+            element("a", t("Troubleshoot HTTP 402", "排查 HTTP 402"), freeGuide + "#http-402"),
             " · ", report);
         }
         panel.append(help);
@@ -1236,7 +1247,7 @@
     index = localIndex = null;
     exitLocal.hidden = true;
     if (sharing) sharing.hidden = false;
-    if (location.hash) history.replaceState(null, "", location.pathname);
+    if (location.hash) history.replaceState(null, "", location.pathname + preference);
     resetDirectory();
     get("filter-error").hidden = true;
     get("notice").textContent = t("Local file cleared. Search the public catalog.", "已清除本地文件，可以搜索公开目录。");
@@ -1439,7 +1450,8 @@
   }
   const sharing = get("sharing");
   const language = get("language");
-  const alternate = zh ? "../../catalog/" : "../zh/catalog/";
+  const alternate = (zh ? "../../catalog/" : "../zh/catalog/") + preference;
+  if (windowsPython) resetLanguage();
   // Carry only validated public links across languages. Never add typed or local searches to history.
   function resetLanguage() {
     if (language) language.href = alternate;
@@ -1480,7 +1492,7 @@
     // Use only the canonical host and URL-encoded filters in shell snippets.
     const path = zh ? "zh/" : "";
     const url = "https://sandbaseai.github.io/cli/" + path + "catalog/" + fragment;
-    const command = element("code", 'python3 examples/python/import_catalog.py --search "' + url + '"');
+    const command = element("code", launcher + ' examples/python/import_catalog.py --search "' + url + '"');
     const guide = "https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog" + (zh ? ".zh-CN" : "") + ".md";
     output.append(
       offlineHint(t("Run from the SandBase repository root using your local snapshot.", "在 SandBase 仓库根目录运行，用本地快照搜索。")),
