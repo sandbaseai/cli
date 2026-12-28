@@ -30,9 +30,43 @@ button[data-feedback="manual"] + .copy-status { padding: 0 16px 12px; }
 button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .command-wrap button[data-feedback="copied"]::before { width: 16px; height: 8px; border: solid #d9ff43; border-width: 0 0 2px 2px; border-radius: 0; transform: rotate(-45deg); }
 .command-wrap button[data-feedback="copied"]::after { content: none; }
-#install .help-row { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 16px; font-size: .94rem; color: var(--muted); }
-#resume[open] { flex-basis: 100%; }
-#resume summary, .example summary { cursor: pointer; font-weight: 500; }
+/* Keep help links and disclosures on the same baseline in both locales. */
+#install .help-row { margin-top: 12px; color: var(--muted); font-size: .94rem; }
+#install :is(.help-row > a:not([hidden]), #resume summary, .compat summary) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: .94rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+#install :is(#resume, .compat) summary::-webkit-details-marker { display: none; }
+#install :is(.help-row > a, #resume summary, .compat summary):is(:hover, :focus-visible) {
+  color: var(--accent);
+  background: var(--surface-2);
+}
+#windows-help::after { content: "→"; }
+#install :is(#resume, .compat) summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: 4px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#install :is(#resume, .compat)[open] summary::after { transform: translateY(2px) rotate(225deg); }
+#install .intro a { white-space: nowrap; }
+.example summary { cursor: pointer; font-weight: 500; }
 #resume[open] summary, .example[open] summary { margin-bottom: 20px; }
 #install #client-picker { align-items: center; gap: 20px; }
 #client-picker:not([hidden]) { display: flex; }
@@ -121,8 +155,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #install .install-commands.command { padding-left: 2.75rem; }
 #install:focus-visible { outline: none; }
 #install:focus-visible > .intro h2 { text-decoration: underline var(--accent) 2px; text-underline-offset: .25em; }
-.compat { margin-top: 16px; font-size: .94rem; color: var(--muted); }
-.compat summary { cursor: pointer; }
+.compat { margin: 0; font-size: .94rem; color: var(--muted); }
 @media (min-width: 821px) {
   @supports (grid-template-rows: subgrid) {
     #model-check article { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
@@ -192,4 +225,12 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
     font-size: .8125rem;
     word-break: keep-all;
   }
+}
+
+@media (max-width: 359px) {
+  #install .command-wrap .install-commands.command {
+    padding-inline: 8px;
+    font-size: .75rem;
+  }
+  #install .install-commands code::before { display: none; }
 }
