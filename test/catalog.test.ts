@@ -237,6 +237,39 @@ test("both landing pages keep the requested model separate from the Exa walkthro
   }
 });
 
+test("402 guidance only preselects one exact free ID and keeps it across languages", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  for (const id of ["demo/a:free", "demo/a", "demo/a:free-preview", "demo/../a:free", "a/b:free&model=c/d:free"]) {
+    const location = new URL("https://example.org/free-models/?model=" + id + "&extra=private#http-402");
+    const code = { textContent: "" };
+    const panel = { hidden: true, querySelector: () => code };
+    const options = { hidden: false };
+    const alternate = new URL("../zh/free-models/", location);
+    const inspect = new URL("../#inspect", location);
+    const nodes: Record<string, unknown> = {
+      "#free-lookup": panel, "#free-options": options, "header a[lang]": alternate
+    };
+    const document = {
+      documentElement: { lang: "en" },
+      querySelector: (s: string) => nodes[s],
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [alternate, inspect] : [],
+      getElementById: () => ({ matches: () => true })
+    };
+    runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
+    const valid = id === "demo/a:free";
+    assert.equal(panel.hidden, !valid);
+    assert.equal(options.hidden, valid);
+    assert.equal(code.textContent, valid ? id : "");
+    assert.equal(alternate.hash, "#http-402");
+    for (const url of [alternate, inspect]) {
+      assert.equal(url.searchParams.get("model"), valid ? id : null);
+      assert.equal(url.searchParams.has("extra"), false);
+    }
+  }
+});
+
 test("free guide switches every Python launcher together without changing model IDs", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
@@ -517,7 +550,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     template: "catalog-issue.yml", model: "demo/chat:free", title: "[catalog] demo/chat:free"
   });
   const feedback = commands.at(-1)!.children;
-  assert.ok(feedback.some(link => link.href === "../free-models/#http-402"));
+  assert.ok(feedback.some(link => link.href === "../free-models/?model=demo%2Fchat%3Afree#http-402"));
   const failure = new URL(feedback.at(-1)!.href);
   assert.equal(failure.origin + failure.pathname, "https://github.com/sandbaseai/sandbase/issues/new");
   assert.deepEqual(Object.fromEntries(failure.searchParams), {
