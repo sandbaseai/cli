@@ -236,7 +236,11 @@ function parseDiscovery(argv: string[]) {
   const limit = values.limit === undefined ? 10 : Number(values.limit);
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new SandBaseError("USAGE", "--limit must be an integer between 1 and 100.", discoverUsage);
   if (!q && !values.type?.trim() && !values.vendor?.trim()) throw new SandBaseError("USAGE", "Enter a task or filter by type or vendor.", discoverUsage);
-  return { q, limit, values };
+  const quotaOnly = /^(?:free +apis?|免费 *(?:api|接口|额度))$/i.test(q);
+  if (quotaOnly && values.type && values.type !== "api") {
+    throw new SandBaseError("USAGE", "Free API quota requires --type api.", "For free chat models, use https://sandbaseai.github.io/cli/catalog/#filters=type=llm&free=1");
+  }
+  return { q, limit, values, quotaOnly };
 }
 
 function isUpcoming(item: Record<string, unknown>): boolean {
@@ -254,10 +258,15 @@ const discoveryAliases = new Map<string, string>([
   ["语音转文字", "speech-to-text"], ["文字转语音", "text-to-speech"],
 ]);
 
-async function discover({ q, limit, values, api }: ReturnType<typeof parseDiscovery> & { api: SandBaseMCPClient }, out: Output): Promise<number> {
+const quotaCatalog = "https://sandbaseai.github.io/cli/catalog/#filters=q=free+API";
+
+async function discover({ q, limit, values, quotaOnly, api }: ReturnType<typeof parseDiscovery> & { api: SandBaseMCPClient }, out: Output): Promise<number> {
   const filters = { ...(values.type ? { type: values.type } : {}), ...(values.vendor ? { vendor: values.vendor } : {}), limit };
   const lookup = (query: string) => api.tool("sandbase_discover", { ...(query ? { q: query } : {}), ...filters });
-  let { data } = await lookup(q);
+  // Live discovery has no quota filter. Check one bounded batch before applying the display limit.
+  let { data } = quotaOnly
+    ? await api.tool("sandbase_discover", { ...filters, type: "api", limit: 100 })
+    : await lookup(q);
   const alias = discoveryAliases.get(q);
   if (alias && data.count === 0 && (data.data === null || (Array.isArray(data.data) && !data.data.length))
       && !hintLines(data.warnings).length && !data.error) {
@@ -267,7 +276,22 @@ async function discover({ q, limit, values, api }: ReturnType<typeof parseDiscov
       if (!out.json) out.print(`「${q}」没有直接匹配，以下是英文关键词“${alias}”的结果。`);
     }
   }
-  const items = (Array.isArray(data.data) ? data.data : []) as Array<Record<string, unknown>>;
+  let items = (Array.isArray(data.data) ? data.data : []) as Array<Record<string, unknown>>;
+  if (quotaOnly) {
+    const scanned = items.length;
+    items = items.filter(item => !isUpcoming(item) &&
+      dailyLimit((item.pricing as Record<string, unknown> | undefined)?.free_quota) !== undefined).slice(0, limit);
+    const message = q.startsWith("免费")
+      ? `本次检查了 ${scanned} 条实时 API 结果，仅展示支持共享额度的接口。用 sandbase balance 查剩余次数，超额可能收费。`
+      : `Checked ${scanned} live API results for shared quota eligibility. Check sandbase balance first. Extra calls may be billed.`;
+    const hints = [message, (q.startsWith("免费") ? "全部平台快照 " + quotaCatalog.replace("/cli/", "/cli/zh/") : "All vendors in the snapshot: " + quotaCatalog)];
+    data = { ...data, count: items.length, data: items, hints, scanned };
+    if (!items.length && !out.json) {
+      out.print(q.startsWith("免费") ? "本批结果未找到适用额度的 API。" : "No eligible API in this batch.");
+      printHints(out, hints, data.warnings);
+      return 0;
+    }
+  }
   if (out.json) { out.data(data); return 0; }
   if (!items.length) {
     out.print(q ? `No tools matched "${q}". Try fewer words or remove filters.` : "No tools matched these filters. Try a task such as web search.");
@@ -326,6 +350,7 @@ If a known Chinese task returns no matches, retry once in English with the same 
   sandbase discover "web search" -t api
   sandbase discover -q "文生图" -l 5
   sandbase discover --vendor exa --json
+  sandbase search "free API"  (filter up to 100 live results by shared quota eligibility)
 
 Use --type for llm, api, multimodal, embedding or service.
 Set --limit from 1 to 100 (default 10). Use --query instead of a positional query.
@@ -586,7 +611,7 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   let hint = catalogHint;
   try {
     const filters = command === "discover" ? parseDiscovery(argv) : undefined;
-    if (filters) hint = discoveryHint(filters.values.type);
+    if (filters) hint = filters.quotaOnly ? "Browse quota-eligible APIs without signing in at " + quotaCatalog : discoveryHint(filters.values.type);
     const discovery = filters ? { ...filters, api: await client(filters.values, env, deps.fetchImpl) } : undefined;
     const inspection = command === "inspect" ? await prepareInspection(argv, env, deps.fetchImpl) : undefined;
     const pendingNotice = command === "keys" ? Promise.resolve(undefined) : updateNotice(env);
