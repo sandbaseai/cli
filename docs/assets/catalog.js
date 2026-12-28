@@ -1370,6 +1370,7 @@
     if (index?.scope === "summary") index = null;
     sharedLimit = "";
     get("lookup").reset();
+    if (get("comparison-notice")) get("comparison-notice").hidden = true;
     get("submit").disabled = false;
     matches = [];
     shown = 0;
@@ -1463,6 +1464,32 @@
     return { filters, query: q, type, free, sort, limit };
   }
 
+  // Rebuild a local link from calculation fields only. Never navigate to pasted URLs.
+  function comparisonLink(value) {
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?text-cost\/\?[^#\s\\]+#/.test(value)) return;
+    const url = new URL(value);
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    if (!fragment.has("compare")) return;
+    if (fragment.get("compare") || [...fragment.keys()].some(key =>
+      !["compare", "filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return false;
+    const counts = new URLSearchParams();
+    for (const key of ["input", "output"]) {
+      const count = url.searchParams.get(key);
+      if (url.searchParams.getAll(key).length !== 1 || !/^[0-9]{1,9}$/.test(count) ||
+          Number(count) < (key === "input" ? 1 : 0) || Number(count) > 100000000) return false;
+      counts.set(key, count);
+    }
+    const filter = fragment.get("filter") || "";
+    const stamp = fragment.get("catalog");
+    if (!/^[A-Za-z0-9._:/-]{0,160}$/.test(filter) ||
+        (stamp !== null && (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp) || !Number.isFinite(Date.parse(stamp))))) return false;
+    const fields = new URLSearchParams();
+    if (filter) fields.set("filter", filter);
+    if (stamp) fields.set("catalog", stamp);
+    return "../text-cost/?" + counts + (preferences ? "&" + preferences : "") +
+      "#compare" + (fields.toString() ? "&" + fields : "");
+  }
+
   async function submit(event, refresh = false) {
     event.preventDefault();
     get("filter-error").hidden = true;
@@ -1470,6 +1497,15 @@
     if (recover) recover.hidden = true;
     // Examples and complete commands define their own filters. Keep the catalog source.
     const value = get("query").value.trim();
+    const comparison = comparisonLink(value);
+    if (get("comparison-notice")) get("comparison-notice").hidden = true;
+    if (!event.submitter?.value && comparison !== undefined) {
+      const notice = get(comparison ? "comparison-notice" : "filter-error");
+      notice.hidden = false;
+      if (comparison) get("open-comparison").href = comparison;
+      (comparison ? get("open-comparison") : notice).focus();
+      return;
+    }
     const inspected = inspectionQuery(value);
     const link = catalogLink.exec(value);
     let preset;
@@ -1634,7 +1670,7 @@
     const output = get("share-output");
     output.replaceChildren();
     const value = get("query").value.trim();
-    if (catalogLink.test(value) || searchPrefix.test(value) || inspectionQuery(value) !== value) {
+    if (comparisonLink(value) !== undefined || catalogLink.test(value) || searchPrefix.test(value) || inspectionQuery(value) !== value) {
       output.textContent = t("Search first to share just the filters.", "请先搜索，再分享筛选条件。");
       return;
     }
@@ -1675,6 +1711,8 @@
   }
 
   get("lookup").oninput = event => {
+    if (get("comparison-notice")) get("comparison-notice").hidden = true;
+    get("filter-error").hidden = true;
     linkedFilters = false;
     if (event?.target === get("query")) sharedLimit = "";
     resetLanguage();

@@ -868,6 +868,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(selectedType.value, "llm");
   assert.equal(freeFilter.checked, true);
   assert.equal(results.children.length, 1);
+  const comparison = "https://sandbaseai.github.io/cli/text-cost/?input=32000&output=0&private=omit#compare&filter=qwen";
+  query.value = comparison;
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal((nodes.get("open-comparison") as Element).href, "../text-cost/?input=32000&output=0#compare&filter=qwen");
+  assert.equal(results.children.length, 1);
+  query.value = comparison.replace("output=0", "output=0&output=3");
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal((nodes.get("comparison-notice") as { hidden: boolean }).hidden, true);
+  assert.equal((nodes.get("filter-error") as { hidden: boolean }).hidden, false);
   query.value = link + "&limit=2";
   await lookup.onsubmit({ preventDefault() {} });
   assert.equal((nodes.get("filter-error") as { hidden: boolean }).hidden, false);
