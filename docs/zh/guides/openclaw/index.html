@@ -9,8 +9,8 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/openclaw/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/openclaw/">
 <link rel="stylesheet" href="../../../assets/guide.css?v=2">
-<link rel="stylesheet" href="../../../assets/client-steps.css?v=3">
-<script defer src="../../../assets/setup.js?v=29"></script>
+<link rel="stylesheet" href="../../../assets/client-steps.css?v=4">
+<script defer src="../../../assets/setup.js?v=31"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/openclaw/">
 <link rel="icon" href="../../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -47,9 +47,9 @@ openclaw --help
 openclaw skills --help</code></pre>
 <p>主命令列表应有 <code>mcp</code>，skills 子命令应有 <code>install</code>。适配器需要 MCP 的 show、set、unset 和 Skill 安装能力。缺少命令时，先检查 PATH 指向的版本并更新 OpenClaw，再授权。重新登录无法补齐命令。</p>
 <h2 id="compatibility">1. 安装并检查版本</h2>
-<p>需要 Node.js 20 或更新版本。已通过 Homebrew 安装时跳过第一行。</p>
-<pre data-copy="复制安装与版本检查命令"><code>npm install -g @sandbaseai/cli@latest
-sandbase --version</code></pre>
+<p>需要 Node.js 20 或更新版本。已用 Homebrew 安装？只需检查版本。</p>
+<pre class="install-commands" data-copy="复制安装和检查命令"><code>npm install -g @sandbaseai/cli@latest</code>
+<code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>可选：检查当前版本是否支持 <code>openclaw</code></summary>
 <p>此命令无需登录。请在结果中查找 <code>"id": "openclaw"</code>。若没有找到，请通过原安装渠道升级 SandBase CLI。</p>

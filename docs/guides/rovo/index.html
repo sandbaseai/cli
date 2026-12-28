@@ -7,8 +7,8 @@
 <meta name="description" content="Set up SandBase MCP for Rovo CLI with Node.js 20+, verify the personal configuration and troubleshoot missing tools or a custom MCP path.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/rovo/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<link rel="stylesheet" href="../../assets/client-steps.css?v=3">
-<script defer src="../../assets/setup.js?v=29"></script>
+<link rel="stylesheet" href="../../assets/client-steps.css?v=4">
+<script defer src="../../assets/setup.js?v=31"></script>
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/rovo/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/rovo/">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/rovo/">
@@ -42,8 +42,8 @@
 <p>Use SandBase CLI v0.3.28 or later. This guide covers the default personal configuration for <a href="https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta">Atlassian Rovo CLI</a>.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
 <p>Run <code>rovo --version</code> in your terminal. If the command is missing, install Rovo CLI first. With Node.js 20 or later, install SandBase using npm. If you use Homebrew, upgrade through Homebrew instead.</p>
-<pre data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest
-sandbase --version</code></pre>
+<pre class="install-commands" data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest</code>
+<code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>Optional check for <code>rovo</code> support</summary>
 <p>Look for <code>"id": "rovo"</code> in the output. No sign-in is required. If the ID is missing, upgrade SandBase CLI using your original installation method.</p>

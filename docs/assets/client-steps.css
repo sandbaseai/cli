@@ -22,3 +22,22 @@
   .client-guide .install-help { display: grid; }
   .client-guide .install-help strong { margin-bottom: .25rem; }
 }
+
+.client-guide .install-commands { padding-left: 2.75rem; }
+.client-guide .install-commands code { position: relative; }
+.client-guide .install-commands code::before {
+  content: "";
+  position: absolute;
+  top: .32em;
+  left: -1.3em;
+  width: .42em;
+  height: .42em;
+  border: solid #d9ff43;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.client-guide .install-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.45rem 0 1.15rem; }
+.client-guide .install-actions button { margin: 0; padding-inline: .75rem; }
+@media (max-width: 30rem) {
+  .client-guide .install-actions button { flex: 1 1 100%; }
+}

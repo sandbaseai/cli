@@ -7,8 +7,8 @@
 <meta name="description" content="Check OpenClaw MCP and Skill command support before connecting SandBase. Verify the bridge, resolve server name conflicts and understand what unregister leaves installed.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/openclaw/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<link rel="stylesheet" href="../../assets/client-steps.css?v=3">
-<script defer src="../../assets/setup.js?v=29"></script>
+<link rel="stylesheet" href="../../assets/client-steps.css?v=4">
+<script defer src="../../assets/setup.js?v=31"></script>
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/openclaw/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/openclaw/">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/openclaw/">
@@ -47,9 +47,9 @@ openclaw --help
 openclaw skills --help</code></pre>
 <p>Look for <code>mcp</code> in the main command list and <code>install</code> under skills. The adapter needs MCP show, set and unset plus Skill installation. If either group is missing, check which executable is on PATH and update OpenClaw before authorizing. A sign-in cannot add missing commands.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
-<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, skip the npm install line.</p>
-<pre data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest
-sandbase --version</code></pre>
+<p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, run only the version check.</p>
+<pre class="install-commands" data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest</code>
+<code class="version-check">sandbase --version</code></pre>
 <details class="compat">
 <summary>Optional check for <code>openclaw</code> support</summary>
 <p>Look for <code>"id": "openclaw"</code> in the output. No sign-in is required. If the ID is missing, upgrade SandBase CLI using your original installation method.</p>
