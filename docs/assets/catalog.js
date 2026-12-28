@@ -929,8 +929,22 @@
     get("submit").disabled = false;
   }
 
+  function expandSummary(data) {
+    if (!Array.isArray(data?.models)) throw new Error("Invalid summary");
+    for (const row of data.models) {
+      if (typeof row?.name !== "string") throw new Error("Invalid model name");
+      if (row.record === undefined) row.record = "catalog/models/" + row.name + ".json";
+      if (row.display_name === true) {
+        const title = row.name.slice(row.name.indexOf("/") + 1).split(/[-_/]/)
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+        row.display_name = row.vendor + " " + title;
+      }
+    }
+    return validate(data);
+  }
+
   async function loadSummary(signal, refresh) {
-    const url = assets + "search-summary.json.gz";
+    const url = assets + "search-v2-summary.json.gz";
     try {
       return await download(url, true, signal, false, refresh);
     } catch (error) {
@@ -1006,7 +1020,7 @@
       }
       // Fetch priority alone cannot prevent descriptions from occupying the
       // connection first. Render searchable prices before requesting more data.
-      const summary = validate(await loadSummary(signal, refresh));
+      const summary = expandSummary(await loadSummary(signal, refresh));
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
       if (page?.generatedAt && (summary.generated_at !== page.generatedAt || summary.revision !== page.revision)) {
         throw new Error("Snapshot changed during deployment");

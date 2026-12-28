@@ -17,8 +17,19 @@ const rows = models.map(row => Object.fromEntries(fields.map(key => [key, row[ke
 const revision = createHash("sha256").update(JSON.stringify(rows)).digest("hex");
 const meta = { generated_at, count, revision };
 const summaries = rows.map(({ description, ...item }) => item);
+// Keep the original summary for cached clients. The v2 asset only omits
+// paths and titles that the browser can reconstruct byte for byte.
+const compact = summaries.map(item => {
+  const row = { ...item };
+  if (row.record === "catalog/models/" + row.name + ".json") delete row.record;
+  const title = row.name.slice(row.name.indexOf("/") + 1).split(/[-_/]/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  if (row.display_name === row.vendor + " " + title) row.display_name = true;
+  return row;
+});
 const descriptions = rows.map(item => item.description ?? "");
-for (const [part, payload] of [["summary", { models: summaries }], ["descriptions", { descriptions }]]) {
+for (const [part, payload] of [["summary", { models: summaries }], ["v2-summary", { models: compact }],
+  ["descriptions", { descriptions }]]) {
   const bytes = gzipSync(JSON.stringify({ ...meta, ...payload }), { level: 9 });
   outputs.set(new URL("../docs/assets/search-" + part + ".json.gz", import.meta.url), bytes);
   console.log(part, generated_at, count, bytes.length);
