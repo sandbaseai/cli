@@ -1,8 +1,10 @@
-name: Windows API key guide
+name: Windows guides
 on:
   pull_request:
     paths:
       - 'docs/**/api-key/index.html'
+      - 'docs/**/windows/index.html'
+      - 'scripts/test-windows-install.ps1'
       - 'scripts/test-windows-guide.ps1'
       - '.github/workflows/windows-guide.yml'
 permissions:
@@ -20,3 +22,12 @@ jobs:
       - name: Check PowerShell Core
         shell: pwsh
         run: ./scripts/test-windows-guide.ps1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install from the guide in Windows PowerShell
+        shell: powershell
+        run: ./scripts/test-windows-install.ps1
+      - name: Install from the guide in PowerShell Core
+        shell: pwsh
+        run: ./scripts/test-windows-install.ps1

@@ -1097,7 +1097,7 @@ test("estimate links use public URLs and discard unrelated parameters, including
 test("localized troubleshooting headings have matching deep links", async () => {
   const { readFile } = await import("node:fs/promises");
   const guides = ["codex", "cursor", "claude-code", "minimax-code", "hermes", "openclaw", "gemini-cli"];
-  for (const path of ["api-key", "free-models", ...guides.map(id => "guides/" + id)]) {
+  for (const path of ["windows", "api-key", "free-models", ...guides.map(id => "guides/" + id)]) {
     const pairs = [];
     for (const lang of ["", "zh/"]) {
       const html = await readFile("docs/" + lang + path + "/index.html", "utf8");
