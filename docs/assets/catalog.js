@@ -6,6 +6,11 @@
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
   const imageLookups = new Set(["bing/reverse-image", "google/lens", "alibaba-com/image-search", "channel3/image-search"]);
   const capabilities = {
+    "reasoning model": "reasoning", "reasoning models": "reasoning",
+    "vision model": "vision", "vision models": "vision",
+    "tool calling": "function_calling", "function calling": "function_calling",
+    "structured output": "structured_output", "structured outputs": "structured_output",
+    "audio input model": "audio_input", "audio input models": "audio_input",
     推理: "reasoning", 推理模型: "reasoning", 深度推理: "reasoning",
     视觉: "vision", 视觉模型: "vision", 图片理解: "vision",
     函数调用: "function_calling", 工具调用: "function_calling",
@@ -556,7 +561,7 @@
       quotaApi = true;
       break;
     }
-    const keywords = [];
+    let keywords = [];
     let freeLlm = false;
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
@@ -584,7 +589,7 @@
       }
     }
     // Join only known tasks. Keep vendor terms and literal IDs separate.
-    const words = [];
+    let words = [];
     for (let i = 0; i < keywords.length;) {
       let word = keywords[i], consumed = 1;
       for (const size of [3, 2]) {
@@ -599,6 +604,11 @@
       }
       words.push(word);
       i += consumed;
+    }
+    if (words.includes("free") && words.some(word => Object.hasOwn(capabilities, word))) {
+      free = true;
+      words = words.filter(word => word !== "free");
+      keywords = keywords.filter(word => word !== "free");
     }
     const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
       : Object.hasOwn(aliases, word) ? aliases[word] : word);

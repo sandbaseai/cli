@@ -301,7 +301,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free"]);
   Object.assign(items[0]!, { description: "reasoning function_calling", tags: ["chat", "vision"] });
   items[1]!.tags.push("vision", "reasoning", "function_calling");
-  for (const term of ["推理 视觉", "免费推理", "工具调用", "视觉模型 函数调用"]) {
+  for (const term of ["推理 视觉", "免费推理", "工具调用", "视觉模型 函数调用",
+    "tool calling", "function calling", "free reasoning models", "free vision models", "vision models tool calling"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1, term);
