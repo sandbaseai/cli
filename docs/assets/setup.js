@@ -7,7 +7,16 @@
   function addCopy(pre, label) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = label;
+    const compact = Boolean(client);
+    if (compact) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "command-wrap";
+      pre.before(wrapper);
+      wrapper.append(pre);
+      button.title = label;
+      button.setAttribute("aria-label", label);
+    } else button.textContent = label;
+    let timer;
     button.setAttribute("aria-live", "polite");
     button.onclick = async () => {
       try {
@@ -17,7 +26,18 @@
         window.getSelection().selectAllChildren(pre);
         button.textContent = t("Selected — copy manually", "已选中，请手动复制");
       }
-      setTimeout(() => { button.textContent = label; }, 3000);
+      if (compact) {
+        button.dataset.feedback = "";
+        button.setAttribute("aria-label", button.textContent);
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        button.textContent = compact ? "" : label;
+        if (compact) {
+          delete button.dataset.feedback;
+          button.setAttribute("aria-label", label);
+        }
+      }, 3000);
     };
     pre.after(button);
     return button;
@@ -151,7 +171,9 @@
       input.setAttribute("aria-invalid", String(empty));
       error.textContent = empty ? t("Enter a query to preview JSON.", "请输入搜索内容以预览 JSON。") : "";
       output.hidden = copy.hidden = empty;
-      copy.textContent = label;
+      copy.textContent = "";
+      delete copy.dataset.feedback;
+      copy.setAttribute("aria-label", label);
       output.textContent = empty ? "" : JSON.stringify({ query: input.value });
     }
     input.addEventListener("input", preview);
@@ -179,6 +201,10 @@
     const id = new URLSearchParams(location.search).get("client");
     client.value = [...client.options].some(option => option.value === id) ? id : "";
     if (recovery && location.hash === "#resume") recovery.open = true;
+    if (location.hash === "#preview") {
+      const example = document.querySelector(".example");
+      if (example) example.open = true;
+    }
     update();
     syncLanguageLinks();
   }

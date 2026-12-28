@@ -176,6 +176,10 @@ test("both landing pages keep the requested model separate from the Exa walkthro
   const { readFile } = await import("node:fs/promises");
   for (const path of ["docs/index.html", "docs/zh/index.html"]) {
     const html = await readFile(path, "utf8");
+    assert.ok(html.includes('assets/install.css'));
+    assert.ok(html.indexOf('class="help-row"') > html.indexOf('id="install"'));
+    assert.ok(html.indexOf('class="guide-links"') > html.indexOf('id="steps"'));
+    assert.ok(html.indexOf('class="guide-links"') < html.indexOf('id="inspect"'));
     assert.ok(html.includes('<div id="model-check">'));
     const manual = html.split('<div id="model-check">')[1]?.split("</div>")[0] ?? "";
     assert.ok(manual.includes('id="model-placeholder"'));
