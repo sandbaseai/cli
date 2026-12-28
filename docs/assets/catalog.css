@@ -73,7 +73,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   gap: 8px;
   margin: 12px 0 20px;
 }
-.result-actions > button, #edit:not([hidden]), #result-tools > summary {
+.result-actions > button, #platform-choices button, #edit:not([hidden]), #result-tools > summary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -103,11 +103,13 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 #result-tools[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 #result-tools[open] { flex: 1 0 100%; min-width: 0; }
 #result-tools details summary { padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--ink); }
-.result-actions > button:hover, #edit:hover, #result-tools summary:hover { color: var(--accent); border-color: var(--accent); }
+#platform-choices:empty { display: none; }
+#platform-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+#platform-choices button:hover, .result-actions > button:hover, #edit:hover, #result-tools summary:hover { color: var(--accent); border-color: var(--accent); }
 #notice { font-weight: 500; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) {
   .result-actions { gap: 6px; }
-  .result-actions > button, #edit:not([hidden]), #result-tools > summary { padding-inline: 8px; font-size: .875rem; }
+  .result-actions > button, #platform-choices button, #edit:not([hidden]), #result-tools > summary { padding-inline: 8px; font-size: .875rem; }
 }
 
 /* Keep the primary action beside the query, ahead of optional filters. */

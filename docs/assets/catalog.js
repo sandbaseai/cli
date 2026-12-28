@@ -644,6 +644,10 @@
 
   const recover = get("recover");
   let emptyNotice = "";
+  function resetRecovery() {
+    if (recover) recover.hidden = true;
+    get("platform-choices")?.replaceChildren();
+  }
   function offerRecovery(message, label, change) {
     emptyNotice = message;
     if (!recover || !change) return;
@@ -758,9 +762,20 @@
     抖音: "douyin", 微博: "weibo", 知乎: "zhihu", 快手: "kuaishou",
     哔哩哔哩: "bilibili", b站: "bilibili", 油管: "youtube", 推特: "twitter"
   };
+  const platformAliases = { ...platforms, "谷歌": "google", "必应": "bing", "亚马逊": "amazon", "谷歌地图": "google maps" };
+  function platformMatches(name) {
+    const names = new Set(index.models.map(row => row.vendor));
+    if (names.has(name)) return [name];
+    const compact = name.trim().replace(/\s+/g, " ");
+    if (names.has(compact)) return [compact];
+    const key = compact.toLowerCase();
+    const target = Object.hasOwn(platformAliases, key) ? platformAliases[key] : key;
+    return [...names].filter(label => label?.toLowerCase() === target).sort();
+  }
+
   function parseQuery(input) {
     // Platform pages group by exact display name, including case and spaces.
-    const text = inspectionQuery(input);
+    const text = inspectionQuery(input).trim();
     const platform = /^platform:"([^"]+)"(?:\s+|$)/i.exec(text);
     const tokens = text.slice(platform?.[0].length || 0).toLowerCase().split(/\s+/).filter(Boolean);
     const amazon = /^(?:亚马逊|amazon)(商品搜索|商品详情|商品评论|商品评价|评论|评价)$/.exec(tokens.join(""));
@@ -1030,6 +1045,8 @@
     const parsed = parseQuery(get("query").value);
     const { words, free, types, query, quotaApi } = parsed;
     const onlyFree = free || get("free").checked;
+    const choices = parsed.platform ? platformMatches(parsed.platform) : [];
+    if (choices.length === 1) parsed.platform = choices[0];
     const groups = rankModels(index.models, parsed, type, onlyFree);
     if (pendingId) {
       const { name, title } = pendingId;
@@ -1054,10 +1071,29 @@
       " · Shared API allowance. Check sandbase balance first. Extra calls may be billed.",
       " · 适用组织共享额度。调用前用 sandbase balance 查剩余次数，超额可能收费。");
     emptyNotice = "";
-    if (recover) recover.hidden = true;
+    resetRecovery();
     if (!matches.length) {
       const suggested = !quotaApi && !excluded && suggestId(words, type, onlyFree);
-      if (quotaApi && onlyFree) {
+      if (choices.length > 1) {
+        offerRecovery(t("Several platform names match. Choose the exact spelling.", "有多个平台名称匹配，请选择准确的名称。"));
+        for (const name of choices) {
+          const button = element("button", name);
+          button.type = "button";
+          button.onclick = event => {
+            const query = get("query");
+            query.value = query.value.trim().replace(/^platform:"[^"]+"/i, () => 'platform:"' + name + '"');
+            resetLanguage();
+            updateShare();
+            return submit(event);
+          };
+          get("platform-choices").append(button);
+        }
+      } else if (parsed.platform && !choices.length && !onlyFree) {
+        offerRecovery(t("Platform not found. Check the name or search without the platform filter.",
+          "未找到此平台，请检查名称或移除平台筛选。"), t("Search without platform", "移除平台筛选"), () => {
+          get("query").value = get("query").value.trim().replace(/^platform:"[^"]+"/i, "").trim();
+        });
+      } else if (quotaApi && onlyFree) {
         offerRecovery(t("Data API allowances and :free models are separate.", "数据 API 额度与 :free 模型分开计算。"),
           t("Show quota-eligible APIs", "查看适用额度的 API"), () => {
             get("free").checked = false;
@@ -1406,7 +1442,7 @@
     for (const id of ["edit", "more", "refresh", "cancel-download", "request-model"]) {
       if (get(id)) get(id).hidden = true;
     }
-    if (recover) recover.hidden = true;
+    resetRecovery();
     updateShare();
   }
 
@@ -1429,7 +1465,7 @@
     const file = get("file").files[0];
     if (!file) return;
     resetLanguage();
-    if (recover) recover.hidden = true;
+    resetRecovery();
     if (get("request-model")) get("request-model").hidden = true;
     if (get("sharing")) {
       get("sharing").hidden = true;
@@ -1520,7 +1556,7 @@
     event.preventDefault();
     get("filter-error").hidden = true;
     if (get("request-model")) get("request-model").hidden = true;
-    if (recover) recover.hidden = true;
+    resetRecovery();
     // Examples and complete commands define their own filters. Keep the catalog source.
     const value = get("query").value.trim();
     const comparison = comparisonLink(value);
@@ -1756,7 +1792,7 @@
     get("filter-error").hidden = true;
     linkedFilters = false;
     resetLanguage();
-    if (recover) recover.hidden = true;
+    resetRecovery();
     updateShare();
     if (pending && !index) preview();
     else clearPreview();

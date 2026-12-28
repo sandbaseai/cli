@@ -772,7 +772,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["exa/search"]);
   }
+  query.value = 'platform:"APP STORE" search';
+  await lookup.onsubmit({ preventDefault() {} });
+  const choices = nodes.get("platform-choices") as Element;
+  assert.deepEqual(choices.children.map(item => item.textContent), ["App Store", "App store"]);
+  assert.equal(results.children.length, 0);
   items.pop();
+  for (const term of ['platform:"app   STORE"', 'platform:"苹果商店" search']) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(choices.children.length, 0);
+    assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["exa/search"]);
+  }
   eligible.vendor = "Douyin";
   items.push({ ...eligible, name: "demo/mention", vendor: "Other", tags: ["douyin"] });
   query.value = "Douyin free API";
@@ -1645,6 +1656,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   }
   const links: ShareNode[] = [];
   const nodes: Record<string, object> = {
+    "platform-choices": { replaceChildren() {} },
     "filter-error": warning, language, sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
