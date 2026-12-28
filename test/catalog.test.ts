@@ -774,6 +774,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok(results.children[0]?.children.some(node => node.textContent.includes("适用共享免费额度，超额可能收费")));
     assert.match((nodes.get("notice") as Element).textContent, /sandbase balance/);
   }
+  items.push({ ...eligible, name: "douyin/video-comments" },
+    Object.assign({}, eligible, { name: "douyin/metrics", description: "Count video comments" }),
+    Object.assign({}, eligible, { name: "other/video-comments", vendor: "Other", description: "Douyin" }));
+  for (const term of ["抖音免费接口评论", "Douyin free API 视频评论", "抖音 免费 API 评论"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["douyin/video-comments"]);
+  }
+  items.splice(-3);
   for (const [vendor, term] of [["Bing Maps", "必应地图免费接口"], ["App Store", "免费额度苹果商店"],
     ["Toutiao", "今日头条免费API"]] as const) {
     eligible.vendor = vendor;

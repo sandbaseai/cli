@@ -809,6 +809,18 @@
   }
 
   // Keep query interpretation and ranking aligned with import_catalog.py.
+  const quotaTasks = {
+    "搜索": ["search"],
+    "评论": ["comment"],
+    "视频评论": ["video comment"],
+    "评论回复": ["comment replies", "sub comments"],
+    "用户资料": ["user profile", "user info"],
+    "用户信息": ["user profile", "user info"],
+    "视频详情": ["one video", "video detail", "video info", "single video"],
+    "热搜": ["hot search", "trending"],
+    "粉丝": ["follower", "fans"],
+    "用户作品": ["user post", "user videos"]
+  };
   const quotaTerms = ["免费api", "免费接口", "免费额度"];
   const platforms = {
     "今日头条": "toutiao", "头条": "toutiao", "皮皮虾": "pipixia", "西瓜视频": "xigua",
@@ -840,6 +852,15 @@
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
     if (vendorSlug) tokens.pop();
     let quotaApi = false;
+    if (tokens.length === 1 && tokens[0].includes("免费")) {
+      for (const task of Object.keys(quotaTasks)) {
+        const prefix = tokens[0].slice(0, -task.length);
+        if (tokens[0].endsWith(task) && quotaTerms.some(term => prefix.endsWith(term))) {
+          tokens.splice(0, 1, prefix, task);
+          break;
+        }
+      }
+    }
     for (const [i, token] of tokens.entries()) {
       if (quotaTerms.includes(token)) {
         tokens.splice(i, 1);
@@ -856,10 +877,15 @@
       break;
     }
     let keywords = [];
+    const tasks = [];
     let freeLlm = false;
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
       const token = Object.hasOwn(platforms, tokens[i]) ? platforms[tokens[i]] : tokens[i];
+      if (quotaApi && Object.hasOwn(quotaTasks, token)) {
+        tasks.push(quotaTasks[token]);
+        continue;
+      }
       const prefix = token === "free" || token === "免费";
       if (["免费大模型", "免费语言模型", "免费llm", "免费llms"].includes(token)) {
         free = freeLlm = true;
@@ -910,7 +936,7 @@
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi) types.push("api");
-    return { words, terms, free, platform: alias ? text : platform?.[1], vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
+    return { words, terms, tasks, free, platform: alias ? text : platform?.[1], vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -932,7 +958,7 @@
     "product-reviews": ["/reviews", "/product-reviews"]
   };
 
-  function rankModels(models, { words, terms, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
+  function rankModels(models, { words, terms, tasks, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
     const shopping = terms.filter(term => Object.hasOwn(shoppingTasks, term));
     const phrase = terms.join(" ");
     const tag = terms.join("-");
@@ -959,6 +985,11 @@
       if (requiredTags.length && (isUpcoming(item) || requiredTags.some(tag => !item.tags.includes(tag)))) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
+      if (tasks.length) {
+        // A metric in the description does not establish the purpose of an endpoint.
+        const label = (name.split("/").at(-1) + " " + title).replaceAll("-", " ");
+        if (!tasks.every(options => options.some(term => label.includes(term)))) continue;
+      }
       if (byTool) {
         // Compare every ID in the forward direction so collisions remain visible.
         if (mcpName(name) === query) groups[0].push(item);
