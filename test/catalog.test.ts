@@ -299,6 +299,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   assert.deepEqual(copied, ["demo/chat:free",
     "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free"]);
+  Object.assign(items[0]!, { description: "reasoning function_calling", tags: ["chat", "vision"] });
+  items[1]!.tags.push("vision", "reasoning", "function_calling");
+  for (const term of ["推理 视觉", "免费推理", "工具调用", "视觉模型 函数调用"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1, term);
+    assert.equal(results.children[0]?.children[0]?.textContent, "demo/chat:free");
+  }
   items.push({ ...items[0]!, name: "demo/unsafe;exit" });
   query.value = "unsafe";
   await lookup.onsubmit({ preventDefault() {} });

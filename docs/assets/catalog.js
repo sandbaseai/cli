@@ -5,7 +5,14 @@
   const source = "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json";
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
   const imageLookups = new Set(["bing/reverse-image", "google/lens", "alibaba-com/image-search", "channel3/image-search"]);
+  const capabilities = {
+    推理: "reasoning", 推理模型: "reasoning", 深度推理: "reasoning",
+    视觉: "vision", 视觉模型: "vision", 图片理解: "vision",
+    函数调用: "function_calling", 工具调用: "function_calling",
+    结构化输出: "structured_output", 音频输入: "audio_input"
+  };
   const aliases = {
+    ...capabilities,
     "以图搜图": "reverse-image-search",
     "反向搜图": "reverse-image-search",
     "反向图片搜索": "reverse-image-search",
@@ -596,9 +603,10 @@
     const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
       : Object.hasOwn(aliases, word) ? aliases[word] : word);
     const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
-    if (freeLlm) types.push("llm");
+    const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
+    if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi) types.push("api");
-    return { words, terms, free, types, quotaApi, query: keywords.join(" ") };
+    return { words, terms, free, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -609,7 +617,7 @@
     get("samples").hidden = false;
   }
 
-  function rankModels(models, { words, terms, query, types, quotaApi }, type, onlyFree) {
+  function rankModels(models, { words, terms, query, types, requiredTags, quotaApi }, type, onlyFree) {
     const phrase = terms.join(" ");
     const tag = terms.join("-");
     // A platform name like Threads can also appear in another vendor's description.
@@ -621,6 +629,7 @@
       if (quotaApi && item.price?.free_quota !== true) continue;
       if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
       if (types.some(kind => kind !== item.type)) continue;
+      if (requiredTags.some(tag => !item.tags.includes(tag))) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
       if (!query || query === name || query === title || (query === "sandbase_exa_search" && name === "exa/search")) {
@@ -659,7 +668,7 @@
       for (const item of groups[0].length ? groups[0] : groups.flat()) nodes.set(item.name, item);
     }
     if (onlyFree && !nodes.size) return;
-    for (const row of onlyFree || nodes.has(id) ? [] : samples.querySelectorAll("[data-tag]")) {
+    for (const row of onlyFree || parsed.requiredTags.length || nodes.has(id) ? [] : samples.querySelectorAll("[data-tag]")) {
       if ((type && row.dataset.type !== type) || types.some(kind => kind !== row.dataset.type)) continue;
       const name = row.querySelector("code").textContent;
       const text = name.toLowerCase() + " " + row.dataset.tag;

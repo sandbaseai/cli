@@ -58,7 +58,7 @@ li div { margin: .25rem 0; }
 :is(#results, #preview) details p { margin-block: .5rem; }
 #share-output button { margin: .5rem 0; }
 </style>
-<script defer src="../../assets/catalog.js?v=59"></script>
+<script defer src="../../assets/catalog.js?v=60"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sandbaseai.github.io/cli/zh/catalog/">
@@ -101,6 +101,9 @@ li div { margin: .25rem 0; }
 <label><input id="free" type="checkbox"> 仅显示以 :free 结尾的 ID</label>
 <button id="submit">搜索目录</button>
 <div class="examples"><button type="submit" value="免费 API">免费额度 API</button><button type="submit" value="免费聊天">免费聊天</button><button type="submit" value="文生图">文生图</button><button type="submit" value="图生视频">图生视频</button><button type="submit" value="文字转语音">文字转语音</button><button type="submit" value="网页搜索">网页搜索</button></div>
+<details><summary>按语言模型能力筛选</summary>
+<p>用空格组合条件，例如「推理 视觉」会查找同时具备两项能力的模型。</p>
+<div class="examples"><button type="submit" value="推理">推理</button><button type="submit" value="视觉">视觉</button><button type="submit" value="函数调用">函数调用</button><button type="submit" value="结构化输出">结构化输出</button><button type="submit" value="音频输入">音频输入</button><button type="submit" value="推理 视觉">推理 视觉</button></div></details>
 </form>
 <p><a href="#filters=q=反向搜图">以图搜图 API</a>可用图片网址查找相似网页或商品。网页搜索可选 Bing 或 Google Lens，商品搜索可选 Alibaba.com 或 Channel3。只需输入任务名称，请勿粘贴私人图片地址。</p>
 <p><a href="../api-quota/">查询数据 API 免费次数和重置时间</a></p>
