@@ -47,6 +47,8 @@
     "必应反向搜图": "bing/reverse-image",
     "谷歌以图搜图": "google/lens",
     "谷歌识图": "google/lens",
+    "网页全文": "exa/contents", "网页内容提取": "exa/contents", "提取网页正文": "exa/contents",
+    "联网问答": "exa/answer", "网页问答": "exa/answer",
     "谷歌地图评论": "google-maps/reviews", "谷歌地图评价": "google-maps/reviews",
     "地图评论": "google-maps/reviews", "地图评价": "google-maps/reviews",
     "谷歌地图搜索": "google-maps/search", "谷歌地图": "google-maps/",

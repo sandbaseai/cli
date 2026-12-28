@@ -48,6 +48,8 @@
 <p><a href="../catalog/#filters=type=multimodal">Browse image, video and audio models</a>. The web and offline catalogs group these under <code>multimodal</code>. Choose <code>image</code>, <code>video</code> or <code>audio</code> to narrow the results. Live CLI searches use server categories and may differ.</p>
 <p>To create an image from a prompt, try <a href="../catalog/#filters=q=text-to-image">text to image</a>. To describe an existing picture as a prompt, try <a href="../catalog/#filters=q=image-to-prompt">image to prompt</a>.</p>
 <p>Tutorial · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md">Choose a media model by input and output</a></p>
+<h2 id="exa">Search the web, read a page or ask a question?</h2>
+<p>Use <a href="../catalog/#filters=q=exa%2Fsearch">Exa Search</a> with keywords in <code>query</code> to find pages. Already have URLs? Pass them as an <code>ids</code> array to <a href="../catalog/#filters=q=exa%2Fcontents">Exa Contents</a> with <code>text: true</code> for full text. For an answer with sources, pass your question in <code>query</code> to <a href="../catalog/#filters=q=exa%2Fanswer">Exa Answer</a>.</p>
 <h2 id="inspect">Check price and required inputs</h2>
 <p>For the known ID <code>exa/search</code>, request machine-readable metadata.</p>
 <pre data-copy="Copy inspection command"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
