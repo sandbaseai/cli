@@ -1105,7 +1105,11 @@ test("localized troubleshooting headings have matching deep links", async () => 
       assert.ok(ids.length && new Set(ids).size === ids.length);
       if (path === "api-key") {
         assert.ok(ids.includes("sdk") && html.includes("GET /v1/models"));
-        assert.ok(ids.includes("curl"));
+        for (const id of ["format", "http-401", "curl"]) assert.ok(ids.includes(id));
+        const format = html.split('<h2 id="format">')[1]?.split("<h2")[0] ?? "";
+        for (const anchor of ["powershell", "shell", "sdk-auth"]) {
+          assert.ok(ids.includes(anchor) && format.includes('href="#' + anchor + '"'));
+        }
         const check = html.split('<h3 id="curl">')[1]?.split("</pre>")[0] ?? "";
         assert.ok(check.includes("curl -q") && check.includes("-H @-"));
         assert.ok(check.includes("https://api.sandbase.ai/v1/models"));

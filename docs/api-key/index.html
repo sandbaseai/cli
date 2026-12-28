@@ -43,6 +43,8 @@
 <pre data-copy="Copy isolated check"><code>(unset SANDBASE_API_KEY
 npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <h2 id="format">Fix a missing or malformed key</h2>
+<p><strong>CLI works but the SDK reports <code>missing API key</code>?</strong> Signing in to the CLI does not export <code>SANDBASE_API_KEY</code>. Set it in <a href="#powershell">PowerShell</a> or <a href="#shell">Bash or Zsh</a>, then start your program from that terminal.</p>
+<p>If the terminal works but your IDE or notebook fails, check the environment of the process running your code. An already running kernel will not inherit changes made in another terminal. Restart it from the configured environment and <a href="#sdk-auth">verify SDK access</a> before running a model.</p>
 <p>Use the raw key on one line. Remove the <code>Bearer</code> prefix, quotes and embedded spaces. CLI v0.3.22 trims surrounding whitespace. Never paste credentials into a chat or issue.</p>
 <h2 id="shell">Set SANDBASE_API_KEY in Bash or Zsh</h2>
 <p>If your Mac reports <code>read: -p: no coprocess</code>, use the command below. Run this line separately, paste the key at the hidden prompt and press Enter. Start your program from this terminal.</p>

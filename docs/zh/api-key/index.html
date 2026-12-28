@@ -43,6 +43,8 @@
 <pre data-copy="复制临时检查命令"><code>(unset SANDBASE_API_KEY
 npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <h2 id="format">密钥缺失或格式错误怎么办？</h2>
+<p><strong>CLI 可以使用，SDK 却提示 <code>missing API key</code>？</strong>登录 CLI 不会自动设置 <code>SANDBASE_API_KEY</code>。请在 <a href="#powershell">PowerShell</a> 或 <a href="#shell">Bash、Zsh</a> 中设置，再从同一终端启动程序。</p>
+<p>如果终端中能用，IDE 或 Notebook 中却失败，请检查运行代码的进程环境。已启动的内核不会继承其他终端里新设置的变量。从配置好的环境重新启动后，先<a href="#sdk-auth">验证 SDK 访问权限</a>，再调用模型。</p>
 <p>只输入单行原始密钥，去掉 <code>Bearer</code> 前缀、引号和中间的空格。CLI v0.3.22 会清理首尾空白。请勿把密钥粘贴到聊天或公开 Issue 中。</p>
 <h2 id="shell">在 Bash 或 Zsh 中设置 SANDBASE_API_KEY</h2>
 <p>如果 macOS 终端提示 <code>read: -p: no coprocess</code>，请用下面的命令。单独运行这一行，按提示粘贴密钥并回车。输入时不会显示字符。请从当前终端启动程序。</p>
