@@ -1087,7 +1087,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     generated_at: "local", models: [{ ...items[0], name: "local/model" }]
   }) }], disabled: false, onchange: async () => {} };
   nodes.set("file", file);
-  runInNewContext(script, { ...context, fetch: async () => ({ ok: true, json: () => remote }) });
+  const exitLocal = { hidden: true, onclick() {} };
+  nodes.set("exit-local", exitLocal);
+  Object.assign(lookup, { reset() { query.value = ""; } });
+  Object.assign(query, { focus() {} });
+  runInNewContext(script, { ...context, window: { addEventListener() {} }, location: { hash: "" }, fetch: async () => ({ ok: true, json: () => remote }) });
   query.value = "";
   const waiting = lookup.onsubmit({ preventDefault() {} });
   assert.equal(file.disabled, false);
@@ -1102,6 +1106,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     for (const child of node.children ?? []) checkLocalLinks(child);
   }
   checkLocalLinks(localRow);
+  assert.equal(exitLocal.hidden, false);
+  query.value = "private";
+  exitLocal.onclick();
+  assert.equal(query.value, "");
+  assert.equal(exitLocal.hidden, true);
+  assert.equal(results.children.length, 0);
 });
 
 test("catalog shares only explicit filters and restores validated fragments", async () => {
