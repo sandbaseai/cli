@@ -16,6 +16,11 @@
       wrapper.className = "command-wrap";
       pre.before(wrapper);
       wrapper.append(pre, status);
+      if (pre.classList?.contains("install-commands")) {
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        button.append(caption);
+      }
       button.title = label;
       button.setAttribute("aria-label", label);
     } else button.textContent = label;
