@@ -626,6 +626,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ids.map(id => "demo/" + id));
     if (unit !== "call") {
+      for (const [i, id] of ids.entries()) {
+        assert.ok(results.children[i]!.children.some(el => el.href === "../text-cost/?model=demo%2F" + id));
+      }
       assert.match((nodes.get("notice") as Element).textContent, /按基础档单价排序/);
       assert.ok(results.children[unit === "input" ? 0 : 1]!.children.some(el => el.textContent?.includes?.("32,000 token 起 · 1 / 6")));
     }

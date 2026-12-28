@@ -80,7 +80,6 @@ li div { margin: .25rem 0; }
 #samples summary { cursor: pointer; font-weight: 600; }
 #samples p { padding-top: .75rem; border-top: 1px solid var(--line); margin: .75rem 0 0; }
 :is(#results, #preview) button { margin: .35rem 0; padding: .4rem .75rem; }
-:is(#results, #preview ul) > li > button { display: inline-block; margin-inline-start: .5rem; }
 :is(#results, #preview) summary { padding-block: .65rem; color: var(--accent); font-weight: 500; cursor: pointer; }
 #share-output code, :is(#results, #preview) details code { display: block; padding: .75rem; border-radius:0; background: var(--alt); font-size: .92rem; }
 :is(#results, #preview) details p { margin-block: .5rem; }
@@ -88,8 +87,45 @@ li div { margin: .25rem 0; }
 input[type=search],select,form button { min-height: 48px; }
 form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-color: #d9ff43; }
 .examples button:hover { background: var(--accent); color: var(--canvas); border-color: var(--accent); }
+
+/* Keep the identifier and its copy control together, above the price and actions. */
+:is(#results, #preview ul) > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+:is(#results, #preview ul) > li > * { min-width: 0; }
+:is(#results, #preview ul) > li > code { flex: 1 1 0; font: 500 .9375rem/1.45 ui-monospace,monospace; }
+:is(#results, #preview ul) > li > button { margin: 0; max-width: 40%; font-size: .875rem; }
+:is(#results, #preview ul) > li > :is(div,strong,details) { flex: 0 0 100%; margin: 0; }
+:is(#results, #preview ul) > li > div { color: var(--muted); }
+:is(#results, #preview ul) > li > div:first-of-type { font-variant-numeric: tabular-nums; color: var(--ink); }
+:is(#results, #preview ul) > li > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border: 1px solid var(--line);
+  text-align: center;
+  color: var(--ink);
+  font: 500 .875rem/1.35 system-ui,sans-serif;
+  text-decoration: none;
+}
+:is(#results, #preview ul) > li > a:hover { color: var(--surface); background: var(--ink); }
+:is(#results, #preview ul) > li > details { border-top: 1px solid var(--line); }
+:is(#results, #preview ul) > li > details > summary { min-height: 44px; }
+@media (max-width: 36rem) {
+  :is(#results, #preview ul) > li { padding: .875rem; }
+  :is(#results, #preview ul) > li > a { flex: 1 1 calc(50% - .25rem); padding-inline: .35rem; }
+}
 </style>
-<script defer src="../../assets/catalog.js?v=78"></script>
+<script defer src="../../assets/catalog.js?v=79"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sandbaseai.github.io/cli/zh/catalog/">
