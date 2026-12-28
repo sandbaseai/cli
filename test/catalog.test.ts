@@ -2043,6 +2043,9 @@ test("both offline SDK guides keep every copied check at the repository root", a
       "py -3 -S -m unittest discover -s sdk/python/tests",
       "node sdk/typescript/build-offline.mjs\nnode --test sdk/typescript/test/client.test.mjs",
       "go -C sdk/go test ./...",
+      "python3 -m py_compile sdk/python/example.py",
+      "node --check sdk/typescript/example.mjs",
+      "go -C sdk/go vet ../../example.go",
     ]);
   }
 });

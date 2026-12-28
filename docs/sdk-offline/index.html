@@ -50,6 +50,17 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <h2 id="go">Go 1.21+ without a module proxy</h2>
 <pre data-copy="Copy Go checks"><code>go -C sdk/go test ./...</code></pre>
 <p>Look for <code>ok</code> beside the SDK package. The examples may report <code>no test files</code>. If Go cannot find the module, check for <code>sdk/go/go.mod</code>.</p>
+<h2 id="examples">Check a catalog example offline</h2>
+<p>Choose one language in the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">Exa Search examples</a>. Save only its code block at the path below and run the check from the repository root. Success is usually silent. These checks do not execute the example or validate credentials.</p>
+<h3>Python</h3>
+<p>Save as <code>sdk/python/example.py</code>. In PowerShell replace <code>python3</code> with <code>py -3</code>.</p>
+<pre data-copy="Copy Python syntax check"><code>python3 -m py_compile sdk/python/example.py</code></pre>
+<h3>JavaScript</h3>
+<p>Save as <code>sdk/typescript/example.mjs</code>. The syntax check skips module loading. <a href="#js">Build the SDK</a> before running the example.</p>
+<pre data-copy="Copy JavaScript syntax check"><code>node --check sdk/typescript/example.mjs</code></pre>
+<h3>Go</h3>
+<p>Save <code>example.go</code> at the repository root. Inside <code>sdk/go</code>, the example’s <code>main</code> package would conflict with the SDK package.</p>
+<pre data-copy="Copy Go static check"><code>go -C sdk/go vet ../../example.go</code></pre>
 <h2 id="next">Before your first request</h2>
 <p>These tests check local code. When online, <a href="../api-key/#sdk-auth">verify the key with your SDK</a> and <a href="../catalog/#sdk">find a code example</a>. Live calls may consume credits.</p>
 </main></body></html>
