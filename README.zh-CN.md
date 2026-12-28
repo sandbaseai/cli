@@ -240,7 +240,8 @@ sandbase unregister --client hermes
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase connect
-sandbase discover -q "Twitter posts" -t api
+# search 和 discover 支持相同参数
+sandbase search "网页搜索" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 

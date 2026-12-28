@@ -315,7 +315,8 @@ A one-off `npx ... connect` does not install the `sandbase` command. Before runn
 ```sh
 npm install -g @sandbaseai/cli@latest
 sandbase connect
-sandbase discover -q "Twitter posts" -t api
+# search accepts the same options as discover
+sandbase search "web search" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
