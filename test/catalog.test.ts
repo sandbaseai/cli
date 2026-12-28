@@ -20,6 +20,10 @@ test("installation copy blocks stop before optional client checks", async () => 
     const install = home.split('<section id="install"')[1]!;
     const commands = install.match(/<pre class="command install-commands">([\s\S]*?)<\/pre>/)?.[1];
     assert.equal(commands, "<code>npm install -g @sandbaseai/cli@latest</code>\n<code>sandbase --version</code>");
+    const upgrade = install.split('id="upgrade">')[1]!.split("</details>")[0]!;
+    for (const command of ["type -a sandbase", "Get-Command sandbase.cmd -All", "brew upgrade sandbaseai/tap/sandbaseai-cli"]) {
+      assert.ok(upgrade.includes(command));
+    }
     const checks = install.split('id="compat">')[1]!.split("</details>")[0]!;
     assert.deepEqual([...checks.matchAll(/data-copy="[^"]+"><code>([^<]+)/g)].map(m => m[1]),
       ["sandbase catalog", "sandbase catalog --json", "npx -y @sandbaseai/cli@latest catalog --json",

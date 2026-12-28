@@ -187,7 +187,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 27 AI clients and 5,200+ AI models and APIs."}
   </script>
-  <script defer src="assets/setup.js?v=33"></script>
+  <script defer src="assets/setup.js?v=34"></script>
   <link rel="stylesheet" href="assets/install.css?v=9">
 </head>
 <body>
@@ -252,6 +252,19 @@ npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.30.tgz &amp;&amp
 sandbase --version</code></pre>
       </details>
       </div>
+      <details class="compat" id="upgrade">
+        <summary>Still seeing an older version after upgrading?</summary>
+        <p>Compare with the <a href="https://github.com/sandbaseai/cli/releases/latest">latest release</a>. If multiple paths appear, check which copy your shell uses first.</p>
+        <pre class="command" data-copy="Copy macOS / Linux checks"><code>type -a sandbase
+sandbase --version</code></pre>
+        <pre class="command" data-copy="Copy PowerShell checks"><code>Get-Command sandbase.cmd -All
+sandbase.cmd --version</code></pre>
+        <p>Use the original install method. For global npm, repeat the <a href="#install">install command</a>. For a local install, follow the <a href="#resume">macOS / Linux</a> or <a href="windows/#install">Windows</a> steps.</p>
+        <p>Homebrew only. Compare the last two versions. If they differ, move the Homebrew bin directory ahead of the older installation in PATH.</p>
+        <pre class="command" data-copy="Copy Homebrew upgrade"><code>brew update &amp;&amp; brew upgrade sandbaseai/tap/sandbaseai-cli
+"$(brew --prefix sandbaseai/tap/sandbaseai-cli)/bin/sandbase" --version
+sandbase --version</code></pre>
+      </details>
       <details class="compat" id="compat">
         <summary>Optional client compatibility check</summary>
         <p>Installed v0.3.30 or later? Browse clients by setup method without signing in.</p>
