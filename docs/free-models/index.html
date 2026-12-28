@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=11"></script>
+<script defer src="../assets/setup.js?v=26"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a lang="zh-CN" href="../zh/free-models/">中文</a></header>
+<header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/free-models/">中文</a></header>
 <main data-python-commands>
 <p class="label">Model catalog</p>
 <h1>Find a free DeepSeek model</h1>
@@ -67,6 +67,8 @@
 <li><a href="#reply">200 or no status · Verify the reply</a></li>
 </ul>
 <h3 id="http-402">Why did a free request return HTTP 402?</h3>
+<p id="free-options">Check pricing for the version in your request · <a href="#flash">Flash</a> · <a href="#flash-1214">Flash-1214</a></p>
+<p hidden id="free-lookup"><a data-model-link href="../#inspect">Check the original model price with the CLI</a> · <code></code></p>
 <p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
 <p>Use <code>utc</code> and <code>request_id</code> from the original diagnostic. If the ID is missing, report the time alone. No second request is needed.</p>
 <p>If you saved the original diagnostic JSON as report.json, run this from the repository root. It extracts only the UTC time and optional request ID offline. Review the output before sharing and keep the file private.</p>
@@ -79,7 +81,7 @@
 <h3 id="http-401">What should I check after HTTP 401?</h3>
 <p>From the extracted folder, check the format of <code>SANDBASE_API_KEY</code> in the same terminal. This does not display the key or send a request.</p>
 <pre data-copy="Copy local format check"><code>python3 examples/python/check_free_chat.py --check-key</code></pre>
-<p>If the check fails, <a href="../api-key/#format">set the raw key without a Bearer prefix</a>. A passing check cannot confirm that the key is active or belongs to the right workspace.</p>
+<p>If the check fails, <a data-model-link href="../api-key/#format">set the raw key without a Bearer prefix</a>. A passing check cannot confirm that the key is active or belongs to the right workspace.</p>
 <p><a href="../api-key/#http-401">Fix API key errors and HTTP 401</a></p>
 <p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
 <h3 id="reply">How do I know the check succeeded?</h3>

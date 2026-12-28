@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-key/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<script defer src="../../assets/setup.js?v=25"></script>
+<script defer src="../../assets/setup.js?v=26"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
 <main id="key-guide">
 <p class="label">身份验证</p>
 <h1>为什么 SandBase 提示密钥无效？</h1>
-<p>看到 <a href="#format">Invalid API key</a> 时先检查输入格式。<a href="#http-401">HTTP 401</a> 表示服务端未通过身份验证。免费模型返回 402 时，请<a href="../free-models/#http-402">核对价格与账户资格</a>。</p>
+<p>看到 <a href="#format">Invalid API key</a> 时先检查输入格式。<a href="#http-401">HTTP 401</a> 表示服务端未通过身份验证。免费模型返回 402 时，请<a id="free-help" data-model-link href="../free-models/#http-402">核对价格与账户资格</a>。</p>
 <p><a href="#powershell">Windows PowerShell</a> · <a href="#shell">Bash / Zsh</a></p>
 <h2 id="source">CLI 实际用的是哪份凭据？</h2>
 <p>在报错的终端运行以下本地检查，需要 Node.js 20 或更新版本。输出包含部分密钥字符，请勿公开。</p>

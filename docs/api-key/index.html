@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-key/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=25"></script>
+<script defer src="../assets/setup.js?v=26"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
 <main id="key-guide">
 <p class="label">Authentication</p>
 <h1>Why does SandBase reject my API key?</h1>
-<p><a href="#format">Invalid API key</a> points to a local format problem. <a href="#http-401">HTTP 401</a> means the server rejected authentication. For a free model returning 402, <a href="../free-models/#http-402">check pricing and eligibility</a>.</p>
+<p><a href="#format">Invalid API key</a> points to a local format problem. <a href="#http-401">HTTP 401</a> means the server rejected authentication. For a free model returning 402, <a id="free-help" data-model-link href="../free-models/#http-402">check pricing and eligibility</a>.</p>
 <p><a href="#powershell">Windows PowerShell</a> · <a href="#shell">Bash / Zsh</a></p>
 <h2 id="source">Which credential does the CLI use?</h2>
 <p>In the terminal where the command failed, run this local check with Node.js 20 or later. It shows masked key fragments. Keep the output private.</p>

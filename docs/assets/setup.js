@@ -60,7 +60,13 @@
   }
   const validId = value => value.length <= 160 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(value)
     && !value.split("/").some(part => part === "." || part === "..");
-  const model = ids.length === 1 && validId(ids[0]) ? ids[0] : "";
+  const freeLookup = document.querySelector("#free-lookup");
+  const model = ids.length === 1 && validId(ids[0]) && (!freeLookup || ids[0].endsWith(":free")) ? ids[0] : "";
+  if (freeLookup && model) {
+    freeLookup.querySelector("code").textContent = model;
+    freeLookup.hidden = false;
+    document.querySelector("#free-options").hidden = true;
+  }
   const python = params.get("python") === "py" ? "py -3" : "python3";
 
   const keyGuide = document.querySelector("#key-guide");
@@ -72,15 +78,16 @@
     for (const link of document.querySelectorAll("a[data-model-link]")) {
       const url = new URL(link.href);
       if (url.origin !== location.origin) continue;
+      if (link.id === "free-help" && !model.endsWith(":free")) continue;
       if (model && currentId === model) url.searchParams.set("model", model);
       else if (model) url.searchParams.delete("model");
-      if (keyGuide && selected) url.searchParams.set("client", selected);
+      if ((keyGuide || freeLookup) && selected) url.searchParams.set("client", selected);
       if (keyGuide && python === "py -3") url.searchParams.set("python", "py");
       if (windows) url.searchParams.set("shell", "cmd");
       link.href = url.href;
     }
   }
-  if (model || windows || keyGuide) syncSetupLinks();
+  if (model || windows || keyGuide || freeLookup) syncSetupLinks();
   if (model) {
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
@@ -138,7 +145,9 @@
         code.textContent = windows ? original.replace(/^python3 /, "py -3 ") : original;
         button.textContent = label;
       }
-      for (const link of [alternate, document.getElementById("free-catalog")]) {
+      const links = [alternate, document.getElementById("free-catalog")];
+      if (freeLookup) links.push(...document.querySelectorAll('main a[data-model-link], main a[href*="#inspect"]'));
+      for (const link of links) {
         if (!link) continue;
         const url = new URL(link.href);
         if (windows) url.searchParams.set("python", "py");
