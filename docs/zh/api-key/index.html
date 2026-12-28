@@ -73,7 +73,7 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>确认密钥在目标工作区仍有效。更新环境变量后，重新启动应用或笔记本内核。若使用浏览器登录，请先排除环境密钥覆盖，再按照<a href="../#install">客户端安装指南</a>重新连接。</p>
 <p>SDK 从构造参数或进程环境变量读取密钥。仅登录 CLI 不会为 SDK 设置密钥。重试前请核对对应示例。</p>
 <h2 id="sdk">如何在不调用模型的情况下验证 SandBase API 密钥？</h2>
-<p><a href="#powershell">Windows PowerShell</a> · <a href="#sdk-install">SDK 导入失败</a></p>
+<p><a href="#powershell">Windows PowerShell</a> · <a href="#sdk-path">404 /v1/v1</a> · <a href="#sdk-install">SDK 导入失败</a></p>
 <h3 id="curl">用 curl 验证 API 密钥</h3>
 <p>在<a href="#shell">设置密钥</a>的终端中运行。只请求 <code>GET /v1/models</code>，无需安装 SDK。</p>
 <pre data-copy="复制 curl 验证命令"><code>(set +x
@@ -82,6 +82,9 @@ printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
   curl -q -sS --max-time 20 -H @- -o /dev/null \
     -w 'HTTP %{http_code}\n' https://api.sandbase.ai/v1/models)</code></pre>
 <p><code>HTTP 200</code> 表示密钥能读取模型列表。遇到 <a href="#http-401">HTTP 401</a> 请检查密钥。<code>HTTP 000</code> 表示没有收到 HTTP 响应，请查看 curl 报错。</p>
+<h3 id="sdk-path">请求路径出现 /v1/v1，返回 404 怎么办？</h3>
+<p>先看请求路径。如果是 <code>/v1/v1/models</code> 或 <code>/v1/v1/run</code>，请检查 <code>SANDBASE_BASE_URL</code> 和 SDK 初始化参数。直连时，SandBase SDK 使用 <code>https://api.sandbase.ai</code>，OpenAI 客户端使用 <code>https://api.sandbase.ai/v1</code>。使用自定义代理时，请保留代理要求的路径前缀。</p>
+<p>修改后先用同一个 SDK 请求 <code>GET /v1/models</code> 验证。上方的 curl 命令使用固定地址，无法验证 SDK 配置。</p>
 <h3 id="sdk-install">SDK 在发送请求前就报错？</h3>
 <p>在同一终端检查安装情况。以下检查无需 API 密钥。</p>
 <ul>

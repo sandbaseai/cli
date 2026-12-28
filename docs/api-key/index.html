@@ -73,7 +73,7 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>Check that the key is active in the intended workspace. Restart the app or notebook after updating its environment. For browser sign-in, clear any unintended key override first, then follow the <a href="../#install">client setup guide</a>.</p>
 <p>The SDKs read the key passed to the constructor or the process environment. CLI sign-in alone does not set it. Check your SDK example before retrying.</p>
 <h2 id="sdk">How can I test a SandBase API key without running a model?</h2>
-<p><a href="#powershell">Windows PowerShell</a> · <a href="#sdk-install">SDK import errors</a></p>
+<p><a href="#powershell">Windows PowerShell</a> · <a href="#sdk-path">404 /v1/v1</a> · <a href="#sdk-install">SDK import errors</a></p>
 <h3 id="curl">Check your API key with curl</h3>
 <p>Run this where you <a href="#shell">set the key</a>. It only calls <code>GET /v1/models</code> and requires no SDK.</p>
 <pre data-copy="Copy curl key check"><code>(set +x
@@ -82,6 +82,9 @@ printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
   curl -q -sS --max-time 20 -H @- -o /dev/null \
     -w 'HTTP %{http_code}\n' https://api.sandbase.ai/v1/models)</code></pre>
 <p><code>HTTP 200</code> confirms access to the model list. For <a href="#http-401">HTTP 401</a>, check the key. <code>HTTP 000</code> means no HTTP response arrived. Check the curl error.</p>
+<h3 id="sdk-path">Why does /v1/v1 return HTTP 404?</h3>
+<p>If the request path is <code>/v1/v1/models</code> or <code>/v1/v1/run</code>, check <code>SANDBASE_BASE_URL</code> and your SDK constructor options. For direct connections, use <code>https://api.sandbase.ai</code> with the SandBase SDK and <code>https://api.sandbase.ai/v1</code> with the OpenAI client. Keep any path prefix required by a custom proxy.</p>
+<p>Verify with <code>GET /v1/models</code> through the same SDK. The curl check above uses a fixed address and cannot test your SDK configuration.</p>
 <h3 id="sdk-install">Does the SDK fail before it sends a request?</h3>
 <p>Check the installation in the same terminal. These checks need no API key.</p>
 <ul>
