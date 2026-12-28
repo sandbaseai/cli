@@ -205,11 +205,12 @@ test("free guide switches every Python launcher together without changing model 
   const blocks = ["python3 preview.py --model x/y:free", "python3 check.py --check-key"].map(textContent => ({
     textContent, dataset: { copy: "Copy" }, before() {}, after() {}, querySelector() { return this; }
   }));
+  const catalog = { href: "https://example.org/catalog/#filters=free=1" };
   const alternate = { href: "https://example.org/zh/free-models/#flash" };
   const document = {
     documentElement: { lang: "en" },
     querySelector: (key: string) => key === "header a[lang]" ? alternate : key === "[data-python-commands]",
-    querySelectorAll: () => blocks, getElementById: () => ({ matches: () => true }),
+    querySelectorAll: () => blocks, getElementById: (id: string) => id === "free-catalog" ? catalog : ({ matches: () => true }),
     createElement(tag: string) {
       const node = { checked: false, onchange() {}, append() {}, setAttribute() {} };
       if (tag === "input") toggles.push(node);
@@ -220,11 +221,13 @@ test("free guide switches every Python launcher together without changing model 
     location: { search: "?python=py&extra=private", hash: "#flash" } });
   assert.deepEqual(blocks.map(block => block.textContent), ["py -3 preview.py --model x/y:free", "py -3 check.py --check-key"]);
   assert.equal(alternate.href, "https://example.org/zh/free-models/?python=py#flash");
+  assert.equal(catalog.href, "https://example.org/catalog/?python=py#filters=free=1");
   toggles[1]!.checked = false;
   toggles[1]!.onchange();
   assert.ok(toggles.every(toggle => !toggle.checked));
   assert.ok(blocks.every(block => block.textContent.startsWith("python3 ")));
   assert.equal(alternate.href, "https://example.org/zh/free-models/#flash");
+  assert.equal(catalog.href, "https://example.org/catalog/#filters=free=1");
 });
 
 test("localized guide inspection keeps one model ID on local links only", async () => {
