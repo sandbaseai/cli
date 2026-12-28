@@ -654,6 +654,7 @@
   function rankModels(models, { words, terms, query, types, requiredTags, quotaApi }, type, onlyFree) {
     const phrase = terms.join(" ");
     const tag = terms.join("-");
+    const matchExa = words.includes("exa");
     // A platform name like Threads can also appear in another vendor's description.
     const vendorOnly = quotaApi && query && models.some(item =>
       item.type === "api" && item.vendor?.toLowerCase() === query);
@@ -674,6 +675,8 @@
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
+      // Keep Exa distinct from "exact phrase" and "example".
+      if (matchExa && !/(?:^|[^a-z0-9])exa(?![a-z0-9])/.test(text)) continue;
       const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
         text.includes(term.replaceAll("-", " ")));
       const direct = terms.some(term => tags.includes(term) || (term === "remove-background" &&
