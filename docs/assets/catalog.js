@@ -91,6 +91,7 @@
     "background removal": "image", "remove background": "image", "image upscaling": "image", "upscale image": "image", "video upscaling": "video", "upscale video": "video"};
   const taskTags = new Set(Object.values(aliases));
   let index, matches, shown, localIndex;
+  let linkedFilters = false;
   function usingLocalFile() {
     return Boolean(get("file").files?.length || (index && index === localIndex));
   }
@@ -1168,6 +1169,7 @@
   }
 
   get("file").onchange = async () => {
+    linkedFilters = false;
     const file = get("file").files[0];
     if (!file) return;
     resetLanguage();
@@ -1214,6 +1216,7 @@
     if (get("request-model")) get("request-model").hidden = true;
     if (recover) recover.hidden = true;
     if (event.submitter?.value) {
+      linkedFilters = false;
       clearPreview();
       sharedLimit = "";
       get("query").value = event.submitter.value;
@@ -1402,6 +1405,7 @@
   }
 
   get("lookup").oninput = event => {
+    linkedFilters = false;
     if (event?.target === get("query")) sharedLimit = "";
     resetLanguage();
     if (recover) recover.hidden = true;
@@ -1432,6 +1436,27 @@
         warning.focus();
       }
       if (usingLocalFile()) return;
+      // Back to the unfiltered directory. Leave manual edits and local files alone.
+      if (!location.hash && linkedFilters) {
+        linkedFilters = false;
+        pending?.abort();
+        pending = null;
+        if (index?.scope === "summary") index = null;
+        sharedLimit = "";
+        get("lookup").reset();
+        get("submit").disabled = false;
+        matches = [];
+        shown = 0;
+        clearPreview();
+        get("results").replaceChildren();
+        get("notice").textContent = "";
+        for (const id of ["edit", "more", "refresh", "cancel-download", "request-model"]) {
+          if (get(id)) get(id).hidden = true;
+        }
+        if (recover) recover.hidden = true;
+        updateShare();
+        return;
+      }
       if (location.hash === "#filters") return invalidLink();
       if (!location.hash.startsWith("#filters=")) return;
       const raw = location.hash.slice(9);
@@ -1451,6 +1476,7 @@
           (free !== null && free !== "1") ||
           !Array.from(get("type").options).some(option => option.value === type) ||
           [...filters.keys()].some(key => !["q", "type", "free", "sort", "limit"].includes(key) || filters.getAll(key).length !== 1)) return invalidLink();
+      linkedFilters = true;
       sharedLimit = limit || "";
       get("query").value = q;
       get("type").value = type;

@@ -1112,12 +1112,25 @@ test("catalog shares only explicit filters and restores validated fragments", as
   location.hash = "#filters=free=1";
   restore();
   assert.equal(language.href, "../zh/catalog/#filters=free=1");
+  let cleared = false;
+  Object.assign(nodes.lookup!, {reset() { query.value = type.value = sort.value = ""; free.checked = false; }});
+  nodes.results = {replaceChildren() { cleared = true; }};
+  nodes.preview = {replaceChildren() {}};
+  location.hash = "";
+  restore();
+  assert.equal(cleared, true);
+  assert.equal(free.checked, false);
+  assert.equal(language.href, "../zh/catalog/");
+  assert.equal(links.length, 0);
+  location.hash = "#filters=free=1";
+  restore();
+  assert.equal(free.checked, true);
   nodes.file = { files: [{}] };
   restore();
   assert.equal(language.href, "../zh/catalog/");
   assert.equal(free.checked, true);
   assert.equal(sort.value, "");
-  assert.equal(submissions, 3);
+  assert.equal(submissions, 4);
   assert.ok(!links[0]!.textContent.includes("limit="));
 });
 
