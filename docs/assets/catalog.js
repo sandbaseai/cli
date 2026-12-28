@@ -385,8 +385,12 @@
     audio_input: t("Audio input", "音频输入")
   };
 
+  function isUpcoming(item) {
+    return item.status === "coming_soon" || item.tags?.includes("coming-soon");
+  }
+
   function resultRow(item) {
-    const upcoming = item.status === "coming_soon" || item.tags?.includes("coming-soon");
+    const upcoming = isUpcoming(item);
     const row = element("li", "");
     const price = item.price || {};
     const tokens = tokenRates(item);
@@ -653,7 +657,7 @@
       if (quotaApi && item.price?.free_quota !== true) continue;
       if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
       if (types.some(kind => kind !== item.type)) continue;
-      if (requiredTags.some(tag => !item.tags.includes(tag))) continue;
+      if (requiredTags.length && (isUpcoming(item) || requiredTags.some(tag => !item.tags.includes(tag)))) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
       if (!query || query === name || query === title || (query === "sandbase_exa_search" && name === "exa/search")) {
