@@ -62,6 +62,8 @@
 <h3 id="http-402">Why did a free request return HTTP 402?</h3>
 <p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
 <p>Use <code>utc</code> and <code>request_id</code> from the original diagnostic. If the ID is missing, report the time alone. No second request is needed.</p>
+<p>If you saved the original diagnostic JSON as report.json, run this from the repository root. It extracts only the UTC time and optional request ID offline. Review the output before sharing and keep the file private.</p>
+<pre data-copy="Copy offline trace command"><code>python3 examples/python/check_free_chat.py --support-report report.json</code></pre>
 <h3 id="http-503">Does HTTP 503 mean I need credit?</h3>
 <p>The service was unavailable for this request. A 503 cannot establish zero-balance eligibility. When trying later, keep the original <code>:free</code> suffix to avoid switching to a paid model.</p>
 <h3 id="http-429">When can I retry after HTTP 429?</h3>

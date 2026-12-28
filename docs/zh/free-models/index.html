@@ -62,6 +62,8 @@
 <h3 id="http-402">免费模型返回 HTTP 402 怎么办？</h3>
 <p>对照请求中的完整型号，确认末尾有 <code>:free</code>，再核对当前价格与工作区资格。单凭 402 无法确定原因。反馈问题无需先充值，只向支持团队提供 UTC 时间和请求 ID。不要公开密钥、完整请求头或原始响应。</p>
 <p>从原诊断结果中取出 <code>utc</code> 和 <code>request_id</code>。没有请求 ID 时只提供时间即可，无需再次调用。</p>
+<p>如果已将原诊断脚本的 JSON 输出保存为 report.json，请在仓库根目录运行以下命令。它只在本地提取 UTC 时间和可用的请求 ID。发送前请核对输出，保留原文件，不要上传。</p>
+<pre data-copy="复制离线提取命令"><code>python3 examples/python/check_free_chat.py --support-report report.json</code></pre>
 <h3 id="http-503">503 表示需要充值吗？</h3>
 <p>503 表示本次请求时服务不可用，无法判断零余额账户是否符合条件。稍后再试时保留原有 <code>:free</code> 后缀，避免切换到付费型号。</p>
 <h3 id="http-429">429 时多久能重试？</h3>
