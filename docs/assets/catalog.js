@@ -656,7 +656,7 @@
   function pastedSearch(value) {
     const command = value.replace(searchPrefix, "");
     // Consume one complete argument at a time. A second occurrence is ambiguous.
-    const arg = /(?:(?:-t[ \t]*|--type(?:[ \t]+|=))(api|llm|embedding)|--vendor(?:[ \t]+|=)([a-zA-Z0-9][a-zA-Z0-9._-]*)|(?:-l[ \t]*|--limit(?:[ \t]+|=))([1-9][0-9]?|100)|(-j|--json)|(?:(?:-q[ \t]*|--query(?:[ \t]+|=)))?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+)))(?:[ \t]+|$)/y;
+    const arg = /(?:(?:-t[ \t]*|--type(?:[ \t]+|=))(api|llm|embedding|image|audio|video|multimodal)|--vendor(?:[ \t]+|=)([a-zA-Z0-9][a-zA-Z0-9._-]*)|(?:-l[ \t]*|--limit(?:[ \t]+|=))([1-9][0-9]?|100)|(-j|--json)|(?:(?:-q[ \t]*|--query(?:[ \t]+|=)))?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+)))(?:[ \t]+|$)/y;
     const keys = ["type", "vendor", "limit", "json", "query", "query", "query"];
     const options = new Map();
     while (arg.lastIndex < command.length) {
@@ -787,6 +787,11 @@
     get("samples").hidden = false;
   }
 
+  function matchesType(filter, kind) {
+    if (filter === "multimodal") return ["image", "audio", "video"].includes(kind);
+    return !filter || filter === kind;
+  }
+
   function rankModels(models, { words, terms, query, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
     const phrase = terms.join(" ");
     const tag = terms.join("-");
@@ -804,7 +809,7 @@
     }
     const groups = [[], [], [], []];
     for (const item of models) {
-      if (type && item.type !== type || onlyFree && !item.name.endsWith(":free")) continue;
+      if (!matchesType(type, item.type) || onlyFree && !item.name.endsWith(":free")) continue;
       if (quotaApi && item.price?.free_quota !== true) continue;
       if (vendorSlug && !item.name.toLowerCase().startsWith(vendorSlug + "/")) continue;
       if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
@@ -881,7 +886,7 @@
     }
     if (onlyFree && !nodes.size) return;
     for (const row of onlyFree || parsed.requiredTags.length || nodes.has(id) ? [] : samples.querySelectorAll("[data-tag]")) {
-      if ((type && row.dataset.type !== type) || types.some(kind => kind !== row.dataset.type)) continue;
+      if (!matchesType(type, row.dataset.type) || types.some(kind => kind !== row.dataset.type)) continue;
       const name = row.querySelector("code").textContent;
       if (parsed.vendorSlug && !name.toLowerCase().startsWith(parsed.vendorSlug + "/")) continue;
       const text = name.toLowerCase() + " " + row.dataset.tag;
@@ -928,7 +933,7 @@
     const prefix = id.slice(0, id.indexOf("/") + 1);
     let suggestion;
     for (const item of index.models) {
-      if ((type && item.type !== type) || (onlyFree && !item.name.endsWith(":free"))) continue;
+      if ((!matchesType(type, item.type)) || (onlyFree && !item.name.endsWith(":free"))) continue;
       const name = item.name.toLowerCase();
       if (!name.startsWith(prefix) || !nearId(id, name)) continue;
       if (suggestion) return;
@@ -988,7 +993,7 @@
       } else if (new Set(types).size > 1) {
         offerRecovery(t("These tasks require different types. Search for one task at a time.",
           "这些任务需要不同类型的模型，请分开搜索。"));
-      } else if (type && types.length && types[0] !== type) {
+      } else if (types.length && !matchesType(type, types[0])) {
         const label = Array.from(get("type").options || []).find(option => option.value === types[0])?.textContent;
         offerRecovery(t("The selected type conflicts with this task.", "当前类型与搜索任务冲突。"),
           t("Search within ", "改为搜索") + (label || types[0]),

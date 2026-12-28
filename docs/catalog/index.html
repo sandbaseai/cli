@@ -125,7 +125,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   :is(#results, #preview ul) > li > a { flex: 1 1 calc(50% - .25rem); padding-inline: .35rem; }
 }
 </style>
-<script defer src="../assets/catalog.js?v=94"></script>
+<script defer src="../assets/catalog.js?v=95"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sandbaseai.github.io/cli/catalog/">
@@ -161,7 +161,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <label for="query">Model ID, MCP tool name, vendor or task</label>
 <input id="query" type="search" placeholder="Paste a search or inspect command">
 <label for="type">Type</label>
-<select id="type"><option value="">All types</option><option value="llm">Language models</option><option value="api">Data APIs</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="embedding">Embedding</option></select>
+<select id="type"><option value="">All types</option><option value="llm">Language models</option><option value="api">Data APIs</option><option value="multimodal">Multimodal (image, video, audio)</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="embedding">Embedding</option></select>
 <label for="price-sort">Sort results</label>
 <select id="price-sort" aria-describedby="price-help"><option value="">Relevance (all pricing types)</option><option value="call">Lowest price per call</option><option value="input">Lowest price per million input tokens</option><option value="output">Lowest price per million output tokens</option></select>
 <small id="price-help">Price sorting compares base rates in the same unit. It ignores estimates, examples and free quotas.</small>
