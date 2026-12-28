@@ -379,7 +379,14 @@
     return link;
   }
 
+  const capabilityLabels = {
+    reasoning: t("Reasoning", "推理"), vision: t("Vision", "视觉"),
+    function_calling: t("Tool calling", "函数调用"), structured_output: t("Structured output", "结构化输出"),
+    audio_input: t("Audio input", "音频输入")
+  };
+
   function resultRow(item) {
+    const upcoming = item.status === "coming_soon" || item.tags?.includes("coming-soon");
     const row = element("li", "");
     const price = item.price || {};
     const tokens = tokenRates(item);
@@ -407,6 +414,13 @@
     const tiers = textTiers(item);
     if (tiers) label += t(" (base tier)", "（基础档）");
     row.append(element("div", label));
+    if (upcoming) row.append(element("strong", t("Coming soon · Not callable in this snapshot",
+      "即将上线 · 此快照中尚不可调用")));
+    if (item.type === "llm") {
+      const labels = Object.keys(capabilityLabels).filter(tag => item.tags?.includes(tag))
+        .map(tag => capabilityLabels[tag]);
+      if (labels.length) row.append(element("div", (upcoming ? t("Planned: ", "计划支持：") : "") + labels.join(" · ")));
+    }
     if (tiers) {
       row.append(element("div", t("Uncached text · Input length sets both rates for the whole request.",
         "未缓存文本按输入长度选档，整次请求的输入和输出均按该档计价。")));
@@ -445,8 +459,8 @@
     const validRecord = /^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..");
     if (validRecord) {
       if (safe && !usingLocalFile()) {
-        const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, ".md#call-it");
-        row.append(element("a", t("Code examples", "调用示例"), repo + example), " · ");
+        const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, upcoming ? ".md" : ".md#call-it");
+        row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example), " · ");
       }
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
@@ -458,7 +472,7 @@
         row.append(" · ", element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
       const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api") && !usingLocalFile());
-      if (item.type === "llm" && tokens) {
+      if (!upcoming && item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = !usingLocalFile() && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";

@@ -308,6 +308,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children.length, 1, term);
     assert.equal(results.children[0]?.children[0]?.textContent, "demo/chat:free");
   }
+  items[1]!.tags.push("coming-soon");
+  query.value = "tool calling";
+  await lookup.onsubmit({ preventDefault() {} });
+  const planned = results.children[0]!.children;
+  assert.ok(planned.some(child => child.textContent.includes("尚不可调用")));
+  assert.ok(planned.some(child => child.href?.endsWith("demo/chat~3Afree.md")));
+  assert.ok(!planned.some(child => child.href?.endsWith("#call-it")));
+  items[1]!.tags.pop();
   items.push({ ...items[0]!, name: "demo/unsafe;exit" });
   query.value = "unsafe";
   await lookup.onsubmit({ preventDefault() {} });
