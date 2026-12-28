@@ -117,6 +117,8 @@
 
   function tokenRates(row) {
     const rates = row.price?.usd_per_million_tokens;
+    // Text embeddings return vectors. Zero output tokens do not mean a free request.
+    if (row.type === "embedding" && rates?.output === 0 && Number.isFinite(rates.input)) return { input: rates.input };
     // Legacy snapshots may include paid media examples with placeholder zeros.
     if (row.type !== "llm" && row.type !== "embedding" && rates?.input === 0 &&
         rates.output === 0 && Number.isFinite(row.price.usd_from) && row.price.usd_from > 0) return;
@@ -983,6 +985,9 @@
         offerRecovery(t("The selected type conflicts with this task.", "当前类型与搜索任务冲突。"),
           t("Search within ", "改为搜索") + (label || types[0]),
           () => { get("type").value = types[0]; });
+      } else if (excluded && ranked.every(row => row.type === "embedding" && Number.isFinite(tokenRates(row)?.input))) {
+        offerRecovery(t("These embedding models are billed by input tokens.", "这些向量模型按输入 token 计费。"),
+          t("Compare input prices", "比较输入价格"), () => { get("price-sort").value = "input"; });
       } else if (excluded) {
         offerRecovery(t("No matches have the selected price unit.", "匹配结果都没有所选单位的价格。"),
           t("Show all matches by relevance", "按相关性显示全部匹配项"),
