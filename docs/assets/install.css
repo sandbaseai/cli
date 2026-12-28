@@ -37,6 +37,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  text-wrap: balance;
   min-height: 48px;
   padding: 10px 8px;
   border-bottom: 1px solid var(--line);
@@ -111,6 +112,8 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   :is(.guide-links,.resource-list) a:is(:hover,:focus-visible)::after { transform: translateX(0); }
 }
 #steps:not(:empty) { margin-top: 20px; }
+#steps > p { text-wrap: pretty; }
+.client-argument { display: inline-block; max-width: 100%; vertical-align: top; }
 .client-commands { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
 /* Keep the selected guide and the full directory within reach of the commands. */
 #steps:not(:empty) + .guide-links { margin-top: 0; }

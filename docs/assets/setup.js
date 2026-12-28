@@ -216,7 +216,10 @@
       commands.append(group);
       const pre = document.createElement("pre");
       pre.className = "command";
-      pre.textContent = executable + " " + action + " --client " + id;
+      const argument = document.createElement("span");
+      argument.className = "client-argument";
+      argument.textContent = "--client " + id;
+      pre.append(executable + " " + action + " ", argument);
       group.append(heading, pre);
       addCopy(pre, label);
     }
