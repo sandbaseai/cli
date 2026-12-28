@@ -10,13 +10,14 @@ import { atomicWrite } from "../fs-safe.js";
 import { CONNECT_COMMAND, describeNetworkFailure, httpError, keyFilePath, keysUrl, normalizeApiKey, readStoredKey, resolveEndpoint, SandBaseError, SandBaseMCPClient, toolOutput, validMcpUrl, type FetchLike } from "./client.js";
 import { updateNotice } from "./update.js";
 
-export const agentCommands = ["discover", "inspect", "run", "runs", "upload", "balance", "keys"] as const;
+export const agentCommands = ["discover", "search", "inspect", "run", "runs", "upload", "balance", "keys"] as const;
 export type AgentCommand = typeof agentCommands[number];
 export function isAgentCommand(value: string | undefined): value is AgentCommand { return agentCommands.includes(value as AgentCommand); }
 
 export interface AgentDeps { env?: NodeJS.ProcessEnv; fetchImpl?: FetchLike; out?: (text: string) => void; err?: (text: string) => void; sleep?: (ms: number) => Promise<void>; now?: () => number; stdin?: () => Promise<string> }
 
 export const agentUsage = `SandBase agent commands (same capabilities as the sandbase_* MCP tools):
+  sandbase search "web search"    (alias for discover)
   sandbase discover -q "<what you need>" [-t llm|api|multimodal|embedding|service] [--vendor <slug>] [-l 10] [-j]
   sandbase inspect <model_id|tool_name> [-j]
   sandbase run <tool_name> [-i '<json>' | -f input.json] [-w] [--timeout 300] [-o result.json] [-j]
@@ -285,6 +286,7 @@ function schemaRows(schema: unknown): { rows: string[][]; example: Record<string
 const catalogHint = "Browse IDs and snapshot prices without signing in at https://sandbaseai.github.io/cli/catalog/";
 const discoverUsage = `Usage: sandbase discover [QUERY] [-q <text>] [-t <type>] [--vendor <slug>] [-l <limit>] [-j] [--client <client>]
 
+Alias: sandbase search [QUERY] with the same options.
 Search live models and APIs after signing in. Use a short task in English or Chinese.
   sandbase discover "web search" -t api
   sandbase discover -q "文生图" -l 5
@@ -530,6 +532,7 @@ async function keys(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: P
 }
 
 export async function runAgentCommand(command: AgentCommand, argv: string[], deps: AgentDeps = {}): Promise<number> {
+  if (command === "search") command = "discover";
   const env = deps.env || process.env;
   const json = argv.includes("-j") || argv.includes("--json");
   const out = new Output(json, deps.out || (text => process.stdout.write(`${text}\n`)), deps.err || (text => process.stderr.write(`${text}\n`)));

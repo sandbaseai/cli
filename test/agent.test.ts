@@ -144,6 +144,26 @@ test("discover renders a table with price and next step; zero results show serve
   assert.equal((await cli("discover", [], env, fetch)).code, 2);
 });
 
+test("search alias shares discovery help, validation and request format", async () => {
+  const env = await home();
+  const { fetch, calls } = fakeFetch(() => toolResult({ data: [], count: 0 }));
+  const help = await cli("search", ["--help"], env, fetch);
+  assert.equal(help.code, 0);
+  assert.match(help.out, /sandbase search/);
+  assert.match(help.out, /cli\/catalog/);
+  assert.equal((await cli("search", ["exa", "--limit", "0"], env, fetch)).code, 2);
+  assert.equal(calls.length, 0);
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const args = ["网页搜索", "exa", "-t", "api", "-l", "3", "-j"];
+  const alias = await cli("search", args, env, fetch);
+  const canonical = await cli("discover", args, env, fetch);
+  assert.equal(alias.code, 0);
+  assert.deepEqual(JSON.parse(alias.out), JSON.parse(canonical.out));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0]!.params, calls[1]!.params);
+  assert.equal(calls[0]!.params?.name, "sandbase_discover");
+});
+
 test("inspect resolves $ref schemas into fields and a runnable example", async () => {
   const schema = { $ref: "#/components/schemas/GenerationRequest", components: { schemas: { GenerationRequest: { type: "object", required: ["keyword"], properties: { keyword: { type: "string", description: "Search keyword", example: "OpenAI" }, search_type: { type: "string", default: "Top" } } } } } };
   assert.deepEqual(Object.keys((resolveSchema(schema).properties ?? {}) as object), ["keyword", "search_type"]);

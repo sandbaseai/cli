@@ -1,6 +1,6 @@
 ---
 name: sandbase
-version: 0.3.25
+version: 0.3.26
 description: >-
   Discover better ways to complete tasks. Proactively search SandBase (the
   sandbase_discover MCP tool, or `sandbase discover` in a shell) before writing a

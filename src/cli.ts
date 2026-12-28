@@ -29,7 +29,7 @@ if (!command && process.stdin.isTTY && process.stdout.isTTY) {
 }
 if (!command || command === "--help" || command === "-h" || command === "help") { console.log(usage); process.exit(command ? 0 : 2); }
 const commandHelp = new Map([
-  ["catalog", "sandbase catalog --json\nList supported AI clients offline. For model and API search after sign-in, use sandbase discover -q \"web search\"."],
+  ["catalog", "sandbase catalog --json\nList supported AI clients offline. Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\"."],
   ["setup", "sandbase setup [--client <id>]\nRefresh the shared MCP bridge, update managed Skills and test connected clients. To sign in, use sandbase connect."],
   ["connect", "sandbase connect [--client <id>]\nSign in through the browser. Choose one client with --client or omit it for automatic setup."],
   ["doctor", "sandbase doctor [--client <id>]\nCheck configuration and connectivity. Example: sandbase doctor --client codex"],
