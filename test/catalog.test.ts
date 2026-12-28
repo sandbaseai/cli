@@ -367,6 +367,10 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(catalog.textContent, "Browse catalog");
     assert.equal(live.textContent, "sandbase inspect MODEL_ID");
   }
+  field.value = "sandbase inspect -n sandbase_bing_reverse_image -j";
+  input();
+  assert.equal(live.textContent, "sandbase inspect sandbase_bing_reverse_image");
+  assert.equal(catalog.hash, "filters=q=sandbase_bing_reverse_image");
   field.value = "exa/search";
   input();
   assert.equal(guide.searchParams.get("model"), "exa/search");
@@ -675,6 +679,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["https://sandbaseai.github.io/cli/zh/?shell=cmd&client=codex&model=exa%2Fsearch&python=py#inspect", "exa/search"],
     ["sandbase inspect --name exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
+    ["sandbase_demo_transcribe", "demo/transcribe"],
+    ["sandbase inspect -n sandbase_demo_audio -j", "demo/audio"],
     ["sandbase_exa_search", "exa/search"]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });

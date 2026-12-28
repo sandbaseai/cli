@@ -630,10 +630,12 @@
   }
   let sharedLimit = "";
 
+  const toolName = /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/;
+
   function inspectionQuery(input) {
     const value = input.trim();
     const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
-    if (command) return safeId(command[2]) ? command[2] : value;
+    if (command) return safeId(command[2]) || toolName.test(command[2]) ? command[2] : value;
     if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?[^#]+(?:#inspect)?$/.test(value)) return value;
     const params = new URL(value).searchParams;
     for (const [key, item] of params) {
@@ -723,8 +725,7 @@
       words = words.filter(word => word !== "free");
       keywords = keywords.filter(word => word !== "free");
     }
-    const terms = words.map(word => word === "sandbase_exa_search" ? "exa/search"
-      : Object.hasOwn(aliases, word) ? aliases[word] : word);
+    const terms = words.map(word => Object.hasOwn(aliases, word) ? aliases[word] : word);
     const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
@@ -743,6 +744,7 @@
   function rankModels(models, { words, terms, query, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
     const phrase = terms.join(" ");
     const tag = terms.join("-");
+    const byTool = toolName.test(query);
     const matchExa = words.includes("exa");
     // A platform name like Threads can also appear in another vendor's description.
     const vendorOnly = quotaApi && query && models.some(item =>
@@ -757,7 +759,12 @@
       if (requiredTags.length && (isUpcoming(item) || requiredTags.some(tag => !item.tags.includes(tag)))) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
-      if (!query || query === name || query === title || (query === "sandbase_exa_search" && name === "exa/search")) {
+      if (byTool) {
+        // Compare every ID in the forward direction so collisions remain visible.
+        if ("sandbase_" + name.replace(/[^a-z0-9]+/g, "_").replace(/_$/, "") === query) groups[0].push(item);
+        continue;
+      }
+      if (!query || query === name || query === title) {
         groups[0].push(item);
         continue;
       }
