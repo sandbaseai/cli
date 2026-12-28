@@ -508,6 +508,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(freeFilter.checked, false);
   assert.equal(priorSort.value, "");
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  for (const command of ["sandbase inspect exa/search", "https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch",
+    'sandbase search "web search" --vendor exa -t api']) {
+    selectedType.value = "llm";
+    freeFilter.checked = true;
+    priorSort.value = "input";
+    query.value = command;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(freeFilter.checked, false);
+    assert.equal(priorSort.value, "");
+    assert.equal(selectedType.value, command.startsWith("sandbase search") ? "api" : "");
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+  selectedType.value = "";
   nodes.delete("price-sort");
 
   const conditional = { ...items[0]!, name: "demo/conditional", type: "video",
