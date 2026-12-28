@@ -613,8 +613,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children[0]?.children.some(child => "onclick" in child), false);
   for (const [name, tag] of [["demo/other", "mentions text-to-image"], ["demo/draw", "text-to-image"],
     ["demo/audio", "text-to-speech"], ["demo/transcribe", "speech-to-text"], ["exa/search", "web-search"]] as const) {
-    items.push({ name, vendor: "Demo", type: "api", tags: [tag], record: "catalog/models/demo/item.json" });
+    items.push({ name, vendor: "Demo", type: name === "demo/draw" ? "image" : "api", tags: [tag], record: "catalog/models/demo/item.json" });
   }
+  items.push({ ...items[0]!, name: "demo/image-to-prompt", type: "api", tags: ["image-to-prompt"] },
+    { ...items[0]!, name: "demo/movie", type: "video", tags: ["image-to-video", "text-to-video"] },
+    { ...items[0]!, name: "demo/voice", type: "audio", tags: ["mentions image-to-video"] });
+  for (const [term, name] of [["图像生成", "demo/draw"], ["text to image", "demo/draw"],
+    ["图片反推提示词", "demo/image-to-prompt"], ["图片生成视频", "demo/movie"], ["文字生成视频", "demo/movie"]] as const) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), [name], term);
+  }
+  items.splice(-3);
   items.push({ ...items[0]!, name: "threads/web/search", vendor: "Threads", tags: ["exact phrase"] });
   query.value = "web search exa";
   await lookup.onsubmit({ preventDefault() {} });

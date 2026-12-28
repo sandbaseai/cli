@@ -77,6 +77,11 @@
     图生视频: "image-to-video", 语音识别: "speech-to-text", 语音合成: "text-to-speech",
     聊天模型: "chat", 对话模型: "chat", 文字转语音: "text-to-speech", 语音转文字: "speech-to-text",
     音乐生成: "text-to-music", 图片编辑: "image-editing",
+    "图像生成": "text-to-image", "文本生成图片": "text-to-image", "文字生成图片": "text-to-image",
+    "文字生成视频": "text-to-video", "文本生成视频": "text-to-video",
+    "图片生成视频": "image-to-video", "照片生成视频": "image-to-video",
+    "图片反推提示词": "image-to-prompt", "视频反推提示词": "video-to-prompt",
+    "背景移除": "remove-background", "去除背景": "remove-background", "抠图": "remove-background",
     图片生成: "text-to-image",
     生成图片: "text-to-image",
     视频生成: "text-to-video",
@@ -115,6 +120,9 @@
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     "图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
     "background removal": "image", "remove background": "image", "image upscaling": "image", "upscale image": "image", "video upscaling": "video", "upscale video": "video"};
+  // A prompt writer may mention text-to-image without generating images.
+  const outputTypes = { "text-to-image": "image", "image-to-image": "image",
+    "text-to-video": "video", "image-to-video": "video", "remove-background": "image" };
   const taskTags = new Set(Object.values(aliases));
   let index, matches, shown, localIndex;
   let linkedFilters = false;
@@ -773,6 +781,7 @@
     }
     const terms = words.map(word => Object.hasOwn(aliases, word) ? aliases[word] : word);
     const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
+    for (const term of terms) if (Object.hasOwn(outputTypes, term)) types.push(outputTypes[term]);
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi) types.push("api");
