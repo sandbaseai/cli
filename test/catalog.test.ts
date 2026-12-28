@@ -1913,3 +1913,22 @@ test("each client has one named guide or preselected setup link in each language
     }
   }
 });
+
+test("localized task pages and assistant index link to matching tutorials", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const index = await readFile("docs/llms.txt", "utf8");
+  for (const [page, repo, path] of [
+    ["guides", "cli", "handbook/first-client"],
+    ["api-quota", "cli", "handbook/price-check"],
+    ["search", "sandbase", "docs/guides/media-selection"],
+    ["search", "sandbase", "docs/guides/semantic-search"],
+  ]) {
+    for (const lang of ["", "zh/"]) {
+      const file = path + (lang ? ".zh-CN.md" : ".md");
+      const html = await readFile("docs/" + lang + page + "/index.html", "utf8");
+      assert.ok(html.includes('href="https://github.com/sandbaseai/' + repo + '/blob/main/' + file + '"'), file);
+      assert.ok(index.includes("https://raw.githubusercontent.com/sandbaseai/" + repo + "/main/" + file), file);
+      if (repo === "cli") assert.ok(await readFile(file, "utf8"));
+    }
+  }
+});
