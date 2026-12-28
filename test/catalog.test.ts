@@ -763,6 +763,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children.length, 1, term);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   }
+  Object.assign(nodes.get("type")!, { options: [{ value: "" }] });
+  eligible.vendor = "App Store";
+  items.push({ ...eligible, name: "exa/other", vendor: "App store" });
+  for (const term of ['platform:"App Store"', 'platform:"App Store" search',
+    'https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22App%20Store%22']) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["exa/search"]);
+  }
+  items.pop();
   eligible.vendor = "Douyin";
   items.push({ ...eligible, name: "demo/mention", vendor: "Other", tags: ["douyin"] });
   query.value = "Douyin free API";
