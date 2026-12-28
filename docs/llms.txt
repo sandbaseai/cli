@@ -107,3 +107,5 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [使用 curl 验证 SandBase API 密钥](https://sandbaseai.github.io/cli/zh/api-key/#curl)
 - [Test Python, JavaScript and Go SDKs offline | SandBase](https://sandbaseai.github.io/cli/sdk-offline/)
 - [离线测试 Python、JavaScript 和 Go SDK | SandBase](https://sandbaseai.github.io/cli/zh/sdk-offline/)
+- [MCP setup and troubleshooting guides by client | SandBase CLI](https://sandbaseai.github.io/cli/guides/)
+- [MCP 客户端安装、登录与工具排错指南 | SandBase CLI](https://sandbaseai.github.io/cli/zh/guides/)

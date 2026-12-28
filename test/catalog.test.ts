@@ -1383,3 +1383,24 @@ test("data API quota guides distinguish eligibility from remaining calls without
     }
   }
 });
+
+test("guide directories lead to client checks and the error page has working recovery links", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const missing = await readFile("docs/404.html", "utf8");
+  assert.ok(missing.includes('name="robots" content="noindex"'));
+  for (const lang of ["", "zh/"]) {
+    const dir = "docs/" + lang + "guides/";
+    const hub = await readFile(dir + "index.html", "utf8");
+    for (const route of ["guides/", "catalog/", "sdk-offline/"]) {
+      assert.ok(missing.includes('href="/cli/' + lang + route + '"'));
+      await readFile("docs/" + lang + route + "index.html");
+    }
+    const links = [...hub.matchAll(/href="([a-z-]+)\/#(verify|missing-tools)"/g)];
+    assert.equal(links.length, 14);
+    for (const [, client, section] of links) {
+      const page = await readFile(dir + client + "/index.html", "utf8");
+      assert.ok(page.includes('id="' + section + '"'));
+      assert.ok(page.includes('data-model-link href="../"'));
+    }
+  }
+});
