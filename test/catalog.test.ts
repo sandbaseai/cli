@@ -810,6 +810,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["sandbase inspect exa/search", "exa/search"],
+    ["py -3 examples/python/import_catalog.py --show sandbase_exa_search --json", "exa/search"],
+    ["python3 examples/python/import_catalog.py --show exa/search --json", "exa/search"],
     ["sandbase.cmd inspect --name exa/search -j", "exa/search"],
     ['sandbase inspect -n "exa/search" -j', "exa/search"],
     ["sandbase.cmd inspect --json --name='exa/search'", "exa/search"],
@@ -943,7 +945,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(freeFilter.checked, false);
   assert.equal(priorSort.value, "");
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
-  for (const command of ["sandbase inspect exa/search", "https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch",
+  for (const command of ["python3 examples/python/import_catalog.py --show exa/search --json",
+    "sandbase inspect exa/search", "https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch",
     'sandbase.cmd search "web search" --vendor exa -t api',
     'npx.cmd -y @sandbaseai/cli@latest discover "web search" --vendor exa -t api',
     'sandbase search "web search" --vendor exa -t api']) {
@@ -956,6 +959,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(priorSort.value, "");
     assert.equal(selectedType.value, command.endsWith("-t api") ? "api" : "");
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+  for (const extra of [" --remote", " && echo test", " --show demo/tool"]) {
+    query.value = "py -3 examples/python/import_catalog.py --show exa/search --json" + extra;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 0);
   }
   const media = ["audio", "image", "video"];
   for (const kind of media) items.push({ ...eligible, name: "media/" + kind, type: kind, tags: [] });
