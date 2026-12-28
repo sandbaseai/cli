@@ -239,6 +239,11 @@ async function prepareDiscovery(argv: string[], env: NodeJS.ProcessEnv, fetchImp
   return { q, limit, values, api: await client(values, env, fetchImpl) };
 }
 
+function isUpcoming(item: Record<string, unknown>): boolean {
+  return item.status === "coming_soon" ||
+    [item.tags, item.capability_tags].some(tags => Array.isArray(tags) && tags.includes("coming-soon"));
+}
+
 async function discover({ q, limit, values, api }: Awaited<ReturnType<typeof prepareDiscovery>>, out: Output): Promise<number> {
   const { data } = await api.tool("sandbase_discover", { ...(q ? { q } : {}), ...(values.type ? { type: values.type } : {}), ...(values.vendor ? { vendor: values.vendor } : {}), limit });
   const items = (Array.isArray(data.data) ? data.data : []) as Array<Record<string, unknown>>;
@@ -249,8 +254,8 @@ async function discover({ q, limit, values, api }: Awaited<ReturnType<typeof pre
     out.print(catalogHint);
     return 0;
   }
-  const rows = items.map(item => [String(item.tool_name ?? item.name ?? item.id ?? ""), String(item.category ?? item.type ?? ""), String(item.vendor ?? item.vendor_slug ?? ""), formatPrice(item.pricing), truncate(String(item.description ?? ""), 60)]);
-  out.print([`Found ${items.length} tool${items.length === 1 ? "" : "s"}${q ? ` for "${q}"` : ""}:`, "", table(["TOOL", "TYPE", "VENDOR", "PRICE", "DESCRIPTION"], rows), "", "Next: sandbase inspect <TOOL>   (input schema, exact price, and a ready-to-run command)"].join("\n"));
+  const rows = items.map(item => [String(item.tool_name ?? item.name ?? item.id ?? ""), String(item.category ?? item.type ?? ""), String(item.vendor ?? item.vendor_slug ?? ""), isUpcoming(item) ? "Coming soon" : formatPrice(item.pricing), truncate(String(item.description ?? ""), 60)]);
+  out.print([`Found ${items.length} tool${items.length === 1 ? "" : "s"}${q ? ` for "${q}"` : ""}:`, "", table(["TOOL", "TYPE", "VENDOR", "PRICE", "DESCRIPTION"], rows), "", items.some(isUpcoming) ? "Next: sandbase inspect <TOOL>   (check availability before running)" : "Next: sandbase inspect <TOOL>   (input schema, exact price, and a ready-to-run command)"].join("\n"));
   printHints(out, data.hints, data.warnings);
   return 0;
 }
@@ -322,6 +327,15 @@ async function prepareInspection(argv: string[], env: NodeJS.ProcessEnv, fetchIm
 async function inspect({ name, api }: Awaited<ReturnType<typeof prepareInspection>>, out: Output): Promise<number> {
   const { data } = await api.tool("sandbase_inspect", { name });
   const tool = String(data.tool_name ?? data.name ?? name);
+  if (isUpcoming(data)) {
+    if (out.json) {
+      const { cli: _cli, example_arguments: _example, ...listing } = data;
+      out.data({ ...listing, status: "coming_soon" });
+    } else {
+      out.print([tool, "Coming soon. This listing cannot be called yet.", String(data.description ?? "").trim()].filter(Boolean).join("\n"));
+    }
+    return 0;
+  }
   const rawSchema = data.inputSchema ?? data.input_schema;
   const { rows, example } = schemaRows(rawSchema);
   if (out.json) {
