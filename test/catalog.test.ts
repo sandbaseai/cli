@@ -933,8 +933,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(selectedType.value, "image");
   assert.equal(results.children[0]?.children[0]?.textContent, "demo/image");
   assert.equal(recovery.hidden, true);
-  selectedType.value = "";
-
+  assert.equal((nodes.get("filter-label") as Element).textContent, "筛选 · image");
+  const clearFilters = nodes.get("clear-filters") as { onclick(): void; hidden: boolean };
+  assert.equal(clearFilters.hidden, false);
+  clearFilters.onclick();
+  assert.equal(selectedType.value, "");
+  assert.equal(query.value, "图片放大");
+  assert.equal(clearFilters.hidden, true);
+  assert.equal((nodes.get("filter-label") as Element).textContent, "类型、价格排序与免费筛选");
   const priorSort = new Element();
   priorSort.value = "input";
   nodes.set("price-sort", priorSort);
