@@ -70,7 +70,7 @@
     .shell { width: min(calc(100% - 40px), var(--max)); margin-inline: auto; }
     .skip { position: absolute; left: -9999px; top: 8px; z-index: 9; }
     .skip:focus { left: 12px; padding: 8px 12px; background: var(--surface); border: 2px solid var(--accent); }
-    nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); }
+    header nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); }
     .brand { font-size: 1.35rem; letter-spacing: -.018em; display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: none; }
     .brand img { width: 30px; height: 30px; border-radius: 0; }
     .nav-links { display: flex; align-items: center; gap: 24px; white-space: nowrap; }
@@ -161,7 +161,7 @@
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 27 个 AI 客户端与 5,200+ AI 模型和 API 的开源 MCP 桥接器。"}
   </script>
   <script defer src="../assets/setup.js?v=21"></script>
-  <link rel="stylesheet" href="../assets/install.css?v=3">
+  <link rel="stylesheet" href="../assets/install.css?v=4">
 </head>
 <body>
   <a class="skip" href="#install">跳到安装步骤</a>
@@ -296,8 +296,8 @@ sandbase --version</code></pre>
             </ul>
           </details>
       <div id="steps" aria-live="polite"></div>
-      <div class="guide-links">
-      <a data-model-link href="guides/">全部接入指南</a>
+      <nav class="guide-links" aria-label="客户端接入指南">
+        <a data-model-link href="guides/">全部接入指南</a>
         <a data-guide="codex" data-model-link href="guides/codex/">Codex</a>
         <a data-guide="claude-code" data-model-link href="guides/claude-code/">Claude Code</a>
         <a data-guide="cursor" data-model-link href="guides/cursor/">Cursor</a>
@@ -306,7 +306,7 @@ sandbase --version</code></pre>
         <a data-guide="rovo" data-model-link href="guides/rovo/">Rovo CLI</a>
         <a data-guide="openclaw" data-model-link href="guides/openclaw/">OpenClaw</a>
         <a data-guide="hermes" data-model-link href="guides/hermes/">Hermes</a>
-      </div>
+      </nav>
       </div>
       <div class="inspection" id="inspect">
       <div class="intro"><h2>查看价格与参数</h2><p>登录后查实时价格，或离线查看目录快照。查询不会发起模型调用。</p></div>
