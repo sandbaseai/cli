@@ -285,10 +285,11 @@ test("homepage derives inspection commands from public links without copying oth
     if (name === "input") input = fn;
   } };
   const live = new Block(), offline = new Block();
+  const catalog = { hash: "", textContent: "Browse catalog" };
   const nodes: Record<string, unknown> = {
     "#client": { options: [], selectedOptions: [], addEventListener() {} },
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
-    "#model-id": field, "#model-error": {}, "#catalog-return": {}, "#model-placeholder": {},
+    "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#model-command": live, "#offline-command": offline
   };
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
@@ -304,6 +305,7 @@ test("homepage derives inspection commands from public links without copying oth
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/a~3Afree.md#call-it"]) {
     field.value = value;
     input();
+    assert.equal(catalog.hash, "filters=q=demo%2Fa%3Afree");
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
@@ -311,6 +313,8 @@ test("homepage derives inspection commands from public links without copying oth
     base + "text-cost/?model=a/b#compare", "https://example.org/?model=a/b", "a/b;echo", "demo/../a"]) {
     field.value = value;
     input();
+    assert.equal(catalog.hash, "");
+    assert.equal(catalog.textContent, "Browse catalog");
     assert.equal(live.textContent, "sandbase inspect MODEL_ID");
   }
 });
