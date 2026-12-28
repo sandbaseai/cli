@@ -166,8 +166,40 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   .result-actions { gap: 6px; }
   .result-actions > button, #edit:not([hidden]), #result-tools > summary { padding-inline: 8px; font-size: .875rem; }
 }
+
+/* Keep the primary action beside the query, ahead of optional filters. */
+#lookup { padding: clamp(12px, 3vw, 24px); }
+#lookup label { font-weight: 500; font-size: .9375rem; }
+.query-bar { display: flex; margin: 8px 0 12px; }
+#query { min-width: 0; flex: 1; padding-inline: 12px; }
+#lookup :is(input[type=search], select, #submit) { min-height: 48px; margin: 0; }
+#submit { padding-inline: 18px; }
+#submit:hover { background: var(--accent); border-color: var(--accent); color: var(--canvas); }
+#lookup summary { cursor: pointer; padding-block: 11px; min-height: 46px; font-size: .9375rem; font-weight: 500; }
+#lookup summary:hover { color: var(--accent); }
+#lookup details { border-top: 1px solid var(--line); }
+.filter-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+#lookup select { margin-top: 6px; }
+.filter-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+#clear-filters { margin: 0; padding: 0; color: var(--accent); background: transparent; border: none; }
+#lookup .free-filter { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+#free { width: 16px; height: 16px; margin: 0; }
+#price-help { display: block; margin-bottom: 12px; color: var(--muted); }
+#lookup .examples { margin: 12px 0; }
+#lookup .examples button { border-color: var(--line); }
+#lookup .examples button:hover { border-color: var(--accent); color: var(--accent); }
+#lookup p { margin: 0 0 12px; color: var(--muted); }
+#lookup .examples + details { margin-top: 16px; }
+@media (max-width: 640px) {
+  .label { margin-top: 1.5rem; }
+  .filter-grid { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  #submit { padding-inline: 12px; }
+  #lookup .examples button { padding-inline: 9px; font-size: .875rem; }
+  #lookup .examples { gap: 6px; }
+  h1 { font-size: 1.75rem; }
+}
 </style>
-<script defer src="../assets/catalog.js?v=107"></script>
+<script defer src="../assets/catalog.js?v=108"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sandbaseai.github.io/cli/catalog/">
@@ -202,19 +234,29 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <p id="comparison-notice" hidden>This link compares multiple models. Your search results are unchanged. <a id="open-comparison" href="../text-cost/#compare">Open cost comparison</a></p>
 <form id="lookup">
 <label for="query">Model ID, MCP tool name, vendor or task</label>
-<input id="query" type="search" placeholder="Keywords, catalog link or command">
-<label for="type">Type</label>
-<select id="type"><option value="">All types</option><option value="llm">Language models</option><option value="api">Data APIs</option><option value="multimodal">Multimodal (image, video, audio)</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="embedding">Embedding</option></select>
-<label for="price-sort">Sort results</label>
-<select id="price-sort" aria-describedby="price-help"><option value="">Relevance (all pricing types)</option><option value="call">Lowest price per call</option><option value="input">Lowest price per million input tokens</option><option value="output">Lowest price per million output tokens</option></select>
+<div class="query-bar">
+<input id="query" type="search" placeholder="Keyword, link or command">
+<button id="submit">Search</button>
+</div>
+<details id="filters">
+<summary id="filter-label">Type, price order and free models</summary>
+<div class="filter-grid">
+<div><label for="type">Type</label>
+<select id="type"><option value="">All types</option><option value="llm">Language models</option><option value="api">Data APIs</option><option value="multimodal">Multimodal (image, video, audio)</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="embedding">Embedding</option></select></div>
+<div><label for="price-sort">Sort results</label>
+<select id="price-sort" aria-describedby="price-help"><option value="">Relevance (all pricing types)</option><option value="call">Lowest price per call</option><option value="input">Lowest price per million input tokens</option><option value="output">Lowest price per million output tokens</option></select></div>
+</div>
+<div class="filter-actions"><label class="free-filter"><input id="free" type="checkbox"> Only IDs ending in :free</label>
+<button type="button" id="clear-filters" hidden>Clear filters</button></div>
 <small id="price-help">Price sorting compares base rates in the same unit. It ignores estimates, examples and free quotas.</small>
-<label><input id="free" type="checkbox"> Only IDs ending in :free</label>
-<button id="submit">Search catalog</button>
-<p><small>Paste a GitHub model page, pricing link or single-model estimate to look up its ID. Examples, commands and links replace filters but keep your catalog source.</small></p>
+</details>
 <div class="examples"><button type="submit" value="free API">APIs with free quota</button><button type="submit" value="free chat">free chat</button><button type="submit" value="text-to-image">text-to-image</button><button type="submit" value="image-to-video">image-to-video</button><button type="submit" value="text-to-speech">text-to-speech</button><button type="submit" value="web-search">web search</button><button type="submit" value="text embeddings">Text embeddings</button></div>
 <details><summary>Filter by language model capability</summary>
 <p>Capability filters exclude upcoming models. Search by ID to check a planned model. Combine capabilities with spaces. For example, “vision models tool calling” requires both tags. Add a provider name to narrow the results.</p>
 <div class="examples"><button type="submit" value="reasoning models">Reasoning models</button><button type="submit" value="vision models">Vision models</button><button type="submit" value="tool calling">Tool calling</button><button type="submit" value="structured output">Structured output</button><button type="submit" value="audio input models">Audio input models</button><button type="submit" value="free reasoning models">Free reasoning models</button></div></details>
+<details><summary>Using links and commands</summary>
+<p><small>Paste a GitHub model page, pricing link or single-model estimate to look up its ID. Examples, commands and links replace filters but keep your catalog source.</small></p>
+</details>
 </form>
 <p><a href="#filters=q=reverse%20image%20search">Reverse image search APIs</a> take an image URL. Compare Bing and Google Lens for matching pages or Alibaba.com and Channel3 for similar products. Search by task here and keep private image URLs out of the catalog.</p>
 <p><a href="../search/">Search models and inspect API prices with the CLI</a></p>

@@ -1372,6 +1372,18 @@
     notice.scrollIntoView({ block: "start" });
   }
 
+  function syncFilters() {
+    const label = get("filter-label");
+    if (!label) return;
+    const active = [get("type"), get("price-sort")]
+      .filter(select => select.value)
+      .map(select => select.selectedOptions?.[0]?.textContent || select.value);
+    if (get("free").checked) active.push(":free");
+    label.textContent = active.length ? [t("Filters", "筛选"), ...active].join(" · ")
+      : t("Type, price order and free models", "类型、价格排序与免费筛选");
+    get("clear-filters").hidden = !active.length;
+  }
+
   function resetDirectory() {
     linkedFilters = false;
     pending?.abort();
@@ -1379,6 +1391,7 @@
     if (index?.scope === "summary") index = null;
     sharedLimit = "";
     get("lookup").reset();
+    syncFilters();
     if (get("comparison-notice")) get("comparison-notice").hidden = true;
     get("submit").disabled = false;
     matches = [];
@@ -1557,6 +1570,7 @@
       resetLanguage();
       updateShare();
     }
+    syncFilters();
     const parsed = parseQuery(get("query").value);
     const scope = embeddedScope(parsed);
     if ((index?.scope === "free" && !wantsFree()) ||
@@ -1721,16 +1735,31 @@
     );
   }
 
-  get("lookup").oninput = event => {
+  if (get("filters")) {
+    get("clear-filters").onclick = () => {
+      get("type").value = get("price-sort").value = "";
+      get("free").checked = false;
+      sharedLimit = "";
+      filtersChanged();
+      get("query").focus();
+    };
+    get("filters").open = globalThis.matchMedia?.("(min-width: 641px)").matches ?? false;
+    syncFilters();
+  }
+  function filtersChanged() {
+    syncFilters();
     if (get("comparison-notice")) get("comparison-notice").hidden = true;
     get("filter-error").hidden = true;
     linkedFilters = false;
-    if (event?.target === get("query")) sharedLimit = "";
     resetLanguage();
     if (recover) recover.hidden = true;
     updateShare();
     if (pending && !index) preview();
     else clearPreview();
+  }
+  get("lookup").oninput = event => {
+    if (event?.target === get("query")) sharedLimit = "";
+    filtersChanged();
   };
   get("lookup").onsubmit = event => submit(event);
   get("refresh").onclick = event => submit(event, Boolean(index));

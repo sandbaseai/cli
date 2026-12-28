@@ -109,3 +109,35 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   .result-actions { gap: 6px; }
   .result-actions > button, #edit:not([hidden]), #result-tools > summary { padding-inline: 8px; font-size: .875rem; }
 }
+
+/* Keep the primary action beside the query, ahead of optional filters. */
+#lookup { padding: clamp(12px, 3vw, 24px); }
+#lookup label { font-weight: 500; font-size: .9375rem; }
+.query-bar { display: flex; margin: 8px 0 12px; }
+#query { min-width: 0; flex: 1; padding-inline: 12px; }
+#lookup :is(input[type=search], select, #submit) { min-height: 48px; margin: 0; }
+#submit { padding-inline: 18px; }
+#submit:hover { background: var(--accent); border-color: var(--accent); color: var(--canvas); }
+#lookup summary { cursor: pointer; padding-block: 11px; min-height: 46px; font-size: .9375rem; font-weight: 500; }
+#lookup summary:hover { color: var(--accent); }
+#lookup details { border-top: 1px solid var(--line); }
+.filter-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+#lookup select { margin-top: 6px; }
+.filter-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+#clear-filters { margin: 0; padding: 0; color: var(--accent); background: transparent; border: none; }
+#lookup .free-filter { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+#free { width: 16px; height: 16px; margin: 0; }
+#price-help { display: block; margin-bottom: 12px; color: var(--muted); }
+#lookup .examples { margin: 12px 0; }
+#lookup .examples button { border-color: var(--line); }
+#lookup .examples button:hover { border-color: var(--accent); color: var(--accent); }
+#lookup p { margin: 0 0 12px; color: var(--muted); }
+#lookup .examples + details { margin-top: 16px; }
+@media (max-width: 640px) {
+  .label { margin-top: 1.5rem; }
+  .filter-grid { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  #submit { padding-inline: 12px; }
+  #lookup .examples button { padding-inline: 9px; font-size: .875rem; }
+  #lookup .examples { gap: 6px; }
+  h1 { font-size: 1.75rem; }
+}
