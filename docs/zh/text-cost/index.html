@@ -63,7 +63,10 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 #compare summary{padding:.8rem 0;cursor:pointer;color:var(--accent);font-weight:700}
 #ranking{padding-left:2rem}
 #ranking li{padding:.5rem 0;border-top:1px solid var(--line)}
-#ranking button{margin:0;padding:.35rem 0;border:0;text-align:left;overflow-wrap:anywhere;max-width:100%}
+#ranking button{margin:0;padding:.5rem .65rem;border:0;text-align:left;overflow-wrap:anywhere;width:100%;font:500 .9375rem/1.45 ui-monospace,monospace}
+#ranking button[aria-current=true]{background:var(--ink);color:var(--surface)}
+#ranking strong{display:inline-block;padding:.35rem .65rem 0;font-variant-numeric:tabular-nums}
+#return-ranking{margin:.75rem 0;text-align:left}
 #more{margin:1rem 0}
 #result{border:1px solid var(--line);padding:clamp(1rem,4vw,1.5rem);font-variant-numeric:tabular-nums}
 #result strong{font-weight:500}
@@ -137,6 +140,7 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 <a id="estimate-model" hidden></a>
 <span id="estimate"></span><p id="error"></p>
 <div id="details" hidden>
+<button id="return-ranking" type="button" hidden>返回比价列表中的当前型号</button>
 <p id="breakdown"></p><p id="tier"></p>
 <p id="eligibility" hidden>估算不代表账户有免费调用资格。<a href="https://sandbaseai.github.io/cli/zh/free-models/#http-402">查看资格说明</a></p>
 <div class="estimate-actions">
@@ -240,8 +244,33 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     if (!comparing) return fields.toString();
     return "#compare" + (fields.toString() ? "&" + fields : "");
   }
-  compare.ontoggle = update;
+  const back = get("return-ranking");
+  let expanded = 10;
+  let selection = "";
+  let returning = false;
+  let lastQuery;
+  back.onclick = () => {
+    returning = true;
+    compare.open = true;
+  };
+  compare.ontoggle = () => {
+    update();
+    if (returning && compare.open) {
+      const target = get("ranking").querySelector('[aria-current="true"]') || compare.querySelector("summary");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "center" });
+      returning = false;
+    }
+  };
   function renderComparison() {
+    const key = JSON.stringify([filter.value, get("input").valueAsNumber, get("output").valueAsNumber]);
+    if (key !== lastQuery) {
+      expanded = 10;
+      selection = "";
+      lastQuery = key;
+    }
+    if (model.value !== selection) selection = "";
+    back.hidden = !selection || compare.open;
     if (!compare.open) return;
     const list = get("ranking");
     const note = get("coverage");
@@ -279,12 +308,14 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
       t(" over the context limit", " 个超过上下文上限");
     let shown = 0;
     function appendPage() {
-      for (const row of rows.slice(shown, shown + 10)) {
+      for (const row of rows.slice(shown, expanded)) {
         const item = document.createElement("li");
         const select = document.createElement("button");
         select.type = "button";
         select.textContent = row.id;
+        if (row.id === selection) select.ariaCurrent = "true";
         select.onclick = () => {
+          selection = row.id;
           model.value = row.id;
           compare.open = false;
           update();
@@ -302,6 +333,7 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     }
     more.onclick = () => {
       const next = shown;
+      expanded += 10;
       appendPage();
       list.children[next]?.querySelector("button").focus();
     };
