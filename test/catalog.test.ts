@@ -224,6 +224,9 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     assert.ok(manual.includes('<label for="model-id">'));
     assert.ok(manual.includes('<textarea id="model-id"'));
     assert.ok(manual.includes('id="model-error" role="status"'));
+    for (const target of ["#install", "#connect", "api-key/#format"]) {
+      assert.ok(manual.includes('href="' + target + '"'));
+    }
     assert.ok(manual.includes("<code>sandbase inspect MODEL_ID</code>"));
     assert.ok(manual.includes("<code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code>"));
     assert.ok(!manual.includes("exa/search"));
@@ -286,6 +289,7 @@ test("homepage derives inspection commands from public links without copying oth
   } };
   const live = new Block(), offline = new Block();
   const catalog = { hash: "", textContent: "Browse catalog" };
+  const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   const nodes: Record<string, unknown> = {
     "#client": { options: [], selectedOptions: [], addEventListener() {} },
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
@@ -294,9 +298,10 @@ test("homepage derives inspection commands from public links without copying oth
   };
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
     document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
-      querySelectorAll: () => [], createElement: () => new Block() },
-    URL, URLSearchParams, location: new URL("https://sandbaseai.github.io/cli/"), window: { addEventListener() {} }
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : [], createElement: () => new Block() },
+    URL, URLSearchParams, location: new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch"), window: { addEventListener() {} }
   });
+  assert.equal(guide.searchParams.get("model"), "exa/search");
   const base = "https://sandbaseai.github.io/cli/";
   for (const value of ["demo/a:free", "sandbase.cmd inspect demo/a:free --json",
     base + "zh/?model=demo%2Fa%3Afree&extra=ignored#inspect",
@@ -306,6 +311,7 @@ test("homepage derives inspection commands from public links without copying oth
     field.value = value;
     input();
     assert.equal(catalog.hash, "filters=q=demo%2Fa%3Afree");
+    assert.equal(guide.searchParams.has("model"), false);
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
@@ -317,6 +323,9 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(catalog.textContent, "Browse catalog");
     assert.equal(live.textContent, "sandbase inspect MODEL_ID");
   }
+  field.value = "exa/search";
+  input();
+  assert.equal(guide.searchParams.get("model"), "exa/search");
 });
 
 test("Windows recovery keeps one client and model across language switches", async () => {
