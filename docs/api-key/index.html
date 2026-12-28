@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-key/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=32"></script>
+<script defer src="../assets/setup.js?v=41"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -37,7 +37,7 @@
 <p><a href="#powershell">Windows PowerShell</a> · <a href="#shell">Bash / Zsh</a></p>
 <h2 id="source">Which credential does the CLI use?</h2>
 <p>In the terminal where the command failed, run this local check with Node.js 20 or later. It shows masked key fragments. Keep the output private.</p>
-<pre data-copy="Copy key check"><code>npx -y @sandbaseai/cli@latest keys list</code></pre>
+<pre data-copy="Copy key check"><code data-windows-launcher>npx -y @sandbaseai/cli@latest keys list</code></pre>
 <ol><li>A nonempty <code>SANDBASE_API_KEY</code> takes priority, even with <code>--client</code>.</li><li>Otherwise <code>--client</code> or <code>SANDBASE_CLIENT</code> selects a connected client and skips the saved API key.</li><li>Without a selected client, the saved key comes first, then connected clients. Browser connections do not appear in this list.</li></ol>
 <p>To check the saved key without changing your shell, run this in Bash or Zsh. The parentheses limit the change to a subshell.</p>
 <pre data-copy="Copy isolated check"><code>(unset SANDBASE_API_KEY

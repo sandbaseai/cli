@@ -59,7 +59,7 @@
   const windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
   const executable = windows ? "sandbase.cmd" : "sandbase";
   if (windows) {
-    for (const code of document.querySelectorAll(".quota-guide code, .client-guide main code, #install .install-start > .install-content > pre code, #compat pre code, #inspect-example code")) {
+    for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .client-guide main code, #install .install-start > .install-content > pre code, #compat pre code, #inspect-example code")) {
       code.textContent = code.textContent.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ");
     }
   }
@@ -76,6 +76,7 @@
 
   const quota = document.querySelector("#quota-command");
   const keyGuide = document.querySelector("#key-guide");
+  const windowsReturn = document.querySelector("#windows-return");
   const clients = params.getAll("client");
   const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
   let currentId = model;
@@ -91,14 +92,14 @@
         if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
         else if (model) url.searchParams.delete("model");
       }
-      if ((keyGuide || freeLookup || quota) && selected) url.searchParams.set("client", selected);
+      if ((keyGuide || freeLookup || windowsReturn || quota) && selected) url.searchParams.set("client", selected);
       if (python === "py -3") url.searchParams.set("python", "py");
       else if (client) url.searchParams.delete("python");
       if (windows) url.searchParams.set("shell", "cmd");
       link.href = url.href;
     }
   }
-  if (model || windows || keyGuide || freeLookup || quota || python === "py -3") syncSetupLinks();
+  if (model || windows || keyGuide || freeLookup || windowsReturn || quota || python === "py -3") syncSetupLinks();
   if (model) {
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
@@ -124,14 +125,6 @@
   }
 
   const alternate = !client && document.querySelector("header a[lang]");
-  const windowsReturn = document.querySelector("#windows-return");
-  if (windowsReturn && selected) {
-    for (const link of [windowsReturn, alternate]) {
-      const url = new URL(link.href);
-      url.searchParams.set("client", selected);
-      link.href = url.href;
-    }
-  }
   if (alternate) {
     if (windows) {
       const url = new URL(alternate.href);

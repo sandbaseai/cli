@@ -9,7 +9,8 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=29"></script>
+<link rel="stylesheet" href="../assets/search-guide.css?v=2">
+<script defer src="../assets/setup.js?v=41"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -29,11 +30,17 @@
 <meta name="twitter:image:alt" content="Install SandBase CLI on Windows without admin rights">
 </head>
 <body>
-<header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/windows/">中文</a></header>
+<header><a data-model-link href="../?shell=cmd"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/windows/">中文</a></header>
 <main>
 <p class="label">Windows · PowerShell</p>
 <h1>Install SandBase CLI on Windows without admin rights</h1>
 <p>If PowerShell says <code>npm.ps1 cannot be loaded</code> because running scripts is disabled, use the <code>.cmd</code> launchers below. Leave your execution policy unchanged.</p>
+<nav class="guide-sections" aria-label="On this page">
+<a href="#try">Check version</a>
+<a href="#install">Access denied</a>
+<a href="#registry">npm E404</a>
+<a href="#path">Check PATH</a>
+</nav>
 <h2 id="try">Try the CLI without a global install</h2>
 <pre data-copy="Copy version check"><code>node.exe --version
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
@@ -43,6 +50,7 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">Fix EPERM or access denied</h2>
 <p>If a global install cannot write to Program Files, install in your own profile. This leaves the default npm prefix unchanged.</p>
 <pre data-copy="Copy installation"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<p>Installed successfully? <a href="#path">Set PATH and check the version</a>. Only retry below if the mirror returned E404.</p>
 <h2 id="registry">Fix npm E404 when a mirror cannot find the package</h2>
 <p>If the download URL points to a mirror and returns E404, retry the profile installation below. This selects the public npm registry for one command. Keep using your approved registry if required. If the previous install succeeded, skip to <a href="#path">the PATH check</a>.</p>
 <pre data-copy="Copy npm mirror recovery"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest</code></pre>
@@ -53,7 +61,7 @@ sandbase.cmd --version</code></pre>
 <details><summary>Optional client list without signing in</summary>
 <pre data-copy="Copy client catalog command"><code>sandbase.cmd catalog --json</code></pre>
 </details>
-<p>Now <a id="windows-return" data-model-link href="../?shell=cmd#connect">continue to client setup</a>. The setup page uses <code>sandbase.cmd</code> for PowerShell. For authentication, see <a href="../api-key/#powershell">enter a key privately</a>.</p>
+<p>Now <a id="windows-return" data-model-link href="../?shell=cmd#connect">continue to client setup</a>. The setup page uses <code>sandbase.cmd</code> for PowerShell. For authentication, see <a data-model-link href="../api-key/?shell=cmd#powershell">enter a key privately</a>.</p>
 </main>
 </body>
 </html>

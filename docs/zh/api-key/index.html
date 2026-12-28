@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-key/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<script defer src="../../assets/setup.js?v=32"></script>
+<script defer src="../../assets/setup.js?v=41"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/api-key/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -37,7 +37,7 @@
 <p><a href="#powershell">Windows PowerShell</a> · <a href="#shell">Bash / Zsh</a></p>
 <h2 id="source">CLI 实际用的是哪份凭据？</h2>
 <p>在报错的终端运行以下本地检查，需要 Node.js 20 或更新版本。输出包含部分密钥字符，请勿公开。</p>
-<pre data-copy="复制密钥检查命令"><code>npx -y @sandbaseai/cli@latest keys list</code></pre>
+<pre data-copy="复制密钥检查命令"><code data-windows-launcher>npx -y @sandbaseai/cli@latest keys list</code></pre>
 <ol><li>非空的 <code>SANDBASE_API_KEY</code> 优先级最高，即使指定了 <code>--client</code>。</li><li>没有环境密钥时，<code>--client</code> 或 <code>SANDBASE_CLIENT</code> 会选用指定客户端的登录凭据，跳过单独保存的 API Key。</li><li>未指定客户端时，先使用保存的密钥，再查找已登录的客户端。浏览器登录记录不会显示在此列表中。</li></ol>
 <p>在 Bash 或 Zsh 中临时忽略环境密钥，检查保存的密钥。括号内的操作不会更改当前终端的设置。</p>
 <pre data-copy="复制临时检查命令"><code>(unset SANDBASE_API_KEY

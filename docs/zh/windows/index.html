@@ -9,7 +9,8 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<script defer src="../../assets/setup.js?v=29"></script>
+<link rel="stylesheet" href="../../assets/search-guide.css?v=2">
+<script defer src="../../assets/setup.js?v=41"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -29,11 +30,17 @@
 <meta name="twitter:image:alt" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
 </head>
 <body>
-<header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../windows/">English</a></header>
+<header><a data-model-link href="../?shell=cmd"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../windows/">English</a></header>
 <main>
 <p class="label">Windows · PowerShell</p>
-<h1>Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误</h1>
+<h1>在 Windows 上安装 SandBase CLI</h1>
 <p>如果 PowerShell 提示“无法加载文件 npm.ps1，因为在此系统上禁止运行脚本”，请使用下面的 <code>.cmd</code> 启动器。无需更改执行策略。</p>
+<nav class="guide-sections" aria-label="本页导航">
+<a href="#try">检查版本</a>
+<a href="#install">权限错误</a>
+<a href="#registry">下载 E404</a>
+<a href="#path">检查 PATH</a>
+</nav>
 <h2 id="try">免全局安装试用</h2>
 <pre data-copy="复制版本检查"><code>node.exe --version
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
@@ -43,6 +50,7 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">解决 EPERM 或拒绝访问</h2>
 <p>全局安装无法写入 Program Files 时，可改装到个人目录。这条命令不会修改 npm 的默认安装位置。</p>
 <pre data-copy="复制安装命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<p>安装成功后，直接<a href="#path">设置 PATH 并检查版本</a>。仅当镜像返回 E404 时才需要重试。</p>
 <h2 id="registry">npm 镜像找不到安装包，返回 E404</h2>
 <p>如果下载地址指向镜像且返回 E404，可用下面的命令重试用户目录安装。仅本次使用 npm 官方源。若组织要求使用内部源，请遵循组织规定。前一步已安装成功时，请直接<a href="#path">检查 PATH</a>。</p>
 <pre data-copy="复制镜像故障恢复命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest</code></pre>
@@ -53,7 +61,7 @@ sandbase.cmd --version</code></pre>
 <details><summary>可选：无需登录，查看当前版本支持的客户端</summary>
 <pre data-copy="复制客户端清单命令"><code>sandbase.cmd catalog --json</code></pre>
 </details>
-<p>接下来<a id="windows-return" data-model-link href="../?shell=cmd#connect">继续连接客户端</a>。连接页将显示适用于 PowerShell 的 <code>sandbase.cmd</code> 命令。登录时可参考<a href="../api-key/#powershell">安全输入密钥</a>。</p>
+<p>接下来<a id="windows-return" data-model-link href="../?shell=cmd#connect">继续连接客户端</a>。连接页将显示适用于 PowerShell 的 <code>sandbase.cmd</code> 命令。登录时可参考<a data-model-link href="../api-key/?shell=cmd#powershell">安全输入密钥</a>。</p>
 </main>
 </body>
 </html>
