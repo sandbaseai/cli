@@ -334,12 +334,29 @@
       field.dispatchEvent(new Event("input"));
     });
     if (npx) {
-      npx.checked = false;
-      npx.onchange = () => {
+      // Share only the runner preference across pages in this tab.
+      const preference = "sandbase.inspect.npx";
+      function restoreRunner() {
+        try { npx.checked = sessionStorage.getItem(preference) === "1"; }
+        catch { npx.checked = false; }
+        showRunner();
+      }
+      function showRunner() {
         document.querySelector("#inspect-install").hidden = npx.checked;
         document.querySelector("#inspect-temporary").hidden = !npx.checked;
+      }
+      npx.onchange = () => {
+        try {
+          if (npx.checked) sessionStorage.setItem(preference, "1");
+          else sessionStorage.removeItem(preference);
+        } catch { /* Private browsing may disable storage. */ }
+        showRunner();
         renderId();
       };
+      restoreRunner();
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) { restoreRunner(); renderId(); }
+      });
       document.querySelector("#npx-choice").hidden = false;
     }
     const launcher = document.querySelector("#python-windows");

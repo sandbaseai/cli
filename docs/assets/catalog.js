@@ -7,6 +7,15 @@
   const clients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
   const client = choice("client");
   const windows = choice("shell") === "cmd";
+  function inspectionPrefix() {
+    try {
+      if (sessionStorage.getItem("sandbase.inspect.npx") === "1") {
+        return (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect ";
+      }
+    } catch { /* Local catalog files may have storage disabled. */ }
+    return windows ? "sandbase.cmd inspect " : "sandbase inspect ";
+  }
+  let inspectPrefix = inspectionPrefix();
   const windowsPython = choice("python") === "py";
   const launcher = windowsPython ? "py -3" : "python3";
   const preferences = [windowsPython && "python=py", windows && "shell=cmd", clients.has(client) && "client=" + client]
@@ -245,9 +254,10 @@
         launcher + " examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
       [usingLocalFile() ? t("Running this command sends the ID to SandBase. Use only public IDs.",
         "执行此命令会将型号发送到 SandBase，请仅用于公开型号。") : t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
-        (windows ? "sandbase.cmd inspect " : "sandbase inspect ") + name, t("Copy CLI command", "复制 CLI 命令")],
+        inspectPrefix + name, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
+      if (text.startsWith(inspectPrefix)) code.className = "inspect-command";
       panel.append(text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint), code, copyButton(label, code, name));
     }
     const tool = uniqueTool(item);
@@ -1852,6 +1862,15 @@
       get("lookup").requestSubmit();
       if (language) language.href = alternate + "#filters=" + filters;
     }
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      const next = inspectionPrefix();
+      if (next === inspectPrefix) return;
+      for (const code of document.querySelectorAll("code.inspect-command")) {
+        code.textContent = next + code.textContent.slice(inspectPrefix.length);
+      }
+      inspectPrefix = next;
+    });
     window.addEventListener("hashchange", restoreFilters);
     restoreFilters();
   }
