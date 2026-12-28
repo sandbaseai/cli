@@ -292,6 +292,7 @@ test("homepage derives inspection commands from public links without copying oth
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   const nodes: Record<string, unknown> = {
     "#client": { options: [], selectedOptions: [], addEventListener() {} },
+    "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#model-command": live, "#offline-command": offline
@@ -301,6 +302,8 @@ test("homepage derives inspection commands from public links without copying oth
       querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : [], createElement: () => new Block() },
     URL, URLSearchParams, location: new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch"), window: { addEventListener() {} }
   });
+  const keyHelp = nodes["#key-help"] as URL;
+  assert.equal(keyHelp.searchParams.get("model"), "exa/search");
   assert.equal(guide.searchParams.get("model"), "exa/search");
   const base = "https://sandbaseai.github.io/cli/";
   for (const value of ["demo/a:free", "sandbase.cmd inspect demo/a:free --json",
@@ -312,6 +315,7 @@ test("homepage derives inspection commands from public links without copying oth
     input();
     assert.equal(catalog.hash, "filters=q=demo%2Fa%3Afree");
     assert.equal(guide.searchParams.has("model"), false);
+    assert.equal(keyHelp.searchParams.has("model"), false);
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
@@ -326,6 +330,35 @@ test("homepage derives inspection commands from public links without copying oth
   field.value = "exa/search";
   input();
   assert.equal(guide.searchParams.get("model"), "exa/search");
+});
+
+test("API key setup returns to the public inspection without forwarding unrelated fields", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  for (const query of ["client=codex", "client=codex&client=cursor"]) {
+    const location = new URL("https://example.org/api-key/?model=a/b:free&python=py&shell=cmd&extra=ignored&" + query + "#curl");
+    const back = new URL("../#inspect", location);
+    const language = new URL("../zh/api-key/", location);
+    const external = new URL("https://www.sandbase.ai/console/keys");
+    const document = {
+      documentElement: { lang: "en" },
+      querySelector: (s: string) => s === "header a[lang]" ? language : s === "#key-guide",
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, external] : [],
+      getElementById: () => ({ matches: () => true })
+    };
+    runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
+    assert.equal(back.hash, "#inspect");
+    assert.equal(language.hash, "#curl");
+    assert.equal(external.search, "");
+    for (const link of [back, language]) {
+      assert.equal(link.searchParams.get("model"), "a/b:free");
+      assert.equal(link.searchParams.get("client"), query === "client=codex" ? "codex" : null);
+      assert.equal(link.searchParams.get("shell"), "cmd");
+      assert.equal(link.searchParams.get("python"), "py");
+      assert.equal(link.searchParams.has("extra"), false);
+    }
+  }
 });
 
 test("Windows recovery keeps one client and model across language switches", async () => {
@@ -1660,6 +1693,8 @@ test("localized troubleshooting headings have matching deep links", async () => 
       }
       if (path === "api-key") {
         assert.ok(ids.includes("sdk") && html.includes("GET /v1/models"));
+        assert.ok(html.includes('href="#curl"'));
+        assert.equal(html.split('data-model-link href="../#inspect"').length - 1, 2);
         for (const id of ["format", "http-401", "curl"]) assert.ok(ids.includes(id));
         const format = html.split('<h2 id="format">')[1]?.split("<h2")[0] ?? "";
         for (const anchor of ["powershell", "shell", "sdk-auth"]) {
