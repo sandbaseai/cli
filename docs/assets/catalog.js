@@ -1207,6 +1207,40 @@
     notice.scrollIntoView({ block: "start" });
   }
 
+  function resetDirectory() {
+    linkedFilters = false;
+    pending?.abort();
+    pending = null;
+    if (index?.scope === "summary") index = null;
+    sharedLimit = "";
+    get("lookup").reset();
+    get("submit").disabled = false;
+    matches = [];
+    shown = 0;
+    clearPreview();
+    get("results").replaceChildren();
+    get("notice").textContent = "";
+    for (const id of ["edit", "more", "refresh", "cancel-download", "request-model"]) {
+      if (get(id)) get(id).hidden = true;
+    }
+    if (recover) recover.hidden = true;
+    updateShare();
+  }
+
+  const exitLocal = get("exit-local");
+  if (exitLocal) exitLocal.onclick = () => {
+    if (get("file").disabled) return;
+    get("file").value = "";
+    index = localIndex = null;
+    exitLocal.hidden = true;
+    if (sharing) sharing.hidden = false;
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    resetDirectory();
+    get("filter-error").hidden = true;
+    get("notice").textContent = t("Local file cleared. Search the public catalog.", "已清除本地文件，可以搜索公开目录。");
+    get("query").focus();
+  };
+
   get("file").onchange = async () => {
     linkedFilters = false;
     const file = get("file").files[0];
@@ -1226,6 +1260,7 @@
     pending = null;
     get("submit").disabled = true;
     get("file").disabled = true;
+    if (exitLocal) exitLocal.hidden = true;
     get("refresh").hidden = true;
     get("results").replaceChildren();
     get("more").hidden = true;
@@ -1237,10 +1272,12 @@
       cached = false;
       index = validate(JSON.parse(await file.text()));
       localIndex = index;
+      if (exitLocal) exitLocal.hidden = false;
       search();
     } catch {
-      index = null;
+      index = localIndex = null;
       get("file").value = "";
+      resetDirectory();
       if (get("sharing")) get("sharing").hidden = false;
       get("notice").textContent = t("Choose catalog/index.json from the SandBase ZIP.", "请选择 SandBase 压缩包中的 catalog/index.json。");
     } finally {
@@ -1484,23 +1521,7 @@
       if (usingLocalFile()) return;
       // Back to the unfiltered directory. Leave manual edits and local files alone.
       if (!location.hash && linkedFilters) {
-        linkedFilters = false;
-        pending?.abort();
-        pending = null;
-        if (index?.scope === "summary") index = null;
-        sharedLimit = "";
-        get("lookup").reset();
-        get("submit").disabled = false;
-        matches = [];
-        shown = 0;
-        clearPreview();
-        get("results").replaceChildren();
-        get("notice").textContent = "";
-        for (const id of ["edit", "more", "refresh", "cancel-download", "request-model"]) {
-          if (get(id)) get(id).hidden = true;
-        }
-        if (recover) recover.hidden = true;
-        updateShare();
+        resetDirectory();
         return;
       }
       if (location.hash === "#filters") return invalidLink();
