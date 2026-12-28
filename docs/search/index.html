@@ -39,6 +39,7 @@
 <h2>Find an ID from the terminal</h2>
 <p>With Node.js 20 or newer, <a href="../#install">sign in to SandBase</a>. This example narrows a web search task to three data API results at most.</p>
 <pre data-copy="Copy search command"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest search "web search" -t api --vendor exa -l 3</code></pre>
+<p>Paste this command into the <a href="../catalog/#filters=q=web+search+vendor%3Aexa&amp;type=api&amp;limit=3">public catalog</a> to try it without sign-in. The catalog reads only the filters and uses <code>vendor:exa</code> to match the ID prefix. Snapshot results may differ from live search.</p>
 <p>Look for <code>sandbase_exa_search</code> in the TOOL column. This tool name and the model ID <code>exa/search</code> refer to the same API. Remove <code>--vendor exa</code> to include other providers. The <code>search</code> command is an alias for <code>discover</code>. Both accept the same options.</p>
 <h2 id="inspect">Check price and required inputs</h2>
 <p>For the known ID <code>exa/search</code>, request machine-readable metadata.</p>
