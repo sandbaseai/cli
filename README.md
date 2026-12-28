@@ -26,6 +26,8 @@
 
 **Try it without installing anything or getting an API key.** [Search models and APIs](https://sandbaseai.github.io/cli/catalog/) or [compare Qwen request costs](https://sandbaseai.github.io/cli/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000#compare&filter=qwen). Change the input from 32,000 to 31,999 tokens to see how a pricing tier can change the ranking. The calculator uses a price snapshot and makes no model calls.
 
+[Compare models with vision and tool calling](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5). Start with five models sorted by base price per million input tokens. Select **Code examples** for sample requests. Long prompts may cost more at higher tiers.
+
 [Try Exa web search](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch). Under `exa/search`, expand **Input types and inspection commands** and select **Load input types and limits** to verify that `query` is a required string. If you’re signed in to the CLI, copy `sandbase inspect exa/search` to check live pricing without running a search.
 
 Local CLI and MCP setup requires **Node.js 20 or newer**. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.

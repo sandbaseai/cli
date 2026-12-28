@@ -21,9 +21,9 @@
 
 ---
 
-Votre assistant de codage IA est intelligent, mais il est enfermé dans une boîte. Il ne peut pas chercher sur le web, consulter les réseaux sociaux, générer des images ou accéder aux données en temps réel — sauf si vous connectez chaque API vous-même.
+SandBase CLI relie votre agent à plus de 5 200 modèles d’IA et API via [MCP](https://modelcontextprotocol.io).
 
-**SandBase change la donne.** Une commande connecte votre agent à 5 200+ modèles IA et APIs via le [MCP](https://modelcontextprotocol.io). Pas de clés API à gérer. Pas de prise de tête.
+Comparez les [modèles qui analysent les images et appellent des outils](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5) sans installation ni clé API. Le catalogue en anglais les classe par tarif de base des jetons d’entrée. Ouvrez **Code examples** pour consulter les exemples.
 
 Collez cette ligne dans votre agent, il fait le reste : il lit la Skill, exécute `connect` et vous demande seulement d’approuver la connexion dans le navigateur :
 

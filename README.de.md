@@ -21,9 +21,9 @@
 
 ---
 
-Dein KI-Coding-Assistent ist schlau, aber in einer Box gefangen. Er kann nicht im Web suchen, Social Media prüfen, Bilder generieren oder Echtzeitdaten abrufen — es sei denn, du verbindest jede API selbst.
+SandBase CLI verbindet deinen Agenten über [MCP](https://modelcontextprotocol.io) mit über 5.200 KI-Modellen und APIs.
 
-**SandBase ändert das.** Ein Befehl verbindet deinen Agenten mit 5.200+ KI-Modellen und APIs über das [MCP](https://modelcontextprotocol.io). Keine API-Keys verwalten. Kein Konfigurationsaufwand.
+Vergleiche [Modelle mit Bildverständnis und Tool-Aufrufen](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5) ohne Installation oder API-Schlüssel. Der englische Katalog sortiert nach dem Basispreis für Eingabetokens. Unter **Code examples** findest du die Aufrufbeispiele.
 
 Füge diese Zeile in deinen Agent ein, er übernimmt den Rest: Er liest die Skill, führt `connect` selbst aus und bittet dich nur, die Anmeldung im Browser zu bestätigen:
 
