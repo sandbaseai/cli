@@ -261,6 +261,54 @@ test("free guide switches every Python launcher together without changing model 
   assert.equal(catalog.href, "https://example.org/catalog/#filters=free=1");
 });
 
+test("homepage derives inspection commands from public links without copying other fields", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  class Block {
+    textContent = "";
+    hidden = false;
+    dataset = {};
+    nextElementSibling = { textContent: "" };
+    before() {}
+    after() {}
+    append() {}
+    setAttribute() {}
+  }
+  let input = () => {};
+  const field = { value: "", setAttribute() {}, addEventListener(name: string, fn: typeof input) {
+    if (name === "input") input = fn;
+  } };
+  const live = new Block(), offline = new Block();
+  const nodes: Record<string, unknown> = {
+    "#client": { options: [], selectedOptions: [], addEventListener() {} },
+    "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
+    "#model-id": field, "#model-error": {}, "#catalog-return": {}, "#model-placeholder": {},
+    "#model-command": live, "#offline-command": offline
+  };
+  runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
+    document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
+      querySelectorAll: () => [], createElement: () => new Block() },
+    URL, URLSearchParams, location: new URL("https://sandbaseai.github.io/cli/"), window: { addEventListener() {} }
+  });
+  const base = "https://sandbaseai.github.io/cli/";
+  for (const value of ["demo/a:free", "sandbase.cmd inspect demo/a:free --json",
+    base + "zh/?model=demo%2Fa%3Afree&extra=ignored#inspect",
+    base + "catalog/#filters=q=demo%2Fa%3Afree",
+    base + "text-cost/?model=demo%2Fa%3Afree&input=1000&output=200",
+    "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/a~3Afree.md#call-it"]) {
+    field.value = value;
+    input();
+    assert.equal(live.textContent, "sandbase inspect demo/a:free");
+    assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
+  }
+  for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
+    base + "text-cost/?model=a/b#compare", "https://example.org/?model=a/b", "a/b;echo", "demo/../a"]) {
+    field.value = value;
+    input();
+    assert.equal(live.textContent, "sandbase inspect MODEL_ID");
+  }
+});
+
 test("localized guide inspection keeps one model ID on local links only", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");

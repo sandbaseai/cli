@@ -191,6 +191,32 @@
   for (const block of document.querySelectorAll("#resume pre[data-copy], #compat pre[data-copy]")) {
     addCopy(block, block.dataset.copy);
   }
+  // Parse public links as text only. Never follow a URL or run a pasted command.
+  function inspectionId(value) {
+    if (validId(value)) return value;
+    const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    if (command) return validId(command[1]) ? command[1] : "";
+    if (!/^https:\/\/(?:sandbaseai\.github\.io|github\.com)\//.test(value) ||
+        /[\s\\]/.test(value) || /\/(?:\.|%2e){1,2}(?:\/|$)/i.test(value)) return "";
+    const url = new URL(value);
+    let id;
+    if (url.hostname === "github.com") {
+      const doc = /^\/sandbaseai\/sandbase\/blob\/main\/docs\/models\/(.+)\.md$/.exec(url.pathname);
+      if (!doc) return "";
+      try {
+        id = decodeURIComponent(doc[1]).replace(/~([\dA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      } catch { return ""; }
+    } else if (/^\/cli\/(?:zh\/)?catalog\/$/.test(url.pathname) && url.hash.startsWith("#filters=")) {
+      const filters = new URLSearchParams(url.hash.slice(9));
+      if (filters.getAll("q").length !== 1 || [...filters.keys()].some(key => key !== "q")) return "";
+      id = filters.get("q");
+    } else if (/^\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?$/.test(url.pathname)) {
+      if (url.hash.startsWith("#compare") || url.searchParams.getAll("model").length !== 1) return "";
+      id = url.searchParams.get("model");
+    }
+    return id && validId(id) ? id : "";
+  }
+
   const editor = document.querySelector("#model-editor");
   if (editor) {
     const field = document.querySelector("#model-id");
@@ -203,12 +229,13 @@
       return { block, prefix, suffix, button: addCopy(block, label) };
     });
     function renderId() {
-      const id = field.value.trim();
-      const valid = validId(id);
-      const invalid = !valid && !!id;
+      const value = field.value.trim();
+      const id = inspectionId(value);
+      const valid = !!id;
+      const invalid = !valid && !!value;
       field.setAttribute("aria-invalid", String(invalid));
-      error.textContent = invalid ? t("Use the full ID in vendor/model format, without spaces or a URL.",
-        "请填写完整 ID，格式为 vendor/model，不要包含空格或网址。") : "";
+      error.textContent = invalid ? t("Use vendor/model or a SandBase link for one model.",
+        "请填写 vendor/model 格式的 ID，或仅指向一个型号的 SandBase 链接。") : "";
       document.querySelector("#catalog-return").hidden = !model || model !== id;
       for (const { block, prefix, suffix, button } of commands) {
         block.textContent = prefix + (valid ? id : "MODEL_ID") + suffix;
@@ -217,6 +244,15 @@
         button.nextElementSibling.textContent = "";
       }
     }
+    field.addEventListener("paste", event => {
+      const value = event.clipboardData?.getData("text/plain").trim();
+      if (!value) return;
+      const id = inspectionId(value);
+      if (!id) return;
+      event.preventDefault();
+      field.value = id;
+      field.dispatchEvent(new Event("input"));
+    });
     field.value = model;
     field.addEventListener("input", () => { renderId(); syncLanguageLinks(); });
     renderId();

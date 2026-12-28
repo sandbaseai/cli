@@ -160,7 +160,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/zh/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","inLanguage":"zh-CN","description":"连接 26 个 AI 客户端与 5,200+ AI 模型和 API 的开源 MCP 桥接器。"}
   </script>
-  <script defer src="../assets/setup.js?v=18"></script>
+  <script defer src="../assets/setup.js?v=19"></script>
   <link rel="stylesheet" href="../assets/install.css?v=3">
 </head>
 <body>
@@ -311,7 +311,7 @@ sandbase --version</code></pre>
       <section id="model-editor" hidden>
         <label for="model-id">模型或 API ID</label>
         <textarea id="model-id" rows="2" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="vendor/model" aria-describedby="model-hint model-error"></textarea>
-        <p id="model-hint">从<a href="catalog/">目录</a>复制完整 ID，保留 <code>:free</code> 等后缀。命令在本地生成，请勿输入密钥。</p>
+        <p id="model-hint">可粘贴完整<a href="catalog/">目录 ID</a>、SandBase 模型文档链接或 <code>sandbase inspect</code> 命令。请保留 <code>:free</code> 后缀。命令在本地生成，请勿输入密钥。</p>
         <p id="model-error" role="status"></p>
       </section>
       <p id="model-placeholder">请将下方两条命令中的 <code>MODEL_ID</code> 换成<a href="catalog/">目录</a>或模型详情页上的完整 ID，保留斜杠和 <code>:free</code> 等后缀。</p>
