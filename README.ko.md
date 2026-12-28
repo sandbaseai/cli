@@ -21,9 +21,9 @@
 
 ---
 
-AI 코딩 어시스턴트는 똑똑하지만 상자 안에 갇혀 있습니다. 웹 검색, SNS 확인, 이미지 생성, 실시간 데이터 접근 — 직접 각 API를 연결하지 않으면 불가능합니다.
+SandBase CLI는 [MCP](https://modelcontextprotocol.io)를 통해 에이전트를 5,200개 이상의 AI 모델과 API에 연결합니다.
 
-**SandBase가 이를 바꿉니다.** 한 줄 명령어로 에이전트를 5,200개 이상의 AI 모델과 API에 [MCP](https://modelcontextprotocol.io)를 통해 연결합니다. API 키 관리 불필요. 설정 고민 없음.
+설치나 API 키 없이 [이미지 이해와 도구 호출을 모두 지원하는 모델](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5)을 비교하세요. 영어 카탈로그에서 입력 토큰 기본 단가가 낮은 순으로 볼 수 있습니다. **Code examples**를 선택하면 호출 예제가 열립니다.
 
 이 한 줄을 에이전트에 붙여넣으면 Skill을 읽고 `connect`까지 직접 실행합니다. 브라우저 로그인만 승인해 주세요:
 

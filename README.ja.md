@@ -21,9 +21,9 @@
 
 ---
 
-あなたのAIコーディングアシスタントは優秀ですが、箱の中に閉じ込められています。Web検索もSNS確認も画像生成もリアルタイムデータ取得も — 自分で各APIを接続しない限りできません。
+SandBase CLI は [MCP](https://modelcontextprotocol.io) を介して、エージェントを 5,200 以上の AI モデルと API に接続します。
 
-**SandBaseがそれを変えます。** 1コマンドで、[Model Context Protocol](https://modelcontextprotocol.io)を通じてエージェントを5,200以上のAIモデルとAPIに接続。APIキー管理不要。設定の手間なし。
+インストールや API キーなしで、[画像理解とツール呼び出しに対応したモデル](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5)を比較できます。英語のカタログでは入力トークンの基本単価が安い順に表示されます。**Code examples** から実装例を確認できます。
 
 この 1 行をエージェントに渡すと、Skill を読み込み `connect` まで自分で実行します。ブラウザでの承認だけお願いします：
 
