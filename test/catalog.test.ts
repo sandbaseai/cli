@@ -311,6 +311,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   items[1]!.tags.push("coming-soon");
   query.value = "tool calling";
   await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, 0);
+  query.value = "demo/chat:free";
+  await lookup.onsubmit({ preventDefault() {} });
   const planned = results.children[0]!.children;
   assert.ok(planned.some(child => child.textContent.includes("尚不可调用")));
   assert.ok(planned.some(child => child.href?.endsWith("demo/chat~3Afree.md")));
@@ -603,7 +606,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       await lookup.onsubmit({ preventDefault() {} });
       assert.equal(requests.length, beforeSearch);
       const expected: { name: string }[] = JSON.parse(llms).filter((row: { tags: string[] }) =>
-        row.tags.includes("vision") && row.tags.includes("function_calling"));
+        !row.tags.includes("coming-soon") && row.tags.includes("vision") && row.tags.includes("function_calling"));
       assert.deepEqual(results.children.map(row => row.children[0]!.textContent),
         expected.slice(0, 15).map((row: { name: string }) => row.name));
     }
