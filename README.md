@@ -117,8 +117,10 @@ Homebrew users can run the same read-only check with `sandbase catalog --json`.
 | Discovery, inspection, run status, balance, file upload | **Free** |
 | Models — LLM, image, video, audio | Paid per call or per million tokens |
 
-`sandbase inspect <tool>` always shows the current price before you run anything;
-data APIs covered by the daily allowance also show `pricing.free_quota`. The 100
+When the service flags a listing as coming soon, `search` labels it and `inspect` omits run examples. In `inspect --json`, check for `status: "coming_soon"` before using `cli` or `example_arguments`.
+
+Use `sandbase inspect <tool>` to check current pricing before a call.
+Data APIs covered by the daily allowance also show `pricing.free_quota`. The 100
 free calls are shared across eligible data APIs and reset at 00:00 UTC; after
 that, calls are billed per call. `sandbase balance --json` shows today's remaining free
 calls as `free_api_quota`. Prices can change, so trust the live response over

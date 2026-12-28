@@ -79,6 +79,29 @@ test("network and HTTP failures carry a code and a next step", async () => {
   assert.equal(JSON.parse(json.out).error.code, "NETWORK"); assert.doesNotMatch(json.out + json.err, /test-credential-value/);
 });
 
+test("planned listings have no generated run instructions in discovery or inspection", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  for (const marker of [{ status: "coming_soon" }, { tags: ["coming-soon"] }, { capability_tags: ["coming-soon"] }]) {
+    const item = { ...marker, name: "demo/planned", pricing: { base_price: "1" }, description: "Preview" };
+    const search = fakeFetch(() => toolResult({ data: [item, { name: "demo/live", pricing: { base_price: "2" } }] }));
+    const found = await cli("search", ["demo"], env, search.fetch);
+    assert.match(found.out, /demo\/planned.*Coming soon/);
+    assert.match(found.out, /demo\/live.*\$2\/call/);
+    assert.doesNotMatch(found.out, /ready-to-run/);
+    const inspect = fakeFetch(() => toolResult(item));
+    const result = await cli("inspect", [item.name], env, inspect.fetch);
+    assert.equal(result.code, 0);
+    assert.match(result.out, /Coming soon/);
+    assert.doesNotMatch(result.out, /sandbase run|sandbase_run|Price:/);
+    const json = JSON.parse((await cli("inspect", [item.name, "-j"], env, inspect.fetch)).out);
+    assert.equal(json.status, "coming_soon");
+    assert.equal(json.cli, undefined);
+    assert.equal(json.example_arguments, undefined);
+    assert.equal(json.description, item.description);
+  }
+});
+
 test("discover and inspect show no health column or line", async () => {
   const env = await home(); await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
   const discover = fakeFetch(() => toolResult({ data: [{ tool_name: "sandbase_a", category: "api", vendor: "V", pricing: { base_price: "0.01" }, description: "x", metrics: { status: "stable" } }], count: 1 }));

@@ -233,7 +233,9 @@ sandbase unregister --client hermes
 - discover、inspect、运行状态、余额、文件上传免费，不扣费。
 - 模型（LLM、图像、视频、音频）按次或按百万 token 计费。
 
-`sandbase inspect <工具名>` 会显示当前价格，适用每日免费额度的数据 API 会带有 `pricing.free_quota`；`sandbase balance --json` 的 `free_api_quota` 显示今天剩余的免费次数。价格可能变动，请以实时返回为准。
+服务端标记为即将上线的条目会在 `search` 中显示为 Coming soon，`inspect` 会省略运行示例。脚本读取 `inspect --json` 的 `cli` 或 `example_arguments` 前，请先检查是否为 `status: "coming_soon"`。
+
+用 `sandbase inspect <工具名>` 查看当前价格，适用每日免费额度的数据 API 会带有 `pricing.free_quota`；`sandbase balance --json` 的 `free_api_quota` 显示今天剩余的免费次数。价格可能变动，请以实时返回为准。
 
 ## 安装、升级与排错
 
