@@ -47,6 +47,11 @@
     "必应反向搜图": "bing/reverse-image",
     "谷歌以图搜图": "google/lens",
     "谷歌识图": "google/lens",
+    "谷歌地图评论": "google-maps/reviews", "谷歌地图评价": "google-maps/reviews",
+    "地图评论": "google-maps/reviews", "地图评价": "google-maps/reviews",
+    "谷歌地图搜索": "google-maps/search", "谷歌地图": "google-maps/",
+    "商品搜索": "product-search", "搜索商品": "product-search",
+    "跨平台商品搜索": "channel3/search", "跨平台搜商品": "channel3/search",
     "谷歌反向搜图": "google/lens",
     "公众号文章搜索": "wechat-mp/article-search",
     "微信公众号文章搜索": "wechat-mp/article-search",
@@ -854,6 +859,11 @@
       if (item.type === "embedding") tags.push("embedding");
       if (["image", "video"].includes(item.type) && name.split("/").includes("upscale") && !tags.includes("upscaling")) {
         tags.push("upscaling");
+      }
+      if (terms.includes("google-maps/reviews") && name !== "google-maps/reviews") continue;
+      if (terms.includes("product-search")) {
+        if (name === "channel3/search" || (name.endsWith("/search") && tags.includes("ecommerce"))) tags.push("product-search");
+        if (!tags.includes("product-search")) continue;
       }
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
