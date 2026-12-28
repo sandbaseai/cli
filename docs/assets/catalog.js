@@ -163,7 +163,8 @@
     for (const [hint, text, label] of [
       [t("Offline · Run from the SandBase SDK repository root.", "离线查看参数 · 在 SandBase SDK 仓库根目录运行。"),
         "python3 examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
-      [t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
+      [usingLocalFile() ? t("Running this command sends the ID to SandBase. Use only public IDs.",
+        "执行此命令会将型号发送到 SandBase，请仅用于公开型号。") : t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
         "sandbase inspect " + name, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
@@ -493,8 +494,18 @@
       row.append(element("div", hints[item.name]));
     }
     const validRecord = /^catalog\/models\/[A-Za-z0-9._~/-]+\.json$/.test(item.record) && !item.record.includes("..");
+    // Local IDs and record paths must not become outbound or same-site URLs.
+    if (usingLocalFile()) {
+      if (validRecord) {
+        const path = element("code", item.record);
+        row.append(element("div", t("Local schema and pricing path", "本地参数与价格文件路径")),
+          path, copyButton(t("Copy path", "复制路径"), path, item.name));
+      }
+      if (safe) row.append(commands(item, false));
+      return row;
+    }
     if (validRecord) {
-      if (safe && !usingLocalFile()) {
+      if (safe) {
         const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, upcoming ? ".md" : ".md#call-it");
         row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example), " · ");
       }
@@ -504,18 +515,18 @@
       row.append(" · ", element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + "#inspect"));
     }
     if (safe) {
-      if (item.type === "api" && !usingLocalFile()) {
+      if (item.type === "api") {
         row.append(" · ", element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name)));
       }
-      const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api") && !usingLocalFile());
+      const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api"));
       if (!upcoming && item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
-        const fragment = !usingLocalFile() && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
+        const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";
         panel.append(element("a", t("Estimate text cost", "估算文本费用"),
           "../text-cost/?model=" + encodeURIComponent(item.name) + fragment));
       }
-      if (validRecord && !usingLocalFile()) {
+      if (validRecord) {
         const help = element("p", "");
         help.append(feedbackLink(item.name, index?.generated_at || get("samples")?.dataset?.generatedAt),
           t(" · Public issue. Omit credentials and full headers.", " · 反馈内容公开，请勿填写密钥或完整请求头。"));

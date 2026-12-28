@@ -1095,6 +1095,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   resolveRemote({ generated_at: "remote", models: items });
   await waiting;
   assert.equal(results.children[0]?.children[0]?.textContent, "local/model");
+  const localRow = results.children[0]!;
+  assert.ok(localRow.children.some(child => child.textContent === items[0]!.record));
+  function checkLocalLinks(node: Element) {
+    if (node.href) assert.equal(node.href, "https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip");
+    for (const child of node.children ?? []) checkLocalLinks(child);
+  }
+  checkLocalLinks(localRow);
 });
 
 test("catalog shares only explicit filters and restores validated fragments", async () => {
