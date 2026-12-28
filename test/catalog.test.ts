@@ -274,7 +274,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     }
   };
   runInNewContext(script, context);
-  for (const term of ["免费聊天", "免费对话模型", "免费 模型", "free chat demo", "demo/chat:free"]) {
+  for (const term of ["免费聊天", "免费对话模型", "免费 模型", "free chat demo",
+    "free llm", "Free LLMs", "免费大模型", "免费 大模型", "免费语言模型", "免费LLM", "demo free LLMs", "free chat models", "free language model", "demo/chat:free"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1);
