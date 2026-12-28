@@ -714,6 +714,14 @@
     const value = input.trim();
     const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
     if (command) return safeId(command[2]) || toolName.test(command[2]) ? command[2] : value;
+    // Decode the repository's Windows-safe model paths locally, without fetching a URL.
+    const doc = /^https:\/\/github\.com\/sandbaseai\/sandbase\/blob\/main\/docs\/models\/([^\s?#\\]+)\.md(?:#[^\s]*)?$/.exec(value);
+    if (doc) {
+      try {
+        const id = decodeURIComponent(doc[1]).replace(/~([\dA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        return safeId(id) ? id : value;
+      } catch { return value; }
+    }
     if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?[^#]+(?:#inspect)?$/.test(value)) return value;
     const params = new URL(value).searchParams;
     for (const [key, item] of params) {

@@ -784,6 +784,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["https://sandbaseai.github.io/cli/zh/?shell=cmd&client=codex&model=exa%2Fsearch&python=py#inspect", "exa/search"],
     ["sandbase inspect --name exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
+    ["https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#pricing", "exa/search"],
     ["sandbase_demo_transcribe", "demo/transcribe"],
     ["sandbase inspect -n sandbase_demo_audio -j", "demo/audio"],
     ["sandbase_exa_search", "exa/search"]] as const) {
