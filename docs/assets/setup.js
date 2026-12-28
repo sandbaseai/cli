@@ -274,7 +274,7 @@
       if (filters.getAll("q").length !== 1 || [...filters.keys()].some(key => key !== "q")) return "";
       id = filters.get("q");
     } else if (/^\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?$/.test(url.pathname)) {
-      if (url.hash.startsWith("#compare") || url.searchParams.getAll("model").length !== 1) return "";
+      if (new URLSearchParams(url.hash.slice(1)).has("compare") || url.searchParams.getAll("model").length !== 1) return "";
       id = url.searchParams.get("model");
     }
     return id && validId(id) ? id : "";

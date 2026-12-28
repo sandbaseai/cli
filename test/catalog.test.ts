@@ -417,7 +417,7 @@ test("homepage derives inspection commands from public links without copying oth
   for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
     "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
     "sandbase inspect --name=demo/a:free -n demo/b",
-    base + "text-cost/?model=a/b#compare", "https://example.org/?model=a/b", "a/b;echo", "demo/../a"]) {
+    base + "text-cost/?model=a/b#compare", base + "text-cost/?model=a/b#filter=a&compare", "https://example.org/?model=a/b", "a/b;echo", "demo/../a"]) {
     field.value = value;
     input();
     assert.equal(catalog.hash, "");
@@ -785,6 +785,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["sandbase inspect --name exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
     ["https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#pricing", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/text-cost/?model=exa%2Fsearch&input=1000&output=0#filter=exa&catalog=2026-12-28T00%3A45%3A04Z", "exa/search"],
     ["sandbase_demo_transcribe", "demo/transcribe"],
     ["sandbase inspect -n sandbase_demo_audio -j", "demo/audio"],
     ["sandbase_exa_search", "exa/search"]] as const) {
