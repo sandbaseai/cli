@@ -110,6 +110,7 @@ test("free model guides expose offline checks in both languages", async () => {
       assert.ok(guide.includes("../?model=" + encodeURIComponent(model) + "#inspect"));
     }
     assert.ok(guide.includes("check_free_chat.py --check-key</code>"));
+    assert.ok(guide.includes("check_free_chat.py --support-report report.json</code>"));
     assert.ok(guide.includes("<code>utc</code>") && guide.includes("<code>request_id</code>"));
     assert.ok(!guide.includes("--send"));
     for (const id of ["http-401", "http-402", "http-429", "http-503", "reply"]) {
