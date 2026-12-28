@@ -122,6 +122,14 @@
     return button;
   }
 
+  function offlineHint(text) {
+    const hint = element("p", text + " ");
+    hint.append(element("a", t("Download SandBase ZIP", "下载 SandBase ZIP"), "https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip"),
+      element("span", t(" · Extract and open a terminal in sandbase-main (Python 3.9+).",
+        " · 解压后在 sandbase-main 目录打开终端（Python 3.9+）。")));
+    return hint;
+  }
+
   function commands(item, showInputs) {
     const name = item.name;
     const panel = element("details", "");
@@ -135,7 +143,7 @@
         "sandbase inspect " + name, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
-      panel.append(element("p", hint), code, copyButton(label, code, name));
+      panel.append(text.startsWith("python3 ") ? offlineHint(hint) : element("p", hint), code, copyButton(label, code, name));
     }
     return panel;
   }
@@ -1364,7 +1372,7 @@
     const command = element("code", 'python3 examples/python/import_catalog.py --search "' + url + '"');
     const guide = "https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog" + (zh ? ".zh-CN" : "") + ".md";
     output.append(
-      element("p", t("Run from the SandBase repository root using your local snapshot.", "在 SandBase 仓库根目录运行，用本地快照搜索。")),
+      offlineHint(t("Run from the SandBase repository root using your local snapshot.", "在 SandBase 仓库根目录运行，用本地快照搜索。")),
       command, copyButton(t("Copy offline search", "复制离线搜索命令"), command, "Python"),
       element("a", t("Offline catalog guide", "离线目录指南"), guide)
     );
