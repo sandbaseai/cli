@@ -499,10 +499,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children.length, units.length);
   assert.equal(results.children.at(-1)?.children[2]?.textContent, "audio · Demo · 示例价格 $0.04");
 
-  const compressed = await readFile("docs/assets/search-summary.json.gz");
+  const compressed = await readFile("docs/assets/search-v2-summary.json.gz");
   const descriptions = await readFile("docs/assets/search-descriptions.json.gz");
   const { gunzipSync } = await import("node:zlib");
-  const snapshot = JSON.parse(gunzipSync(compressed).toString());
+  const original = await readFile("docs/assets/search-summary.json.gz");
+  assert.ok(compressed.length < original.length);
+  const snapshot = JSON.parse(gunzipSync(original).toString());
   const extra = JSON.parse(gunzipSync(descriptions).toString());
   const inputs = JSON.parse(gunzipSync(await readFile("docs/assets/search-inputs.json.gz")).toString());
   const count = (Math.floor(snapshot.models.length / 100) * 100).toLocaleString("en-US");
@@ -626,7 +628,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     });
     query.value = "exa/search";
     await lookup.onsubmit({ preventDefault() {} });
-    assert.equal(downloads[1], "../../assets/search-summary.json.gz");
+    assert.equal(downloads[1], "../../assets/search-v2-summary.json.gz");
     assert.equal(downloads[2], "../../assets/search-descriptions.json.gz");
     assert.doesNotMatch((nodes.get("notice") as Element).textContent, /正在加载描述/);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
@@ -664,8 +666,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookupPending;
     if (status === 503) assert.equal(firstVisible, "exa/search");
     assert.deepEqual(paths, status === 503
-      ? ["search-summary.json.gz", "search-summary.json.gz", "search-descriptions.json.gz"]
-      : ["search-summary.json.gz"]);
+      ? ["search-v2-summary.json.gz", "search-v2-summary.json.gz", "search-descriptions.json.gz"]
+      : ["search-v2-summary.json.gz"]);
   }
 
   // The summary renders before descriptions start. A mismatched revision
@@ -699,14 +701,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   query.value = "sandbase_exa_search";
   await lookup.onsubmit({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(assetRequests, ["../../assets/search-summary.json.gz"]);
+  assert.deepEqual(assetRequests, ["../../assets/search-v2-summary.json.gz"]);
   sendRows(new Response(new Uint8Array(compressed)));
   const deadline = Date.now() + 3000;
   while (!(nodes.get("notice") as Element).textContent.includes("正在加载描述") && Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 10));
   }
   assert.match((nodes.get("notice") as Element).textContent, /正在加载描述/);
-  assert.deepEqual(assetRequests, ["../../assets/search-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
+  assert.deepEqual(assetRequests, ["../../assets/search-v2-summary.json.gz", "../../assets/search-descriptions.json.gz"]);
   const visibleRow = results.children[0];
   assert.ok(visibleRow);
   sendDescriptions(Response.json({ ...extra, revision: "different" }));
@@ -755,7 +757,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(paths.includes("index.json"), mode !== "same", mode);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
     if (mode === "same") {
-      assert.deepEqual(paths, ["free.json", "search-summary.json.gz", "search-descriptions.json.gz"]);
+      assert.deepEqual(paths, ["free.json", "search-v2-summary.json.gz", "search-descriptions.json.gz"]);
       paths.length = 0;
       await retry.onclick({ preventDefault() {} });
       assert.deepEqual(paths, ["index.json"]);
@@ -789,6 +791,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   };
   await resumePage();
   assert.equal(parts.size, 1);
+  const cachedSummary = await [...parts.values()][0]!.clone().json();
+  assert.deepEqual(cachedSummary.data, JSON.parse(gunzipSync(original).toString()));
   assert.match((nodes.get("notice") as Element).textContent, /描述未加载/);
   sampleData.revision = "new-deployment";
   await resumePage();
