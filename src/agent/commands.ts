@@ -224,7 +224,7 @@ async function client(values: { client?: string | undefined }, env: NodeJS.Proce
   return new SandBaseMCPClient(endpoint, fetchImpl, 120_000, env);
 }
 
-async function prepareDiscovery(argv: string[], env: NodeJS.ProcessEnv, fetchImpl?: FetchLike) {
+function parseDiscovery(argv: string[]) {
   let parsed;
   try {
     parsed = parse(argv, { query: { type: "string", short: "q" }, type: { type: "string", short: "t" }, vendor: { type: "string" }, limit: { type: "string", short: "l" } });
@@ -236,7 +236,7 @@ async function prepareDiscovery(argv: string[], env: NodeJS.ProcessEnv, fetchImp
   const limit = values.limit === undefined ? 10 : Number(values.limit);
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new SandBaseError("USAGE", "--limit must be an integer between 1 and 100.", discoverUsage);
   if (!q && !values.type?.trim() && !values.vendor?.trim()) throw new SandBaseError("USAGE", "Enter a task or filter by type or vendor.", discoverUsage);
-  return { q, limit, values, api: await client(values, env, fetchImpl) };
+  return { q, limit, values };
 }
 
 function isUpcoming(item: Record<string, unknown>): boolean {
@@ -244,14 +244,14 @@ function isUpcoming(item: Record<string, unknown>): boolean {
     [item.tags, item.capability_tags].some(tags => Array.isArray(tags) && tags.includes("coming-soon"));
 }
 
-async function discover({ q, limit, values, api }: Awaited<ReturnType<typeof prepareDiscovery>>, out: Output): Promise<number> {
+async function discover({ q, limit, values, api }: ReturnType<typeof parseDiscovery> & { api: SandBaseMCPClient }, out: Output): Promise<number> {
   const { data } = await api.tool("sandbase_discover", { ...(q ? { q } : {}), ...(values.type ? { type: values.type } : {}), ...(values.vendor ? { vendor: values.vendor } : {}), limit });
   const items = (Array.isArray(data.data) ? data.data : []) as Array<Record<string, unknown>>;
   if (out.json) { out.data(data); return 0; }
   if (!items.length) {
     out.print(q ? `No tools matched "${q}". Try fewer words or remove filters.` : "No tools matched these filters. Try a task such as web search.");
     printHints(out, data.hints, data.warnings);
-    out.print(catalogHint);
+    out.print(discoveryHint(values.type));
     return 0;
   }
   const rows = items.map(item => [String(item.tool_name ?? item.name ?? item.id ?? ""), String(item.category ?? item.type ?? ""), String(item.vendor ?? item.vendor_slug ?? ""), isUpcoming(item) ? "Coming soon" : formatPrice(item.pricing), truncate(String(item.description ?? ""), 60)]);
@@ -289,6 +289,14 @@ function schemaRows(schema: unknown): { rows: string[][]; example: Record<string
 }
 
 const catalogHint = "Browse IDs and snapshot prices without signing in at https://sandbaseai.github.io/cli/catalog/";
+
+function discoveryHint(type?: string): string {
+  // Only forward public categories shared by CLI and catalog, never arbitrary input.
+  return type && ["llm", "api", "embedding", "image", "audio", "video"].includes(type)
+    ? catalogHint + "#filters=type=" + type
+    : catalogHint;
+}
+
 const discoverUsage = `Usage: sandbase discover [QUERY] [-q <text>] [-t <type>] [--vendor <slug>] [-l <limit>] [-j] [--client <client>]
 
 Alias: sandbase search [QUERY] with the same options.
@@ -553,8 +561,11 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   const timing = { sleep: deps.sleep || (ms => new Promise<void>(resolve => setTimeout(resolve, ms))), now: deps.now || Date.now };
   if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : command === "discover" ? discoverUsage : command === "balance" ? balanceUsage : agentUsage); return 0; }
   let code: number;
+  let hint = catalogHint;
   try {
-    const discovery = command === "discover" ? await prepareDiscovery(argv, env, deps.fetchImpl) : undefined;
+    const filters = command === "discover" ? parseDiscovery(argv) : undefined;
+    if (filters) hint = discoveryHint(filters.values.type);
+    const discovery = filters ? { ...filters, api: await client(filters.values, env, deps.fetchImpl) } : undefined;
     const inspection = command === "inspect" ? await prepareInspection(argv, env, deps.fetchImpl) : undefined;
     const pendingNotice = command === "keys" ? Promise.resolve(undefined) : updateNotice(env);
     const notice = async () => { const text = await Promise.race([pendingNotice, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2500).unref())]); if (text) out.notice(text); };
@@ -570,7 +581,7 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   } catch (error) {
     const failure = error instanceof SandBaseError ? error : new SandBaseError("TOOL_ERROR", (error instanceof Error ? error.message : "Unknown failure").replace(/(?:sk|cln)-[A-Za-z0-9_-]+/g, "[REDACTED]"));
     if ((command === "inspect" || command === "discover") && ["AUTH_REQUIRED", "NOT_FOUND"].includes(failure.code)) {
-      out.error(new SandBaseError(failure.code, failure.message, [failure.hint, catalogHint].filter(Boolean).join(" "), failure.status, failure.runId));
+      out.error(new SandBaseError(failure.code, failure.message, [failure.hint, hint].filter(Boolean).join(" "), failure.status, failure.runId));
     } else out.error(failure);
     code = failure.code === "USAGE" ? 2 : 1;
   }
