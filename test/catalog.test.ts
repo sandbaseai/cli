@@ -174,7 +174,12 @@ test("both landing pages keep the requested model separate from the Exa walkthro
   const { readFile } = await import("node:fs/promises");
   for (const path of ["docs/index.html", "docs/zh/index.html"]) {
     const html = await readFile(path, "utf8");
-    assert.ok(html.includes('id="model-check" hidden'));
+    assert.ok(html.includes('<div id="model-check">'));
+    const manual = html.split('<div id="model-check">')[1]?.split("</div>")[0] ?? "";
+    assert.ok(manual.includes('id="model-placeholder"'));
+    assert.ok(manual.includes("<code>sandbase inspect MODEL_ID</code>"));
+    assert.ok(manual.includes("<code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code>"));
+    assert.ok(!manual.includes("exa/search"));
     assert.ok(html.indexOf('id="offline-command"') > html.indexOf('id="model-command"'));
     assert.ok(html.indexOf('id="offline-command"') < html.indexOf('id="preview"'));
     assert.ok(html.indexOf('id="model-command"') > html.indexOf('id="inspect"'));

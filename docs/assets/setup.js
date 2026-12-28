@@ -134,6 +134,8 @@
       offline.textContent = "python3 examples/python/import_catalog.py --show " + model + " --json";
       addCopy(offline, t("Copy offline command", "复制离线命令"));
     }
+    const placeholder = document.querySelector("#model-placeholder");
+    if (placeholder) placeholder.hidden = true;
     modelCheck.hidden = false;
   }
   const example = document.querySelector("#inspect-example");
