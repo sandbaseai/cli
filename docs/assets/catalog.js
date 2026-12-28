@@ -910,7 +910,7 @@
   const assets = zh ? "../../assets/" : "../assets/";
 
   async function completeSummary(summary, signal, refresh) {
-    const extra = await download(assets + "search-descriptions.json.gz", true, signal, false, refresh);
+    const extra = await downloadPart("search-descriptions.json.gz", signal, refresh);
     if (!extra) throw new Error("Descriptions unavailable");
     if (extra.revision !== summary.revision || extra.generated_at !== summary.generated_at ||
         !Array.isArray(extra.descriptions) || extra.descriptions.length !== summary.count ||
@@ -943,8 +943,8 @@
     return validate(data);
   }
 
-  async function loadSummary(signal, refresh) {
-    const url = assets + "search-v2-summary.json.gz";
+  async function downloadPart(file, signal, refresh) {
+    const url = assets + file;
     try {
       return await download(url, true, signal, false, refresh);
     } catch (error) {
@@ -1020,7 +1020,7 @@
       }
       // Fetch priority alone cannot prevent descriptions from occupying the
       // connection first. Render searchable prices before requesting more data.
-      const summary = expandSummary(await loadSummary(signal, refresh));
+      const summary = expandSummary(await downloadPart("search-v2-summary.json.gz", signal, refresh));
       if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
       if (page?.generatedAt && (summary.generated_at !== page.generatedAt || summary.revision !== page.revision)) {
         throw new Error("Snapshot changed during deployment");

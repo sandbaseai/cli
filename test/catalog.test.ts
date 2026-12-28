@@ -670,6 +670,28 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       : ["search-v2-summary.json.gz"]);
   }
 
+  // Recover a failed description transfer without fetching the summary twice.
+  for (const status of [503, 404]) {
+    const paths: string[] = [];
+    const modes: string[] = [];
+    runInNewContext(script, {
+      ...context, Uint8Array, Response, Blob, DecompressionStream,
+      fetch: async (url: string, options: { cache: string }) => {
+        if (url.endsWith("index.json")) throw new Error("offline");
+        paths.push(url.split("/").at(-1)!);
+        if (url.endsWith("summary.json.gz")) return new Response(new Uint8Array(compressed));
+        modes.push(options.cache);
+        return modes.length === 1 ? new Response(null, { status }) : new Response(new Uint8Array(descriptions));
+      }
+    });
+    query.value = "exa/search";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(modes, status === 503 ? ["default", "no-cache"] : ["default"]);
+    assert.deepEqual(paths, ["search-v2-summary.json.gz", ...modes.map(() => "search-descriptions.json.gz")]);
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+    assert.equal((nodes.get("notice") as Element).textContent.includes("描述未加载"), status === 404);
+  }
+
   // The summary renders before descriptions start. A mismatched revision
   // must leave the already visible summary intact.
   let partialNotice = "";
