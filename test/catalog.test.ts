@@ -343,6 +343,8 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(guide.searchParams.get("model"), "exa/search");
   const base = "https://sandbaseai.github.io/cli/";
   for (const value of ["demo/a:free", "sandbase.cmd inspect demo/a:free --json",
+    'sandbase inspect -n "demo/a:free" -j', "sandbase.cmd inspect --json --name='demo/a:free'",
+    "npx -y @sandbaseai/cli@latest inspect -j -ndemo/a:free",
     base + "zh/?model=demo%2Fa%3Afree&extra=ignored#inspect",
     base + "catalog/#filters=q=demo%2Fa%3Afree",
     base + "text-cost/?model=demo%2Fa%3Afree&input=1000&output=200",
@@ -356,6 +358,8 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
   for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
+    "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
+    "sandbase inspect --name=demo/a:free -n demo/b",
     base + "text-cost/?model=a/b#compare", "https://example.org/?model=a/b", "a/b;echo", "demo/../a"]) {
     field.value = value;
     input();
@@ -664,6 +668,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["sandbase inspect exa/search", "exa/search"],
     ["sandbase.cmd inspect --name exa/search -j", "exa/search"],
+    ['sandbase inspect -n "exa/search" -j', "exa/search"],
+    ["sandbase.cmd inspect --json --name='exa/search'", "exa/search"],
+    ["npx -y @sandbaseai/cli@latest inspect -j -nexa/search", "exa/search"],
     ["npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?shell=cmd&client=codex&model=exa%2Fsearch&python=py#inspect", "exa/search"],
     ["sandbase inspect --name exa/search --json", "exa/search"],

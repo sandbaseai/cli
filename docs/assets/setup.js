@@ -238,8 +238,8 @@
   // Parse public links as text only. Never follow a URL or run a pasted command.
   function inspectionId(value) {
     if (validId(value)) return value;
-    const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
-    if (command) return validId(command[1]) ? command[1] : "";
+    const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    if (command) return validId(command[2]) ? command[2] : "";
     if (!/^https:\/\/(?:sandbaseai\.github\.io|github\.com)\//.test(value) ||
         /[\s\\]/.test(value) || /\/(?:\.|%2e){1,2}(?:\/|$)/i.test(value)) return "";
     const url = new URL(value);

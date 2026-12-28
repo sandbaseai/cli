@@ -632,8 +632,8 @@
 
   function inspectionQuery(input) {
     const value = input.trim();
-    const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:--name[ \t]+)?(\S+)(?:[ \t]+(?:--json|-j))?$/.exec(value);
-    if (command) return safeId(command[1]) ? command[1] : value;
+    const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    if (command) return safeId(command[2]) ? command[2] : value;
     if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:api-quota\/)?\?[^#]+(?:#inspect)?$/.test(value)) return value;
     const params = new URL(value).searchParams;
     for (const [key, item] of params) {

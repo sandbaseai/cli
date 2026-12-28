@@ -125,7 +125,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   :is(#results, #preview ul) > li > a { flex: 1 1 calc(50% - .25rem); padding-inline: .35rem; }
 }
 </style>
-<script defer src="../../assets/catalog.js?v=85"></script>
+<script defer src="../../assets/catalog.js?v=86"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sandbaseai.github.io/cli/zh/catalog/">
@@ -177,6 +177,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <p><a href="../search/">用 CLI 搜索模型并查询 API 价格</a></p>
 <p><a href="../api-quota/">查询数据 API 免费次数和重置时间</a></p>
 <p>按模型能力筛选、浏览适用共享额度的全部接口或指定平台时，直接使用页面内置快照。免费模型搜索先显示内置快照，同时检查更新。其他搜索会核对目录日期，优先使用同一版压缩快照。GitHub 响应慢时可能显示备用快照。点击「刷新目录」可检查上游索引。除非主动分享链接，关键词只留在浏览器内，不调用模型。示例价格来自样例参数，参考价格为估算值。使用前请核对实时价格和账户资格。</p>
+<details><summary>查价时遇到 AUTH_REQUIRED 怎么办？</summary><p>只查快照时，将 <code>sandbase inspect -n exa/search -j</code> 这样的命令粘贴到<a href="#query">搜索框</a>，保留完整 ID。页面只解析文本。不要粘贴密钥。查实时价格请先<a href="../#connect">连接客户端</a>或<a href="../api-key/#format">设置 API 密钥</a>。</p></details>
 <details><summary>如何区分语音转写和语音合成？</summary><p>搜索「speech to text」找语音转写，用「text to speech」找语音合成。「图生 3D」和「图生3D」都能用。</p></details>
 <details><summary>还可以搜哪些中文任务？</summary><p>试试生成图片、图片转视频、图片去背景、图生3D、视频剪辑、语音转文本。图片放大和视频放大会分别筛选图片与视频模型。用空格加上厂商名称，例如「图片放大 topaz」。</p></details>
 <details><summary>浏览器会保存什么？</summary><p>只复用公开目录数据。如果描述下载中断，下次会先显示已保存的型号和价格。主索引可复用 12 小时，备用索引可复用 30 分钟。目录不会保存关键词或本地文件。清除本站数据可移除缓存。</p></details>
