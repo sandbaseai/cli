@@ -120,6 +120,8 @@
     "video generation": "text-to-video",
     "generate videos": "text-to-video",
     "speech synthesis": "text-to-speech",
+    "录音转文字": "speech-to-text", "录音转文本": "speech-to-text", "录音转写": "speech-to-text",
+    "transcribe recording": "speech-to-text", "recording transcription": "speech-to-text",
     "audio transcription": "speech-to-text",
     "video editing": "video-edit",
     "music generation": "text-to-music" };
@@ -127,6 +129,8 @@
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     "image super resolution": "image", "image super-resolution": "image",
     "video super resolution": "video", "video super-resolution": "video",
+    "录音转文字": "audio", "录音转文本": "audio", "录音转写": "audio",
+    "transcribe recording": "audio", "recording transcription": "audio",
     "图像放大": "image", "图片超分": "image", "图像超分": "image",
     "图片超分辨率": "image", "图像超分辨率": "image", "视频超分": "video", "视频超分辨率": "video",
     "图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
