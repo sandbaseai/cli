@@ -23,6 +23,25 @@ Skip discovery if you know the full ID. Inspection describes one API. Balance re
 
 At a hypothetical rate of USD 0.01 per call, 200 calls would cost USD 2 at list price. For token pricing, use the [text cost calculator](https://sandbaseai.github.io/cli/text-cost/).
 
+## Budget for 10,000 text requests
+
+Open the [prefilled calculator](https://sandbaseai.github.io/cli/text-cost/?model=alibaba%2Fqwen3.7-flash&input=1000&output=200) and check the token counts for one request. At example rates of $0.03 per million input tokens and $0.13 per million output tokens, one request costs `(1000 × 0.03 + 200 × 0.13) ÷ 1000000 = $0.000056`. That comes to **$0.56 for 10,000 identical requests**. Multiply the single-request price by the request count. Combining all the inputs can incorrectly trigger a long-context rate.
+
+### Reproduce the estimate and compare related models
+
+If you already have the [sandbase repository](https://github.com/sandbaseai/sandbase), run the last two lines from its root. On Windows you can replace `python3` with `py -3`. Once downloaded, the estimator works offline without an API key.
+
+```sh
+git clone https://github.com/sandbaseai/sandbase.git
+cd sandbase
+python3 examples/python/estimate_text.py alibaba/qwen3.7-flash --input 1000 --output 200
+python3 examples/python/estimate_text.py --compare qwen --input 1000 --output 200
+```
+
+The first Python command shows the price per request and catalog timestamp. The second ranks matches by cost per request. If the web estimate differs, compare timestamps, exact model IDs and token counts. If the request exceeds the context limit, shorten the input, reserve fewer output tokens or choose a model with a larger context window.
+
+This example assumes uncached text. Images, separate reasoning charges and account discounts can affect the bill. Check current rates with `sandbase inspect alibaba/qwen3.7-flash` before calling the model.
+
 ## Diagnose a failed request
 
 - **401**　Check which credential the current shell uses with the [key guide](https://sandbaseai.github.io/cli/api-key/). Keep full request headers private.
