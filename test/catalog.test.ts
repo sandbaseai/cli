@@ -186,6 +186,8 @@ test("localized guides preserve the selected client and language during recovery
       const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
       assert.ok(optional.includes('"id": "' + id + '"') && optional.includes("sandbase catalog --json"));
       assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));
+      assert.ok(page.includes('data-model-link href="../../api-key/?client=' + id + '#http-401"'));
+      assert.ok(page.includes('id="free-help" data-model-link href="../../free-models/?client=' + id + '#http-402"'));
       assert.ok(home.includes('href="' + path + '"'));
       assert.ok(page.includes('href="../../?client=' + id + '#resume"'));
       assert.ok(page.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + lang + path + '"'));
@@ -245,6 +247,29 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     assert.ok(html.indexOf('id="offline-command"') < html.indexOf('id="preview"'));
     assert.ok(html.indexOf('id="model-command"') > html.indexOf('id="inspect"'));
     assert.ok(html.indexOf('id="model-command"') < html.indexOf('id="preview"'));
+  }
+});
+
+test("guide error links retain shell and client without sending paid IDs to free help", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  for (const model of ["demo/chat:free", "demo/chat:free-preview", "exa/search"]) {
+    const location = new URL("https://example.org/guides/codex/?shell=cmd&extra=private&model=" + model);
+    const free = Object.assign(new URL("../../free-models/?client=codex#http-402", location), { id: "free-help" });
+    const key = new URL("../../api-key/?client=codex#http-401", location);
+    const document = {
+      documentElement: { lang: "en" }, querySelector: () => null,
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [free, key] : []
+    };
+    runInNewContext(script, { document, location, URL, URLSearchParams });
+    assert.equal(key.searchParams.get("model"), model);
+    assert.equal(free.searchParams.get("model"), model.endsWith(":free") ? model : null);
+    for (const link of [free, key]) {
+      assert.equal(link.searchParams.get("client"), "codex");
+      assert.equal(link.searchParams.get("shell"), "cmd");
+      assert.equal(link.searchParams.has("extra"), false);
+    }
   }
 });
 

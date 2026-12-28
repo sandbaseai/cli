@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<script defer src="../assets/setup.js?v=29"></script>
+<script defer src="../assets/setup.js?v=32"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -85,7 +85,7 @@
 <p>From the extracted folder, check the format of <code>SANDBASE_API_KEY</code> in the same terminal. This does not display the key or send a request.</p>
 <pre data-copy="Copy local format check"><code>python3 examples/python/check_free_chat.py --check-key</code></pre>
 <p>If the check fails, <a data-model-link href="../api-key/#format">set the raw key without a Bearer prefix</a>. A passing check cannot confirm that the key is active or belongs to the right workspace.</p>
-<p><a href="../api-key/#http-401">Fix API key errors and HTTP 401</a></p>
+<p><a data-model-link href="../api-key/#http-401">Fix API key errors and HTTP 401</a></p>
 <p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
 <h3 id="reply">How do I know the check succeeded?</h3>
 <p>The fixed arithmetic question should return <code>42</code>. A stream also needs a final <code>[DONE]</code> marker. Look for <code>verified</code> for this request. On <code>network_error</code>, check connectivity and request history. A timeout cannot tell you whether the server received the request.</p>
