@@ -264,14 +264,14 @@ export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
 sandbase --version</code></pre>
         <p>显示版本号后即可跳过压缩包步骤，回到<a href="#install">配置流程</a>。如需安装固定版本并校验 SHA-256，请使用下方备用方法。</p>
         <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
-        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.26/sandbaseai-cli-0.3.26.tgz</code></pre>
+        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.27/sandbaseai-cli-0.3.27.tgz</code></pre>
         <p>如果 GitHub 下载超时，请在另一个空目录里运行下方命令，从 npm 下载相同版本。两种下载方式任选一种。看到文件名后，留在下载成功的目录里继续校验。安装依赖时仍需联网。</p>
-        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.26 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
-        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.26">v0.3.26 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
-        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.26.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "fd59b4f40c06a95fc4b2b8e5cd8bc7ef5f12774bce9c1ffd11056f903e57c40c") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.26.tgz &amp;&amp;
+        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.27 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.27">v0.3.27 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。若校验失败，请在空目录重新下载。</p>
+        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.27.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "0b35e3b5c2c6ce1abd6b56b5404d282846a9a489dd68b26028dded7eb69c426e") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.27.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>应显示 0.3.26。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
+        <p>应显示 0.3.27。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
         <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
       </details>
