@@ -148,6 +148,13 @@ test("discover help and invalid queries stay local and suggest the public catalo
   const guest = await cli("discover", ["web search", "-j"], env, fetch);
   assert.equal(guest.code, 1);
   assert.match(JSON.parse(guest.out).error.hint, /sandbaseai.github.io\/cli\/catalog/);
+  for (const type of ["embedding", "llm", "api", "multimodal", "api&private"]) {
+    const filtered = await cli("discover", ["private query", "-t", type, "--vendor", "private-vendor", "-j"], env, fetch);
+    const hint = JSON.parse(filtered.out).error.hint;
+    assert.doesNotMatch(hint, /private/);
+    const suffix = ["embedding", "llm", "api"].includes(type) ? "#filters=type=" + type : "";
+    assert.ok(hint.endsWith("/cli/catalog/" + suffix));
+  }
   assert.equal(calls.length, 0);
   await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
   const none = await cli("discover", ["--vendor", "demo"], env, fetch);
