@@ -327,3 +327,15 @@ test("older OpenClaw gets upgrade guidance without a contradictory login prompt"
     assert.doesNotMatch(result.stderr, /sandbase connect/);
   }
 });
+
+test("invalid commands suggest only unambiguous help without echoing input", () => {
+  for (const [input, help] of [
+    ["serach", "search --help"], ["inspct", "inspect --help"], ["connectt", "connect --help"],
+    ["catalag", "catalog --help"], ["RUN", "run --help"], ["runn", "--help"], ["private-value", "--help"],
+  ] as const) {
+    const result = spawnSync(process.execPath, [cli, input, "secret-argument"], { encoding: "utf8" });
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.equal(result.stderr.trim(), "Unknown command. Try `sandbase " + help + "`.");
+  }
+});

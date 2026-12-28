@@ -4,7 +4,7 @@ import { connect, doctor, setup, unregister } from "./commands.js";
 import { clientList } from "./clients.js";
 import { bridgeClients, isBridgeClient, isClient, type BridgeClient, type ConnectClient } from "./types.js";
 import { readableCatalog, stableCatalog } from "./catalog.js";
-import { agentUsage, isAgentCommand, runAgentCommand } from "./agent/commands.js";
+import { agentCommands, agentUsage, isAgentCommand, runAgentCommand } from "./agent/commands.js";
 import { cliVersion } from "./agent/update.js";
 
 if (Number(process.versions.node.split(".")[0]) < 20) { console.error("SandBase CLI requires Node.js 20 or newer. Upgrade Node.js and retry."); process.exit(1); }
@@ -71,7 +71,18 @@ else {
       console.error("Usage: sandbase setup [--client <id>]. List client IDs with sandbase catalog.");
       process.exit(2);
     }
-  } else if (!client || !["connect", "doctor", "unregister"].includes(command) || (args.length !== 0 && (at !== 0 || args.length !== 2 || !value))) { console.error(`Usage: sandbase <connect|doctor|unregister> [--client <${clientList()}|auto>]\nRun \`sandbase --help\` for agent commands (discover, inspect, run, runs, balance, keys).`); process.exit(2); }
+  } else if (!commandHelp.has(command)) {
+    const candidates = [...commandHelp.keys(), ...agentCommands, "help", "version"];
+    const input = command.toLowerCase();
+    const matches = candidates.filter(name => isCloseCommand(input, name));
+    const suggestion = candidates.includes(input) ? input : matches.length === 1 ? matches[0] : undefined;
+    const help = suggestion === "version" ? "--version" : suggestion && suggestion !== "help" ? suggestion + " --help" : "--help";
+    console.error("Unknown command. Try `sandbase " + help + "`.");
+    process.exit(2);
+  } else if (!client || (args.length !== 0 && (at !== 0 || args.length !== 2 || !value))) {
+    console.error("Usage: " + commandHelp.get(command) + "\nList client IDs with sandbase catalog.");
+    process.exit(2);
+  }
   const controller = new AbortController(); const signals = ["SIGINT", "SIGTERM"] as const; const abort = () => controller.abort(); for (const signal of signals) process.once(signal, abort);
   try {
     if (command === "catalog") {
@@ -86,4 +97,15 @@ else {
     else await unregister(client);
   } catch (e) { const message = e instanceof Error ? e.message : "Unknown failure"; if (message.includes("fetch failed")) console.error("Authorization response may have been lost. Check SandBase Dashboard for a newly created CLI credential, revoke it if present, then retry."); else console.error(message.replace(/(?:sk|cln)-[A-Za-z0-9_-]+/g, "[REDACTED]")); process.exitCode = 1; }
   finally { for (const signal of signals) process.removeListener(signal, abort); }
+}
+
+// Accept one insertion, deletion, substitution or adjacent swap. Never run a guess.
+function isCloseCommand(input: string, name: string): boolean {
+  if (Math.abs(input.length - name.length) > 1) return false;
+  let i = 0;
+  while (i < input.length && input[i] === name[i]) i++;
+  if (input.length > name.length) return input.slice(i + 1) === name.slice(i);
+  if (input.length < name.length) return input.slice(i) === name.slice(i + 1);
+  return input.slice(i + 1) === name.slice(i + 1) ||
+    (input[i] === name[i + 1] && input[i + 1] === name[i] && input.slice(i + 2) === name.slice(i + 2));
 }
