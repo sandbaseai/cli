@@ -1031,14 +1031,20 @@ test("catalog shares only explicit filters and restores validated fragments", as
   const type = { value: "api", options: [{value: ""}, {value: "api"}] };
   const free = { checked: false };
   const sort = { value: "call" };
-  const links: {textContent: string, href: string}[] = [];
+  class ShareNode {
+    textContent = "";
+    href = "";
+    children: ShareNode[] = [];
+    append(...items: ShareNode[]) { this.children.push(...items); }
+  }
+  const links: ShareNode[] = [];
   const nodes: Record<string, object> = {
     "filter-error": warning, language, sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
   runInNewContext(script, { location, URL, URLSearchParams,
     window: { addEventListener: (_: string, fn: () => void) => { restore = fn; } },
-    document: { documentElement: {lang: "en"}, createElement: () => ({}), getElementById: (id: string) => nodes[id] ??= {} }
+    document: { documentElement: {lang: "en"}, createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
   });
   assert.equal(submissions, 0);
   assert.equal(links.length, 0);
