@@ -5,6 +5,19 @@
 #install :is(.client-panel,.inspection,.resources) { margin-top: var(--section-gap); padding-top: var(--section-gap); border-top: 1px solid var(--line); scroll-margin-top: 24px; }
 #install .command { padding: 20px 24px; font: .875rem/1.75 ui-monospace,monospace; }
 .command code { font: inherit; }
+/* Indicate each command start without inserting prompt characters into selections. */
+#install .install-commands code { position: relative; }
+#install .install-commands code::before {
+  content: "";
+  position: absolute;
+  top: .32em;
+  left: -1.3em;
+  width: .42em;
+  height: .42em;
+  border: solid #d9ff43;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
 .command-wrap { position: relative; min-width: 0; }
 #install .command-wrap .command { padding-right: 72px; }
 #install .command-wrap button { display: grid; place-items: center; position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: #f4f4f5; border: 1px solid transparent; }
@@ -105,6 +118,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   #install .command-wrap button { right: 2px; top: 4px; }
 }
 
+#install .install-commands.command { padding-left: 2.75rem; }
 #install:focus-visible { outline: none; }
 #install:focus-visible > .intro h2 { text-decoration: underline var(--accent) 2px; text-underline-offset: .25em; }
 .compat { margin-top: 16px; font-size: .94rem; color: var(--muted); }

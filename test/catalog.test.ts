@@ -18,8 +18,8 @@ test("installation copy blocks stop before optional client checks", async () => 
   for (const lang of ["", "zh/"]) {
     const home = await readFile("docs/" + lang + "index.html", "utf8");
     const install = home.split('<section id="install"')[1]!;
-    assert.equal(install.match(/<pre[^>]*><code>([^<]*)/)?.[1],
-      "npm install -g @sandbaseai/cli@latest\nsandbase --version");
+    const commands = install.match(/<pre class="command install-commands">([\s\S]*?)<\/pre>/)?.[1];
+    assert.equal(commands, "<code>npm install -g @sandbaseai/cli@latest</code>\n<code>sandbase --version</code>");
     const checks = install.split('id="compat">')[1]!.split("</details>")[0]!;
     assert.deepEqual([...checks.matchAll(/data-copy="[^"]+"><code>([^<]+)/g)].map(m => m[1]),
       ["sandbase catalog --json", "npx -y @sandbaseai/cli@latest catalog --json"]);
