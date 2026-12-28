@@ -1,19 +1,24 @@
+<h1 align="center">SandBase CLI and MCP server</h1>
+
 <p align="center">
-  <h1 align="center">@sandbaseai/cli</h1>
-  <p align="center">
-    <strong>SandBase CLI and MCP server for 27 AI clients. Search 5,200+ models and APIs, inspect prices, and track runs from your terminal.</strong>
-  </p>
-  <p align="center">
-    English | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
-  </p>
-  <p align="center">
-    <a href="https://github.com/sandbaseai/cli/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/sandbaseai/cli"></a>
-    <a href="https://github.com/sandbaseai/cli/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sandbaseai/cli/actions/workflows/ci.yml/badge.svg"></a>
-    <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli"><img alt="Official MCP Registry" src="https://img.shields.io/badge/MCP%20Registry-listed-5a67d8"></a>
-    <a href="https://tensorblock.co/mcp/servers/github-sandbaseai-cli-c4e113db"><img alt="Indexed on TensorBlock MCP Index" src="https://mcp-index.tensorblock.co/v1/servers/github-sandbaseai-cli-c4e113db/badge.svg"></a>
-    <a href="https://github.com/sandbaseai/cli/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/sandbaseai/cli"></a>
-    <a href="https://github.com/sandbaseai/cli/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sandbaseai/cli?style=social"></a>
-  </p>
+  <strong>Connect 27 AI clients with @sandbaseai/cli. Search 5,200+ models and APIs, inspect prices, and track runs from your terminal.</strong>
+</p>
+<p align="center">
+  English | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
+</p>
+<p align="center">
+  <a href="https://github.com/sandbaseai/cli/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/sandbaseai/cli"></a>
+  <a href="https://github.com/sandbaseai/cli/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sandbaseai/cli/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli"><img alt="Official MCP Registry" src="https://img.shields.io/badge/MCP%20Registry-listed-5a67d8"></a>
+  <a href="https://tensorblock.co/mcp/servers/github-sandbaseai-cli-c4e113db"><img alt="Indexed on TensorBlock MCP Index" src="https://mcp-index.tensorblock.co/v1/servers/github-sandbaseai-cli-c4e113db/badge.svg"></a>
+  <a href="https://github.com/sandbaseai/cli/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/sandbaseai/cli"></a>
+  <a href="https://github.com/sandbaseai/cli/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sandbaseai/cli?style=social"></a>
+</p>
+
+<p align="center">
+  <a href="https://sandbaseai.github.io/cli/#install">Install CLI</a> ·
+  <a href="https://sandbaseai.github.io/cli/guides/">Find your client</a> ·
+  <a href="https://sandbaseai.github.io/cli/catalog/">Search without sign-in</a>
 </p>
 
 <p align="center">
@@ -26,11 +31,18 @@
 
 [Connect one client](handbook/first-client.md) · [Check pricing and troubleshoot](handbook/price-check.md) · [Choose a media model](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md) · [Build semantic search](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.md)
 
-**Try it without installing anything or getting an API key.** [Search models and APIs](https://sandbaseai.github.io/cli/catalog/) or [compare Qwen request costs](https://sandbaseai.github.io/cli/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000#compare&filter=qwen). Change the input from 32,000 to 31,999 tokens to see how a pricing tier can change the ranking. The calculator uses a price snapshot and makes no model calls.
+<details>
+<summary>Explore the catalog without installing the CLI</summary>
 
-[Compare models with vision and tool calling](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5). Start with five models sorted by base price per million input tokens. Select **Code examples** for sample requests. Long prompts may cost more at higher tiers.
+[Search the catalog](https://sandbaseai.github.io/cli/catalog/) without a key. These examples make no model or data API calls.
 
-[Try Exa web search](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch). Under `exa/search`, expand **Input types and inspection commands** and select **Load input types and limits** to verify that `query` is a required string. If you’re signed in to the CLI, copy `sandbase inspect exa/search` to check live pricing without running a search. [Search models and inspect API prices with the CLI](https://sandbaseai.github.io/cli/search/)
+- [Compare Qwen costs](https://sandbaseai.github.io/cli/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000#compare&filter=qwen). Change the input from 32,000 to 31,999 tokens to check the estimate across a pricing tier.
+- [Find models with vision and tool calling](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5). Review five matches by base input price and open **Code examples**.
+- [Inspect Exa Search inputs](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch). Expand **Input types and inspection commands**, then select **Load input types and limits** to see that `query` is a required string.
+
+After signing in, run `sandbase inspect exa/search` to check live pricing without running a search. [CLI pricing guide](https://sandbaseai.github.io/cli/search/)
+
+</details>
 
 Local CLI and MCP setup requires **Node.js 20 or newer**. Check with `node --version`. Use CLI / MCP to connect your AI tools, or discover and call APIs directly from your terminal.
 

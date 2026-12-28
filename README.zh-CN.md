@@ -1,19 +1,24 @@
+<h1 align="center">SandBase CLI 与 MCP 服务器</h1>
+
 <p align="center">
-  <h1 align="center">@sandbaseai/cli</h1>
-  <p align="center">
-    <strong>用 SandBase CLI 和 MCP 连接 27 个 AI 客户端，搜索 5,200+ 个模型与 API，查看参数、价格和运行结果。</strong>
-  </p>
-  <p align="center">
-    <a href="./README.md">English</a> | 中文 | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
-  </p>
-  <p align="center">
-    <a href="https://github.com/sandbaseai/cli/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/sandbaseai/cli"></a>
-    <a href="https://github.com/sandbaseai/cli/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sandbaseai/cli/actions/workflows/ci.yml/badge.svg"></a>
-    <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli"><img alt="官方 MCP Registry" src="https://img.shields.io/badge/MCP%20Registry-%E5%B7%B2%E6%94%B6%E5%BD%95-5a67d8"></a>
-    <a href="https://tensorblock.co/mcp/servers/github-sandbaseai-cli-c4e113db"><img alt="TensorBlock MCP Index 已收录" src="https://mcp-index.tensorblock.co/v1/servers/github-sandbaseai-cli-c4e113db/badge.svg"></a>
-    <a href="https://github.com/sandbaseai/cli/blob/main/LICENSE"><img alt="开源许可" src="https://img.shields.io/github/license/sandbaseai/cli"></a>
-    <a href="https://github.com/sandbaseai/cli/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/sandbaseai/cli?style=social"></a>
-  </p>
+  <strong>用 @sandbaseai/cli 连接 27 个 AI 客户端，搜索 5,200+ 个模型与 API，查看参数、价格和运行结果。</strong>
+</p>
+<p align="center">
+  <a href="./README.md">English</a> | 中文 | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
+</p>
+<p align="center">
+  <a href="https://github.com/sandbaseai/cli/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/sandbaseai/cli"></a>
+  <a href="https://github.com/sandbaseai/cli/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sandbaseai/cli/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli"><img alt="官方 MCP Registry" src="https://img.shields.io/badge/MCP%20Registry-%E5%B7%B2%E6%94%B6%E5%BD%95-5a67d8"></a>
+  <a href="https://tensorblock.co/mcp/servers/github-sandbaseai-cli-c4e113db"><img alt="TensorBlock MCP Index 已收录" src="https://mcp-index.tensorblock.co/v1/servers/github-sandbaseai-cli-c4e113db/badge.svg"></a>
+  <a href="https://github.com/sandbaseai/cli/blob/main/LICENSE"><img alt="开源许可" src="https://img.shields.io/github/license/sandbaseai/cli"></a>
+  <a href="https://github.com/sandbaseai/cli/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/sandbaseai/cli?style=social"></a>
+</p>
+
+<p align="center">
+  <a href="https://sandbaseai.github.io/cli/zh/#install">安装 CLI</a> ·
+  <a href="https://sandbaseai.github.io/cli/zh/guides/">按客户端接入</a> ·
+  <a href="https://sandbaseai.github.io/cli/zh/catalog/">免登录搜索</a>
 </p>
 
 <p align="center">
@@ -26,11 +31,18 @@
 
 [单客户端接入](handbook/first-client.zh-CN.md) · [查价与排障](handbook/price-check.zh-CN.md) · [媒体模型选型](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.zh-CN.md) · [语义检索](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.zh-CN.md)
 
-**免安装试用，无需 API Key。** [搜索模型和 API](https://sandbaseai.github.io/cli/zh/catalog/)，或[比较 Qwen 模型的单次请求费用](https://sandbaseai.github.io/cli/zh/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000#compare&filter=qwen)。把输入从 32,000 改为 31,999 个 token，观察跨档后费用排名的变化。计算使用价格快照，不会发送模型请求。
+<details>
+<summary>无需安装的目录示例</summary>
 
-[比较同时支持视觉和函数调用的模型](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89+%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8&sort=input&limit=5)。按每百万输入 token 的基础单价从低到高排列，先显示 5 个。点击「调用示例」查看代码。长输入可能触发更高的计价档位。
+无需密钥即可[搜索目录](https://sandbaseai.github.io/cli/zh/catalog/)。下面的示例不会发起模型或 API 调用。
 
-[试试 Exa 网页搜索](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)。在 `exa/search` 下展开「参数类型与查价命令」，点击「加载参数类型和限制」，即可确认必填字段 `query` 是字符串。已登录 CLI 的用户可复制 `sandbase inspect exa/search` 查看实时价格，不会执行搜索。 [用 CLI 搜索模型并查询 API 价格](https://sandbaseai.github.io/cli/zh/search/)
+- [比较 Qwen 费用](https://sandbaseai.github.io/cli/zh/text-cost/?model=alibaba%2Fqwen3.7-flash&input=32000&output=1000#compare&filter=qwen)。把输入从 32,000 改为 31,999 个 token，查看跨档后的估算费用。
+- [筛选支持视觉和函数调用的模型](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89+%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8&sort=input&limit=5)。按输入基础单价查看前 5 个结果，点击「调用示例」查看代码。
+- [查看 Exa Search 的必填参数](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)。展开「参数类型与查价命令」，点击「加载参数类型和限制」，确认 `query` 是必填字符串。
+
+登录后可用 `sandbase inspect exa/search` 查实时价格，不会执行搜索。 [CLI 查价指南](https://sandbaseai.github.io/cli/zh/search/)
+
+</details>
 
 本地安装需要 **Node.js 20 或更新版本**。先用 `node --version` 检查版本。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
 
@@ -40,6 +52,8 @@
 - **可复用工作流与网页工具**：[Skills](https://www.sandbase.ai/skills) · [Tools](https://www.sandbase.ai/tools)。
 
 通过 [Model Context Protocol](https://modelcontextprotocol.io) 将 AI 助手连接到 SandBase 的模型和数据 API。一套连接即可搜索网页、处理社媒数据和生成媒体，无需分别注册上游服务。
+
+## 安装与连接
 
 把这一行发给你的 agent，它会自己读取 Skill、运行 `connect`，只需你在浏览器里确认一次登录：
 
