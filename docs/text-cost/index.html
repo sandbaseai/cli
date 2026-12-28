@@ -63,11 +63,33 @@ label{display:block;font-weight:650;margin-top:1rem}
 section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4rem 0}
 #compare{margin-top:1rem;border-block:1px solid var(--line)}
 #compare summary{padding:.8rem 0;cursor:pointer;color:var(--accent);font-weight:700}
-#ranking{padding-left:2rem}
-#ranking li{padding:.5rem 0;border-top:1px solid var(--line)}
-#ranking button{margin:0;padding:.5rem .65rem;border:0;text-align:left;overflow-wrap:anywhere;width:100%;font:500 .9375rem/1.45 ui-monospace,monospace}
-#ranking button[aria-current=true]{background:var(--ink);color:var(--surface)}
-#ranking strong{display:inline-block;padding:.35rem .65rem 0;font-variant-numeric:tabular-nums}
+#filter{scroll-margin-top:4rem}
+.request-size{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:8px 14px;background:var(--surface);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.request-size strong{font-weight:500;overflow-wrap:anywhere;min-width:0}
+#edit-request{padding:0;margin:0;min-height:44px;background:transparent;color:var(--accent);border:0;font-size:.9375rem}
+#edit-request:hover{text-decoration:underline}
+@media(max-width:36rem){.request-size{font-size:.875rem;padding:4px 8px;column-gap:6px}}
+#compare p{margin:.65rem 0}
+#compare-share{margin:0}
+#compare-status:empty{display:none}
+#ranking{padding:0;list-style:none;counter-reset:rank;background:var(--surface);border:1px solid var(--line)}
+#ranking:empty{display:none}
+#ranking li{counter-increment:rank;position:relative;display:grid;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;padding:6px 12px;column-gap:8px}
+#ranking li+li{border-top:1px solid var(--line)}
+#ranking li::before{content:counter(rank);text-align:center;color:var(--muted);font: .875rem ui-monospace,monospace}
+#ranking button{margin:0;padding:0;border:0;text-align:left;overflow-wrap:anywhere;background:transparent;color:inherit;font:500 .9375rem/1.45 ui-monospace,monospace}
+#ranking button::after{content:"";position:absolute;inset:0}
+#ranking li:hover,#ranking li:focus-within{background:var(--alt)}
+#ranking li:has([aria-current=true]){background:var(--ink);color:var(--surface)}
+#ranking li:has([aria-current=true]) small,#ranking li:has([aria-current=true])::before{color:inherit}
+#ranking strong{font-weight:600;font-variant-numeric:tabular-nums}
+#ranking small{grid-column:2/-1;color:var(--muted);padding-bottom:4px}
+@media(max-width:36rem){
+  .label{margin-top:1.5rem}
+  #ranking li{grid-template-columns:1.5rem minmax(0,1fr);padding:8px}
+  #ranking strong{grid-column:2}
+  #ranking button{font-size:.875rem}
+}
 #return-ranking{margin:.75rem 0;text-align:left}
 #more{margin:1rem 0}
 #result{border:1px solid var(--line);padding:clamp(1rem,4vw,1.5rem);font-variant-numeric:tabular-nums}
@@ -120,9 +142,10 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 </div>
 <details id="compare">
 <summary>Compare models by cost per request</summary>
-<p>Rank uncached text estimates from lowest to highest using the filter and token counts above. Select a model to see its rate tier and breakdown.</p>
+<div class="request-size"><strong id="request-size"></strong><button type="button" id="edit-request">Edit request</button></div>
+<p>Lowest uncached text cost first. Select a model for its tier and price breakdown.</p>
 <p id="coverage" role="status"></p>
-<p>The link includes the matching model filter, token counts and snapshot date. Prices are recalculated when opened.</p>
+<p class="share-note">Links include the filter, token counts and snapshot date. Prices recalculate on opening.</p>
 <button id="compare-share" type="button" disabled>Copy comparison link</button>
 <p id="compare-status" role="status"></p>
 <input type="text" id="compare-manual" aria-label="Copy comparison link" readonly hidden>
@@ -231,6 +254,10 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
   const compare = get("compare");
   const filter = get("filter");
   const compareShare = get("compare-share");
+  get("edit-request").onclick = () => {
+    filter.focus({ preventScroll: true });
+    filter.scrollIntoView({ block: "start" });
+  };
   const originalStamp = validStamp ? catalog : null;
   const requestedFilter = fragment.get("filter") || "";
   const validFilter = value => /^[A-Za-z0-9._:/-]{0,160}$/.test(value);
@@ -280,6 +307,7 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     const note = get("coverage");
     const more = get("more");
     list.replaceChildren();
+    get("request-size").textContent = "";
     more.hidden = true;
     compareShare.disabled = true;
     get("offline-comparison").hidden = true;
@@ -290,6 +318,9 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     }
     const prompt = get("input").valueAsNumber;
     const output = get("output").valueAsNumber;
+    const counts = zh ? "输入 " + prompt.toLocaleString("zh-CN") + " · 输出 " + output.toLocaleString("zh-CN") + " token"
+      : prompt.toLocaleString("en-US") + " input · " + output.toLocaleString("en-US") + " output tokens";
+    get("request-size").textContent = counts + (filter.value.trim() ? " · " + filter.value.trim() : "");
     const query = get("filter").value.trim().toLowerCase();
     let skipped = 0;
     const rows = [];
@@ -333,8 +364,14 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
         const amount = document.createElement("strong");
         amount.textContent = usd(row.total);
         item.append(select, amount);
-        if (!row.context) item.append(t(" · Context unknown", " · 上下文上限未知"));
-        if (row.id.endsWith(":free")) item.append(t(" · Verify free eligibility", " · 请核实免费资格"));
+        const warnings = [];
+        if (!row.context) warnings.push(t("Context unknown", "上下文上限未知"));
+        if (row.id.endsWith(":free")) warnings.push(t("Verify free eligibility", "请核实免费资格"));
+        if (warnings.length) {
+          const note = document.createElement("small");
+          note.textContent = warnings.join(" · ");
+          item.append(note);
+        }
         list.append(item);
         shown++;
       }

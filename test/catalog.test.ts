@@ -1799,6 +1799,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
       "c/d": { tiers: [[0, 2, 2]], context: 100 }
     } }) },
     "compare-python": { textContent: "" }, "copy-python": { onclick: async () => {} },
+    "request-size": { textContent: "" },
     "return-ranking": { hidden: true, onclick() {} }, result: { focus() {} },
     compare: { open: false, ontoggle() {} }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
     output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
@@ -1809,6 +1810,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
       getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
   const ids = () => ranking.children.map(item => item.children[0]!.textContent);
   assert.deepEqual(ids(), ["a/b", "c/d"]);
+  assert.equal(nodes["request-size"].textContent, "99 input · 0 output tokens");
   assert.equal(ranking.querySelector()?.textContent, "a/b");
   ranking.children[0]!.children[0]!.onclick();
   assert.equal(nodes.compare.open, false);
@@ -1822,6 +1824,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
   assert.deepEqual(ids(), ["c/d", "a/b"]);
   assert.equal(ranking.querySelector(), undefined);
   assert.equal(ranking.children[1]!.children[1]!.textContent, "$0.0005");
+  assert.equal(nodes["request-size"].textContent, "100 input · 0 output tokens");
   input.valueAsNumber = 101;
   update();
   assert.deepEqual(ids(), ["a/b"]);
