@@ -1,0 +1,30 @@
+.guide-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.5rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--ink);
+}
+.guide-sections a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  gap: .5rem;
+  padding: .5rem;
+  font-size: .9375rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.guide-sections a::after { content: "↓"; color: var(--muted); }
+.guide-sections a:is(:hover,:focus-visible) { background: var(--alt); color: var(--accent); }
+h2 { scroll-margin-top: 1.25rem; }
+h2:target { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .22em; }
+@media (max-width: 36rem) {
+  .label { margin-top: 1.5rem; }
+  h1 { font-size: 1.75rem; }
+  .guide-sections { column-gap: .75rem; }
+  .guide-sections a { font-size: .875rem; padding-inline: .125rem; }
+}
+.guide-sections a:last-child { grid-column: 1 / -1; }
