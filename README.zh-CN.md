@@ -63,7 +63,9 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase --version
 ```
 
-想先确认兼容性？运行以下只读命令列出当前版本支持的客户端，无需登录。也可以直接运行 `sandbase` 打开交互菜单。
+从 v0.3.30 起，运行 `sandbase catalog` 按接入方式浏览客户端。运行 `sandbase catalog --client codex` 可预览 Codex 的接入步骤，无需登录，也不会修改配置。
+
+旧版 CLI 或自动化脚本可使用 JSON 清单。
 
 ```sh
 sandbase catalog --json

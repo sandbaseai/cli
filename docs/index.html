@@ -240,21 +240,23 @@ export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH" &amp;&amp;
 sandbase --version</code></pre>
         <p>If a version appears, continue with <a href="#install">setup</a> and skip the archive steps. For a pinned release with SHA-256 verification, use the alternative below.</p>
         <p>Stop the stalled command with Ctrl+C. In a writable folder, run this command. If curl stops early, repeat it in the same folder to resume. Skip this step if you already have the complete archive.</p>
-        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.29/sandbaseai-cli-0.3.29.tgz</code></pre>
+        <pre class="command" data-copy="Copy download command"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.30/sandbaseai-cli-0.3.30.tgz</code></pre>
         <p>If the GitHub download times out, run this alternative in a new empty folder to download the same version from npm. Use just one download method. Once the filename appears, stay in that folder for verification. Installing dependencies still requires network access.</p>
-        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.29 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
-        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.29">v0.3.29 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
-        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.29.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "5fd34686441439e65b66487244cd8d8b251785c8d21d9957f5eb090971629eef") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.29.tgz &amp;&amp;
+        <pre class="command" data-copy="Copy npm download alternative"><code>npm pack @sandbaseai/cli@0.3.30 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <p>This checks the SHA-256 against the <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.30">v0.3.30 release</a> before installing in your home directory. If verification fails, download a fresh copy in an empty folder.</p>
+        <pre class="command" data-copy="Copy verification and local install"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.30.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "18ca7e05e9252881a97422c863a41d79a7203d2391c75a516a59cb4b213085f1") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.30.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
-        <p>Expect 0.3.29. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
+        <p>Expect 0.3.30. To use the commands on this page in the same terminal, put the local CLI first for this session.</p>
         <pre class="command" data-copy="Copy session settings"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
       </details>
       </div>
       <details class="compat" id="compat">
         <summary>Optional client compatibility check</summary>
-        <p>Already installed? List the clients supported by your version without signing in.</p>
+        <p>Installed v0.3.30 or later? Browse clients by setup method without signing in.</p>
+        <pre class="command" data-copy="Copy readable client list command"><code>sandbase catalog</code></pre>
+        <p>For older versions or scripts, use the JSON list.</p>
         <pre class="command" data-copy="Copy installed client catalog command"><code>sandbase catalog --json</code></pre>
         <p>Before installing, use npx to run the latest npm version. MiniMax Code requires v0.3.15 or newer.</p>
         <pre class="command" data-copy="Copy latest npm client catalog command"><code>npx -y @sandbaseai/cli@latest catalog --json</code></pre>
