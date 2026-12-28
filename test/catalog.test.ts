@@ -1338,9 +1338,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     const paths: string[] = [];
     let attempts = 0;
     let firstVisible;
+    const selectors = new Map<string, Element[]>();
     results.replaceChildren();
     runInNewContext(script, {
       ...context, Uint8Array, Response, Blob, DecompressionStream,
+      document: { ...context.document, querySelectorAll: (key: string) => selectors.get(key) ?? [] },
       fetch: async (url: string) => {
         if (url.endsWith("index.json")) throw new Error("offline");
         paths.push(url.split("/").at(-1)!);
@@ -1362,6 +1364,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(commands[1]!.children[0]!.href, "https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip");
     assert.equal(commands[5]!.textContent, "sandbase inspect exa/search");
     assert.equal(commands[6]!.textContent, "复制 CLI 命令");
+    const toggle = commands[4]!.children[0]!.children[0]! as Element & { checked: boolean; onchange(): void };
+    selectors.set(".inspect-choice input", [toggle]);
+    selectors.set("code.inspect-command", [Object.assign(commands[5]!, { nextElementSibling: commands[6] })]);
+    for (const enabled of [true, false]) {
+      toggle.checked = enabled;
+      toggle.onchange();
+      const prefix = enabled ? "npx -y @sandbaseai/cli@latest" : "sandbase";
+      assert.equal(commands[5]!.textContent, prefix + " inspect exa/search");
+      assert.equal(commands[2]!.textContent, "python3 examples/python/import_catalog.py --show exa/search --json");
+    }
     await lookupPending;
     if (status === 503) assert.equal(firstVisible, "exa/search");
     assert.deepEqual(paths, status === 503

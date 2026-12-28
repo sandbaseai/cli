@@ -1,3 +1,5 @@
+.inspect-choice { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; cursor: pointer; color: var(--ink); }
+.inspect-choice input { flex: none; width: 16px; height: 16px; margin: 0; }
 input[type=file] { max-width: 100%; }
 form { padding: 1.25rem; border: 1px solid var(--line); border-radius:0; background: var(--surface); }
 form label { display: block; font-weight: 600; }

@@ -7,15 +7,42 @@
   const clients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
   const client = choice("client");
   const windows = choice("shell") === "cmd";
+  const runnerKey = "sandbase.inspect.npx";
+  const cliPrefix = windows ? "sandbase.cmd inspect " : "sandbase inspect ";
+  const npxPrefix = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect ";
   function inspectionPrefix() {
-    try {
-      if (sessionStorage.getItem("sandbase.inspect.npx") === "1") {
-        return (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect ";
-      }
-    } catch { /* Local catalog files may have storage disabled. */ }
-    return windows ? "sandbase.cmd inspect " : "sandbase inspect ";
+    try { return sessionStorage.getItem(runnerKey) === "1" ? npxPrefix : cliPrefix; }
+    catch { return cliPrefix; }
   }
   let inspectPrefix = inspectionPrefix();
+
+  function syncRunner(next) {
+    if (next === inspectPrefix) return;
+    for (const toggle of document.querySelectorAll(".inspect-choice input")) toggle.checked = next === npxPrefix;
+    for (const code of document.querySelectorAll("code.inspect-command")) {
+      code.textContent = next + code.textContent.slice(inspectPrefix.length);
+      code.nextElementSibling.resetFeedback();
+    }
+    inspectPrefix = next;
+  }
+
+  function runnerChoice() {
+    const label = element("label", "");
+    label.className = "inspect-choice";
+    const toggle = element("input", "");
+    toggle.type = "checkbox";
+    toggle.autocomplete = "off";
+    toggle.checked = inspectPrefix === npxPrefix;
+    toggle.onchange = () => {
+      try {
+        if (toggle.checked) sessionStorage.setItem(runnerKey, "1");
+        else sessionStorage.removeItem(runnerKey);
+      } catch { /* The choice still applies to this page. */ }
+      syncRunner(toggle.checked ? npxPrefix : cliPrefix);
+    };
+    label.append(toggle, t("Use npx without a global install (Node.js 20+)", "用 npx 临时运行（Node.js 20+）"));
+    return label;
+  }
   const windowsPython = choice("python") === "py";
   const launcher = windowsPython ? "py -3" : "python3";
   const preferences = [windowsPython && "python=py", windows && "shell=cmd", clients.has(client) && "client=" + client]
@@ -197,20 +224,25 @@
     button.ariaLabel = label + " · " + name;
     button.ariaLive = "polite";
     let timer;
+    button.resetFeedback = () => {
+      clearTimeout(timer);
+      button.textContent = label;
+      button.ariaLabel = label + " · " + name;
+    };
     button.onclick = async () => {
+      const text = code.textContent;
       clearTimeout(timer);
       try {
-        await navigator.clipboard.writeText(code.textContent);
+        await navigator.clipboard.writeText(text);
+        if (code.textContent !== text) return;
         button.textContent = t("Copied", "已复制");
       } catch {
+        if (code.textContent !== text) return;
         window.getSelection()?.selectAllChildren(code);
         button.textContent = t("Copy manually", "请手动复制");
       }
       button.ariaLabel = button.textContent + " · " + name;
-      timer = setTimeout(() => {
-        button.textContent = label;
-        button.ariaLabel = label + " · " + name;
-      }, 3000);
+      timer = setTimeout(button.resetFeedback, 3000);
     };
     return button;
   }
@@ -253,12 +285,20 @@
       [t("Offline · Run from the SandBase SDK repository root.", "离线查看参数 · 在 SandBase SDK 仓库根目录运行。"),
         launcher + " examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
       [usingLocalFile() ? t("Running this command sends the ID to SandBase. Use only public IDs.",
-        "执行此命令会将型号发送到 SandBase，请仅用于公开型号。") : t("Current price and inputs · Sign in to the CLI first.", "实时价格和参数 · 需先登录 CLI。"),
+        "执行此命令会将型号发送到 SandBase，请仅用于公开型号。") : t("Current price and inputs · Sign in or use an API key.", "实时价格和参数 · 需登录或使用 API 密钥。"),
         inspectPrefix + name, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
-      if (text.startsWith(inspectPrefix)) code.className = "inspect-command";
-      panel.append(text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint), code, copyButton(label, code, name));
+      const description = text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint);
+      if (text.startsWith(inspectPrefix)) {
+        code.className = "inspect-command";
+        if (item.record && !usingLocalFile()) {
+          const path = "../api-key/?model=" + encodeURIComponent(name) + (preferences ? "&" + preferences : "");
+          description.append(" ", element("a", t("Set an API key", "设置 API 密钥"), path + "#format"));
+        }
+        description.append(runnerChoice());
+      }
+      panel.append(description, code, copyButton(label, code, name));
     }
     const tool = uniqueTool(item);
     if (tool) {
@@ -1864,12 +1904,7 @@
     }
     window.addEventListener("pageshow", event => {
       if (!event.persisted) return;
-      const next = inspectionPrefix();
-      if (next === inspectPrefix) return;
-      for (const code of document.querySelectorAll("code.inspect-command")) {
-        code.textContent = next + code.textContent.slice(inspectPrefix.length);
-      }
-      inspectPrefix = next;
+      syncRunner(inspectionPrefix());
     });
     window.addEventListener("hashchange", restoreFilters);
     restoreFilters();
