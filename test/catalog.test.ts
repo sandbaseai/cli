@@ -1377,13 +1377,6 @@ test("every sitemap page has reciprocal language links and a localized share pre
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort(), [...urls].sort());
   const mark = "assets/sandbase.svg";
   const inlineMark = "data:image/svg+xml;base64," + (await readFile("docs/" + mark)).toString("base64");
-  const card = "assets/sandbase-cli-mcp.webp";
-  const bytes = await readFile("docs/" + card);
-  // Extended WebP stores 24-bit canvas dimensions minus one.
-  assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8X");
-  const width = bytes.readUIntLE(24, 3) + 1;
-  const height = bytes.readUIntLE(27, 3) + 1;
-  assert.deepEqual([width, height], [1200, 630]);
   for (const [i, file] of files.entries()) {
     const html = await readFile("docs/" + file, "utf8");
     const path = file.replace(/^zh\//, "").replace(/index\.html$/, "");
@@ -1403,12 +1396,20 @@ test("every sitemap page has reciprocal language links and a localized share pre
     assert.ok(copyLabels.every(label => label?.trim() && !/^(Copy|复制)$/i.test(label.trim())), file);
     assert.equal(meta("og:url"), urls[i]);
     assert.equal(meta("og:locale"), file.startsWith("zh/") ? "zh_CN" : "en_US");
+    const slug = file.slice(0, -"index.html".length).slice(0, -1).replaceAll("/", "-") || "home";
+    const card = "assets/social/" + slug + ".png";
+    const bytes = await readFile("docs/" + card);
+    assert.equal(bytes.toString("hex", 0, 8), "89504e470d0a1a0a");
+    const width = bytes.readUInt32BE(16);
+    const height = bytes.readUInt32BE(20);
+    assert.deepEqual([width, height], [1200, 630], file);
+    assert.equal(meta("og:image:type"), "image/png");
     assert.equal(meta("og:image:width"), String(width));
     assert.equal(meta("og:image:height"), String(height));
     assert.equal(meta("twitter:card"), "summary_large_image");
     for (const prefix of ["og", "twitter"]) {
       assert.equal(meta(prefix + ":image"), root + card);
-      assert.ok(meta(prefix + ":image:alt"));
+      assert.equal(meta(prefix + ":image:alt"), meta("og:title"), file);
       assert.ok(meta(prefix + ":title") && meta(prefix + ":description"));
       if (path) {
         assert.equal(meta(prefix + ":title"), html.match(/<title>(.*?)<\/title>/)?.[1]);

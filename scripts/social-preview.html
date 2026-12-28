@@ -1,16 +1,19 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>SandBase CLI social preview</title>
+<title>SandBase social preview</title>
 <style>
-  /* Render this page at 1200 × 630 for the Open Graph card. */
-  body { margin: 0; width: 1200px; background: #020614; text-align: center; color: white;
-         font-family: system-ui, sans-serif; }
-  h1 { margin: 0; padding-top: 42px; font-size: 76px; letter-spacing: -3px; line-height: 1.15; }
-  p { margin: 10px 0 0; color: #91dfff; font-size: 34px; font-weight: 500; }
-  img { display: block; width: 1200px; height: 400px; margin-top: 18px; }
+  body { margin: 0; width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 76px;
+    background: #18181b; color: #fff; font: 600 38px system-ui, sans-serif;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 70px 1fr 70px; align-items: center; }
+  header, footer { display: flex; align-items: center; gap: 20px; }
+  img { width: 68px; }
+  h1 { margin: 0; font-size: 78px; line-height: 1.22; letter-spacing: -.035em; text-wrap: balance; }
+  :lang(zh) h1 { letter-spacing: 0; white-space: pre; }
+  footer { height: 52px; align-self: end; justify-content: space-between; border-top: 2px solid #52525b;
+    padding-top: 18px; color: #d9ff43; font: 30px ui-monospace, monospace; }
 </style>
-<h1>SandBase CLI</h1>
-<p>Connect AI clients to models and APIs with MCP</p>
-<img src="../docs/assets/sandbase-cli-hero.webp" alt="A terminal connecting AI clients and services">
+<header><img src="../docs/assets/sandbase.svg" alt="">SandBase</header>
+<h1></h1>
+<footer><span></span><b>↗</b></footer>
 </html>
