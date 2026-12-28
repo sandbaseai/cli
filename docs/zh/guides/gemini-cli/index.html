@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/gemini-cli/">
 <link rel="stylesheet" href="../../../assets/guide.css?v=2">
 <link rel="stylesheet" href="../../../assets/client-steps.css?v=4">
-<script defer src="../../../assets/setup.js?v=31"></script>
+<script defer src="../../../assets/setup.js?v=32"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/gemini-cli/">
 <link rel="icon" href="../../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -66,9 +66,10 @@
 <p>如果提示不支持用户范围，运行 <code>gemini mcp add --help</code> 和 <code>gemini mcp remove --help</code>，确认两者都支持 <code>--scope</code>。如果仅在某个目录失败，检查项目的 <code>.gemini/settings.json</code> 是否已定义同名服务。遇到策略限制时，向管理员确认 <code>mcp.allowed</code> 和 <code>mcp.excluded</code>，请保留现有配置。参阅<a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI 的 MCP 配置说明</a>。</p>
 <p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client gemini-cli</code> 刷新配置，再重启 Gemini CLI。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
 <h2 id="explore">免登录查看 API 参数</h2>
-<p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>，或<a href="../../free-models/">查找免费模型并排查 HTTP 402</a>。</p>
+<p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>。</p>
 <p><a data-model-link href="../../?client=gemini-cli#preview">免登录试填 Exa Search 参数</a></p>
-<p><a href="../../api-key/#http-401">排查 API Key 错误与 HTTP 401</a></p>
+<nav aria-label="排查请求错误"><a data-model-link href="../../api-key/?client=gemini-cli#http-401">HTTP 401 · 检查密钥</a>
+<a id="free-help" data-model-link href="../../free-models/?client=gemini-cli#http-402">HTTP 402 · 检查免费模型资格</a></nav>
 <footer><a data-model-link href="../">全部 MCP 指南</a>
 <a data-model-link href="../../?client=gemini-cli#install">返回 Gemini CLI 安装步骤</a>
 <a href="https://github.com/sandbaseai/cli">GitHub 源码</a></footer>

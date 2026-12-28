@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<script defer src="../../assets/setup.js?v=29"></script>
+<script defer src="../../assets/setup.js?v=32"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -85,7 +85,7 @@
 <p>在解压目录的同一终端中，检查 <code>SANDBASE_API_KEY</code> 格式。不会显示密钥或发送请求。</p>
 <pre data-copy="复制本地格式检查命令"><code>python3 examples/python/check_free_chat.py --check-key</code></pre>
 <p>检查失败时，<a data-model-link href="../api-key/#format">重新设置不带 Bearer 前缀的原始密钥</a>。格式通过无法确认密钥是否有效或所属工作区是否正确。</p>
-<p><a href="../api-key/#http-401">排查密钥错误与 HTTP 401</a></p>
+<p><a data-model-link href="../api-key/#http-401">排查密钥错误与 HTTP 401</a></p>
 <p>确认当前终端设置了有效的 <code>SANDBASE_API_KEY</code>，并核对密钥所属工作区。不要打印密钥。</p>
 <h3 id="reply">怎么判断请求成功？</h3>
 <p>固定算术题应返回 <code>42</code>，流式响应还需有 <code>[DONE]</code>。看到 <code>verified</code> 才说明本次验证通过。如果结果为 <code>network_error</code>，先查连接和请求记录。超时不代表服务端未收到请求。</p>

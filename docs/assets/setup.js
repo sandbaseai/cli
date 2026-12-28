@@ -78,8 +78,8 @@
     for (const link of document.querySelectorAll("a[data-model-link]")) {
       const url = new URL(link.href);
       if (url.origin !== location.origin) continue;
-      if (link.id === "free-help" && !model.endsWith(":free")) continue;
-      if (model && currentId === model) url.searchParams.set("model", model);
+      const acceptsModel = link.id !== "free-help" || model.endsWith(":free");
+      if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
       else if (model) url.searchParams.delete("model");
       if ((keyGuide || freeLookup) && selected) url.searchParams.set("client", selected);
       if (python === "py -3") url.searchParams.set("python", "py");
