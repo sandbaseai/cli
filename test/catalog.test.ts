@@ -908,13 +908,20 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /private/);
 
   const recovery = nodes.get("recover") as { hidden: boolean; onclick(event: object): Promise<void> };
-  for (const typo of ["exa/serch", "exa/searrch", "exa/seorch", "exa/saerch"]) {
+  for (const typo of ["exa/serch", "exa/searrch", "exa/seorch", "exa/saerch", "eax/search", "EXXA/search"]) {
     query.value = typo;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 0);
     assert.equal(recovery.hidden, false);
     await recovery.onclick({ preventDefault() {} });
     assert.equal(query.value, "exa/search");
+  }
+  for (const name of ["eax/other", "eaz/search"]) {
+    items.push({ ...items[0]!, name });
+    query.value = "eax/search";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, true, "respect existing vendors and avoid ambiguous corrections");
+    items.pop();
   }
   items.push({ ...items[0]!, name: "exa/serrch" });
   query.value = "exa/serch";

@@ -1029,11 +1029,14 @@
     const id = words[0];
     if (words.length !== 1 || id.length > 160 || !id.includes("/")) return;
     const prefix = id.slice(0, id.indexOf("/") + 1);
+    // Keep an existing vendor even when its models are hidden by filters.
+    if (prefix === "/" || prefix === id) return;
+    const knownVendor = index.models.some(item => item.name.toLowerCase().startsWith(prefix));
     let suggestion;
     for (const item of index.models) {
       if ((!matchesType(type, item.type)) || (onlyFree && !item.name.endsWith(":free"))) continue;
       const name = item.name.toLowerCase();
-      if (!name.startsWith(prefix) || !nearId(id, name)) continue;
+      if ((knownVendor && !name.startsWith(prefix)) || !nearId(id, name)) continue;
       if (suggestion) return;
       suggestion = item.name;
     }
