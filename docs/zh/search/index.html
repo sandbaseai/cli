@@ -44,6 +44,7 @@
 <p>在 TOOL 列找到 <code>sandbase_exa_search</code>。这个工具名和模型 ID <code>exa/search</code> 指向同一个接口。去掉 <code>--vendor exa</code> 可查看其他厂商。<code>search</code> 是 <code>discover</code> 的别名，参数相同。</p>
 <p>将 MCP 工具名直接粘贴到目录，例如 <a href="../catalog/#filters=q=sandbase_bing_reverse_image">sandbase_bing_reverse_image</a> 对应 <code>bing/reverse-image</code>。已知 ID 时，在目录结果中展开查价命令，点击「复制工具名」。如果多个 ID 匹配，请用完整 ID 查价。</p>
 <p><a href="../catalog/#filters=type=multimodal">浏览图像、视频和音频模型</a>。网页目录和 Python 离线工具将 <code>multimodal</code> 作为这三类的合并筛选。可分别选择 <code>image</code>、<code>video</code> 或 <code>audio</code> 缩小范围。实时 CLI 搜索使用服务端分类，结果可能不同。</p>
+<p>想生成图片？试试<a href="../catalog/#filters=q=文生图">文生图</a>。已有图片，想提取提示词？试试<a href="../catalog/#filters=q=图片反推提示词">图片反推提示词</a>。</p>
 <h2 id="inspect">查询价格和必填参数</h2>
 <p>以已知 ID <code>exa/search</code> 为例，以下命令返回 JSON 格式的元数据。</p>
 <pre data-copy="复制查价命令"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json</code></pre>
