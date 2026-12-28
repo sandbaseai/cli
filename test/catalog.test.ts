@@ -26,7 +26,7 @@ test("installation copy blocks stop before optional client checks", async () => 
     const windows = await readFile("docs/" + lang + "windows/index.html", "utf8");
     assert.ok(windows.includes("sandbase.cmd --version</code></pre>"));
     assert.ok(windows.includes("<code>sandbase.cmd catalog --json</code></pre>"));
-    assert.ok(windows.includes('href="../#connect"'));
+    assert.ok(windows.includes('href="../?shell=cmd#connect"'));
   }
 });
 
@@ -175,7 +175,7 @@ test("localized guides preserve the selected client and language during recovery
         ["npm install -g @sandbaseai/cli@latest\nsandbase --version", "sandbase catalog --json"], id);
       const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
       assert.ok(optional.includes('"id": "' + id + '"') && optional.includes("sandbase catalog --json"));
-      assert.ok(setup.includes('href="../../windows/"'));
+      assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));
       assert.ok(home.includes('href="' + path + '"'));
       assert.ok(page.includes('href="../../?client=' + id + '#resume"'));
       assert.ok(page.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + lang + path + '"'));
@@ -312,6 +312,31 @@ test("homepage derives inspection commands from public links without copying oth
     field.value = value;
     input();
     assert.equal(live.textContent, "sandbase inspect MODEL_ID");
+  }
+});
+
+test("Windows recovery keeps one client and model across language switches", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  for (const value of ["codex", "rovo", "claude-code", "a&client=b", "a%20b", "bad/arg"]) {
+    const location = new URL("https://example.org/windows/?model=a/b:free&private=ignored&client=" + value + "#path");
+    const back = { href: "https://example.org/?shell=cmd#connect" };
+    const language = new URL("https://example.org/zh/windows/");
+    const document = {
+      documentElement: { lang: "en" },
+      querySelector: (s: string) => s === "#windows-return" ? back : s === "header a[lang]" ? language : null,
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language] : [],
+      getElementById: () => ({ matches: () => true })
+    };
+    runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
+    assert.equal(language.hash, "#path");
+    assert.equal(new URL(back.href).hash, "#connect");
+    for (const link of [new URL(back.href), language]) {
+      assert.equal(link.searchParams.get("client"), ["codex", "rovo", "claude-code"].includes(value) ? value : null);
+      assert.equal(link.searchParams.get("model"), "a/b:free");
+      assert.equal(link.searchParams.has("private"), false);
+    }
   }
 });
 

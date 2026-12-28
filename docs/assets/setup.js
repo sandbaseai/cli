@@ -49,20 +49,31 @@
   }
 
   // Accept one public catalog ID, never arbitrary shell arguments.
-  const ids = new URLSearchParams(location.search).getAll("model");
+  const params = new URLSearchParams(location.search);
+  const ids = params.getAll("model");
+  const windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
+  const executable = windows ? "sandbase.cmd" : "sandbase";
+  if (windows) {
+    for (const code of document.querySelectorAll(".client-guide main code, #install > pre code, #compat pre code, #inspect-example code")) {
+      code.textContent = code.textContent.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ");
+    }
+  }
   const validId = value => value.length <= 160 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(value)
     && !value.split("/").some(part => part === "." || part === "..");
   const model = ids.length === 1 && validId(ids[0]) ? ids[0] : "";
-  const python = new URLSearchParams(location.search).get("python") === "py" ? "py -3" : "python3";
+  const python = params.get("python") === "py" ? "py -3" : "python3";
 
-  if (model) {
-    // Forward only the validated ID to local guide and setup links.
+  if (model || windows) {
+    // Keep setup choices on local links only.
     for (const link of document.querySelectorAll("a[data-model-link]")) {
       const url = new URL(link.href);
       if (url.origin !== location.origin) continue;
-      url.searchParams.set("model", model);
+      if (model) url.searchParams.set("model", model);
+      if (windows) url.searchParams.set("shell", "cmd");
       link.href = url.href;
     }
+  }
+  if (model) {
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
       entry.hash = "filters=" + new URLSearchParams({ q: model });
@@ -88,7 +99,23 @@
   }
 
   const alternate = !client && document.querySelector("header a[lang]");
+  const windowsReturn = document.querySelector("#windows-return");
+  if (windowsReturn) {
+    const clients = params.getAll("client");
+    if (clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0])) {
+      for (const link of [windowsReturn, alternate]) {
+        const url = new URL(link.href);
+        url.searchParams.set("client", clients[0]);
+        link.href = url.href;
+      }
+    }
+  }
   if (alternate) {
+    if (windows) {
+      const url = new URL(alternate.href);
+      url.searchParams.set("shell", "cmd");
+      alternate.href = url.href;
+    }
     function syncSection() {
       const section = document.getElementById(location.hash.slice(1));
       alternate.hash = section?.matches("h2, h3") ? location.hash : "";
@@ -162,7 +189,7 @@
       commands.append(group);
       const pre = document.createElement("pre");
       pre.className = "command";
-      pre.textContent = "sandbase " + action + " --client " + id;
+      pre.textContent = executable + " " + action + " --client " + id;
       group.append(heading, pre);
       addCopy(pre, label);
     }
@@ -223,7 +250,7 @@
     const field = document.querySelector("#model-id");
     const error = document.querySelector("#model-error");
     const commands = [
-      ["#model-command", "sandbase inspect ", "", t("Copy inspection command", "复制查价命令")],
+      ["#model-command", executable + " inspect ", "", t("Copy inspection command", "复制查价命令")],
       ["#offline-command", python + " examples/python/import_catalog.py --show ", " --json", t("Copy offline command", "复制离线命令")]
     ].map(([selector, prefix, suffix, label]) => {
       const block = document.querySelector(selector);
@@ -289,10 +316,19 @@
 
   function syncLanguageLinks() {
     // Carry only known setup choices across languages, never arbitrary query strings.
+    const keepModel = model && (!editor || document.querySelector("#model-id").value.trim() === model);
+    const help = document.querySelector("#windows-help");
+    if (help) {
+      const url = new URL("windows/", location.href);
+      if (client.value) url.searchParams.set("client", client.value);
+      if (keepModel) url.searchParams.set("model", model);
+      help.href = url.href;
+    }
     for (const { link, base } of languageLinks) {
       const next = new URL(base);
       if (client.value) next.searchParams.set("client", client.value);
-      if (model && (!editor || document.querySelector("#model-id").value.trim() === model)) next.searchParams.set("model", model);
+      if (keepModel) next.searchParams.set("model", model);
+      if (windows) next.searchParams.set("shell", "cmd");
       if (python === "py -3") next.searchParams.set("python", "py");
       if (sections.has(location.hash)) next.hash = location.hash;
       link.href = next.href;
