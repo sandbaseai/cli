@@ -42,7 +42,11 @@ test("localized README setup links cover the client catalog by delivery method",
     const groups = ["adapter", "prompt", "desktop_import", "remote_workspace"];
     assert.equal(lines.length, groups.length, file);
     const base = "https://sandbaseai.github.io/cli/" + (file === "README.zh-CN.md" ? "zh/" : "");
-    const setup = text.slice(text.indexOf("```sh\nnpm install -g"));
+    const installAt = text.indexOf("```sh\nnpm install -g");
+    const beforeInstall = text.slice(0, installAt);
+    assert.ok(beforeInstall.includes("Node.js 20") && beforeInstall.includes("node --version"), file);
+    for (const help of ["windows/", "#resume"]) assert.ok(text.includes(base + help), file);
+    const setup = text.slice(installAt);
     const commands = [...setup.matchAll(/```sh\n([\s\S]*?)\n```/g)].slice(0, 5).map(match => match[1]);
     assert.deepEqual(commands, [
       "npm install -g @sandbaseai/cli@latest\nsandbase --version",
