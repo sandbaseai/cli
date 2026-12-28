@@ -63,6 +63,8 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 
 ## Search models and inspect current prices without running a model
 
+Skip upcoming listings when `inspect --json` reports `"status": "coming_soon"`. These results omit `cli` and `example_arguments`. [Check availability](https://sandbaseai.github.io/cli/search/#coming-soon).
+
 - [SandBase CLI search and inspect guide](https://sandbaseai.github.io/cli/search/)
 - [搜索模型与查询价格](https://sandbaseai.github.io/cli/zh/search/)
 
