@@ -1090,6 +1090,7 @@
 
   async function submit(event, refresh = false) {
     event.preventDefault();
+    get("filter-error").hidden = true;
     if (get("request-model")) get("request-model").hidden = true;
     if (recover) recover.hidden = true;
     if (event.submitter?.value) {
@@ -1291,8 +1292,21 @@
     sharing.ontoggle = updateShare;
     function restoreFilters() {
       resetLanguage();
-      if (!location.hash.startsWith("#filters=") || usingLocalFile()) return;
-      const filters = new URLSearchParams(location.hash.slice(9));
+      const warning = get("filter-error");
+      warning.hidden = true;
+      function invalidLink() {
+        warning.hidden = false;
+        warning.focus();
+      }
+      if (usingLocalFile()) return;
+      if (location.hash === "#filters") return invalidLink();
+      if (!location.hash.startsWith("#filters=")) return;
+      const raw = location.hash.slice(9);
+      // URLSearchParams normally replaces truncated UTF-8 with a replacement character.
+      try { decodeURIComponent(raw); } catch { return invalidLink(); }
+      const fields = raw.split("&", 6);
+      if (raw.startsWith("?") || fields.length > 5 || fields.some(part => !part.includes("="))) return invalidLink();
+      const filters = new URLSearchParams(raw);
       const q = filters.get("q") || "";
       const type = filters.get("type") || "";
       const free = filters.get("free");
@@ -1303,7 +1317,7 @@
           (sort !== null && !["call", "input", "output"].includes(sort)) ||
           (free !== null && free !== "1") ||
           !Array.from(get("type").options).some(option => option.value === type) ||
-          [...filters.keys()].some(key => !["q", "type", "free", "sort", "limit"].includes(key) || filters.getAll(key).length !== 1)) return;
+          [...filters.keys()].some(key => !["q", "type", "free", "sort", "limit"].includes(key) || filters.getAll(key).length !== 1)) return invalidLink();
       sharedLimit = limit || "";
       get("query").value = q;
       get("type").value = type;
