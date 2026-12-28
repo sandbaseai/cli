@@ -1332,6 +1332,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
       getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
   const ids = () => ranking.children.map(item => item.children[0]!.textContent);
   assert.deepEqual(ids(), ["a/b", "c/d"]);
+  assert.equal(ranking.querySelector()?.textContent, "a/b");
   ranking.children[0]!.children[0]!.onclick();
   assert.equal(nodes.compare.open, false);
   assert.equal(nodes["return-ranking"].hidden, false);
