@@ -85,6 +85,7 @@ printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
 <h3 id="sdk-path">Why does /v1/v1 return HTTP 404?</h3>
 <p>If the request path is <code>/v1/v1/models</code> or <code>/v1/v1/run</code>, check <code>SANDBASE_BASE_URL</code> and your SDK constructor options. For direct connections, use <code>https://api.sandbase.ai</code> with the SandBase SDK and <code>https://api.sandbase.ai/v1</code> with the OpenAI client. Keep any path prefix required by a custom proxy.</p>
 <p>Verify with <code>GET /v1/models</code> through the same SDK. The curl check above uses a fixed address and cannot test your SDK configuration.</p>
+<p><a href="../sdk-offline/">Test the SDKs offline without an API key</a></p>
 <h3 id="sdk-install">Does the SDK fail before it sends a request?</h3>
 <p>Check the installation in the same terminal. These checks need no API key.</p>
 <ul>

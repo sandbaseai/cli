@@ -105,3 +105,5 @@ The model ID `exa/search` and tool name `sandbase_exa_search` identify the same 
 - [Windows PowerShell 安装与权限排障](https://sandbaseai.github.io/cli/zh/windows/)
 - [Test a SandBase API key with curl](https://sandbaseai.github.io/cli/api-key/#curl)
 - [使用 curl 验证 SandBase API 密钥](https://sandbaseai.github.io/cli/zh/api-key/#curl)
+- [Test Python, JavaScript and Go SDKs offline | SandBase](https://sandbaseai.github.io/cli/sdk-offline/)
+- [离线测试 Python、JavaScript 和 Go SDK | SandBase](https://sandbaseai.github.io/cli/zh/sdk-offline/)

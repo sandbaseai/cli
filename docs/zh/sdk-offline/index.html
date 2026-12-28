@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>离线测试 Python、JavaScript 和 Go SDK | SandBase</title>
+<meta name="description" content="下载一份 SandBase 源码包，在 Windows、macOS 或 Linux 上离线测试 Python、JavaScript 和 Go SDK。无需 pip、npm、Go 模块代理或 API 密钥，附命令和预期结果。">
+<link rel="canonical" href="https://sandbaseai.github.io/cli/zh/sdk-offline/">
+<link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/sdk-offline/">
+<link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/sdk-offline/">
+<link rel="stylesheet" href="../../assets/guide.css">
+<script defer src="../../assets/setup.js?v=10"></script>
+<link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/sdk-offline/">
+<link rel="icon" href="../../assets/icon-96.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sandbaseai.github.io/cli/zh/sdk-offline/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="离线测试 Python、JavaScript 和 Go SDK | SandBase">
+<meta property="og:description" content="下载一份 SandBase 源码包，在 Windows、macOS 或 Linux 上离线测试 Python、JavaScript 和 Go SDK。无需 pip、npm、Go 模块代理或 API 密钥，附命令和预期结果。">
+<meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SandBase CLI 通过 MCP 将 AI 客户端连接到模型和 API。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="离线测试 Python、JavaScript 和 Go SDK | SandBase">
+<meta name="twitter:description" content="下载一份 SandBase 源码包，在 Windows、macOS 或 Linux 上离线测试 Python、JavaScript 和 Go SDK。无需 pip、npm、Go 模块代理或 API 密钥，附命令和预期结果。">
+<meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
+<meta name="twitter:image:alt" content="SandBase CLI 通过 MCP 将 AI 客户端连接到模型和 API。">
+</head>
+<body>
+<header><a href="../">SandBase CLI</a><a lang="en" href="../../sdk-offline/">English</a></header>
+<main>
+<p class="label">SandBase CLI</p>
+
+<h1>无需密钥，离线测试 SDK</h1>
+<p>先安装所选语言的运行环境，再<a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">下载 SandBase ZIP</a> 并解压。之后可断网测试，无需调用模型或消耗额度。</p>
+<p>每组命令都从 <code>sandbase-main</code> 文件夹新开的终端运行。选择 <a href="#python">Python</a>、<a href="#js">JavaScript</a> 或 <a href="#go">Go</a>。</p>
+<h2 id="python">Python 3.9+ 无需 pip</h2>
+<p>macOS / Linux</p>
+<pre data-copy="复制"><code>cd sdk/python
+python3 -S -m unittest discover -s tests</code></pre>
+<p>Windows PowerShell</p>
+<pre data-copy="复制"><code>cd sdk/python
+py -3 -S -m unittest discover -s tests</code></pre>
+<p>测试结束应显示 <code>OK</code>。如果运行了 0 项测试，请确认当前目录是 <code>sdk/python</code>，且包含 <code>tests</code> 文件夹。</p>
+<h2 id="js">JavaScript 无需 npm</h2>
+<p>使用支持 <code>stripTypeScriptTypes</code> 的较新 Node.js 22 或更高版本。</p>
+<pre data-copy="复制"><code>cd sdk/typescript
+node build-offline.mjs
+node --test test/client.test.mjs</code></pre>
+<p>应生成 <code>dist/index.js</code> 且失败数为 0。若缺少类型擦除功能，请升级 Node.js。需要类型声明时请使用常规 TypeScript 构建。</p>
+<h2 id="go">Go 1.21+ 无需模块代理</h2>
+<pre data-copy="复制"><code>cd sdk/go
+go test ./...</code></pre>
+<p>SDK 包名旁应显示 <code>ok</code>，示例目录显示 <code>no test files</code> 属正常情况。若找不到模块，请检查 <code>sdk/go/go.mod</code> 是否存在。</p>
+<h2 id="next">首次请求前</h2>
+<p>以上测试只检查本地代码。联网后，先<a href="../api-key/#sdk-auth">用 SDK 验证密钥</a>，再<a href="../catalog/#sdk">查看调用示例</a>。实际调用可能消耗额度。</p>
+</main></body></html>

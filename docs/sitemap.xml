@@ -46,4 +46,6 @@
     <loc>https://sandbaseai.github.io/cli/zh/search/</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url><loc>https://sandbaseai.github.io/cli/sdk-offline/</loc></url>
+  <url><loc>https://sandbaseai.github.io/cli/zh/sdk-offline/</loc></url>
 </urlset>
