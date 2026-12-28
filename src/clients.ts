@@ -40,6 +40,7 @@ export const clientProfiles: Record<Client, ClientProfile> = {
   trae: { id: "trae", label: "Trae", mode: "skill" },
   "kimi-cli": { id: "kimi-cli", label: "Kimi CLI", mode: "auto", executable: "kimi", adapter: "b" },
   "minimax-code": { id: "minimax-code", label: "MiniMax Code", mode: "auto", executable: "mcode", adapter: "json" },
+  rovo: { id: "rovo", label: "Rovo CLI", mode: "auto", executable: "rovo", adapter: "json" },
   "qwen-code": { id: "qwen-code", label: "Qwen Code", mode: "auto", executable: "qwen", adapter: "a1" },
   kiro: { id: "kiro", label: "Kiro IDE", mode: "auto", adapter: "kiro" },
   "kiro-cli": { id: "kiro-cli", label: "Kiro CLI", mode: "auto", executable: "kiro-cli", adapter: "b" },
@@ -53,7 +54,7 @@ export const clientProfiles: Record<Client, ClientProfile> = {
 };
 
 export const skillTiers: Record<Client, SkillTier> = {
-  codex: "s3_promotion", "claude-code": "s1_slash", cursor: "s3_promotion", hermes: "s3_promotion", "minimax-code": "s3_promotion",
+  codex: "s3_promotion", "claude-code": "s1_slash", cursor: "s3_promotion", hermes: "s3_promotion", "minimax-code": "s3_promotion", rovo: "s3_promotion",
   windsurf: "s4_none", "gemini-cli": "s4_none", opencode: "s4_none", chatgpt: "s4_none", openclaw: "s3_promotion", antigravity: "s4_none", "claude-desktop": "s4_none", "cursor-cli": "s4_none", warp: "s4_none", trae: "s4_none", "kimi-cli": "s4_none", "qwen-code": "s4_none", kiro: "s3_promotion", "kiro-cli": "s4_none", amp: "s4_none", crush: "s4_none", "iflow-cli": "s4_none", qoder: "s4_none", workbuddy: "s4_none", cowork: "s4_none", pi: "s4_none",
 };
 
@@ -74,6 +75,7 @@ export const nativeCapabilities: Record<Client, NativeCapability> = {
   trae: { mcpMode: "none", skillMode: "prompt", invocation: "prompt", verification: "user_action", guide: guide("Trae", "Paste a SandBase MCP usage prompt into the client after configuring its supported integration.", "The client confirms the prompt or tool availability."), uninstall: "managed_only", terminal: "action_required" },
   "kimi-cli": { mcpMode: "auto", skillMode: "none", invocation: "mcp_chat", verification: "read_only_probe", guide: guide("Kimi CLI", "Restart Kimi and inspect its persistent MCP list/test output.", "kimi mcp list/test read back SandBase tools."), uninstall: "managed_only", terminal: "action_required" },
   "minimax-code": { mcpMode: "auto", skillMode: "client_skill", invocation: "mcp_chat", verification: "read_only_probe", guide: guide("MiniMax Code", "Restart MiniMax Code (mcode), then use the SandBase Skill or the SandBase MCP tools.", "The managed MiniMax Code Skill and SandBase MCP entry are present."), uninstall: "managed_only", terminal: "action_required" },
+  rovo: { mcpMode: "auto", skillMode: "client_skill", invocation: "mcp_chat", verification: "read_only_probe", guide: guide("Rovo CLI", "Restart Rovo CLI, then use the SandBase Skill or the SandBase MCP tools.", "The managed Rovo CLI Skill and SandBase MCP entry are present."), uninstall: "managed_only", terminal: "action_required" },
   "kiro-cli": { mcpMode: "auto", skillMode: "client_skill", invocation: "mcp_chat", verification: "read_only_probe", guide: guide("Kiro CLI", "Use the independently verified native Skill and hot-reloaded global SandBase MCP server.", "Skills CLI verifies the immutable SandBase source while kiro-cli mcp list/status independently reads back MCP."), uninstall: "managed_only", terminal: "action_required" },
   kiro: { mcpMode: "auto", skillMode: "client_skill", invocation: "desktop_ui", verification: "real_client_matrix", guide: guide("Kiro IDE", "Reload Kiro after the owned user MCP entry and user Skill pass readback; resolve any workspace override first.", "Kiro IDE lists SandBase server/tools and completes a safe tool call."), uninstall: "managed_only", terminal: "action_required" },
   amp: { mcpMode: "auto", skillMode: "none", invocation: "mcp_chat", verification: "read_only_probe", guide: guide("Amp", "Restart Amp after the global JSON/JSONC entry passes amp mcp doctor.", "The owned global bridge is effective without a workspace or managed-policy override."), uninstall: "managed_only", terminal: "action_required" },
@@ -103,6 +105,7 @@ function v2(client: Client, capability: NativeCapability): CapabilityV2 {
     "cursor-cli": { source: "https://docs.cursor.com/en/cli/using", retrieved: "2026-07-30", conclusion: "cursor-agent consumes the shared user .cursor/mcp.json and exposes independent MCP list/list-tools readback.", kind: "first_party" },
     "kimi-cli": { source: "https://moonshotai.github.io/kimi-cli/en/reference/kimi-mcp.html", retrieved: "2026-07-30", conclusion: "Kimi Code CLI supports persistent MCP add/list/test/remove through the kimi executable.", kind: "first_party" },
     "minimax-code": { source: "https://github.com/MiniMax-AI/minimax-code", retrieved: "2026-12-21", conclusion: "MiniMax Code (mcode) reads user-level mcpServers from $MINIMAX_DATA_DIR/mcp.json (falling back to $MAVIS_DATA_DIR and ~/.minimax) and user Skills from skills/<name>/SKILL.md.", kind: "first_party" },
+    rovo: { source: "https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta", retrieved: "2026-12-28", conclusion: "Rovo CLI reads stdio servers from ~/.rovo/mcp.json by default and personal skills from ~/.rovo/skills.", kind: "first_party" },
     "kiro-cli": { source: "https://kiro.dev/docs/cli/mcp/configuration/", retrieved: "2026-07-30", conclusion: "Kiro CLI supports global command MCP add/list/status/remove and hot reload with KIRO_HOME precedence.", kind: "first_party" },
     kiro: { source: "https://kiro.dev/docs/mcp/configuration/", retrieved: "2026-07-31", conclusion: "Kiro IDE supports user MCP settings, higher-priority workspace settings, and user Skills independently of kiro-cli.", kind: "first_party" },
     amp: { source: "https://ampcode.com/manual", retrieved: "2026-07-30", conclusion: "Amp supports global JSON/JSONC stdio MCP configuration and mcp doctor readback, with higher-priority workspace and managed-policy constraints.", kind: "first_party" },
@@ -124,7 +127,7 @@ function v2(client: Client, capability: NativeCapability): CapabilityV2 {
   };
   const hasSkill = capability.skillMode === "shared_skill" || capability.skillMode === "client_skill";
   const desktop = client === "claude-desktop" || client === "cowork";
-  const skillInstaller: InstallerDescriptor["skill"] = !hasSkill ? "none" : desktop ? "confirmation" : client === "claude-code" || client === "hermes" || client === "minimax-code" ? "private" : "shared";
+  const skillInstaller: InstallerDescriptor["skill"] = !hasSkill ? "none" : desktop ? "confirmation" : client === "claude-code" || client === "hermes" || client === "minimax-code" || client === "rovo" ? "private" : "shared";
   const skillValidator: ValidatorDescriptor["skill"] = !hasSkill ? "none" : desktop || client === "cursor" || client === "claude-code" || client === "hermes" || client === "openclaw" ? "real_client_matrix" : "ownership_checksum";
   return {
     evidence: evidence[client]!, installer: { mcp: desktop || client === "chatgpt" ? "confirmation" : "adapter", skill: skillInstaller },

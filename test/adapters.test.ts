@@ -123,3 +123,67 @@ test("minimax-code resolves MINIMAX_DATA_DIR, MAVIS_DATA_DIR, and ~/.minimax and
   assert.equal(await removeSkill("minimax-code", env), true);
   assert.equal(await inspectSkill("minimax-code", env), "missing");
 });
+
+test("Rovo CLI manages personal stdio and Skill entries without touching peers or conflicts", async () => {
+  const { configPath } = await import("../src/paths.js");
+  const { inspectSkill, installSkill, removeSkill, skillPath } = await import("../src/skills.js");
+  const home = await mkdtemp(join(tmpdir(), "sandbase-rovo-"));
+  const env = { HOME: home, SANDBASE_HOME: join(home, ".sandbase") };
+  const path = join(home, ".rovo", "mcp.json");
+  const bridge = join(env.SANDBASE_HOME, "bin", "sandbase-mcp-bridge.mjs");
+  assert.equal(configPath("rovo", env), path);
+  assert.equal(skillPath("rovo", env), join(home, ".rovo", "skills", "sandbase", "SKILL.md"));
+
+  const first = await configure("rovo", bridge, env);
+  const installed = await readFile(path, "utf8");
+  const entry = JSON.parse(installed).mcpServers.sandbase;
+  assert.deepEqual(entry, { transport: "stdio", command: "node", args: [bridge, "--client", "rovo"], env: { SANDBASE_CLI_MANAGED: "1" } });
+  assert.equal(await isConfigured("rovo", env), true);
+  assert.equal((await configure("rovo", bridge, env)).changed, false);
+  assert.equal(await readFile(path, "utf8"), installed);
+  await rollback(first);
+  await assert.rejects(readFile(path), /ENOENT/);
+
+  const peer = { transport: "http", url: "https://example.com/mcp" };
+  const original = { mcpServers: { peer }, settings: { keep: true } };
+  await writeFile(path, JSON.stringify(original));
+  await configure("rovo", bridge, env);
+  assert.equal(await unregister("rovo", env), true);
+  assert.deepEqual(JSON.parse(await readFile(path, "utf8")), original);
+
+  const untouched = JSON.stringify(original);
+  await writeFile(path, untouched);
+  assert.equal(await unregister("rovo", env), false);
+  assert.equal(await readFile(path, "utf8"), untouched);
+
+  for (const sandbase of [
+    { command: "other" },
+    { ...entry, transport: "http" },
+    { ...entry, args: ["unrelated", "--client", "rovo"] },
+    { ...entry, env: { ...entry.env, CUSTOM: "keep" } },
+  ]) {
+    const foreign = JSON.stringify({ mcpServers: { peer, sandbase } });
+    await writeFile(path, foreign);
+    assert.equal(await isConfigured("rovo", env), false);
+    await assert.rejects(configure("rovo", bridge, env), /invalid/);
+    await assert.rejects(unregister("rovo", env), /invalid/);
+    assert.equal(await readFile(path, "utf8"), foreign);
+  }
+
+  await writeFile(path, "{invalid");
+  await assert.rejects(configure("rovo", bridge, env), /invalid/);
+  assert.equal(await readFile(path, "utf8"), "{invalid");
+
+  assert.equal((await installSkill("rovo", env)).state, "configured");
+  assert.equal((await installSkill("rovo", env)).changed, false);
+  assert.equal(await inspectSkill("rovo", env), "installed");
+  assert.equal(await removeSkill("rovo", env), true);
+  assert.equal(await inspectSkill("rovo", env), "missing");
+
+  const skill = skillPath("rovo", env)!;
+  await mkdir(join(skill, ".."), { recursive: true });
+  await writeFile(skill, "user skill");
+  await assert.rejects(installSkill("rovo", env), /ownership/);
+  await assert.rejects(removeSkill("rovo", env), /ownership/);
+  assert.equal(await readFile(skill, "utf8"), "user skill");
+});

@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 import { isConfigured } from "./adapters/index.js";
 import { atomicWrite, backup, readOptional, restore } from "./fs-safe.js";
 import { clientProfiles, skillTiers, type SkillTier } from "./clients.js";
-import { minimaxDataDir, sandbaseHome } from "./paths.js";
+import { minimaxDataDir, rovoHome, sandbaseHome } from "./paths.js";
 import type { Client } from "./types.js";
 
 const ownershipMarker = "<!-- sandbase-cli-managed: sandbase -->";
 const sharedClients: Client[] = ["cursor", "codex"];
-const privateClients: Client[] = ["claude-code", "hermes", "kiro", "minimax-code"];
+const privateClients: Client[] = ["claude-code", "hermes", "kiro", "minimax-code", "rovo"];
 export type SkillState = "installed" | "missing" | "modified" | "fallback" | "unsupported";
 export interface SkillInstallResult { state: "configured" | "already_configured" | "fallback" | "skipped"; message: string; path?: string; backup?: string; metadataPath?: string; metadataBackup?: string | undefined; changed: boolean; }
 export interface SkillProbe { compatible: boolean; message: string; }
@@ -26,6 +26,7 @@ function privateRoot(client: Client, env = process.env): string | undefined {
   if (client === "hermes") return join(env.HERMES_HOME || join(home, ".hermes"), "skills", "sandbase");
   if (client === "kiro") return join(home, ".kiro", "skills", "sandbase");
   if (client === "minimax-code") return join(minimaxDataDir(env), "skills", "sandbase");
+  if (client === "rovo") return join(rovoHome(env), "skills", "sandbase");
   return undefined;
 }
 function privateSkillPath(client: Client, env = process.env): string | undefined { const root = privateRoot(client, env); return root ? join(root, "SKILL.md") : undefined; }

@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>用 SandBase CLI 和 MCP 连接 26 个 AI 客户端，搜索 5,200+ 个模型与 API，查看参数、价格和运行结果。</strong>
+    <strong>用 SandBase CLI 和 MCP 连接 27 个 AI 客户端，搜索 5,200+ 个模型与 API，查看参数、价格和运行结果。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | 中文 | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -139,12 +139,12 @@ Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安�
 
 ---
 
-## 支持的客户端（26 个目标）
+## 支持的客户端（27 个目标）
 
 <!-- client-catalog -->
 点击客户端名称查看对应命令。只有第一组支持自动检测。
 
-- **CLI 适配器 (18)**  [Codex](https://sandbaseai.github.io/cli/zh/?client=codex#connect) · [Claude Code](https://sandbaseai.github.io/cli/zh/?client=claude-code#connect) · [Cursor](https://sandbaseai.github.io/cli/zh/?client=cursor#connect) · [Windsurf](https://sandbaseai.github.io/cli/zh/?client=windsurf#connect) · [Gemini CLI](https://sandbaseai.github.io/cli/zh/?client=gemini-cli#connect) · [OpenCode](https://sandbaseai.github.io/cli/zh/?client=opencode#connect) · [Hermes](https://sandbaseai.github.io/cli/zh/?client=hermes#connect) · [OpenClaw](https://sandbaseai.github.io/cli/zh/?client=openclaw#connect) · [Cursor CLI](https://sandbaseai.github.io/cli/zh/?client=cursor-cli#connect) · [Warp](https://sandbaseai.github.io/cli/zh/?client=warp#connect) · [Kimi CLI](https://sandbaseai.github.io/cli/zh/?client=kimi-cli#connect) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/?client=minimax-code#connect) · [Qwen Code](https://sandbaseai.github.io/cli/zh/?client=qwen-code#connect) · [Kiro IDE](https://sandbaseai.github.io/cli/zh/?client=kiro#connect) · [Kiro CLI](https://sandbaseai.github.io/cli/zh/?client=kiro-cli#connect) · [Amp](https://sandbaseai.github.io/cli/zh/?client=amp#connect) · [Crush](https://sandbaseai.github.io/cli/zh/?client=crush#connect) · [iFlow CLI (legacy)](https://sandbaseai.github.io/cli/zh/?client=iflow-cli#connect) (仅限已有安装)
+- **CLI 适配器 (19)**  [Codex](https://sandbaseai.github.io/cli/zh/?client=codex#connect) · [Claude Code](https://sandbaseai.github.io/cli/zh/?client=claude-code#connect) · [Cursor](https://sandbaseai.github.io/cli/zh/?client=cursor#connect) · [Windsurf](https://sandbaseai.github.io/cli/zh/?client=windsurf#connect) · [Gemini CLI](https://sandbaseai.github.io/cli/zh/?client=gemini-cli#connect) · [OpenCode](https://sandbaseai.github.io/cli/zh/?client=opencode#connect) · [Hermes](https://sandbaseai.github.io/cli/zh/?client=hermes#connect) · [OpenClaw](https://sandbaseai.github.io/cli/zh/?client=openclaw#connect) · [Cursor CLI](https://sandbaseai.github.io/cli/zh/?client=cursor-cli#connect) · [Warp](https://sandbaseai.github.io/cli/zh/?client=warp#connect) · [Kimi CLI](https://sandbaseai.github.io/cli/zh/?client=kimi-cli#connect) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/?client=minimax-code#connect) · [Rovo CLI](https://sandbaseai.github.io/cli/zh/?client=rovo#connect) · [Qwen Code](https://sandbaseai.github.io/cli/zh/?client=qwen-code#connect) · [Kiro IDE](https://sandbaseai.github.io/cli/zh/?client=kiro#connect) · [Kiro CLI](https://sandbaseai.github.io/cli/zh/?client=kiro-cli#connect) · [Amp](https://sandbaseai.github.io/cli/zh/?client=amp#connect) · [Crush](https://sandbaseai.github.io/cli/zh/?client=crush#connect) · [iFlow CLI (legacy)](https://sandbaseai.github.io/cli/zh/?client=iflow-cli#connect) (仅限已有安装)
 - **粘贴生成的提示词 (5)**  [Antigravity](https://sandbaseai.github.io/cli/zh/?client=antigravity#connect) · [Trae](https://sandbaseai.github.io/cli/zh/?client=trae#connect) · [Qoder](https://sandbaseai.github.io/cli/zh/?client=qoder#connect) · [WorkBuddy](https://sandbaseai.github.io/cli/zh/?client=workbuddy#connect) · [Pi](https://sandbaseai.github.io/cli/zh/?client=pi#connect)
 - **导入桌面端配置 (2)**  [Claude Desktop](https://sandbaseai.github.io/cli/zh/?client=claude-desktop#connect) · [Cowork](https://sandbaseai.github.io/cli/zh/?client=cowork#connect)
 - **在支持 MCP 的工作区中配置 (1)**  [ChatGPT](https://sandbaseai.github.io/cli/zh/?client=chatgpt#connect)
