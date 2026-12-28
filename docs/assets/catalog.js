@@ -1398,6 +1398,27 @@
     }
   };
 
+  const catalogLink = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?catalog\/(?:\?[^#]*)?#filters=(.*)$/;
+  function readFilters(raw) {
+    // URLSearchParams normally replaces truncated UTF-8 with a replacement character.
+    try { decodeURIComponent(raw); } catch { return; }
+    const fields = raw.split("&", 6);
+    if (raw.startsWith("?") || fields.length > 5 || fields.some(part => !part.includes("="))) return;
+    const filters = new URLSearchParams(raw);
+    const q = filters.get("q") || "";
+    const type = filters.get("type") || "";
+    const free = filters.get("free");
+    const sort = filters.get("sort");
+    const limit = filters.get("limit");
+    if (q.length > 256 || catalogLink.test(q.trim()) || (!q.trim() && !type && !free && !sort) ||
+        (limit !== null && !/^(?:[1-9][0-9]?|100)$/.test(limit)) ||
+        (sort !== null && !["call", "input", "output"].includes(sort)) ||
+        (free !== null && free !== "1") ||
+        !Array.from(get("type").options).some(option => option.value === type) ||
+        [...filters.keys()].some(key => !["q", "type", "free", "sort", "limit"].includes(key) || filters.getAll(key).length !== 1)) return;
+    return { filters, query: q, type, free, sort, limit };
+  }
+
   async function submit(event, refresh = false) {
     event.preventDefault();
     get("filter-error").hidden = true;
@@ -1406,9 +1427,18 @@
     // Examples and complete commands define their own filters. Keep the catalog source.
     const value = get("query").value.trim();
     const inspected = inspectionQuery(value);
+    const link = catalogLink.exec(value);
     let preset;
     if (event.submitter?.value) {
       preset = { query: event.submitter.value };
+    } else if (link) {
+      preset = readFilters(link[1]);
+      if (!preset) {
+        const warning = get("filter-error");
+        warning.hidden = false;
+        warning.focus();
+        return;
+      }
     } else if (inspected !== value) {
       preset = { query: inspected };
     } else if (searchPrefix.test(value)) {
@@ -1430,8 +1460,8 @@
       clearPreview();
       sharedLimit = preset.limit || "";
       get("type").value = preset.type || "";
-      get("free").checked = false;
-      if (get("price-sort")) get("price-sort").value = "";
+      get("free").checked = preset.free === "1";
+      if (get("price-sort")) get("price-sort").value = preset.sort || "";
       get("query").value = preset.query;
       resetLanguage();
       updateShare();
@@ -1560,7 +1590,7 @@
     const output = get("share-output");
     output.replaceChildren();
     const value = get("query").value.trim();
-    if (searchPrefix.test(value) || inspectionQuery(value) !== value) {
+    if (catalogLink.test(value) || searchPrefix.test(value) || inspectionQuery(value) !== value) {
       output.textContent = t("Search first to share just the filters.", "请先搜索，再分享筛选条件。");
       return;
     }
@@ -1640,22 +1670,9 @@
       if (location.hash === "#filters") return invalidLink();
       if (!location.hash.startsWith("#filters=")) return;
       const raw = location.hash.slice(9);
-      // URLSearchParams normally replaces truncated UTF-8 with a replacement character.
-      try { decodeURIComponent(raw); } catch { return invalidLink(); }
-      const fields = raw.split("&", 6);
-      if (raw.startsWith("?") || fields.length > 5 || fields.some(part => !part.includes("="))) return invalidLink();
-      const filters = new URLSearchParams(raw);
-      const q = filters.get("q") || "";
-      const type = filters.get("type") || "";
-      const free = filters.get("free");
-      const sort = filters.get("sort");
-      const limit = filters.get("limit");
-      if (q.length > 256 || (!q.trim() && !type && !free && !sort) ||
-          (limit !== null && !/^(?:[1-9][0-9]?|100)$/.test(limit)) ||
-          (sort !== null && !["call", "input", "output"].includes(sort)) ||
-          (free !== null && free !== "1") ||
-          !Array.from(get("type").options).some(option => option.value === type) ||
-          [...filters.keys()].some(key => !["q", "type", "free", "sort", "limit"].includes(key) || filters.getAll(key).length !== 1)) return invalidLink();
+      const parsed = readFilters(raw);
+      if (!parsed) return invalidLink();
+      const { filters, query: q, type, free, sort, limit } = parsed;
       linkedFilters = true;
       sharedLimit = limit || "";
       get("query").value = q;

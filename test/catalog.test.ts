@@ -546,7 +546,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
         return nodes.get(id);
       }
     },
-    AbortController, URL, setTimeout, clearTimeout,
+    AbortController, URL, URLSearchParams, setTimeout, clearTimeout,
     fetch: async (url: string) => {
       requests.push(url);
       return { ok: true, json: async () => url.endsWith("/free.json")
@@ -793,6 +793,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const freeFilter = nodes.get("free") as { checked: boolean };
   assert.equal(freeFilter.checked, true);
   const selectedType = nodes.get("type") as Element;
+  Object.assign(selectedType, { options: [{ value: "" }, { value: "llm" }] });
+  const link = "https://sandbaseai.github.io/cli/zh/catalog/#filters=q=demo&type=llm&free=1&limit=3";
+  query.value = link;
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(query.value, "demo");
+  assert.equal(selectedType.value, "llm");
+  assert.equal(freeFilter.checked, true);
+  assert.equal(results.children.length, 1);
+  query.value = link + "&limit=2";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal((nodes.get("filter-error") as { hidden: boolean }).hidden, false);
+  assert.equal(results.children.length, 1);
+  assert.ok(requests.every(url => !url.includes("#filters=")));
   selectedType.value = "api";
   query.value = "exa/search";
   await lookup.onsubmit({ preventDefault() {} });
