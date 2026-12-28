@@ -5,7 +5,8 @@
   const { generated_at, models } = JSON.parse(get("text-prices").textContent);
   const model = get("model");
   const params = new URLSearchParams(location.search);
-  const initial = params.get("model") ?? "alibaba/qwen3.7-flash";
+  const ambiguousModel = params.getAll("model").length > 1;
+  const initial = ambiguousModel ? "" : params.get("model") ?? "alibaba/qwen3.7-flash";
   model.add(new Option(t("Choose a model", "选择模型"), ""));
   for (const id of Object.keys(models)) model.add(new Option(id, id));
   model.value = Object.hasOwn(models, initial) ? initial : "";
@@ -28,8 +29,16 @@
     get("input").value = "1000";
     get("output").value = "200";
   }
-  for (const field of ["input", "output"]) {
-    if (params.has(field)) get(field).value = params.get(field);
+  // A truncated or duplicate count can silently change the price tier.
+  const missingCounts = [];
+  if (params.has("input") || params.has("output")) {
+    for (const field of ["input", "output"]) {
+      const values = params.getAll(field);
+      const valid = values.length === 1 && /^[0-9]{1,9}$/.test(values[0]) &&
+        Number(values[0]) >= (field === "input" ? 1 : 0) && Number(values[0]) <= 100000000;
+      get(field).value = valid ? values[0] : "";
+      if (!valid) missingCounts.push(field);
+    }
   }
 
   // Rates have at most six decimal places in USD per million tokens.
@@ -53,7 +62,11 @@
   const compareShare = get("compare-share");
   const originalStamp = new URL(get("language").href).hash;
   const requestedFilter = fragment.get("filter") || "";
-  if (fragment.has("compare")) compare.open = true;
+  const invalidComparison = fragment.has("compare") && (fragment.getAll("compare").length !== 1 ||
+    fragment.get("compare") !== "" || fragment.getAll("filter").length > 1 ||
+    !/^[A-Za-z0-9._:/-]{0,160}$/.test(requestedFilter));
+  if (invalidComparison) model.value = "";
+  else if (fragment.has("compare")) compare.open = true;
   function comparisonHash(stamp) {
     const fields = new URLSearchParams();
     const query = filter.value.trim().toLowerCase();
@@ -175,6 +188,14 @@
     }
   }
   function update() {
+    const warning = get("link-warning");
+    const fields = missingCounts.filter(field => !get(field).validity.valid)
+      .map(field => field === "input" ? t("input tokens", "输入 token 数") : t("output tokens", "输出 token 数"));
+    if (ambiguousModel && !model.value) fields.push(t("model ID", "模型 ID"));
+    if (invalidComparison && !compare.open && !model.value) fields.push(t("comparison filter", "比较筛选条件"));
+    warning.hidden = !fields.length;
+    warning.textContent = fields.length ? t("Incomplete or conflicting link. Check ", "链接不完整或参数冲突，请核对") +
+      fields.join(t(", ", "、")) + t(" before estimating.", "后再估算。") : "";
     renderComparison();
     revision++;
     for (const label of [status, comparisonStatus, commandStatus, estimateStatus]) label.textContent = "";
@@ -226,8 +247,7 @@
     update();
   }
   filter.addEventListener("input", applyFilter);
-  if (compare.open && requestedFilter && requestedFilter.length <= 160 &&
-      fragment.getAll("filter").length === 1 && /^[A-Za-z0-9._:/-]+$/.test(requestedFilter)) {
+  if (compare.open && requestedFilter) {
     filter.value = requestedFilter;
     applyFilter();
   } else update();
