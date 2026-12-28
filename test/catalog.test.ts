@@ -392,7 +392,9 @@ test("homepage derives inspection commands from public links without copying oth
   };
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
   let restore = () => {};
+  const prefs = new Map([["sandbase.inspect.npx", "1"]]);
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
+    sessionStorage: { getItem: prefs.get.bind(prefs), setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) },
     document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
       querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : [], createElement: () => new Block() },
     history: { replaceState(_: unknown, title: string, url: URL) { location.href = url.href; } },
@@ -400,8 +402,14 @@ test("homepage derives inspection commands from public links without copying oth
       if (name === "hashchange") restore = fn;
     } }
   });
+  assert.equal(npx.checked, true);
+  assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
+  npx.checked = false;
+  npx.onchange();
+  assert.equal(prefs.size, 0);
   npx.checked = true;
   npx.onchange();
+  assert.deepEqual([...prefs], [["sandbase.inspect.npx", "1"]]);
   assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
   assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show exa/search --json");
   npx.checked = false;
