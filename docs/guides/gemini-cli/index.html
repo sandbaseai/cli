@@ -52,6 +52,7 @@ sandbase catalog --json</code></pre>
 <p id="return-to-price" hidden><a data-model-link href="../../?client=gemini-cli#inspect">Return to the price check for this model</a></p>
 <p>Expect a schema and price. Running the API separately can use credits.</p>
 <h2 id="missing-tools">If tools are missing</h2>
+<p>If Gemini reports <code>Disabled</code> in an untrusted folder, open a project you already trust and run <code>gemini mcp list</code> again. You can keep your sign-in and leave unfamiliar folders untrusted. For <code>Disconnected</code>, review the connection error in the list and run <code>sandbase doctor --client gemini-cli</code>.</p>
 <p>For a user-scope error, check that <code>gemini mcp add --help</code> and <code>gemini mcp remove --help</code> both show <code>--scope</code>. If just one folder fails, check its <code>.gemini/settings.json</code> for another server named sandbase. If policy blocks access, ask your administrator about <code>mcp.allowed</code> and <code>mcp.excluded</code>. Preserve existing settings. See the <a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI MCP guide</a>.</p>
 <p>After an upgrade, run <code>sandbase setup --client gemini-cli</code> with v0.3.17 or newer, then restart Gemini CLI. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
 <h2 id="explore">Explore APIs without signing in</h2>

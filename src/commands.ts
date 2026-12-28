@@ -72,7 +72,13 @@ function recordFor(client: Client, exchange: { credential: string; credential_id
 async function restoreCredential(store: CredentialStore, client: Client, previous?: CredentialRecord): Promise<void> { if (previous) await store.save(previous); else await store.remove(client); }
 type MCPAdapterResult = AdapterResult | A1AdapterResult | BAdapterResult | CAdapterResult | WarpAdapterResult | KiroIDEResult;
 async function configureMCP(client: Client, bridge: string, exchange: { credential: string; mcp_url: string }, a1Runner?: A1CommandRunner, bRunner?: BCommandRunner, cRunner?: CCommandRunner): Promise<MCPAdapterResult> { return client === "kiro" ? installKiroIDE(bridge) : client === "warp" ? installWarp(bridge) : isA1Client(client) ? installA1(client, bridge, exchange.credential, exchange.mcp_url, process.env, a1Runner) : isBClient(client) ? installB(client, bridge, process.env, bRunner) : isCClient(client) ? installC(client, bridge, process.env, cRunner) : configure(client, bridge); }
-async function verifyMCP(client: Client, a1Runner?: A1CommandRunner, bRunner?: BCommandRunner, cRunner?: CCommandRunner): Promise<boolean> { return client === "kiro" ? (await inspectKiroIDE()).state === "configured" : client === "warp" ? (await inspectWarp()).state === "configured" : isA1Client(client) ? (await inspectA1(client, process.env, a1Runner)).state === "configured" : isBClient(client) ? (await inspectB(client, process.env, bRunner)).state === "configured" : isCClient(client) ? (await inspectC(client, process.env, cRunner)).state === "configured" : isConfigured(client); }
+async function verifyMCP(client: Client, log: (message: string) => void, a1Runner?: A1CommandRunner, bRunner?: BCommandRunner, cRunner?: CCommandRunner): Promise<boolean> {
+  if (isBClient(client)) {
+    const inspection = await inspectB(client, process.env, bRunner);
+    if (inspection.runtime) log(`${client}: status=action_required, mcp=${inspection.runtime}, next_step=${inspection.detail}`);
+    return inspection.state === "configured";
+  }
+  return client === "kiro" ? (await inspectKiroIDE()).state === "configured" : client === "warp" ? (await inspectWarp()).state === "configured" : isA1Client(client) ? (await inspectA1(client, process.env, a1Runner)).state === "configured" : isCClient(client) ? (await inspectC(client, process.env, cRunner)).state === "configured" : isConfigured(client); }
 async function rollbackMCP(client: Client, result: MCPAdapterResult, cRunner?: CCommandRunner): Promise<void> { if (client === "kiro") await rollbackKiroIDE(result as KiroIDEResult); else if (client === "warp") await rollbackWarp(result as WarpAdapterResult); else if (isA1Client(client)) await rollbackA1(result as A1AdapterResult); else if (isBClient(client)) await rollbackB(result as BAdapterResult); else if (isCClient(client)) await rollbackC(result as CAdapterResult, process.env, cRunner); else await rollback(result as AdapterResult); }
 async function configureSkill(client: Client, log: (message: string) => void): Promise<RuntimeStatus> {
   try { const result = await installSkill(client); const status: RuntimeStatus = result.state === "already_configured" ? "already_configured" : result.state === "configured" ? "configured" : "confirmation_required"; log(`${client}: status=action_required, mcp=local_configured, skill=${result.state}, invocation=${nativeCapabilities[client].invocation}, next_step=${result.message}`); return status; }
@@ -183,7 +189,7 @@ async function connectOne(client: Client, deps: CommandDependencies): Promise<vo
   const previous = await store.get(client); const { authorizationId, exchange } = await authorize(api, client, { open: deps.open || openBrowser, sleep, log, ...(deps.signal ? { signal: deps.signal } : {}) }); let configured; let bridgeResult;
   try {
     const record = recordFor(client, exchange); await store.save(record); bridgeResult = await installBridge(); configured = await configureMCP(client, bridgeResult.path, exchange, deps.a1Runner, deps.bRunner, deps.cRunner);
-    if (profile.mode === "auto" && !(await verifyMCP(client, deps.a1Runner, deps.bRunner, deps.cRunner))) throw new Error("Client configuration verification failed");
+    if (profile.mode === "auto" && !(await verifyMCP(client, log, deps.a1Runner, deps.bRunner, deps.cRunner))) throw new Error("Client configuration verification failed");
     if (client === "kiro") { const skill = await installSkill("kiro"); if (skill.state !== "configured" && skill.state !== "already_configured") throw new Error("Kiro IDE Skill local readback failed"); log(`kiro: status=action_required, mcp=local_configured, skill=${skill.state}, invocation=desktop_ui, next_step=Reload Kiro IDE, read back the SandBase server and tools, then complete one safe tool call.`); }
     else { log(successMessage(client, bridgeResult.path)); if (!skillsAgentRegistry[client]) await configureSkill(client, log); } exchange.cleanup_token = "";
   } catch (e) {
@@ -219,7 +225,7 @@ async function connectAuto(deps: CommandDependencies): Promise<void> {
           log(`openclaw: status=action_required, mcp=local_configured, skill=already_installed, invocation=mcp_chat, next_step=Restart OpenClaw, read back server/tools, then complete one safe call.`);
         } else {
           configured = await configureMCP(client, bridgeResult.path, exchange, deps.a1Runner, deps.bRunner, deps.cRunner);
-          if (!(await verifyMCP(client, deps.a1Runner, deps.bRunner, deps.cRunner))) throw new Error("Client configuration verification failed");
+          if (!(await verifyMCP(client, log, deps.a1Runner, deps.bRunner, deps.cRunner))) throw new Error("Client configuration verification failed");
           if (client === "kiro") { const skill=await installSkill("kiro"); if(skill.state!=="configured"&&skill.state!=="already_configured")throw new Error("Kiro IDE Skill local readback failed"); log(`kiro: status=action_required, mcp=local_configured, skill=${skill.state}, invocation=desktop_ui, next_step=Reload Kiro IDE and read back server/tools plus one safe call.`); }
           else if (!skillsAgentRegistry[client]) await configureSkill(client, log);
         }
@@ -363,6 +369,11 @@ export async function doctor(client: ConnectClient = "auto", store: CredentialSt
       // A missing MCP registration has no credential ownership to inspect.
       // This also keeps the native Kiro Skill lifecycle independent.
       const credential = inspection.state === "configured" ? await store.get(target) : undefined;
+      if (inspection.runtime) {
+        console.log(`${target}: status=action_required, credential=${credential ? "present" : "missing"}, mcp=${inspection.runtime}, verification=read_back, next_step=${inspection.detail}`);
+        healthy = false;
+        continue;
+      }
       if (target === "kiro-cli") {
         const native = await inspectNativeSkill(target, skillsRunner, skillsReadbackVerifier);
         const mcpReady = inspection.state === "configured" && !!credential;
