@@ -187,8 +187,8 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SandBase CLI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://sandbaseai.github.io/cli/","downloadUrl":"https://github.com/sandbaseai/cli/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","description":"An open-source MCP bridge for 27 AI clients and 5,200+ AI models and APIs."}
   </script>
-  <script defer src="assets/setup.js?v=27"></script>
-  <link rel="stylesheet" href="assets/install.css?v=5">
+  <script defer src="assets/setup.js?v=28"></script>
+  <link rel="stylesheet" href="assets/install.css?v=6">
 </head>
 <body>
   <a class="skip" href="#install">Skip to installation</a>
@@ -224,7 +224,9 @@
     </div>
 
     <section id="install" tabindex="-1" class="shell">
+      <div class="install-start">
       <div class="intro"><h2>Install the CLI</h2><p>Run these commands with Node.js 20+ to install the CLI and check the version without signing in.</p></div>
+      <div class="install-content">
       <pre class="command"><code>npm install -g @sandbaseai/cli@latest
 sandbase --version</code></pre>
       <div class="help-row">
@@ -256,8 +258,10 @@ sandbase --version</code></pre>
         <p>Before installing, use npx to run the latest npm version. MiniMax Code requires v0.3.15 or newer.</p>
         <pre class="command" data-copy="Copy latest npm client catalog command"><code>npx -y @sandbaseai/cli@latest catalog --json</code></pre>
       </details>
+      </div></div>
       <div class="client-panel" id="connect">
       <div class="intro"><h2>Connect a client</h2><p>Select a client to see its commands. New here? <a href="#install">Install the CLI first</a>.</p></div>
+      <div class="install-content">
       <div id="client-picker" hidden>
           <label for="client">AI client</label>
           <select id="client" disabled>
@@ -337,8 +341,10 @@ sandbase --version</code></pre>
         <a data-guide="hermes" data-model-link href="guides/hermes/">Hermes</a>
       </nav>
       </div>
+      </div>
       <div class="inspection" id="inspect">
       <div class="intro"><h2>Check pricing and inputs</h2><p>Inspect a model or API without running it. Choose live pricing or a local catalog snapshot.</p></div>
+      <div class="install-content">
       <div id="model-check">
       <section id="model-editor" hidden>
         <label for="model-id">Model or API ID</label>
@@ -376,6 +382,7 @@ sandbase inspect exa/search</code></pre>
       <p>The model ID <code>exa/search</code> and MCP tool name <code>sandbase_exa_search</code> refer to the same API. The <code>sandbase catalog --json</code> command lists supported clients.</p>
       <p>No account yet? <a href="https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json">View the Exa Search snapshot</a> or <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">browse the catalog offline with Python</a>.</p>
       </details>
+      </div>
       </div>
       <div class="resources"><h2>Related guides</h2><div class="resource-list">
       <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/platforms/README.md">Browse models and APIs by platform</a>
