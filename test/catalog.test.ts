@@ -223,7 +223,10 @@ test("both browser catalogs are discoverable and use the same local search scrip
     for (const name of ["Python", "TypeScript", "Go"]) {
       assert.ok(html.includes("/sdk/" + name.toLowerCase() + '">' + name + ' SDK</a>'));
     }
-    assert.ok((await readFile("docs/" + lang + "index.html", "utf8")).includes('href="catalog/"'));
+    const home = await readFile("docs/" + lang + "index.html", "utf8");
+    const actions = home.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
+    assert.match(actions, /href="#install"/);
+    assert.match(actions, /href="catalog\/"/);
     for (const file of ["sitemap.xml", "llms.txt"]) {
       assert.ok((await readFile("docs/" + file, "utf8")).includes("/cli/" + path));
     }

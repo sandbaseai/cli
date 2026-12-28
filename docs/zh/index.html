@@ -153,7 +153,12 @@
     #install label { font-weight: 700; }
     #steps a { overflow-wrap: anywhere; }
     #steps .command { margin-top: 16px; }
-    @media(max-width: 420px) { .nav-links { gap: 10px; font-size: .8rem; } }
+    @media(max-width: 420px) {
+      .hero { padding-top: 24px; gap: 24px; }
+      .actions { gap: 8px; }
+      .actions .button { padding-inline: 10px; font-size: .95rem; }
+      .nav-links { gap: 10px; font-size: .8rem; }
+    }
     #resume { margin-block: 22px; padding-block: 16px; border-block: 1px solid var(--line); }
     #resume summary { cursor: pointer; font-weight: 700; }
     #resume .command { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -173,7 +178,7 @@
         <a href="#workflow">工作流</a>
         <a href="#tools">MCP 工具</a>
         <a href="../" lang="en">English</a>
-        <a href="https://github.com/sandbaseai/cli">GitHub</a>
+        <a href="https://github.com/sandbaseai/cli">GitHub 加星</a>
       </div>
     </nav>
   </header>
@@ -182,10 +187,10 @@
       <div class="hero-copy">
         <p class="eyebrow">SandBase CLI · 开源 MCP 服务器</p>
         <h1>一个桥接器。<span>5,200+ 模型与 API。</span></h1>
-        <p class="lede">直接在常用 AI 客户端中发现、检查、调用并追踪模型和 API。</p>
+        <p class="lede">无需 API 密钥即可搜索模型、比较价格。安装 CLI 即可连接 AI 客户端。</p>
         <div class="actions">
-          <a class="button primary" href="#install">安装 SandBase CLI</a>
-          <a class="button" href="https://github.com/sandbaseai/cli">在 GitHub Star</a>
+          <a class="button primary" href="#install">安装 CLI</a>
+          <a class="button" href="catalog/">搜索目录</a>
         </div>
       </div>
       <figure class="hero-media">
