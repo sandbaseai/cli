@@ -584,6 +584,26 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok(llms);
     assert.deepEqual(JSON.parse(llms), snapshot.models.filter((row: {type: string}) => row.type === "llm")
       .map(({ description, ...item }: Record<string, unknown>) => item));
+    const embeddedLlm = new Element();
+    embeddedLlm.textContent = llms;
+    nodes.set("llm-index", embeddedLlm);
+    nodes.set("samples", { dataset: { generatedAt: snapshot.generated_at }, querySelectorAll: () => [] });
+    runInNewContext(script, context);
+    const beforeSearch = requests.length;
+    for (const term of ["vision models tool calling", "视觉 工具调用"]) {
+      query.value = term;
+      await lookup.onsubmit({ preventDefault() {} });
+      assert.equal(requests.length, beforeSearch);
+      const expected: { name: string }[] = JSON.parse(llms).filter((row: { tags: string[] }) =>
+        row.tags.includes("vision") && row.tags.includes("function_calling"));
+      assert.deepEqual(results.children.map(row => row.children[0]!.textContent),
+        expected.slice(0, 15).map((row: { name: string }) => row.name));
+    }
+    query.value = "DeepSeek vision models";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.ok(requests.length > beforeSearch);
+    nodes.delete("llm-index");
+    nodes.delete("samples");
     const json = html.match(/id="free-index">(.+?)<\/script>/)?.[1];
     assert.ok(json);
     assert.deepEqual(JSON.parse(json), { scope: "free", generated_at: snapshot.generated_at,
