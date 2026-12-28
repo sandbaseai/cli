@@ -247,3 +247,15 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   }
   #install .install-commands code::before { display: none; }
 }
+
+#python-choice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  font-size: .9375rem;
+  cursor: pointer;
+  color: var(--text);
+}
+#python-windows { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }

@@ -72,7 +72,7 @@
     freeLookup.hidden = false;
     document.querySelector("#free-options").hidden = true;
   }
-  const python = params.get("python") === "py" ? "py -3" : "python3";
+  let python = params.get("python") === "py" ? "py -3" : "python3";
 
   const keyGuide = document.querySelector("#key-guide");
   const clients = params.getAll("client");
@@ -92,6 +92,7 @@
       }
       if ((keyGuide || freeLookup) && selected) url.searchParams.set("client", selected);
       if (python === "py -3") url.searchParams.set("python", "py");
+      else if (client) url.searchParams.delete("python");
       if (windows) url.searchParams.set("shell", "cmd");
       link.href = url.href;
     }
@@ -288,11 +289,11 @@
     const browse = catalog.textContent;
     const installReturn = document.querySelector("#install-return");
     const commands = [
-      ["#model-command", executable + " inspect ", "", t("Copy inspection command", "复制查价命令")],
-      ["#offline-command", python + " examples/python/import_catalog.py --show ", " --json", t("Copy offline command", "复制离线命令")]
-    ].map(([selector, prefix, suffix, label]) => {
+      ["#model-command", id => executable + " inspect " + id, t("Copy inspection command", "复制查价命令")],
+      ["#offline-command", id => python + " examples/python/import_catalog.py --show " + id + " --json", t("Copy offline command", "复制离线命令")]
+    ].map(([selector, format, label]) => {
       const block = document.querySelector(selector);
-      return { block, prefix, suffix, button: addCopy(block, label) };
+      return { block, format, button: addCopy(block, label) };
     });
     function renderId() {
       const value = field.value.trim();
@@ -311,8 +312,8 @@
       // Keep edits in the fragment, out of the request URL and referrer.
       catalog.hash = valid ? "filters=" + new URLSearchParams({ q: id }) : "";
       catalog.textContent = valid ? t("View this ID in the catalog", "在目录中查看此 ID") : browse;
-      for (const { block, prefix, suffix, button } of commands) {
-        block.textContent = prefix + (valid ? id : "MODEL_ID") + suffix;
+      for (const { block, format, button } of commands) {
+        block.textContent = format(valid ? id : "MODEL_ID");
         button.hidden = !valid;
         delete button.dataset.feedback;
         button.nextElementSibling.textContent = "";
@@ -327,6 +328,21 @@
       field.value = id;
       field.dispatchEvent(new Event("input"));
     });
+    const launcher = document.querySelector("#python-windows");
+    if (launcher) {
+      launcher.checked = python === "py -3";
+      launcher.onchange = () => {
+        python = launcher.checked ? "py -3" : "python3";
+        const url = new URL(location.href);
+        if (launcher.checked) url.searchParams.set("python", "py");
+        else url.searchParams.delete("python");
+        if (/^https?:$/.test(url.protocol)) history.replaceState(history.state, "", url);
+        renderId();
+        syncSetupLinks();
+        syncLanguageLinks();
+      };
+      document.querySelector("#python-choice").hidden = false;
+    }
     field.value = model;
     field.addEventListener("input", () => { renderId(); syncLanguageLinks(); });
     renderId();
