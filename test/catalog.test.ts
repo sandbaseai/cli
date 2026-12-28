@@ -1835,7 +1835,7 @@ test("estimate links use public URLs and discard unrelated parameters, including
     const field = (valueAsNumber: number) => ({ valueAsNumber, validity: { valid: true }, addEventListener() {} });
     const nodes = {
       "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27T12:27:24Z", models: { "a/b:free": { tiers: [[0, 0, 0]] } } }) },
-      input: field(20), output: field(0), filter: { value: "", addEventListener() {} }, manual,
+      input: { ...field(20), value: "2e1" }, output: { ...field(0), value: "0.0" }, filter: { value: "", addEventListener() {} }, manual,
       "python-launcher": { checked: false, onchange() {} }, "compare-python-launcher": { checked: false },
       python: { textContent: "" }, "copy-estimate-python": { onclick: async () => {} },
       "estimate-command-manual": { ...manual },
@@ -1854,6 +1854,9 @@ test("estimate links use public URLs and discard unrelated parameters, including
     await nodes["copy-estimate-python"].onclick();
     assert.equal(copied, "python3 examples/python/estimate_text.py '" + link + "'");
     assert.equal(nodes.python.textContent, copied);
+    const counts = new URL(nodes.language.href).searchParams;
+    assert.equal(counts.get("input"), "20");
+    assert.equal(counts.get("output"), "0");
     nodes["python-launcher"].checked = true;
     nodes["python-launcher"].onchange();
     assert.equal(nodes["compare-python-launcher"].checked, true);

@@ -274,7 +274,11 @@
     link.search = "";
     link.hash = calculatorHash(compare.open, originalStamp);
     link.searchParams.set("model", id);
-    for (const field of ["input", "output"]) link.searchParams.set(field, get(field).value);
+    // The URL reader accepts decimal digits only, even for valid HTML numbers like 1e3.
+    for (const field of ["input", "output"]) {
+      const count = get(field);
+      link.searchParams.set(field, count.validity.valid ? String(count.valueAsNumber) : "");
+    }
     link.search += setupQuery("&");
     get("language").href = link.href;
     const selected = get("estimate-model");
@@ -287,7 +291,7 @@
     let error = "";
     if (!row) error = t("No supported text price. Choose a listed model.", "当前型号没有可用文本报价，请从列表选择。");
     else if (!get("input").validity.valid || !get("output").validity.valid)
-      error = t("Enter whole token counts. Input must be positive and output may be zero.", "请填写整数。输入至少为 1，输出可为 0。");
+      error = t("Enter whole token counts. Input must be 1–100,000,000 and output 0–100,000,000.", "请填写整数。输入范围为 1 至 1 亿，输出范围为 0 至 1 亿。");
     else if (row.context && prompt + output > row.context)
       error = t("Input and output exceed the catalog context limit of ", "输入和输出总数超过目录上下文上限 ") + row.context + " tokens";
     get("error").textContent = error;
