@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SandBase CLI | One MCP bridge to 5,200+ AI models and APIs</title>
   <meta name="description" content="Connect Claude Code, Codex, Cursor, MiniMax Code, and 22 more AI clients to 5,200+ models and APIs through seven MCP tools.">
-  <meta name="theme-color" content="#0b7a53" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#07110e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1c1f" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://sandbaseai.github.io/cli/">
   <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/">
   <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/">
   <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SandBase CLI | One MCP bridge to 5,200+ AI models and APIs">
-  <meta property="og:description" content="Compare prices without an API key. Connect your AI client with the CLI.">
+  <meta property="og:description" content="Browse models and compare prices without an API key. Install the CLI to configure MCP and sign in through your browser.">
   <meta property="og:url" content="https://sandbaseai.github.io/cli/">
   <meta property="og:locale" content="en_US">
   <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
@@ -23,43 +23,43 @@
   <meta property="og:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SandBase CLI | One MCP bridge to 5,200+ AI models and APIs">
-  <meta name="twitter:description" content="Compare prices without an API key. Connect your AI client with the CLI.">
+  <meta name="twitter:description" content="Browse models and compare prices without an API key. Install the CLI to configure MCP and sign in through your browser.">
   <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/sandbase-cli-mcp.webp">
   <meta name="twitter:image:alt" content="SandBase CLI connects AI clients to models and APIs with MCP.">
-  <link rel="icon" href="assets/icon-96.webp">
+  <link rel="icon" href="assets/sandbase.svg">
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f7f9f7;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --surface-2: #edf4f0;
-      --text: #101713;
-      --muted: #526158;
-      --line: #cbd7d0;
-      --accent: #087f5b;
-      --accent-strong: #056044;
+      --surface-2: #f0f0f2;
+      --text: #18181b;
+      --muted: #52525b;
+      --line: #e4e4e7;
+      --accent: #5e3fff;
+      --accent-strong: #5032df;
       --accent-text: #ffffff;
-      --code: #0b1511;
-      --code-text: #d7fbe9;
-      --shadow: 0 20px 55px rgb(28 57 43 / 0.12);
-      --radius: 14px;
+      --code: #18181b;
+      --code-text: #f4f4f5;
+      --shadow: none;
+      --radius: 0;
       --max: 1180px;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #07110e;
-        --surface: #0c1914;
-        --surface-2: #10251d;
-        --text: #ecf6f0;
-        --muted: #9eb3a8;
-        --line: #284036;
-        --accent: #32c48d;
-        --accent-strong: #67dcae;
-        --accent-text: #04110c;
-        --code: #030806;
-        --code-text: #bdf4da;
-        --shadow: 0 24px 64px rgb(0 0 0 / 0.32);
+        --bg: #1c1c1f;
+        --surface: #1c1c1f;
+        --surface-2: #262629;
+        --text: #f4f4f5;
+        --muted: #b4b4bc;
+        --line: #36363a;
+        --accent: #d9ff43;
+        --accent-strong: #d9ff43;
+        --accent-text: #18181b;
+        --code: #18181b;
+        --code-text: #f4f4f5;
+        --shadow: none;
       }
     }
 
@@ -69,7 +69,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 16px;
       line-height: 1.6;
       text-rendering: optimizeLegibility;
@@ -89,35 +89,31 @@
       gap: 24px;
       border-bottom: 1px solid var(--line);
     }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; text-decoration: none; }
-    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .brand { font-size: 1.35rem; letter-spacing: -.018em; display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 0; }
     .nav-links { display: flex; align-items: center; gap: 24px; white-space: nowrap; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.93rem; font-weight: 650; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.93rem; font-weight: 500; }
     .nav-links a:hover, .nav-links a:focus-visible { color: var(--accent); }
 
-    .hero {
-      min-height: calc(100dvh - 69px);
-      display: grid;
-      grid-template-columns: minmax(0, 0.86fr) minmax(420px, 1.14fr);
-      align-items: center;
-      gap: clamp(40px, 6vw, 88px);
-      padding-block: clamp(56px, 8vh, 90px);
-    }
-    .eyebrow { margin: 0 0 18px; color: var(--accent); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+    .hero { margin-top: 48px; padding: clamp(20px, 3.2vw, 40px); border: 1px solid var(--line); display: grid; grid-template-columns: 1fr 26%; gap: 24px; align-items: end; }
+    .hero-meta { display: grid; gap: 14px; padding: 16px 0 16px 24px; border-left: 1px solid var(--line); font: 400 .75rem/1.55 ui-monospace,monospace; color: var(--muted); letter-spacing: .04em; }
+    .eyebrow { margin: 0 0 18px; color: var(--muted); font: 400 .75rem/1.45 ui-monospace,monospace; letter-spacing: 0.1em; text-transform: uppercase; }
     h1, h2, h3, p { margin-top: 0; }
-    h1 { max-width: 760px; margin-bottom: 22px; font-size: clamp(3rem, 5vw, 4.2rem); line-height: 0.98; letter-spacing: -0.06em; }
-    h1 span { color: var(--accent); }
-    .lede { max-width: 540px; margin-bottom: 28px; color: var(--muted); font-size: clamp(1.05rem, 1.5vw, 1.25rem); }
+    h1 { max-width: 760px; margin-bottom: 22px; font: 500 clamp(2rem,3.65vw,2.8125rem)/1.155 system-ui,sans-serif; letter-spacing: -.025em; }
+    .lede { max-width: 540px; margin-bottom: 28px; color: var(--muted); font-size: 1.0625rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; padding: 10px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-weight: 750; text-decoration: none; white-space: nowrap; }
-    .button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+    .button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; padding: 10px 18px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); font-weight: 500; text-decoration: none; white-space: nowrap; }
+    .button:not(.primary):hover { color: var(--accent-text); background: var(--accent); }
+    .button.primary { border-color: var(--text); background: var(--text); color: var(--bg); }
+    .button.primary:hover { color: #18181b; background: #d9ff43; border-color: #d9ff43; }
     .button:hover, .button:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
-    .hero-media { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #030713; box-shadow: var(--shadow); }
-    .hero-media img { width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
 
-    section { padding-block: clamp(72px, 9vw, 120px); }
-    .intro { max-width: 760px; margin-bottom: 54px; }
-    h2 { margin-bottom: 18px; font-size: clamp(2.2rem, 4.5vw, 4.2rem); line-height: 1.04; letter-spacing: -0.045em; }
+    section { padding-block: clamp(36px, 5vw, 60px); }
+    .intro { margin-bottom: 24px; }
+    @media (min-width: 821px) {
+      #install .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+    h2 { margin-bottom: 18px; font: 500 clamp(1.75rem,3vw,2.25rem)/1.155 system-ui,sans-serif; letter-spacing: -.02em; }
     .intro p { color: var(--muted); font-size: 1.08rem; }
 
     .workflow { display: grid; grid-template-columns: minmax(250px, 0.7fr) minmax(0, 1.3fr); gap: clamp(36px, 8vw, 110px); align-items: start; }
@@ -129,7 +125,7 @@
     .step p { margin: 0; color: var(--muted); }
 
     .command { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; margin: 0; padding: 24px; overflow-x: auto; border-radius: var(--radius); background: var(--code); color: var(--code-text); font-size: clamp(0.78rem, 1.3vw, 0.95rem); box-shadow: var(--shadow); }
-    .command .prompt { color: var(--accent-strong); }
+    .command .prompt { color: #d9ff43; }
     .install-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: stretch; }
     .client-panel { padding: 28px; border-radius: var(--radius); background: var(--surface-2); }
     .client-panel strong { display: block; margin-bottom: 12px; font-size: 2.6rem; line-height: 1; letter-spacing: -0.05em; }
@@ -138,7 +134,7 @@
     .tools { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
     .tool-primary { padding: clamp(28px, 5vw, 58px); border-radius: var(--radius); background: var(--accent); color: var(--accent-text); }
     .tool-primary h3 { max-width: 430px; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.04em; }
-    .tool-primary code { display: inline-block; margin-top: 26px; padding: 6px 9px; border-radius: 7px; background: rgb(0 0 0 / 0.16); }
+    .tool-primary code { display: inline-block; margin-top: 26px; padding: 6px 9px; border-radius: 0; background: rgb(0 0 0 / 0.16); }
     .tool-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .tool { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
     .tool code { color: var(--accent); font-weight: 800; }
@@ -163,9 +159,9 @@
     @media (max-width: 820px) {
       .shell { width: min(calc(100% - 28px), var(--max)); }
       .nav-links a:not(:last-child):not([lang]) { display: none; }
-      .hero { min-height: auto; grid-template-columns: 1fr; padding-block: 54px 70px; }
-      h1 { font-size: clamp(3rem, 14vw, 4.7rem); }
-      .hero-media { order: -1; }
+      .hero { grid-template-columns: 1fr; margin-top: 24px; }
+      .hero-meta { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; gap: 8px; }
+      h1 { font-size: clamp(1.95rem, 8vw, 2.5rem); }
       .workflow, .install-grid, .tools, .proof { grid-template-columns: 1fr; }
       .workflow-copy { position: static; }
       .tool-list { grid-template-columns: 1fr; }
@@ -175,9 +171,9 @@
     @media (prefers-reduced-motion: no-preference) {
       .button { transition: transform 160ms ease, border-color 160ms ease; }
     }
-    #install select, #install button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
+    #install select, #install button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--text); cursor: pointer; }
     #install code { overflow-wrap: anywhere; }
-    #query-input { display: block; width: 100%; padding: 12px; margin-top: 8px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+    #query-input { display: block; width: 100%; padding: 12px; margin-top: 8px; font: inherit; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--text); }
     #query-json { overflow-wrap: anywhere; white-space: pre-wrap; }
     #query-json[hidden] { display: none; }
     #client-fallback summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
@@ -192,6 +188,8 @@
     #steps .command { margin-top: 16px; }
     @media(max-width: 420px) {
       .hero { padding-top: 24px; gap: 24px; }
+      .brand { font-size: 1rem; gap: 6px; white-space: nowrap; }
+      .brand img { width: 22px; height: 22px; }
       .actions { gap: 8px; }
       .actions .button { padding-inline: 10px; font-size: .95rem; }
       .nav-links { gap: 10px; font-size: .8rem; }
@@ -210,7 +208,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="shell">
     <nav aria-label="Primary navigation">
-      <a class="brand" href="https://github.com/sandbaseai/cli"><img src="assets/icon-96.webp" width="30" height="30" alt="">SandBase CLI</a>
+      <a class="brand" href="https://github.com/sandbaseai/cli"><img src="assets/sandbase.svg" width="30" height="30" alt="">SandBase CLI</a>
       <div class="nav-links">
         <a href="#workflow">Workflow</a>
         <a href="#tools">MCP tools</a>
@@ -224,37 +222,23 @@
     <div class="hero shell">
       <div class="hero-copy">
         <p class="eyebrow">SandBase CLI · Open-source MCP server</p>
-        <h1>One bridge. <span>5,200+ models and APIs.</span></h1>
-        <p class="lede">Compare prices without an API key. Connect your AI client with the CLI.</p>
+        <h1>Connect your AI client in one command.</h1>
+        <p class="lede">Browse models and compare prices without an API key. Install the CLI to configure MCP and sign in through your browser.</p>
         <div class="actions">
           <a class="button primary" href="#install">Install CLI</a>
           <a class="button" href="catalog/">Browse catalog</a>
         </div>
       </div>
-      <figure class="hero-media">
-        <img src="assets/sandbase-cli-hero.webp" fetchpriority="high"
-             srcset="assets/hero-480.webp 480w, assets/hero-768.webp 768w, assets/hero-1296.webp 1296w, assets/sandbase-cli-hero.webp 2172w"
-             sizes="(max-width: 820px) calc(100vw - 30px), (max-width: 1220px) max(420px, calc(54vw - 24px)), 630px" alt="SandBase CLI connecting a command line interface to image, audio, data, search, and video AI services" width="2172" height="724">
-      </figure>
+      <div class="hero-meta">
+        <span>npm · @sandbaseai/cli</span>
+        <span>26 AI CLIENTS</span>
+        <span>5,200+ MODELS &amp; APIs</span>
+      </div>
     </div>
-
-    <section id="workflow" class="shell workflow">
-      <div class="workflow-copy">
-        <p class="eyebrow">A complete model workflow</p>
-        <h2>From question to result, without leaving your agent.</h2>
-      </div>
-      <div class="steps">
-        <article class="step"><div><h3>Discover</h3><p>Search a catalog of more than 5,200 models and APIs by task, provider, or capability.</p></div></article>
-        <article class="step"><div><h3>Inspect</h3><p>Read schemas, pricing, and execution requirements before spending credits.</p></div></article>
-        <article class="step"><div><h3>Run</h3><p>Execute text, image, video, audio, and multimodal workloads through one interface.</p></div></article>
-        <article class="step"><div><h3>Track</h3><p>Poll asynchronous jobs and review recent cost and balance from the same client.</p></div></article>
-      </div>
-    </section>
 
     <section id="install" tabindex="-1" class="shell">
       <div class="intro">
-        <p class="eyebrow">Setup with Node.js 20+</p>
-        <h2>Connect the tools you already use.</h2>
+        <h2>Install and connect</h2>
         <p>Install from npm with Node.js 20+ and list supported clients without signing in. To connect just MiniMax Code, run <code>sandbase connect --client minimax-code</code>.</p>
       </div>
       <div class="install-grid">
@@ -386,6 +370,19 @@ sandbase inspect exa/search</code></pre>
       <p><a href="api-key/">Fix API key errors and HTTP 401</a></p>
 <p><a href="api-quota/">Check free data API calls and reset time</a></p>
       <p><a href="free-models/">Find free DeepSeek model IDs and troubleshoot HTTP 402</a></p>
+    </section>
+
+    <section id="workflow" class="shell workflow">
+      <div class="workflow-copy">
+        <p class="eyebrow">A complete model workflow</p>
+        <h2>From question to result, without leaving your agent.</h2>
+      </div>
+      <div class="steps">
+        <article class="step"><div><h3>Discover</h3><p>Search a catalog of more than 5,200 models and APIs by task, provider, or capability.</p></div></article>
+        <article class="step"><div><h3>Inspect</h3><p>Read schemas, pricing, and execution requirements before spending credits.</p></div></article>
+        <article class="step"><div><h3>Run</h3><p>Execute text, image, video, audio, and multimodal workloads through one interface.</p></div></article>
+        <article class="step"><div><h3>Track</h3><p>Poll asynchronous jobs and review recent cost and balance from the same client.</p></div></article>
+      </div>
     </section>
 
     <section id="tools" class="shell">

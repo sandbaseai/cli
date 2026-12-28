@@ -8,36 +8,65 @@
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/text-cost/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/text-cost/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/text-cost/">
-<style id="guide">* { box-sizing: border-box; }
-body { max-width: 48rem; margin: auto; padding: 0 6% 4rem; box-sizing: content-box; color: #152e26; background: #f8fbf9; font: 1.08rem/1.65 system-ui,sans-serif; overflow-wrap: anywhere; }
-header,footer { padding: 1.4rem 0; font-size: .95rem; }
-header { display: flex; justify-content: space-between; border-bottom: 1px solid #bed2c7; }
-footer { margin-top: 3rem; border-top: 1px solid #bed2c7; }
-a,.label { color: #006346; font-weight: 650; text-underline-offset: .2em; }
-.label { margin: 3.4rem 0 .6rem; font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; }
-h1,h2 { line-height: 1.12; letter-spacing: -.035em; }
-h1 { margin: 0; font-size: clamp(2.3rem,7vw,4.25rem); }
-h2 { margin: 2.6rem 0 .6rem; font-size: 1.6rem; }
-pre { white-space: pre-wrap; padding: 1.3rem; border-radius: .85rem; color: #e7fcf3; background: #112a22; }
-code { font: .89em/1.65 ui-monospace,monospace; }
-blockquote { margin: 1.4rem 0; padding: .6rem 1.2rem; border-left: .25rem solid #008258; background: #e3f4ec; }
-button { display: block; min-height: 44px; margin: -.45rem 0 1.15rem; padding: .5rem .95rem; border: 1px solid #007451; border-radius: .6rem; background: #fff; color: #006346; font: 650 .95rem/1.4 system-ui,sans-serif; cursor: pointer; }
-button:hover { background: #e3f4ec; }
-button:focus-visible { outline: 3px solid #007451; outline-offset: 3px; }
+<style id="guide">:root {
+  color-scheme: light dark;
+  --canvas: #f7f7f8;
+  --surface: #fff;
+  --alt: #f0f0f2;
+  --ink: #18181b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --control: #a1a1aa;
+  --accent: #5e3fff;
+  --error: #a12519;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #111113;
+    --surface: #1c1c1f;
+    --alt: #262629;
+    --ink: #f4f4f5;
+    --muted: #b4b4bc;
+    --line: #36363a;
+    --control: #71717a;
+    --accent: #d9ff43;
+    --error: #ffaaa0;
+  }
+}
+* { box-sizing: border-box; }
+body { max-width: 48rem; margin: auto; padding: 0 6% 4rem; box-sizing: content-box; color: var(--ink); background: var(--canvas); font: 1rem/1.55 system-ui,sans-serif; overflow-wrap: anywhere; }
+header,footer { padding: 1rem 0; font-size: .95rem; }
+header { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: .75rem; border-bottom: 1px solid var(--line); }
+header a:first-child { display: flex; align-items: center; gap: .55rem; font: 550 clamp(1rem,4.5vw,1.4rem)/1.2 system-ui,sans-serif; letter-spacing: -.018em; color: var(--ink); text-decoration: none; }
+header a[lang] { color: var(--muted); }
+footer { margin-top: 3rem; border-top: 1px solid var(--line); }
+a,.label { color: var(--accent); font-weight: 500; text-underline-offset: .2em; }
+.label { margin: 3rem 0 .8rem; font: 500 .75rem/1.45 ui-monospace,monospace; text-transform: uppercase; letter-spacing: .08em; }
+h1,h2,h3 { font-weight: 500; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(2rem,5vw,2.8125rem); line-height: 1.155; letter-spacing: -.02em; }
+h1 + p { color: var(--muted); font-size: 1.0625rem; }
+h2 { margin: 2.5rem 0 .75rem; font-size: clamp(1.45rem,3vw,1.85rem); }
+h3 { font-size: 1.3rem; }
+pre { white-space: pre-wrap; padding: 1.25rem; color: #f4f4f5; background: #18181b; }
+code { font: .9em/1.6 ui-monospace,monospace; }
+blockquote { margin: 1.4rem 0; padding: .6rem 1.2rem; border-left: 3px solid var(--accent); background: var(--surface); }
+button { display: block; min-height: 44px; margin: -.45rem 0 1.15rem; padding: .625rem 1.25rem; border: 1px solid var(--control); border-radius: 0; background: var(--surface); color: var(--ink); font: 500 .95rem/1.4 system-ui,sans-serif; cursor: pointer; max-width: 100%; }
+button:hover { background: var(--accent); border-color: var(--accent); color: var(--canvas); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 </style>
 <style>
 label{display:block;font-weight:650;margin-top:1rem}
-[hidden]{display:none}input,select{display:block;width:100%;padding:.65rem;font:inherit;border:1px solid #547963;border-radius:.5rem;color:inherit;background:white}
+[hidden]{display:none}input,select{display:block;width:100%;padding:.65rem;font:inherit;border:1px solid var(--ink);border-radius:0;color:inherit;background:var(--surface)}
 .counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 0}
-#compare{margin-top:1rem;border-block:1px solid #bed2c7}
-#compare summary{padding:.8rem 0;cursor:pointer;color:#006346;font-weight:700}
+section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4rem 0}
+#compare{margin-top:1rem;border-block:1px solid var(--line)}
+#compare summary{padding:.8rem 0;cursor:pointer;color:var(--accent);font-weight:700}
 #ranking{padding-left:2rem}
-#ranking li{padding:.5rem 0;border-top:1px solid #bed2c7}
+#ranking li{padding:.5rem 0;border-top:1px solid var(--line)}
 #ranking button{margin:0;padding:.35rem 0;border:0;text-align:left;overflow-wrap:anywhere;max-width:100%}
 #more{margin:1rem 0}
-#estimate{display:block;font-size:2rem;font-weight:700;color:#005139}
-#error{color:#8a2719}section p{margin:.45rem 0}
+#estimate{display:block;font-size:2rem;font-weight:700;color:var(--accent)}
+#error{color:var(--error)}section p{margin:.45rem 0}
 </style>
 <link rel="icon" href="data:,">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/text-cost/">
@@ -58,7 +87,7 @@ section{padding:1rem 1.3rem;background:#e3f4ec;border-radius:1rem;margin:1.4rem 
 <meta name="twitter:image:alt" content="SandBase CLI 通过 MCP 将 AI 客户端连接到模型和 API。">
 </head>
 <body>
-<header><a href="../">SandBase CLI</a><a id="language" lang="en" href="../../text-cost/">English</a></header>
+<header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="en" href="../../text-cost/">English</a></header>
 <main>
 <p class="label">价格快照 · <span id="date"></span></p>
 <h1>大模型文本请求费用计算器</h1>
