@@ -803,7 +803,7 @@
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";
         row.append(element("a", t("Estimate text cost", "估算文本费用"),
-          "../text-cost/?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "") + fragment));
+          "../text-cost/?model=" + encodeURIComponent(item.name) + "&input=1000&output=200" + (preferences ? "&" + preferences : "") + fragment));
       }
       if (validRecord) {
         const help = element("p", "");
