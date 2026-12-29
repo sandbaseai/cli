@@ -1342,6 +1342,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   for (const command of ["python3 examples/python/import_catalog.py --show exa/search --json",
     "py -3 examples/python/import_catalog.py --show exa/search",
+    "py -3 -I examples/python/check_example.py exa/search --language go",
+    "python3 -I examples/python/check_example.py exa/search",
+    "https://sandbaseai.github.io/cli/zh/sdk-offline/?model=exa%2Fsearch&lang=js#examples",
     'python3 examples/python/import_catalog.py --search "web search exa" --limit 3',
     "sandbase inspect exa/search", "https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch",
     "https://sandbaseai.github.io/cli/api-quota/?model=exa%2Fsearch#eligibility",
@@ -1357,6 +1360,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(priorSort.value, "");
     assert.equal(selectedType.value, command.endsWith("-t api") ? "api" : "");
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+  for (const extra of [" --language ruby", " --language go --language js", " && echo test"]) {
+    query.value = "py -3 -I examples/python/check_example.py exa/search" + extra;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 0);
   }
   for (const extra of [" --remote", " && echo test", " --show demo/tool"]) {
     query.value = "py -3 examples/python/import_catalog.py --show exa/search --json" + extra;

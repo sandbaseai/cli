@@ -52,6 +52,11 @@
   const preference = preferences ? "?" + preferences : "";
   const exampleLanguage = ["js", "go"].includes(choice("lang")) ? choice("lang") : "";
   const exampleChoices = [preferences, exampleLanguage && "lang=" + exampleLanguage].filter(Boolean).join("&");
+  let pastedExample;
+  function exampleLink(name) {
+    const settings = pastedExample?.id === name ? pastedExample.settings : exampleChoices;
+    return "../sdk-offline/?model=" + encodeURIComponent(name) + (settings ? "&" + settings : "") + "#examples";
+  }
   const catalogPreference = exampleChoices ? "?" + exampleChoices : "";
   const freeGuide = "../free-models/" + preference;
   if (windowsPython) {
@@ -786,8 +791,7 @@
         const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, upcoming ? ".md" : ".md#call-it");
         row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example));
         if (!upcoming && !usingLocalFile()) {
-          row.append(element("a", t("Check example offline", "离线检查示例"),
-            "../sdk-offline/?model=" + encodeURIComponent(item.name) + (exampleChoices ? "&" + exampleChoices : "") + "#examples"));
+          row.append(element("a", t("Check example offline", "离线检查示例"), exampleLink(item.name)));
         }
       }
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
@@ -958,8 +962,17 @@
     return { query, type, free, sort, limit };
   }
 
+  const checkPrefix = /^(python3|py -3) -I examples\/python\/check_example\.py(?: |$)/;
+  function exampleCheck(value) {
+    const prefix = checkPrefix.exec(value);
+    if (!prefix) return;
+    const args = /^(\S+)(?: --language (python|js|go))?$/.exec(value.slice(prefix[0].length));
+    if (args && safeId(args[1])) return { id: args[1], windows: prefix[1] === "py -3", language: args[2] };
+  }
+
   function inspectionQuery(input) {
     const value = input.trim();
+    if (checkPrefix.test(value)) return exampleCheck(value)?.id || value;
     // Match the pricing form for standalone Markdown and quoted references.
     if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1))) {
       const inner = value.slice(1, -1);
@@ -992,7 +1005,7 @@
         return safeId(id) ? id : value;
       } catch { return value; }
     }
-    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?\?[^\s\\]+$/.test(value)) return value;
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost|sdk-offline)\/)?\?[^\s\\]+$/.test(value)) return value;
     const { pathname, hash, searchParams: params } = new URL(value);
     const allowed = ["model", "shell", "python", "client"];
     if (pathname.endsWith("/text-cost/")) {
@@ -1000,6 +1013,10 @@
       const fragment = new URLSearchParams(hash.slice(1));
       if ([...fragment.keys()].some(key => !["filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return value;
       allowed.push("input", "output");
+    } else if (pathname.endsWith("/sdk-offline/")) {
+      if (hash && hash !== "#examples") return value;
+      if (params.has("lang") && !["python", "js", "go"].includes(params.get("lang"))) return value;
+      allowed.push("lang");
     } else if (pathname.endsWith("/api-quota/")) {
       if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#examples", "#chat"].includes(hash)) return value;
     } else if (hash === "#preview") {
@@ -2026,14 +2043,27 @@
       }
     } else if (inspected !== value) {
       preset = { query: inspected };
-    } else if (searchPrefix.test(value) || offlinePrefix.test(value)) {
-      const pasted = offlinePrefix.test(value) ? offlineKeywords(value) : pastedSearch(value);
+      const check = exampleCheck(value);
+      const sdk = value.startsWith("https://sandbaseai.github.io/cli/") && new URL(value).pathname.endsWith("/sdk-offline/");
+      if (check || sdk) {
+        const settings = new URLSearchParams(preferences);
+        const source = sdk ? new URL(value).searchParams : null;
+        const lang = check ? check.language : source.get("lang");
+        if (lang && lang !== "python") settings.set("lang", lang);
+        if (check ? check.windows : source.get("python") === "py") settings.set("python", "py");
+        else settings.delete("python");
+        pastedExample = { id: inspected, settings: settings.toString() };
+      } else pastedExample = undefined;
+    } else if (searchPrefix.test(value) || offlinePrefix.test(value) || checkPrefix.test(value)) {
+      const pasted = offlinePrefix.test(value) ? offlineKeywords(value) : searchPrefix.test(value) && pastedSearch(value);
       if (!pasted) {
         clearPreview();
         get("results").replaceChildren();
         get("more").hidden = true;
         shown = 0;
-        get("notice").textContent = offlinePrefix.test(value)
+        get("notice").textContent = checkPrefix.test(value)
+          ? t("Paste the model ID or a complete offline example check command.", "请粘贴模型 ID 或完整的离线示例检查命令。")
+          : offlinePrefix.test(value)
           ? t("Paste a filter link or the ID after --show. For local searches, remove --remote and use each filter once. Limit: 1–100.",
               "可直接粘贴筛选链接或 --show 后的 ID。粘贴本地搜索命令时请去掉 --remote，每个筛选项只写一次，--limit 填 1 到 100。")
           : t('Paste just the keywords or use sandbase search "web search" -t api.',
@@ -2190,7 +2220,7 @@
     const output = get("share-output");
     output.replaceChildren();
     const value = get("query").value.trim();
-    if (comparisonLink(value) !== undefined || catalogLink.test(value) || searchPrefix.test(value) || offlinePrefix.test(value) || inspectionQuery(value) !== value) {
+    if (comparisonLink(value) !== undefined || catalogLink.test(value) || searchPrefix.test(value) || offlinePrefix.test(value) || checkPrefix.test(value) || inspectionQuery(value) !== value) {
       output.textContent = t("Search first to share just the filters.", "请先搜索，再分享筛选条件。");
       return;
     }
@@ -2279,7 +2309,10 @@
     field.dispatchEvent(new Event("input", { bubbles: true }));
   };
   get("lookup").oninput = event => {
-    if (event?.target === get("query")) sharedLimit = "";
+    if (event?.target === get("query")) {
+      sharedLimit = "";
+      pastedExample = undefined;
+    }
     filtersChanged();
   };
   get("lookup").onsubmit = event => submit(event);
