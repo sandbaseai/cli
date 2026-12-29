@@ -88,7 +88,12 @@
     }
     upscaleTypes["upscale " + medium] = type;
   }
+  const mediaCategories = {
+    "图片": "image", "图像": "image", "图片模型": "image", "图像模型": "image",
+    "视频": "video", "视频模型": "video", "音频": "audio", "音频模型": "audio"
+  };
   const aliases = {
+    ...mediaCategories,
     ...Object.fromEntries(Object.keys(upscaleTypes).map(task => [task, "upscaling"])),
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...capabilities,
@@ -164,6 +169,7 @@
     "3d modeling": "3d-modeling",
     "3d modelling": "3d-modeling",
     "3d model generation": "3d-modeling",
+    "可灵": "kling", "快手可灵": "kling",
     "混元3d": "tencent/hunyuan-3d/",
     "腾讯混元3d": "tencent/hunyuan-3d/",
     "hunyuan3d": "tencent/hunyuan-3d/",
@@ -204,6 +210,7 @@
     "video editing": "video-edit",
     "music generation": "text-to-music" };
   const taskTypes = {
+    ...mediaCategories,
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...upscaleTypes,
     "会议转写": "audio", "会议录音转文字": "audio", "meeting transcription": "audio",
@@ -1136,7 +1143,7 @@
       const text = [name, title, item.vendor, summaryOnly ? "" : item.description, ...tags].join(" ").toLowerCase();
       // Keep Exa distinct from "exact phrase" and "example".
       if (matchExa && !/(?:^|[^a-z0-9])exa(?![a-z0-9])/.test(text)) continue;
-      const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
+      const all = terms.every((term, i) => Object.hasOwn(mediaCategories, words[i]) || text.includes(words[i]) || text.includes(term) ||
         text.includes(term.replaceAll("-", " ")));
       const direct = terms.some(term => tags.includes(term));
       if (query === item.vendor?.toLowerCase() || query === name.replaceAll("/", " ").replaceAll("-", " ")) groups[0].push(item);
