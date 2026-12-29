@@ -984,7 +984,7 @@
     "product-reviews": ["/reviews", "/product-reviews"]
   };
 
-  function rankModels(models, { words, terms, tasks, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree) {
+  function rankModels(models, { words, terms, tasks, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree, summaryOnly = false) {
     const shopping = terms.filter(term => Object.hasOwn(shoppingTasks, term));
     const phrase = terms.join(" ");
     const tag = terms.join("-");
@@ -1049,7 +1049,7 @@
       }
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
-      const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
+      const text = [name, title, item.vendor, summaryOnly ? "" : item.description, ...tags].join(" ").toLowerCase();
       // Keep Exa distinct from "exact phrase" and "example".
       if (matchExa && !/(?:^|[^a-z0-9])exa(?![a-z0-9])/.test(text)) continue;
       const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
@@ -1285,10 +1285,19 @@
       shown = 0;
       get("results").replaceChildren();
     }
-    renderUntil(Math.max(limit, returnPosition?.shown || 0));
-    if (returnPosition && shown > returnPosition.row) {
-      const { row, top } = returnPosition;
-      returnPosition = undefined;
+    const loadingDescriptions = index.scope === "summary" && pending;
+    let row = returnPosition?.row;
+    // A summary result can move when descriptions add new matches ahead of it.
+    // Rebuild the original ordering in memory instead of saving IDs in history.
+    if (returnPosition?.summary && index.scope !== "summary" && query) {
+      const original = comparePrices(rankModels(index.models, parsed, type, onlyFree, true).flat());
+      row = matches.indexOf(original[row]);
+    }
+    renderUntil(Math.max(limit, returnPosition?.shown || 0, (row ?? -1) + 1));
+    if (returnPosition && (!loadingDescriptions || returnPosition.summary)) {
+      const { top } = returnPosition;
+      if (!loadingDescriptions) returnPosition = undefined;
+      if (row < 0 || row >= shown) return;
       const target = get("results").children[row];
       requestAnimationFrame(() => {
         if (target.isConnected) window.scrollBy(0, target.getBoundingClientRect().top - top);
@@ -2030,7 +2039,7 @@
       const row = Array.prototype.indexOf.call(get("results").children, item);
       if (row < 0) return;
       const top = item.getBoundingClientRect().top;
-      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit, unfiltered: !hasSearchFilters() } }, "");
+      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit, summary: index?.scope === "summary", unfiltered: !hasSearchFilters() } }, "");
     });
     window.addEventListener("pageshow", event => {
       const position = history.state?.catalogPosition;
