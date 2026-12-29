@@ -2181,9 +2181,25 @@ test("request comparison sorts by the active tier and excludes over-limit models
   assert.match(nodes.coverage.textContent, /101 tokens.*at least 4 tokens/);
   assert.equal(nodes["recover-comparison"].hidden, false);
   assert.ok(compareShare.disabled);
+  Object.assign(nodes.model, { value: "" });
   nodes.filter.value = "missing";
   update();
   assert.match(nodes.coverage.textContent, /No text prices match/);
+  assert.ok(!nodes.language.href.includes("missing"));
+  assert.equal(new URL(nodes.language.href).hash, "#compare&refilter=1");
+  const switched = new URL(nodes.language.href);
+  nodes.filter.value = "";
+  input.valueAsNumber = 99;
+  runInNewContext(script, { URLSearchParams, URL, navigator, Option: class {}, location: switched,
+    document: { documentElement: { lang: "zh-CN" }, createElement: () => new Node(),
+      getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
+  assert.deepEqual(ids(), []);
+  assert.match(nodes.coverage.textContent, /之前的筛选/);
+  assert.ok(compareShare.disabled);
+  nodes.filter.value = "a/";
+  update();
+  assert.deepEqual(ids(), ["a/b"]);
+  assert.equal(new URL(nodes.language.href).hash, "#compare&filter=a%2F");
   input.validity.valid = false;
   update();
   assert.ok(compareShare.disabled);

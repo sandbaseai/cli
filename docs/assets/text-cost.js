@@ -67,6 +67,8 @@
   };
   const originalStamp = validStamp ? catalog : null;
   const requestedFilter = fragment.get("filter") || "";
+  // A language switch must not broaden an empty comparison or expose an unmatched query.
+  let refilter = fragment.has("refilter") && !requestedFilter && !model.value;
   const validFilter = value => /^[A-Za-z0-9._:/-]{0,160}$/.test(value);
   const invalidComparison = fragment.getAll("filter").length > 1 || !validFilter(requestedFilter) ||
     (fragment.has("compare") && (fragment.getAll("compare").length !== 1 || fragment.get("compare") !== "")) ||
@@ -78,6 +80,7 @@
     const fields = new URLSearchParams();
     if (query && validFilter(query) && Object.keys(models).some(id =>
       (comparing || !model.value || model.value === id) && id.toLowerCase().includes(query))) fields.set("filter", query);
+    if (refilter || (query && !fields.has("filter") && !model.value)) fields.set("refilter", "1");
     if (stamp) fields.set("catalog", stamp);
     if (!comparing) return fields.toString();
     return "#compare" + (fields.toString() ? "&" + fields : "");
@@ -137,7 +140,7 @@
     let largest = 0;
     const rows = [];
     for (const [id, row] of Object.entries(models)) {
-      if (!id.toLowerCase().includes(query)) continue;
+      if (refilter || !id.toLowerCase().includes(query)) continue;
       if (row.context && prompt + output > row.context) {
         largest = Math.max(largest, row.context);
         skipped++;
@@ -169,6 +172,9 @@
         };
       } else {
         note.textContent = t("No text prices match this filter. Try a shorter model ID.", "没有匹配的文本报价，请缩短模型 ID 或清除筛选。");
+        if (refilter) note.textContent = t(
+          "The previous filter had no matches. Enter another filter or compare all models.",
+          "之前的筛选没有匹配结果。请重新输入筛选条件，或比较全部模型。");
         recover.textContent = t("Clear filter and keep token counts", "清除筛选并保留 token 数");
         recover.onclick = () => {
           filter.value = "";
@@ -300,6 +306,7 @@
     }
   }
   function update() {
+    if (model.value || filter.value.trim()) refilter = false;
     const warning = get("link-warning");
     const fields = missingCounts.filter(field => !get(field).validity.valid)
       .map(field => field === "input" ? t("input tokens", "输入 token 数") : t("output tokens", "输出 token 数"));
@@ -374,6 +381,7 @@
   }
   for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
   function applyFilter(selectOnlyMatch = true) {
+    refilter = false;
     const query = filter.value.trim().toLowerCase();
     const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
     const previous = model.value;
