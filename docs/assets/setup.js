@@ -335,7 +335,15 @@
       catalog.hash = valid ? "filters=" + new URLSearchParams({ q: id }) : "";
       catalog.textContent = valid ? t("View this ID in the catalog", "在目录中查看此 ID") : browse;
       for (const { block, format, button } of commands) {
-        block.textContent = format(valid ? id : "MODEL_ID");
+        // Keep options intact at line breaks without changing clipboard text.
+        const parts = format(valid ? id : "MODEL_ID").split(/( +)/);
+        block.replaceChildren(...parts.map(part => {
+          if (!part.startsWith("--")) return part;
+          const flag = document.createElement("span");
+          flag.className = "command-flag";
+          flag.textContent = part;
+          return flag;
+        }));
         button.hidden = !valid;
         delete button.dataset.feedback;
         button.nextElementSibling.textContent = "";
