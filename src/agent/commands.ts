@@ -349,15 +349,24 @@ const catalogTasks = [
   "WeChat Channels account search", "WeChat Channels video comments",
 ];
 
+const catalogTaskTypes = new Map([
+  ["web-search", "api"], ["text-to-image", "image"], ["image-to-image", "image"],
+  ["text-to-video", "video"], ["image-to-video", "video"],
+  ["speech-to-text", "audio"], ["text-to-speech", "audio"],
+]);
+
 function discoveryHint(q: string, type?: string, quotaOnly = false): string {
   const zh = /\p{Script=Han}/u.test(q);
   if (quotaOnly) return zh
     ? "免登录查看支持共享额度的接口 " + quotaCatalog.replace("/cli/", "/cli/zh/")
     : "Browse quota-eligible APIs without signing in at " + quotaCatalog;
   const base = zh ? "免登录查看型号及价格快照 https://sandbaseai.github.io/cli/zh/catalog/" : catalogHint;
+  const normalized = (discoveryAliases.get(q) ?? q).toLowerCase().replace(/ +/g, "-");
+  const tag = [...catalogTaskTypes.keys()].find(name => name === normalized);
   const task = catalogTasks.find(name => name.toLowerCase() === q.toLowerCase());
   const filters = new URLSearchParams();
   if (task && (!type || type === "api")) filters.set("q", task);
+  if (tag && (!type || type === catalogTaskTypes.get(tag))) filters.set("q", tag);
   if (type && ["llm", "api", "embedding", "image", "audio", "video"].includes(type)) filters.set("type", type);
   return filters.toString() ? base + "#filters=" + filters : base;
 }
