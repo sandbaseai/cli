@@ -526,6 +526,13 @@ test("inspect accepts one exact ID and offers snapshot recovery before sign-in",
     assert.equal(result.code, 2);
     assert.equal(JSON.parse(result.out).error.code, "USAGE");
   }
+  for (const value of ["MODEL_ID", "<model_id|tool_name>", "https://example.org/?private-value", "`demo/x private-value`"]) {
+    const result = await cli("inspect", ["--name", value, "-j"], env, fetch);
+    assert.equal(result.code, 2);
+    assert.equal(JSON.parse(result.out).error.code, "USAGE");
+    assert.match(result.out, /exa\/search/);
+    assert.doesNotMatch(result.out + result.err, /private-value/);
+  }
   const missing = await cli("inspect", ["demo/x:free", "-j"], env, fetch);
   assert.equal(missing.code, 1);
   assert.match(JSON.parse(missing.out).error.hint, /connect.*sandbaseai.github.io\/cli\/catalog/);
@@ -533,6 +540,11 @@ test("inspect accepts one exact ID and offers snapshot recovery before sign-in",
   await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
   assert.equal((await cli("inspect", ["-n", "demo/x:free"], env, fetch)).code, 0);
   assert.match(JSON.stringify(calls), /demo\/x:free/);
+  for (const [value, expected] of [["“demo/x:free”", "demo/x:free"], ["`demo/x:free`", "demo/x:free"], ["「sandbase_demo_x」", "sandbase_demo_x"]] as const) {
+    calls.length = 0;
+    assert.equal((await cli("inspect", [value], env, fetch)).code, 0);
+    assert.ok(JSON.stringify(calls).includes(JSON.stringify(expected)));
+  }
 });
 
 test("malformed API keys never replace saved credentials or fall back to another identity", async () => {

@@ -387,8 +387,18 @@ async function prepareInspection(argv: string[], env: NodeJS.ProcessEnv, fetchIm
     throw new SandBaseError("USAGE", "Invalid inspect arguments.", inspectUsage);
   }
   const names = [...parsed.positionals, ...(parsed.values.name ?? [])];
-  const name = names[0]?.trim();
+  let name = names[0]?.trim();
   if (!name || names.length !== 1) throw new SandBaseError("USAGE", "Pass exactly one model ID or tool name.", inspectUsage);
+  // Shell quoting is normally removed, but copied Markdown and localized quotes survive.
+  if (['``', '""', "''", "“”", "‘’", "「」"].includes(name.charAt(0) + name.slice(-1))) {
+    name = name.slice(1, -1);
+    if (!/^(?:[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+|sandbase_[a-z0-9]+(?:_[a-z0-9]+)*)$/.test(name)) {
+      throw new SandBaseError("USAGE", "Copy only the model ID or MCP tool name.", inspectUsage);
+    }
+  }
+  if (/^(?:MODEL_ID|<model_id(?:\|tool_name)?>)$/i.test(name) || /^https?:\/\//i.test(name)) {
+    throw new SandBaseError("USAGE", "Replace the placeholder or link with a model ID such as exa/search.", inspectUsage);
+  }
   return { name, api: await client(parsed.values, env, fetchImpl) };
 }
 
