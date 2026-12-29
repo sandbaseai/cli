@@ -527,14 +527,23 @@
   };
   filter.addEventListener("input", () => {
     // Resolve only exact snapshot IDs. A partial store path must not select a nearby model.
-    const store = /^https:\/\/www\.sandbase\.ai\/(models?)\/([^\s?#\\]+?)\/?(?:#[^\s]*)?$/.exec(filter.value.trim());
-    if (store) {
+    const pasted = filter.value.trim();
+    const store = /^https:\/\/www\.sandbase\.ai\/(models?|apis)\/([^\s?#\\]+?)\/?(?:#[^\s]*)?$/.exec(pasted);
+    const doc = /^https:\/\/(?:github\.com\/sandbaseai\/sandbase\/blob\/|raw\.githubusercontent\.com\/sandbaseai\/sandbase\/(?:refs\/heads\/)?)(?:main|[0-9a-fA-F]{40})\/(?:docs\/models\/([^\s?#\\]+)\.md|catalog\/models\/([^\s?#\\]+)\.json)(?:\?plain=1)?(?:#[^\s]*)?$/.exec(pasted);
+    if (store || doc) {
       let id = "";
-      try { id = decodeURIComponent(store[2]); } catch { /* Keep malformed links unmatched. */ }
-      if (store[1] === "models" && /^deepseek\/deepseek-v4\.1-flash(?:-1214)?-free$/.test(id)) {
+      try {
+        id = decodeURIComponent(store ? store[2] : doc[1] ?? doc[2]);
+        if (doc) id = id.replace(/~([\dA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      } catch { /* Keep malformed links unmatched. */ }
+      if (store?.[1] === "models" && /^deepseek\/deepseek-v4\.1-flash(?:-1214)?-free$/.test(id)) {
         id = id.slice(0, -5) + ":free";
       }
-      if (Object.hasOwn(models, id)) filter.value = id;
+      if (validFilter(id) && /^[a-z0-9._-]+\/[a-z0-9._-]/i.test(id)) {
+        filter.value = id;
+        applyFilter(true, Object.hasOwn(models, id) ? id : "");
+        return;
+      }
     }
     const value = filter.value.trim();
     if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1)) &&

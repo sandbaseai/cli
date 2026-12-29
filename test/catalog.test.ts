@@ -2907,6 +2907,22 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   edit();
   assert.equal(nodes.model.value, "a/b");
   assert.equal(nodes.estimate.textContent, "$0.0002");
+  for (const url of [
+    "https://github.com/sandbaseai/sandbase/blob/main/docs/models/a/b~3Afree.md#call-it",
+    "https://raw.githubusercontent.com/sandbaseai/sandbase/refs/heads/main/catalog/models/a/b%7E3Afree.json"
+  ]) {
+    nodes.filter.value = url;
+    edit();
+    assert.equal(nodes.model.value, "a/b:free");
+    assert.equal(nodes.estimate.textContent, "$0");
+  }
+  nodes.filter.value = "https://github.com/other/sandbase/blob/main/docs/models/a/b.md";
+  edit();
+  assert.equal(nodes.model.value, "");
+  nodes.filter.value = "https://www.sandbase.ai/apis/exa/search";
+  edit();
+  assert.equal(nodes["catalog-fallback"].hidden, false);
+  assert.ok(nodes["catalog-search"].href.endsWith("#filters=q=exa%2Fsearch"));
   nodes.filter.value = "https://www.sandbase.ai/models/a/b:f";
   edit();
   assert.equal(nodes.model.value, "");
