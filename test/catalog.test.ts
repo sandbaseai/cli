@@ -2083,6 +2083,13 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.equal(nodes.estimate.textContent, "");
     assert.ok(nodes.details.hidden);
     nodes.input.valueAsNumber = 99;
+    for (const query of ["?input=99&output=0", "?model=&input=99&output=0"]) {
+      run(query);
+      assert.equal(nodes.estimate.textContent, "");
+      assert.ok(nodes.details.hidden && !linkWarning.hidden);
+      assert.match(linkWarning.textContent, /model ID|模型 ID/);
+      assert.equal(new URL(nodes.language.href).searchParams.get("model"), "");
+    }
     run("?model=a/b&model=private");
     assert.deepEqual(nodes["estimate-model"], { href: "", textContent: "", hidden: true });
     assert.ok(nodes.details.hidden && !linkWarning.hidden);

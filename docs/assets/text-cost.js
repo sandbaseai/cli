@@ -6,7 +6,10 @@
   const model = get("model");
   const params = new URLSearchParams(location.search);
   const ambiguousModel = params.getAll("model").length > 1;
-  const initial = ambiguousModel ? "" : params.get("model") ?? "alibaba/qwen3.7-flash";
+  const hasCounts = params.has("input") || params.has("output");
+  // Only a fresh calculator may supply a default model for a single estimate.
+  const missingModel = hasCounts && !params.get("model");
+  const initial = ambiguousModel || missingModel ? "" : params.get("model") ?? "alibaba/qwen3.7-flash";
   model.add(new Option(t("Choose a model", "选择模型"), ""));
   for (const id of Object.keys(models)) model.add(new Option(id, id));
   model.value = Object.hasOwn(models, initial) ? initial : "";
@@ -29,7 +32,7 @@
   }
   // A truncated or duplicate count can silently change the price tier.
   const missingCounts = [];
-  if (params.has("input") || params.has("output")) {
+  if (hasCounts) {
     for (const field of ["input", "output"]) {
       const values = params.getAll(field);
       const valid = values.length === 1 && /^[0-9]{1,9}$/.test(values[0]) &&
@@ -300,11 +303,11 @@
     const warning = get("link-warning");
     const fields = missingCounts.filter(field => !get(field).validity.valid)
       .map(field => field === "input" ? t("input tokens", "输入 token 数") : t("output tokens", "输出 token 数"));
-    if (ambiguousModel && !model.value) fields.push(t("model ID", "模型 ID"));
+    if ((ambiguousModel || (missingModel && !compare.open)) && !model.value) fields.push(t("model ID", "模型 ID"));
     if (invalidComparison && !compare.open && !model.value) fields.push(t("comparison filter", "比较筛选条件"));
     warning.hidden = !fields.length;
     warning.textContent = fields.length ? t("Incomplete or conflicting link. Check ", "链接不完整或参数冲突，请核对") +
-      fields.join(t(", ", "、")) + t(" before estimating.", "后再估算。") : "";
+      fields.join(t(", ", "、")) + t(" before estimating.", "，再估算费用。") : "";
     renderComparison();
     revision++;
     for (const label of [status, comparisonStatus, commandStatus, estimateStatus]) label.textContent = "";
@@ -335,6 +338,10 @@
     get("estimate").textContent = "";
     get("python").textContent = "";
     let error = "";
+    if (!row && !id && (compare.open || missingModel)) {
+      get("error").textContent = "";
+      return;
+    }
     if (!row) error = t("No supported text price. Choose a listed model.", "当前型号没有可用文本报价，请从列表选择。");
     else if (!get("input").validity.valid || !get("output").validity.valid)
       error = t("Enter whole token counts. Input must be 1–100,000,000 and output 0–100,000,000.", "请填写整数。输入范围为 1 至 1 亿，输出范围为 0 至 1 亿。");
@@ -366,7 +373,7 @@
     get("details").hidden = false;
   }
   for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
-  function applyFilter() {
+  function applyFilter(selectOnlyMatch = true) {
     const query = filter.value.trim().toLowerCase();
     const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
     const previous = model.value;
@@ -375,12 +382,12 @@
     model.options[0].text = ids.length
       ? t("Choose a model", "选择模型") + " (" + ids.length + ")"
       : t("No matches", "无匹配模型");
-    model.value = ids.length === 1 ? ids[0] : ids.includes(previous) ? previous : "";
+    model.value = selectOnlyMatch && ids.length === 1 ? ids[0] : ids.includes(previous) ? previous : "";
     update();
   }
-  filter.addEventListener("input", applyFilter);
+  filter.addEventListener("input", () => applyFilter());
   if (!ambiguousModel && !invalidComparison && requestedFilter) {
     filter.value = requestedFilter;
-    applyFilter();
+    applyFilter(!missingModel);
   } else update();
 })();
