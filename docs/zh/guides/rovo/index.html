@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="为 Rovo CLI 配置 SandBase MCP，检查个人配置文件和 Skill，验证工具是否可用，排查自定义 MCP 路径和工具缺失。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-rovo.png">
 <meta name="twitter:image:alt" content="Rovo CLI 接入 SandBase MCP 教程与故障排查">
-<script defer src="../../../assets/setup.js?v=2f2b03bd4287"></script>
+<script defer src="../../../assets/setup.js?v=624da515992f"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=rovo#install"><img src="../../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../../guides/rovo/">English</a></header>
@@ -80,7 +80,7 @@
 <p>运行 <code>rovo mcp</code> 打开当前 MCP 文件。如果 <code>mcpConfigPath</code> 指向其他位置，默认个人配置可能不会生效。请同时检查 Rovo CLI 是否禁用了 SandBase。</p>
 <p>若已有同名 <code>sandbase</code> 配置发生冲突，请先核对原配置，勿公开密钥。如果默认文件缺少 SandBase 管理的配置，可运行 <code>sandbase setup --client rovo</code>，重启 Rovo CLI 后<a href="#verify">重新验证连接</a>。</p>
 <h2 id="explore">免登录查看 API 参数</h2>
-<p><a href="../../search/#snapshot">按任务查找 API 和必填参数</a></p>
+<p><a data-search-context="rovo" href="../../search/#snapshot">按任务查找 API 和必填参数</a></p>
 <p>还没登录？<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用 Python 离线查看参数和价格快照</a>。</p>
 <p><a data-model-link href="../../?client=rovo#preview">免登录试填 Exa Search 参数</a></p>
 <nav aria-label="排查请求错误"><a data-model-link href="../../api-key/?client=rovo#http-401">HTTP 401 · 检查密钥</a>

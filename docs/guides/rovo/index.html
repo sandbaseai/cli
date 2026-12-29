@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="Set up SandBase MCP for Rovo CLI with Node.js 20+, verify the personal configuration and troubleshoot missing tools or a custom MCP path.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/guides-rovo.png">
 <meta name="twitter:image:alt" content="Rovo CLI MCP setup and troubleshooting | SandBase CLI">
-<script defer src="../../assets/setup.js?v=2f2b03bd4287"></script>
+<script defer src="../../assets/setup.js?v=624da515992f"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=rovo#install"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/rovo/">中文指南</a></header>
@@ -79,7 +79,7 @@
 <p>Run <code>rovo mcp</code> to open the active MCP file. If <code>mcpConfigPath</code> points elsewhere, the default personal file may not be in use. Check whether SandBase is disabled in Rovo CLI.</p>
 <p>If an existing <code>sandbase</code> entry conflicts, review it before making changes. Keep credentials private. For a missing managed entry in the default file, run <code>sandbase setup --client rovo</code>, restart Rovo CLI and repeat the <a href="#verify">connection check</a>.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
-<p><a href="../../search/#snapshot">Find APIs and required inputs by task</a></p>
+<p><a data-search-context="rovo" href="../../search/#snapshot">Find APIs and required inputs by task</a></p>
 <p>Use the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md">offline Python catalog</a> to inspect the inputs for <code>exa/search</code> without an API key. The snapshot may lag behind the live service. Check the current price before running a request.</p>
 <p><a data-model-link href="../../?client=rovo#preview">Preview Exa Search input without signing in</a></p>
 <nav aria-label="Troubleshoot requests"><a data-model-link href="../../api-key/?client=rovo#http-401">HTTP 401 · Check the API key</a>
