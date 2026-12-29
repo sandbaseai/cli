@@ -516,7 +516,7 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(guide.searchParams.get("model"), "exa/search");
   assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), false);
   const base = "https://sandbaseai.github.io/cli/";
-  for (const value of ["demo/a:free", "`demo/a:free`", '"demo/a:free"', "'demo/a:free'",
+  for (const value of ["sandbase inspect \\\n  demo/a:free", "demo/a:free", "`demo/a:free`", '"demo/a:free"', "'demo/a:free'",
     "“demo/a:free”", "‘demo/a:free’", "「demo/a:free」", "sandbase.cmd inspect demo/a:free --json",
     'sandbase inspect -n "demo/a:free" -j', "sandbase.cmd inspect --json --name='demo/a:free'",
     "sandbase inspect demo/a:free --client codex", "sandbase inspect --client=claude-code -n demo/a:free -j",
@@ -1067,6 +1067,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["sandbase inspect exa/search", "exa/search"],
     ["py -3 examples/python/import_catalog.py --show sandbase_exa_search --json", "exa/search"],
     ["python3 examples/python/import_catalog.py --show exa/search --json", "exa/search"],
+    ["sandbase inspect `\r\n  exa/search --json", "exa/search"],
     ["sandbase inspect exa/search --client codex", "exa/search"],
     ["sandbase.cmd inspect --client=claude-code --name exa/search -j", "exa/search"],
     ["sandbase.cmd inspect --name exa/search -j", "exa/search"],
@@ -1109,6 +1110,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   items.pop();
 
   for (const command of ["sandbase discover --vendor exa --json",
+    "sandbase discover \\\n  --vendor exa ^\r\n -t api",
     'sandbase search --client codex --vendor exa -t api -q "web search"',
     "npx -y @sandbaseai/cli@latest discover --vendor exa --client=claude-code --json",
     'sandbase search --vendor exa -j -l 3 -t api -q "web search"']) {

@@ -271,6 +271,7 @@
   const validReference = value => validId(value) ||
     (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
   function inspectionId(value) {
+    if (/^(?:sandbase|npx|python3|py)\b/.test(value)) value = value.replace(/[ \t][\\`^]\r?\n[ \t]*/g, " ");
     if (validReference(value)) return value;
     // Accept one quoted reference copied from Markdown, JSON or localized prose.
     if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1))) {
