@@ -370,10 +370,17 @@
       eligibility.href = guide.href;
     }
     get("estimate").textContent = usd(a + b);
-    get("breakdown").textContent = t("Input ", "输入 ") + usd(a) + t(" + output ", " + 输出 ") + usd(b);
-    get("tier").textContent = (threshold > 0 ? t("From ", "输入达到 ") + threshold +
-      t(" input tokens · ", " token 起 · ") : "") +
-      t("USD per million tokens · Input / output ", "每百万 token 美元价 · 输入 / 输出 ") + inputRate + " / " + outputRate;
+    const format = count => count.toLocaleString(zh ? "zh-CN" : "en-US");
+    for (const [key, label, count, rate, amount] of [
+      ["input", t("Input", "输入"), prompt, inputRate, a],
+      ["output", t("Output", "输出"), output, outputRate, b],
+    ]) {
+      get(key + "-count").textContent = label + " · " + format(count) + t(count === 1 ? " token" : " tokens", " token");
+      get(key + "-rate").textContent = "$" + rate + t(" per million tokens", " / 百万 token");
+      get(key + "-cost").textContent = usd(amount);
+    }
+    get("tier").textContent = threshold > 0
+      ? t("Tier starts at ", "当前价格档位从 ") + format(threshold) + t(" input tokens", " 输入 token 起算") : "";
     get("inspect").href = "../?model=" + encodeURIComponent(id) + setupQuery("&") + "#inspect";
     get("examples").href = "https://github.com/sandbaseai/sandbase/blob/main/" + row.doc + "#call-it";
     get("python").textContent = offlineCommand(false);

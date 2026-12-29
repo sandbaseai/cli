@@ -2623,6 +2623,7 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models }) },
     filter: { value: "", addEventListener(_: string, fn: () => void) { edit = fn; } },
     model: { ...field, value: "", options: [{}], add() {} }, input: field, output: field,
+    "input-count": { textContent: "" }, "input-rate": { textContent: "" }, "output-cost": { textContent: "" },
     share: field, language: { href: "https://example.org/" }, estimate: { textContent: "" }, eligibility: { hidden: false }
   };
   const restore = (search: string, hash: string) => runInNewContext(script, {
@@ -2642,6 +2643,9 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   edit();
   assert.equal(nodes.model.value, "a/b");
   assert.equal(nodes.estimate.textContent, "$0.0002");
+  assert.equal(nodes["input-count"].textContent, "Input · 100 tokens");
+  assert.equal(nodes["input-rate"].textContent, "$1 per million tokens");
+  assert.equal(nodes["output-cost"].textContent, "$0.0001");
   assert.equal(nodes.eligibility.hidden, true);
   nodes.filter.value = "“a/b:free”";
   edit();
