@@ -75,7 +75,21 @@
   };
   const embeddingTasks = ["向量", "向量模型", "文本向量", "文本向量化", "文本嵌入", "嵌入模型", "语义搜索", "语义检索",
     "embeddings", "text embedding", "text embeddings", "embedding model", "embedding models", "semantic search"];
+  const upscaleTypes = {};
+  for (const noun of ["图片", "照片", "图像", "视频"]) {
+    for (const task of ["放大", "超分", "超分辨率", "变清晰", "画质增强", "画质修复", "提升清晰度", "提高分辨率"]) {
+      upscaleTypes[noun + task] = noun === "视频" ? "video" : "image";
+    }
+  }
+  for (const medium of ["image", "photo", "video"]) {
+    const type = medium === "video" ? "video" : "image";
+    for (const task of ["super resolution", "super-resolution", "upscaling", "upscaler", "enhancer"]) {
+      upscaleTypes[medium + " " + task] = type;
+    }
+    upscaleTypes["upscale " + medium] = type;
+  }
   const aliases = {
+    ...Object.fromEntries(Object.keys(upscaleTypes).map(task => [task, "upscaling"])),
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...capabilities,
     "必应以图搜图": "bing/reverse-image",
@@ -140,14 +154,7 @@
     语音转文本: "speech-to-text",
     音频转文字: "speech-to-text",
     "super resolution": "upscaling", "super-resolution": "upscaling",
-    "image super resolution": "upscaling", "image super-resolution": "upscaling",
-    "video super resolution": "upscaling", "video super-resolution": "upscaling",
     "超分辨率": "upscaling", "超分": "upscaling",
-    "图像放大": "upscaling", "图片超分": "upscaling", "图像超分": "upscaling",
-    "图片超分辨率": "upscaling", "图像超分辨率": "upscaling",
-    "视频超分": "upscaling", "视频超分辨率": "upscaling",
-    图片放大: "upscaling",
-    视频放大: "upscaling",
     图片去背景: "remove-background",
     识别图片: "vision",
     图片识别: "vision",
@@ -171,10 +178,6 @@
     生成音乐: "text-to-music",
     "background removal": "remove-background",
     "remove background": "remove-background",
-    "image upscaling": "upscaling",
-    "upscale image": "upscaling",
-    "video upscaling": "upscaling",
-    "upscale video": "upscaling",
     "image generation": "text-to-image",
     "generate images": "text-to-image",
     "video generation": "text-to-video",
@@ -187,14 +190,11 @@
     "music generation": "text-to-music" };
   const taskTypes = {
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
-    "image super resolution": "image", "image super-resolution": "image",
-    "video super resolution": "video", "video super-resolution": "video",
+    ...upscaleTypes,
     "录音转文字": "audio", "录音转文本": "audio", "录音转写": "audio",
     "transcribe recording": "audio", "recording transcription": "audio",
-    "图像放大": "image", "图片超分": "image", "图像超分": "image",
-    "图片超分辨率": "image", "图像超分辨率": "image", "视频超分": "video", "视频超分辨率": "video",
-    "图片放大": "image", "视频放大": "video", "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
-    "background removal": "image", "remove background": "image", "image upscaling": "image", "upscale image": "image", "video upscaling": "video", "upscale video": "video"};
+    "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
+    "background removal": "image", "remove background": "image"};
   // A prompt writer may mention text-to-image without generating images.
   const outputTypes = { "text-to-image": "image", "image-to-image": "image",
     "text-to-video": "video", "image-to-video": "video", "remove-background": "image" };
