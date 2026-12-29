@@ -316,7 +316,19 @@
       manual.select();
     }
   }
-  function update() {
+  let initialized = false;
+  function syncAddress(link) {
+    if (!initialized || !["https:", "http:"].includes(location.protocol)) return;
+    // Only reuse validated calculator fields. Never copy the alternate language path.
+    const url = new URL(location.href);
+    url.search = link.search;
+    if (compare.open && !model.value) url.searchParams.delete("model");
+    url.hash = calculatorHash(compare.open, originalStamp || generated_at);
+    if (url.href === location.href || typeof history === "undefined") return;
+    try { history.replaceState(history.state, "", url); }
+    catch { /* Restricted embeds can still calculate and copy explicit links. */ }
+  }
+  function update(deferAddress = false) {
     if (model.value || filter.value.trim()) refilter = false;
     const warning = get("link-warning");
     const fields = missingCounts.filter(field => !get(field).validity.valid)
@@ -348,6 +360,7 @@
     }
     link.search += setupQuery("&");
     get("language").href = link.href;
+    if (!deferAddress) syncAddress(link);
     const selected = get("estimate-model");
     selected.textContent = "";
     selected.href = "";
@@ -418,7 +431,7 @@
     get("python").textContent = offlineCommand(false);
     get("details").hidden = false;
   }
-  for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
+  for (const field of [model, get("input"), get("output")]) field.addEventListener("input", () => update());
   function applyFilter(editing = false, pastedId) {
     refilter = false;
     const query = filter.value.trim().toLowerCase();
@@ -437,16 +450,20 @@
     // A single remaining match cannot stand in for a retired or mistyped linked ID.
     else if (ids.length === 1 && (editing || (!missingModel && !params.has("model")))) model.value = ids[0];
     else model.value = ids.includes(previous) ? previous : "";
-    update();
+    update(editing);
   }
-  // Parse only copied calculator links, never navigate to pasted input.
+  // Commit a matched filter only after the user finishes editing.
+  filter.onchange = () => syncAddress(new URL(get("language").href));
+  // Parse only copied calculator and inspection links, never navigate to pasted input.
   filter.onpaste = event => {
     const text = event.clipboardData?.getData("text/plain").trim();
-    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?text-cost\/\?/.test(text)) return;
-    event.preventDefault();
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:text-cost\/)?\?/.test(text)) return;
     const url = new URL(text);
+    const inspection = !url.pathname.endsWith("/text-cost/");
+    if (inspection && url.hash !== "#inspect") return;
+    event.preventDefault();
     const query = url.searchParams;
-    const hash = new URLSearchParams(url.hash.slice(1));
+    const hash = new URLSearchParams(inspection ? "" : url.hash.slice(1));
     const id = query.get("model");
     const term = hash.get("filter") || "";
     const comparing = hash.has("compare");
@@ -492,4 +509,5 @@
     filter.value = requestedFilter;
     applyFilter();
   } else update();
+  initialized = true;
 })();
