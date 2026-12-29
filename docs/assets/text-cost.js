@@ -413,7 +413,7 @@
     }
     get("tier").textContent = threshold > 0
       ? t("Tier starts at ", "当前价格档位从 ") + format(threshold) + t(" input tokens", " 输入 token 起算") : "";
-    get("inspect").href = "../?model=" + encodeURIComponent(id) + setupQuery("&") + "#inspect";
+    get("inspect").href = "../?model=" + encodeURIComponent(id) + "&input=" + prompt + "&output=" + output + setupQuery("&") + "#inspect";
     get("examples").href = "https://github.com/sandbaseai/sandbase/blob/main/" + row.doc + "#call-it";
     get("python").textContent = offlineCommand(false);
     get("details").hidden = false;

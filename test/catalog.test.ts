@@ -1125,6 +1125,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?shell=cmd&client=codex&model=exa%2Fsearch&python=py#inspect", "exa/search"],
     ["sandbase inspect --name exa/search --json", "exa/search"],
+    ["https://sandbaseai.github.io/cli/?model=exa%2Fsearch&input=12345&output=0#inspect", "exa/search"],
     ["https://sandbaseai.github.io/cli/?model=exa%2Fsearch#preview", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch&client=codex&python=py&shell=cmd#preview", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
@@ -2304,7 +2305,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
       "estimate-model": { href: "", textContent: "", hidden: true },
       "adjust-count": { hidden: true, textContent: "" }, error: { textContent: "" },
       share: field(0), filter: { value: "", addEventListener() {} }, input: field(100), output: field(50), language: { href: "https://example.org/" },
-      model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
+      model: { add() {}, addEventListener() {} }, inspect: { href: "" }, estimate: { textContent: "" }, details: { hidden: false }
     };
     const warning = { hidden: true, textContent: "" };
     const linkWarning = { hidden: true, textContent: "" };
@@ -2318,6 +2319,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.match(warning.textContent, /2026-12-26T01:00:00Z/);
     assert.equal(new URLSearchParams(new URL(nodes.language.href).hash.slice(1)).get("catalog"), "2026-12-26T01:00:00Z");
     assert.equal(nodes.estimate.textContent, "$0.0005");
+    assert.equal(nodes.inspect.href, "../?model=a%2Fb&input=" + nodes.input.valueAsNumber + "&output=50#inspect");
     assert.deepEqual(nodes["estimate-model"], {
       href: "https://sandbaseai.github.io/cli/" + lang + "catalog/#filters=q=a%2Fb", textContent: "a/b", hidden: false
     });

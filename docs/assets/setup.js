@@ -528,6 +528,18 @@
   const canEstimate = textRoutes && JSON.parse(textRoutes.textContent).includes(model);
   const dataApi = apiRoutes && (apiRoutes.namespaces.includes(model.split("/")[0]) || apiRoutes.ids.includes(model));
 
+  const countKeys = ["input", "output"];
+  function carryEstimate(url) {
+    if (!canEstimate || !countKeys.some(key => params.has(key))) return;
+    for (const key of countKeys) {
+      const value = params.get(key);
+      const valid = params.getAll(key).length === 1 && /^[0-9]{1,9}$/.test(value) &&
+        Number(value) >= (key === "input" ? 1 : 0) && Number(value) <= 100000000;
+      // A blank field triggers the calculator's incomplete-link warning.
+      url.searchParams.set(key, valid ? value : "");
+    }
+  }
+
   let previewActive = false;
   function syncLanguageLinks(url = new URL(location.href)) {
     syncSearchLinks();
@@ -536,6 +548,8 @@
     const preview = url.hash === "#preview";
     // The example always previews Exa. Never publish an edited ID or query.
     if (preview || previewActive) {
+      if (preview || !keepModel) for (const key of countKeys) url.searchParams.delete(key);
+      else carryEstimate(url);
       if (preview) url.searchParams.set("model", "exa/search");
       else if (keepModel) url.searchParams.set("model", model);
       else url.searchParams.delete("model");
@@ -560,6 +574,7 @@
           url.searchParams.set("model", model);
           url.searchParams.set("input", "1000");
           url.searchParams.set("output", "200");
+          carryEstimate(url);
         }
         costHelp.href = url.href;
         const shortcut = document.querySelector("#inspect-cost");
@@ -603,7 +618,10 @@
       const next = new URL(base);
       if (client.value) next.searchParams.set("client", client.value);
       if (preview) next.searchParams.set("model", "exa/search");
-      else if (keepModel) next.searchParams.set("model", model);
+      else if (keepModel) {
+        next.searchParams.set("model", model);
+        carryEstimate(next);
+      }
       if (windows) next.searchParams.set("shell", "cmd");
       if (python === "py -3") next.searchParams.set("python", "py");
       if (sections.has(location.hash)) next.hash = location.hash;
