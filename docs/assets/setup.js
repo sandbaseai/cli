@@ -201,6 +201,40 @@
 
   if (!client) {
     const commands = [];
+    const example = document.querySelector("#example-check");
+    if (example && ids.length && !model) {
+      example.hidden = true;
+      document.querySelector("#example-error").hidden = false;
+      document.querySelector("#example-id").parentElement.hidden = true;
+    } else if (example) {
+      const id = model || "exa/search";
+      const language = document.querySelector("#example-language");
+      const powershell = document.querySelector("#example-windows");
+      const code = example.querySelector("pre code");
+      document.querySelector("#example-id").textContent = id;
+      document.querySelector("#example-options").hidden = false;
+      document.querySelector("#example-powershell").hidden = true;
+      language.value = ["js", "go"].includes(params.get("lang")) ? params.get("lang") : "python";
+      powershell.checked = python === "py -3";
+      function refreshExample() {
+        const flag = language.value === "python" ? "" : " --language " + language.value;
+        code.textContent = (powershell.checked ? "py -3" : "python3") +
+          " -I examples/python/check_example.py " + id + flag;
+        const button = code.parentElement.nextElementSibling;
+        if (button) button.textContent = code.parentElement.dataset.copy;
+        const link = new URL(alternate.href);
+        link.searchParams.set("lang", language.value);
+        if (powershell.checked) link.searchParams.set("python", "py");
+        else link.searchParams.delete("python");
+        alternate.href = link.href;
+        const catalog = new URL(document.querySelector("#example-catalog").href);
+        if (powershell.checked) catalog.searchParams.set("python", "py");
+        else catalog.searchParams.delete("python");
+        document.querySelector("#example-catalog").href = catalog.href;
+      }
+      language.onchange = powershell.onchange = refreshExample;
+      refreshExample();
+    }
     const launcher = document.querySelector("[data-python-commands]");
     function setLauncher(windows) {
       for (const { toggle, code, original, button, label } of commands) {
