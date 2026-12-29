@@ -272,6 +272,11 @@
     (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
   function inspectionId(value) {
     if (validReference(value)) return value;
+    // Accept one quoted reference copied from Markdown, JSON or localized prose.
+    if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1))) {
+      const inner = value.slice(1, -1);
+      return validReference(inner) ? inner : "";
+    }
     const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([^\s]+) --json$/.exec(value);
     if (offline) return validReference(offline[1]) ? offline[1] : "";
     const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(value);
