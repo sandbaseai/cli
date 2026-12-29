@@ -185,7 +185,9 @@
     "speech synthesis": "text-to-speech",
     "录音转文字": "speech-to-text", "录音转文本": "speech-to-text", "录音转写": "speech-to-text",
     "transcribe recording": "speech-to-text", "recording transcription": "speech-to-text",
-    "audio transcription": "speech-to-text",
+    "audio transcription": "speech-to-text", "audio to text": "speech-to-text",
+    "audio-to-text": "speech-to-text", "speech recognition": "speech-to-text",
+    "语音转写": "speech-to-text", "语音转录": "speech-to-text", "音频转文本": "speech-to-text",
     "video editing": "video-edit",
     "music generation": "text-to-music" };
   const taskTypes = {

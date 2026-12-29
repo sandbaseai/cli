@@ -151,6 +151,8 @@ test("discover help and invalid queries stay local and suggest the public catalo
   for (const [query, type, suffix] of [
     ["文生图", "image", "zh/catalog/#filters=q=text-to-image&type=image"],
     ["图生视频", "video", "zh/catalog/#filters=q=image-to-video&type=video"],
+    ["音频转文本", "audio", "zh/catalog/#filters=q=speech-to-text&type=audio"],
+    ["Speech Recognition", "audio", "catalog/#filters=q=speech-to-text&type=audio"],
     ["Speech To Text", "audio", "catalog/#filters=q=speech-to-text&type=audio"],
     ["文字转语音", "audio", "zh/catalog/#filters=q=text-to-speech&type=audio"],
     ["text-to-video", "image", "catalog/#filters=type=image"],
