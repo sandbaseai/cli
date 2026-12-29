@@ -58,7 +58,7 @@ else {
     if (args.length && !(args.length === 1 && args[0] === "--json") &&
         !(args.length === 2 && at === 0 && value && isClient(value))) {
       console.error("Usage: sandbase catalog [--client <id> | --json]\nRun sandbase catalog to see supported client IDs.");
-      if (at === 0 && args.length === 2) suggestClient(value);
+      suggestClientArgs(args);
       process.exit(2);
     }
   } else if (command === "mcp-bridge") {
@@ -77,6 +77,7 @@ else {
       }
       setupTarget = selected;
     } catch {
+      if (args.length > 2 || args[0]?.startsWith("--client=") && args.length === 2) suggestClientArgs(args);
       console.error("Usage: sandbase setup [--client <id>]. List client IDs with sandbase catalog.");
       process.exit(2);
     }
@@ -96,7 +97,7 @@ else {
     process.exit(2);
   } else if (!client || (args.length !== 0 && (at !== 0 || args.length !== 2 || !value))) {
     console.error("Usage: " + commandHelp.get(command) + "\nList client IDs with sandbase catalog.");
-    if (at === 0 && args.length === 2) suggestClient(value);
+    suggestClientArgs(args);
     process.exit(2);
   }
   const controller = new AbortController(); const signals = ["SIGINT", "SIGTERM"] as const; const abort = () => controller.abort(); for (const signal of signals) process.once(signal, abort);
@@ -115,14 +116,24 @@ else {
   finally { for (const signal of signals) process.removeListener(signal, abort); }
 }
 
+function suggestClientArgs(args: string[]): void {
+  const words = args[0] === "--client" ? args.slice(1) :
+    args[0]?.startsWith("--client=") ? [args[0].slice("--client=".length), ...args.slice(1)] : [];
+  if (words.length === 1) suggestClient(words[0]);
+  // A shell splits unquoted display names. Require an exact match in that case.
+  if (words.length === 2 && words.every(word => /^[a-z0-9]+$/i.test(word))) {
+    suggestClient(words.join(" "), true);
+  }
+}
+
 // Offer only read-only previews. Never pass a guessed ID to a setup or removal command.
-function suggestClient(value?: string): void {
+function suggestClient(value?: string, exactOnly = false): void {
   if (!value || !/^[a-zA-Z0-9][a-zA-Z0-9 _-]{2,31}$/.test(value)) return;
   const input = value.toLowerCase().trim().replace(/[ _]+/g, "-");
   const compact = input.replaceAll("-", "");
   const exact = clientCatalog.filter(({ id, label }) =>
     id.replaceAll("-", "") === compact || label.toLowerCase().replaceAll(" ", "") === compact);
-  const matches = exact.length ? exact : clientCatalog.filter(({ id }) =>
+  const matches = exact.length || exactOnly ? exact : clientCatalog.filter(({ id }) =>
     id.startsWith(input + "-") || isCloseCommand(input, id));
   if (matches.length) {
     console.error("Preview matching clients offline:");

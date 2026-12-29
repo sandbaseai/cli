@@ -347,6 +347,25 @@ test("invalid client IDs suggest only offline previews without running a guess",
   }
 });
 
+test("unquoted client labels offer exact offline previews only", () => {
+  for (const [command, args, id] of [
+    ["catalog", ["--client", "Claude", "Code"], "claude-code"],
+    ["connect", ["--client=MiniMax", "Code"], "minimax-code"],
+    ["setup", ["--client", "Kiro", "IDE"], "kiro"],
+    ["unregister", ["--client", "Cursor", "CLI"], "cursor-cli"],
+    ["doctor", ["--client", "Gemini", "CLI"], "gemini-cli"],
+    ["catalog", ["--client", "Claude", "Cod"], ""],
+    ["connect", ["--client", "Cursor", "private-value"], ""],
+  ] as const) {
+    const result = spawnSync(process.execPath, [cli, command, ...args], { encoding: "utf8" });
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.deepEqual(result.stderr.split("\n").filter(line => line.startsWith("  sandbase ")),
+      id ? ["  sandbase catalog --client " + id] : []);
+    assert.ok(!result.stderr.includes("private-value"));
+  }
+});
+
 test("invalid commands suggest only unambiguous help without echoing input", () => {
   for (const [input, help] of [
     ["serach", "search --help"], ["inspct", "inspect --help"], ["connectt", "connect --help"],
