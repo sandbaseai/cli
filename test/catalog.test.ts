@@ -259,7 +259,7 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     assert.ok(html.indexOf('class="guide-links"') > html.indexOf('id="steps"'));
     assert.ok(html.indexOf('class="guide-links"') < html.indexOf('id="inspect"'));
     assert.ok(html.includes('<div id="model-check">'));
-    const manual = html.split('<div id="model-check">')[1]?.split("</div>")[0] ?? "";
+    const manual = html.split('<div id="model-check">')[1]?.split('<details class="example">')[0] ?? "";
     assert.ok(manual.includes('id="model-placeholder"'));
     assert.ok(manual.includes('id="inspect-npx" type="checkbox"'));
     assert.ok(manual.includes('<label for="model-id">'));
@@ -270,6 +270,7 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     }
     assert.ok(manual.includes("<code>sandbase inspect MODEL_ID</code>"));
     assert.ok(manual.includes("<code>python3 examples/python/import_catalog.py --show MODEL_ID --json</code>"));
+    assert.match(manual, /sandbaseai\/sandbase\/archive\/refs\/heads\/main.zip.*sandbase-main.*Python 3\.9\+/);
     assert.ok(!manual.includes("exa/search"));
     assert.ok(html.indexOf('id="offline-command"') > html.indexOf('id="model-command"'));
     assert.ok(html.indexOf('id="offline-command"') < html.indexOf('id="preview"'));
