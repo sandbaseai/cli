@@ -781,6 +781,10 @@
       if (safe) {
         const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, upcoming ? ".md" : ".md#call-it");
         row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example));
+        if (!upcoming && !usingLocalFile()) {
+          row.append(element("a", t("Check example offline", "离线检查示例"),
+            "../sdk-offline/?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "") + "#examples"));
+        }
       }
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }

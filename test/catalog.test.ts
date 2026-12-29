@@ -830,6 +830,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0]?.children.at(-2)?.href, "../?model=demo%2Fchat%3Afree#inspect");
   }
   const firstRow = results.children[0]!.children;
+  assert.ok(firstRow.some(child => child.href === "../sdk-offline/?model=demo%2Fchat%3Afree#examples"));
   assert.ok(firstRow.some(child => child.href ===
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/chat~3Afree.md#call-it"));
   const panel = firstRow.at(-1)!.children;
