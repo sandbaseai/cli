@@ -177,7 +177,7 @@ header #language{min-width:48px;justify-content:center}
 <span id="estimate"></span><p id="error"></p>
 <button id="adjust-count" type="button" hidden></button>
 <div id="details" hidden>
-<button id="return-ranking" type="button" hidden>Back to this model in the comparison</button>
+<button id="return-ranking" type="button" hidden>Find this model in the comparison</button>
 <dl id="breakdown">
 <div><dt><span id="input-count"></span><small id="input-rate"></small></dt><dd id="input-cost"></dd></div>
 <div><dt><span id="output-count"></span><small id="output-rate"></small></dt><dd id="output-cost"></dd></div>
@@ -308,7 +308,7 @@ header #language{min-width:48px;justify-content:center}
   }
   const back = get("return-ranking");
   let expanded = 10;
-  let selection = "";
+  let selection = params.has("model") ? model.value : "";
   let returning = false;
   let lastQuery;
   back.onclick = () => {
@@ -328,10 +328,9 @@ header #language{min-width:48px;justify-content:center}
     const key = JSON.stringify([filter.value, get("input").valueAsNumber, get("output").valueAsNumber]);
     if (key !== lastQuery) {
       expanded = 10;
-      selection = lastQuery === undefined && compare.open && params.has("model") ? model.value : "";
       lastQuery = key;
     }
-    if (model.value !== selection) selection = "";
+    // Counts can change the ranking without changing the selected model.
     back.hidden = !selection || compare.open;
     if (!compare.open) return;
     const list = get("ranking");
@@ -373,8 +372,7 @@ header #language{min-width:48px;justify-content:center}
       : a.total < b.total ? -1 : 1);
     if (selection) {
       const index = rows.findIndex(row => row.id === selection);
-      if (index < 0) selection = "";
-      else expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
+      if (index >= 0) expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
     }
     if (!rows.length) {
       recover.hidden = false;
@@ -641,7 +639,11 @@ header #language{min-width:48px;justify-content:center}
     get("python").textContent = offlineCommand(false);
     get("details").hidden = false;
   }
-  for (const field of [model, get("input"), get("output")]) field.addEventListener("input", () => update());
+  model.addEventListener("input", () => {
+    selection = model.value;
+    update();
+  });
+  for (const field of [get("input"), get("output")]) field.addEventListener("input", () => update());
   function applyFilter(editing = false, pastedId) {
     refilter = false;
     const query = filter.value.trim().toLowerCase();
@@ -660,6 +662,7 @@ header #language{min-width:48px;justify-content:center}
     // A single remaining match cannot stand in for a retired or mistyped linked ID.
     else if (ids.length === 1 && (editing || (!missingModel && !params.has("model")))) model.value = ids[0];
     else model.value = ids.includes(previous) ? previous : "";
+    selection = model.value;
     update(editing);
   }
   // Commit a matched filter only after the user finishes editing.
