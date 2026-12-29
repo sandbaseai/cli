@@ -1,0 +1,53 @@
+(() => {
+  const panel = document.getElementById("trace-reader");
+  const input = document.getElementById("trace-file");
+  const result = document.getElementById("trace-result");
+  const output = result.querySelector("code");
+  const message = document.getElementById("trace-message");
+  const zh = document.documentElement.lang.startsWith("zh");
+  let revision = 0;
+
+  // Keep only the two support fields from check_free_chat.py. Never echo
+  // file names, parser errors, server messages or arbitrary JSON properties.
+  function extract(text) {
+    const { model, utc, request_id: id } = JSON.parse(text);
+    if (!["deepseek/deepseek-v4.1-flash:free", "deepseek/deepseek-v4.1-flash-1214:free"].includes(model) ||
+        typeof utc !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/.test(utc) ||
+        utc.startsWith("0000") || new Date(utc).toISOString() !== utc.slice(0, 19) + ".000Z") throw new Error();
+    const trace = { utc };
+    if (typeof id === "string" && /^[a-fA-F0-9-]{16,64}$/.test(id)) trace.request_id = id;
+    return trace;
+  }
+
+  function clear() {
+    revision++;
+    input.value = "";
+    output.textContent = message.textContent = "";
+    result.hidden = true;
+  }
+
+  input.onchange = async () => {
+    const file = input.files[0];
+    clear();
+    if (!file) return;
+    const current = revision;
+    try {
+      if (file.size > 65536) throw new Error();
+      const trace = extract(await file.text());
+      if (current !== revision) return;
+      output.textContent = JSON.stringify(trace);
+      message.textContent = trace.request_id
+        ? (zh ? "分享前请核对时间和请求 ID。" : "Review the time and request ID before sharing.")
+        : (zh ? "未找到有效的请求 ID，只需提供时间。" : "No valid request ID found. Share only the time.");
+      result.querySelector("button").textContent = result.querySelector("pre").dataset.copy;
+      result.hidden = false;
+    } catch {
+      if (current === revision) message.textContent = zh
+        ? "请选择 check_free_chat.py 生成的原始 JSON 文件（最大 64 KiB）。"
+        : "Choose the original JSON file from check_free_chat.py (up to 64 KiB).";
+    }
+  };
+  panel.ontoggle = () => { if (!panel.open) clear(); };
+  window.addEventListener("pagehide", clear);
+  panel.hidden = false;
+})();

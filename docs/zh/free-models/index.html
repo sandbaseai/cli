@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
 <script defer src="../../assets/setup.js?v=33"></script>
+<script defer src="../../assets/free-trace.js?v=1"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -31,6 +32,8 @@
 .launcher { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; font-size: .9rem; color: var(--muted); }
 .launcher input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .launcher + pre { margin-top: 0; }
+#trace-file { display: block; max-width: 100%; min-height: 44px; margin-top: .5rem; }
+#trace-result pre { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -71,6 +74,13 @@
 <p hidden id="free-lookup"><code></code><br>
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">免登录查看目录快照</a> · <a data-model-link href="../#inspect">登录后用 CLI 查实时价格</a><br>快照无法确认工作区资格。</p>
 <p>对照请求中的完整型号，确认末尾有 <code>:free</code>，再核对当前价格与工作区资格。单凭 402 无法确定原因。反馈问题无需先充值，只向支持团队提供 UTC 时间和请求 ID。不要公开密钥、完整请求头或原始响应。</p>
+<details id="trace-reader" hidden><summary>在浏览器中提取反馈信息</summary>
+<p>仅选择 check_free_chat.py 生成的诊断文件。文件在本机读取，不会上传。请勿选择密钥或请求头文件。</p>
+<label for="trace-file">选择诊断 JSON 文件</label>
+<input id="trace-file" type="file" accept=".json,application/json" autocomplete="off">
+<p id="trace-message" role="status"></p>
+<div id="trace-result" hidden><pre data-copy="复制反馈信息"><code></code></pre></div>
+</details>
 <p>原诊断结果还在终端里？在<a href="#offline">最新版仓库根目录</a>先运行下方命令，看到提示后粘贴原脚本输出的单行 JSON，按回车。无需再次请求。</p>
 <pre data-copy="复制粘贴诊断结果的命令"><code>python3 examples/python/check_free_chat.py --support-report -</code></pre>
 <p>核对后只分享最后一行中的 <code>utc</code> 和 <code>request_id</code>。没有请求 ID 时只提供时间即可。</p>

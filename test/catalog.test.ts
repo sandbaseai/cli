@@ -2325,3 +2325,39 @@ test("the SDK handoff offers shell checks that reject malformed keys before curl
     }
   }
 });
+
+test("offline support extracts only trace fields and clears stale file reads", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const input = { files: [] as { size: number; text(): Promise<string> }[], onchange: async () => {} };
+  const code = { textContent: "" };
+  const result = { hidden: true, querySelector: (s: string) => s === "code" ? code : { dataset: { copy: "Copy" } } };
+  const nodes: Record<string, unknown> = {
+    "trace-reader": {}, "trace-file": input, "trace-result": result, "trace-message": {}
+  };
+  let leave = () => {};
+  runInNewContext(await readFile("docs/assets/free-trace.js", "utf8"), {
+    document: { documentElement: { lang: "en" }, getElementById: (id: string) => nodes[id] },
+    window: { addEventListener: (_: string, fn: () => void) => { leave = fn; } }
+  });
+  const utc = "2026-12-26T07:15:00+00:00";
+  const report = { utc, model: "deepseek/deepseek-v4.1-flash:free", request_id: "123456789abcdef0", raw: "private" };
+  const choose = (value: unknown, size = 512) => {
+    input.files = [{ size, text: async () => JSON.stringify(value) }];
+    return input.onchange();
+  };
+  await choose(report);
+  assert.deepEqual(JSON.parse(code.textContent), { utc, request_id: report.request_id });
+  await choose({ ...report, request_id: "private" });
+  assert.deepEqual(JSON.parse(code.textContent), { utc });
+  for (const bad of [{ ...report, utc: "2026-02-30T01:00:00+00:00" }, { ...report, model: "other" }, null]) {
+    await choose(bad);
+    assert.ok(result.hidden);
+    assert.equal(code.textContent, "");
+  }
+  await Promise.all([choose(report), choose(report, 65537)]);
+  assert.ok(result.hidden);
+  await choose(report);
+  leave();
+  assert.equal(code.textContent, "");
+});
