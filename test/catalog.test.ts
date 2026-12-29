@@ -2862,8 +2862,10 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     "input-count": { textContent: "" }, "input-rate": { textContent: "" }, "output-cost": { textContent: "" },
     share: field, language: { href: "https://example.org/" }, estimate: { textContent: "" }, eligibility: { hidden: false }
   };
+  let address = "";
   const restore = (search: string, hash: string) => runInNewContext(script, {
-    URLSearchParams, URL, Option: class {}, location: { search, hash },
+    URLSearchParams, URL, Option: class {}, location: new URL("https://sandbaseai.github.io/cli/text-cost/" + search + hash),
+    history: { replaceState(_: unknown, title: string, url: URL) { address = url.href; } },
     document: { documentElement: { lang: "en" }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
   });
   restore("?model=a/b:free-old&input=100&output=100", "#filter=a%2Fb%3Afree");
@@ -2905,6 +2907,13 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
       preventDefault() { handled = true; } });
     assert.ok(handled);
   };
+  const inspection = "https://sandbaseai.github.io/cli/zh/?model=a%2Fb&input=100&output=100#inspect";
+  (nodes.filter as unknown as { onpaste(event: object): void }).onpaste({
+    clipboardData: { getData: () => inspection }, preventDefault() {}
+  });
+  assert.equal(new URL(address).pathname, "/cli/text-cost/");
+  assert.equal(new URL(address).searchParams.get("model"), "a/b");
+  assert.equal(new URL(address).searchParams.get("output"), "100");
   paste("model=a%2Fb&input=100&output=100#filter=a%2F");
   assert.equal(nodes.model.value, "a/b");
   assert.equal(nodes.filter.value, "a/");
