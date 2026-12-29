@@ -921,6 +921,13 @@
         keywords.push(token);
       }
     }
+    // "Hunyuan 3D modeling" shares one 3D token between the family and task.
+    const hunyuan = /^(?:腾讯混元|混元|hunyuan)(?:3d)?(3d建模|3dmodell?ing|图生3d|图片转3d|文生3d|image-to-3d|text-to-3d|imageto3d|textto3d)$/.exec(keywords.join(""));
+    if (hunyuan) {
+      keywords = ["hunyuan3d", "3d-modeling"];
+      if (/^(图生|图片转|image)/.test(hunyuan[1])) keywords.push("image-to-3d");
+      if (/^(文生|text)/.test(hunyuan[1])) keywords.push("text-to-3d");
+    }
     // Join only known tasks. Keep vendor terms and literal IDs separate.
     let words = [];
     for (let i = 0; i < keywords.length;) {
