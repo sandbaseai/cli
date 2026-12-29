@@ -51,3 +51,39 @@ test("fails immediately on corrupt bytes", async () => {
     delay: assert.fail,
   }), /Integrity mismatch/);
 });
+
+test("promotion requires metadata from the tagged commit", async () => {
+  const commit = "a".repeat(40);
+  for (const gitHead of [undefined, "b".repeat(40), commit]) {
+    const result = verify(version, {
+      commit, delay: assert.fail,
+      fetchImpl: async url => url === metadata ? Response.json({ ...pkg, gitHead }) : new Response("archive"),
+    });
+    if (gitHead === commit) await result;
+    else await assert.rejects(result, /commit/);
+  }
+});
+
+test("latest promotion follows public verification and never rolls back a newer release", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { parse } = await import("yaml");
+  const { spawnSync } = await import("node:child_process");
+  const { publish, promote } = parse(await readFile(new URL("../.github/workflows/release.yml", import.meta.url), "utf8")).jobs;
+  assert.match(publish.steps.at(-1).run, /npm publish .*--tag pending/);
+  assert.equal(promote.needs, "publish");
+  assert.match(promote.steps.at(-2).run, /check-npm-artifact\.mjs .*git rev-parse HEAD/);
+  const mock = 'npm() { if [[ "$1" == view ]]; then echo "$CURRENT"; else echo "$@"; fi; }';
+  for (const [current, candidate, status, expected] of [
+    ["1.2.9", "1.2.10", 0, "dist-tag add @sandbaseai/cli@1.2.10 latest"],
+    ["1.2.10", "1.2.9", 1, ""],
+    ["1.2.10", "1.2.10", 0, ""],
+    ["1.2.9", "1.2.10-beta", 1, ""],
+    ["", "1.2.10", 1, ""],
+  ]) {
+    const result = spawnSync("bash", ["-c", mock + "\n" + promote.steps.at(-1).run], {
+      encoding: "utf8", env: { PATH: process.env.PATH, CURRENT: current, GITHUB_REF_NAME: "v" + candidate },
+    });
+    assert.equal(result.status, status, result.stderr);
+    assert.equal(result.stdout.trim(), expected);
+  }
+});

@@ -99,4 +99,40 @@ jobs:
             echo "::error::NPM_TOKEN secret is not configured"
             exit 1
           fi
-          npm publish --ignore-scripts --access public --tag latest
+          npm publish --ignore-scripts --access public --tag pending
+
+  # Retry this job on propagation delays without republishing an immutable version.
+  promote:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: npm-production
+    concurrency: npm-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Verify public download and release commit
+        run: node scripts/check-npm-artifact.mjs "${GITHUB_REF_NAME#v}" "$(git rev-parse HEAD)"
+      - name: Promote the verified version
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          current=$(npm view @sandbaseai/cli dist-tags.latest --prefer-online)
+          stable='^[0-9]+\.[0-9]+\.[0-9]+$'
+          if ! [[ "$current" =~ $stable && "$version" =~ $stable ]]; then
+            echo "::error::Automatic promotion requires stable versions" >&2
+            exit 1
+          fi
+          if [[ "$current" == "$version" ]]; then exit 0; fi
+          if [[ "$(printf '%s\n' "$current" "$version" | sort -V | tail -1)" != "$version" ]]; then
+            echo "::error::Refusing to replace newer npm latest $current with $version" >&2
+            exit 1
+          fi
+          npm dist-tag add "@sandbaseai/cli@$version" latest
