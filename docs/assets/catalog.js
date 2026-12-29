@@ -148,6 +148,18 @@
     图片去背景: "remove-background",
     识别图片: "vision",
     图片识别: "vision",
+    "3d建模": "3d-modeling",
+    "三维建模": "3d-modeling",
+    "生成3d模型": "3d-modeling",
+    "3d modeling": "3d-modeling",
+    "3d modelling": "3d-modeling",
+    "3d model generation": "3d-modeling",
+    "混元3d": "tencent/hunyuan-3d/",
+    "腾讯混元3d": "tencent/hunyuan-3d/",
+    "hunyuan3d": "tencent/hunyuan-3d/",
+    "多图转3d": "multiview-to-3d",
+    "多视图转3d": "multiview-to-3d",
+    "多图生3d": "multiview-to-3d",
     图生3d: "image-to-3d",
     图片转3d: "image-to-3d",
     文生3d: "text-to-3d",
@@ -1001,6 +1013,12 @@
         continue;
       }
       const tags = item.tags.map(value => value.toLowerCase());
+      if (terms.includes("multiview-to-3d") && !tags.includes("multiview-to-3d")) continue;
+      if (terms.includes("3d-modeling")) {
+        if (!tags.some(tag => ["image-to-3d", "text-to-3d", "multiview-to-3d"].includes(tag)) ||
+            tags.includes("character-animation") || tags.includes("part-segmentation")) continue;
+        tags.push("3d-modeling");
+      }
       if (item.type === "embedding") tags.push("embedding");
       if (["image", "video"].includes(item.type) && name.split("/").includes("upscale") && !tags.includes("upscaling")) {
         tags.push("upscaling");
