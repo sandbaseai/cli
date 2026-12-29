@@ -1277,6 +1277,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(freeFilter.checked, false);
   assert.equal(priorSort.value, "");
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  query.value = "py -3 examples/python/import_catalog.py --type llm --free-only --limit 1 --price-sort input";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(freeFilter.checked, true);
+  assert.equal(selectedType.value, "llm");
+  assert.equal(priorSort.value, "input");
+  assert.equal(query.value, "");
+  for (const invalid of ["--free-only --remote", "--type llm --type api", "--limit 3", "--free-only --limit 0",
+    "--type all", "--price-sort cost", "--free-only --free-only"]) {
+    query.value = "python3 examples/python/import_catalog.py " + invalid;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 0, invalid);
+  }
   for (const command of ["python3 examples/python/import_catalog.py --show exa/search --json",
     "py -3 examples/python/import_catalog.py --show exa/search",
     'python3 examples/python/import_catalog.py --search "web search exa" --limit 3',
