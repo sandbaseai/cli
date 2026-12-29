@@ -973,6 +973,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py#remaining", "exa/search"],
+    ...["`exa/search`", '"exa/search"', "'exa/search'", "“exa/search”", "‘exa/search’", "「sandbase_exa_search」"]
+      .map(term => [term, "exa/search"] as const),
     ["sandbase inspect exa/search", "exa/search"],
     ["py -3 examples/python/import_catalog.py --show sandbase_exa_search --json", "exa/search"],
     ["python3 examples/python/import_catalog.py --show exa/search --json", "exa/search"],
