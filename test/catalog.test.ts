@@ -806,6 +806,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(row => row.children[0]?.textContent), [name], term);
   }
+  for (const [term, tag] of [["图像分割", "segmentation"], ["虚拟试衣", "virtual-try-on"],
+    ["视角调整", "viewpoint-change"], ["扩图", "outpaint"]] as const) {
+    Object.assign(items.at(-3)!, { type: "image", name: "demo/" + tag, tags: [tag] });
+    items.at(-2)!.tags = ["part-segmentation", "audio-outpainting"];
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["demo/" + tag], term);
+  }
   for (const [term, tag] of [["音频降噪", "audio-denoising"], ["语音克隆", "voice-cloning"],
     ["音轨分离", "stem-separation"], ["视频配音", "dubbing"]] as const) {
     items.at(-1)!.tags = [tag];
