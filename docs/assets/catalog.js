@@ -1084,7 +1084,7 @@
       const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
         text.includes(term.replaceAll("-", " ")));
       const direct = terms.some(term => tags.includes(term));
-      if (query === item.vendor?.toLowerCase()) groups[0].push(item);
+      if (query === item.vendor?.toLowerCase() || query === name.replaceAll("/", " ").replaceAll("-", " ")) groups[0].push(item);
       else if (tags.includes(tag) || (all && direct)) groups[1].push(item);
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
       else if (all) groups[3].push(item);

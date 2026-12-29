@@ -1029,6 +1029,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(recovery.hidden, true, value);
   }
   items.pop();
+  items.push({ ...eligible, name: "wechat-mp/account-basic-info", tags: ["article", "search"] },
+    { ...eligible, name: "wechat-mp/article-search" });
+  query.value = "WeChat MP article search";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children[0]?.children[0]?.textContent, "wechat-mp/article-search");
+  items.splice(-2);
   const originalVendor = eligible.vendor;
   eligible.vendor = "Exa";
   items.push({ ...eligible, vendor: "Google", name: "google/other" });
