@@ -134,14 +134,6 @@ sandbase connect --client minimax-code
 
 各 GitHub リリースには SHA-256 が併記されており、特定バージョンに固定して検証できます。
 
-```sh
-# 検出されたすべてのクライアントを一度に接続
-sandbase connect
-
-# 特定のクライアントを指定
-sandbase connect --client cursor
-```
-
 ---
 
 ## 仕組み

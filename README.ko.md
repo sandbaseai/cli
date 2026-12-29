@@ -118,14 +118,6 @@ sandbase connect --client minimax-code
 
 모든 GitHub 릴리스는 SHA-256을 함께 게시하므로 특정 버전에 고정해 검증할 수 있습니다.
 
-```sh
-# 감지된 모든 클라이언트 한번에 연결
-sandbase connect
-
-# 특정 클라이언트 지정
-sandbase connect --client cursor
-```
-
 ---
 
 ## 가격

@@ -118,11 +118,6 @@ sandbase connect --client minimax-code
 
 Jedes GitHub-Release veröffentlicht seinen eigenen SHA-256, sodass du einen exakten Build pinnen und prüfen kannst.
 
-```sh
-sandbase connect
-sandbase connect --client cursor
-```
-
 ---
 
 ## Preise

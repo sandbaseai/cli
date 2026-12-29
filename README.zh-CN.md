@@ -176,14 +176,6 @@ Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安�
 sandbase catalog --json
 ```
 
-```sh
-# 一次连接所有检测到的客户端
-sandbase connect
-
-# 或者指定某个客户端
-sandbase connect --client cursor
-```
-
 ### OpenClaw 快速开始
 
 [OpenClaw 安装与排错](https://sandbaseai.github.io/cli/zh/guides/openclaw/)
@@ -263,17 +255,14 @@ sandbase unregister --client hermes
 
 ## 安装、升级与排错
 
-仅运行一次 `npx ... connect` 不会安装 `sandbase` 命令。要继续运行其他命令，先安装一次。每次用 `npx -y @sandbaseai/cli@latest …` 都会先查询 npm 源，每条命令多等几秒（网络慢或用镜像时更久）：
+通过 npx 连接后，若终端找不到 `sandbase`，请先[安装 CLI](#安装与连接)。已登录的用户可以直接查询：
 
 ```sh
-npm install -g @sandbaseai/cli@latest
-sandbase connect
-# search 和 discover 支持相同参数
 sandbase search "网页搜索" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
-发现和检查不会启动付费任务。确认输入与当前价格后再执行 `sandbase run`。请按安装方式升级：npm 用户重新运行上面的安装命令；Homebrew 用户运行 `brew update` 后执行 `brew upgrade sandbaseai/tap/sandbaseai-cli`，不要混用两种安装方式。 [升级后仍显示旧版本？](https://sandbaseai.github.io/cli/zh/#upgrade)
+发现和检查不会启动付费任务。确认输入与当前价格后再执行 `sandbase run`。请按安装方式升级：npm 用户重新运行 [npm 安装命令](#安装与连接)；Homebrew 用户运行 `brew update` 后执行 `brew upgrade sandbaseai/tap/sandbaseai-cli`，不要混用两种安装方式。 [升级后仍显示旧版本？](https://sandbaseai.github.io/cli/zh/#upgrade)
 
 升级后运行 `sandbase setup`、`sandbase doctor --client <client-id>`，再重启 AI 客户端或新开会话。需要登录时由你在浏览器中确认；没有本地 AI 客户端时，可使用 [API Key](https://www.sandbase.ai/console/keys) 配置 `SANDBASE_API_KEY`，直接运行终端命令。异步任务保留 run ID，用 `sandbase runs get -r <run_id> -w` 继续查询，避免重复执行。
 
@@ -383,13 +372,7 @@ discover → inspect → run
 
 ## 开始使用
 
-```sh
-sandbase connect
-```
-
-然后让你的 Agent 做一些它以前做不到的事。
-
-**[注册账号 →](https://sandbase.ai)**
+[安装 CLI 并选择客户端](#安装与连接) · **[注册账号 →](https://sandbase.ai)**
 
 如果 SandBase 帮你节省了配置时间，欢迎[为项目点个 Star](https://github.com/sandbaseai/cli)——这会让更多 Agent 用户发现它。
 
