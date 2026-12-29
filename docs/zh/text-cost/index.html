@@ -578,7 +578,7 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     get("details").hidden = false;
   }
   for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
-  function applyFilter(selectOnlyMatch = true) {
+  function applyFilter(editing = false) {
     refilter = false;
     const query = filter.value.trim().toLowerCase();
     const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
@@ -588,13 +588,23 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
     model.options[0].text = ids.length
       ? t("Choose a model", "选择模型") + " (" + ids.length + ")"
       : t("No matches", "无匹配模型");
-    model.value = selectOnlyMatch && ids.length === 1 ? ids[0] : ids.includes(previous) ? previous : "";
+    const exact = ids.find(id => id.toLowerCase() === query);
+    // Editing an exact ID takes precedence over a previously selected :free variant.
+    // Restoring a shared filter must respect the model explicitly chosen in the URL.
+    if (editing && exact) model.value = exact;
+    else if ((editing || !missingModel) && ids.length === 1) model.value = ids[0];
+    else model.value = ids.includes(previous) ? previous : "";
     update();
   }
-  filter.addEventListener("input", () => applyFilter());
+  filter.addEventListener("input", () => {
+    const value = filter.value.trim();
+    if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1)) &&
+        Object.hasOwn(models, value.slice(1, -1))) filter.value = value.slice(1, -1);
+    applyFilter(true);
+  });
   if (!ambiguousModel && !invalidComparison && requestedFilter) {
     filter.value = requestedFilter;
-    applyFilter(!missingModel);
+    applyFilter();
   } else update();
 })();
 </script>
