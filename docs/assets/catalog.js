@@ -709,7 +709,7 @@
     recover.hidden = false;
     recover.onclick = event => {
       change();
-      resetLanguage();
+      detachFilters();
       updateShare();
       return submit(event);
     };
@@ -1175,7 +1175,7 @@
           button.onclick = event => {
             const query = get("query");
             query.value = query.value.trim().replace(/^platform:"[^"]+"/i, () => 'platform:"' + name + '"');
-            resetLanguage();
+            detachFilters();
             updateShare();
             return submit(event);
           };
@@ -1563,10 +1563,9 @@
   };
 
   get("file").onchange = async () => {
-    linkedFilters = false;
     const file = get("file").files[0];
     if (!file) return;
-    resetLanguage();
+    detachFilters();
     resetRecovery();
     if (get("request-model")) get("request-model").hidden = true;
     if (get("sharing")) {
@@ -1704,14 +1703,13 @@
       preset = pasted;
     }
     if (preset) {
-      linkedFilters = false;
+      detachFilters();
       clearPreview();
       sharedLimit = preset.limit || "";
       get("type").value = preset.type || "";
       get("free").checked = preset.free === "1";
       if (get("price-sort")) get("price-sort").value = preset.sort || "";
       get("query").value = preset.query;
-      resetLanguage();
       updateShare();
     }
     syncFilters();
@@ -1835,6 +1833,17 @@
     if (language) language.href = alternate;
   }
   let jsonSearch = false;
+  function detachFilters() {
+    linkedFilters = false;
+    returnPosition = undefined;
+    resetLanguage();
+    // Once the form diverges, reloading or copying the old fragment would
+    // reopen unrelated results. Only explicit sharing should encode edits.
+    if (typeof location !== "undefined" && /^#filters(?:=|$)/.test(location.hash)) {
+      history.replaceState(history.state, "", location.pathname + preference);
+    }
+  }
+
   function updateShare() {
     if (!sharing?.open || sharing.hidden) return;
     const output = get("share-output");
@@ -1905,12 +1914,10 @@
     syncFilters();
   }
   function filtersChanged() {
-    returnPosition = undefined;
     syncFilters();
     if (get("comparison-notice")) get("comparison-notice").hidden = true;
     get("filter-error").hidden = true;
-    linkedFilters = false;
-    resetLanguage();
+    detachFilters();
     resetRecovery();
     updateShare();
     if (pending && !index) preview();

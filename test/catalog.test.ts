@@ -1749,7 +1749,10 @@ test("catalog shares only explicit filters and restores validated fragments", as
   let pageshow = () => {};
   const history = {
     state: { catalogPosition: { row: 4, top: 50, shown: 15, sharedLimit: "" } } as Record<string, unknown>,
-    replaceState(state: Record<string, unknown>) { this.state = state; }
+    replaceState(state: Record<string, unknown>, _: string, path?: string) {
+      this.state = state;
+      if (path) location.href = new URL(path, location).href;
+    }
   };
   runInNewContext(script, { clearTimeout, location, URL, URLSearchParams, history,
     performance: { getEntriesByType: () => [{ type: "back_forward" }] },
@@ -1831,6 +1834,12 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(sort.value, "");
   assert.equal(submissions, 4);
   assert.ok(!links[0]!.textContent.includes("limit="));
+  nodes.file = { files: [] };
+  query.value = "private edit";
+  (nodes.lookup as { oninput(event: object): void }).oninput({ target: query });
+  assert.equal(location.href, "https://sandbaseai.github.io/cli/catalog/?shell=cmd&client=cursor");
+  assert.ok(!JSON.stringify(history.state).includes("private edit"));
+  nodes.file = { files: [{}] };
   const saved = history.state;
   pageshow();
   assert.equal(submissions, 4, "local files must not trigger an automatic search");
