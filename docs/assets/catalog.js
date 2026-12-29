@@ -56,6 +56,9 @@
     if (examples) examples.textContent = examples.textContent.replace(/^python3 /gm, "py -3 ");
   }
   if (preference) {
+    for (const link of document.querySelectorAll?.('a[href^="../search/"]') || []) {
+      link.search = preference;
+    }
     const costs = get("compare-costs");
     if (costs) costs.href = "../text-cost/" + preference + "#compare";
     const guide = get("free-guide");

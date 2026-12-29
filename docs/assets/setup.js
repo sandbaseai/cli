@@ -59,7 +59,7 @@
   const windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
   const executable = windows ? "sandbase.cmd" : "sandbase";
   if (windows) {
-    for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .client-guide main code, #install .install-start > .install-content > pre code, #compat pre code")) {
+    for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .search-guide pre[data-copy] code, .client-guide main code, #install .install-start > .install-content > pre code, #compat pre code")) {
       code.textContent = code.textContent.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ");
     }
   }
@@ -80,6 +80,20 @@
   const clients = params.getAll("client");
   const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
   let currentId = model;
+  // Search examples own their model and filters. Forward only setup choices.
+  function syncSearchLinks() {
+    for (const link of document.querySelectorAll("a[data-search-context]")) {
+      const url = new URL(link.href);
+      const id = link.dataset.searchContext || (client ? client.value : selected);
+      if (id) url.searchParams.set("client", id);
+      else url.searchParams.delete("client");
+      if (windows) url.searchParams.set("shell", "cmd");
+      if (python === "py -3") url.searchParams.set("python", "py");
+      else url.searchParams.delete("python");
+      link.href = url.href;
+    }
+  }
+  if (!client) syncSearchLinks();
   function syncSetupLinks() {
     // Keep typed IDs local. Only forward the original public model while it matches.
     for (const link of document.querySelectorAll("a[data-model-link]")) {
@@ -514,6 +528,7 @@
 
   let previewActive = false;
   function syncLanguageLinks(url = new URL(location.href)) {
+    syncSearchLinks();
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
     const preview = url.hash === "#preview";

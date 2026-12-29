@@ -211,7 +211,7 @@ test("localized guides preserve the selected client and language during recovery
       ], id);
       const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
       assert.ok(optional.includes("v0.3.30"));
-      assert.ok(page.includes('href="../../search/#snapshot"'));
+      assert.ok(page.includes('data-search-context="' + id + '" href="../../search/#snapshot"'));
       assert.ok(optional.includes('"id": "' + id + '"') && optional.includes("sandbase catalog --json"));
       assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));
       assert.ok(page.includes('data-model-link href="../../api-key/?client=' + id + '#http-401"'));
@@ -609,6 +609,27 @@ test("homepage derives inspection commands from public links without copying oth
   restore();
   assert.equal(location.searchParams.has("model"), false);
   assert.equal(live.textContent, "sandbase inspect demo/private");
+});
+
+test("task search preserves launcher and client choices without overriding fixed examples", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const location = new URL("https://sandbaseai.github.io/cli/search/?client=cursor&shell=cmd&python=py&model=foo/bar&extra=private");
+  const links = ["../catalog/#filters=q=exa%2Fsearch", "../api-quota/?model=exa%2Fsearch", "../#connect"]
+    .map(path => Object.assign(new URL(path, location), { dataset: {} }));
+  const document = {
+    documentElement: { lang: "en" }, querySelector: () => null,
+    querySelectorAll: (s: string) => s === "a[data-search-context]" ? links : []
+  };
+  runInNewContext(await readFile("docs/assets/setup.js", "utf8"), { document, location, URL, URLSearchParams });
+  for (const link of links) {
+    assert.equal(link.searchParams.get("client"), "cursor");
+    assert.equal(link.searchParams.get("shell"), "cmd");
+    assert.equal(link.searchParams.get("python"), "py");
+    assert.equal(link.searchParams.has("extra"), false);
+    assert.equal(link.searchParams.get("model"), link.pathname.endsWith("api-quota/") ? "exa/search" : null);
+  }
+  assert.equal(links[0]!.hash, "#filters=q=exa%2Fsearch");
 });
 
 test("API key setup returns to the public inspection without forwarding unrelated fields", async () => {
