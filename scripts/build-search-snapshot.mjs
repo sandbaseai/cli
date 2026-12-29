@@ -2,6 +2,7 @@
 // node scripts/build-search-snapshot.mjs ../sandbase/catalog/index.json
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { preparePrices } from "./build-text-prices.mjs";
 import { gzipSync } from "node:zlib";
@@ -190,8 +191,8 @@ for (const file of [
   "README.md", "README.zh-CN.md", "README.es.md", "README.fr.md", "README.de.md",
   "README.ja.md", "README.ko.md", "README.pt-BR.md"
 ]) {
-  const url = new URL(file, root);
-  const text = await readFile(url, "utf8");
+  const url = fileURLToPath(new URL(file, root));
+  const text = outputs.get(url) ?? await readFile(url, "utf8");
   const separator = file === "README.fr.md" ? " " : /^README\.(de|pt-BR)\./.test(file) ? "." : ",";
   const before = previous.replaceAll(",", separator);
   if (!text.includes(before)) throw new Error("Missing catalog count in " + file);

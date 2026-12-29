@@ -1565,6 +1565,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   for (const lang of ["", "zh/"]) {
     const calculator = await readFile("docs/" + lang + "text-cost/index.html", "utf8");
     const prices = JSON.parse(calculator.match(/id="text-prices">(.+?)<\/script>/)![1]!);
+    const homePage = await readFile("docs/" + lang + "index.html", "utf8");
+    const textRoutes = JSON.parse(homePage.match(/id="text-routes">(.+?)<\/script>/)![1]!);
+    assert.deepEqual(textRoutes, Object.keys(prices.models));
     assert.equal(prices.generated_at, snapshot.generated_at);
     for (const row of snapshot.models) {
       const tiers = prices.models[row.name]?.tiers;
