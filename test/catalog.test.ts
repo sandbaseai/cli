@@ -1325,19 +1325,31 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(load.textContent, "停止等待");
   await load.onclick();
   assert.ok(firstSignal?.aborted);
-  assert.match(fields[2]!.textContent, /已停止等待/);
+  const status = fields[2]!.children[0]!;
+  const content = fields[2]!.children[1]!;
+  assert.match(status.textContent, /已停止等待/);
   await load.onclick();
   finishFirst(Response.json({ name: "stale" }));
   await first;
-  assert.doesNotMatch(fields[2]!.textContent, /未能核对/);
+  assert.equal(status.textContent, "必填字段 5 项 · 其他字段 5 项");
+  assert.equal(load.textContent, "收起参数");
+  const beforeToggle = fieldRequests.length;
+  await load.onclick();
+  assert.equal(load.textContent, "展开参数");
+  assert.equal(Reflect.get(content, "hidden"), true);
+  assert.equal(Reflect.get(load, "aria-expanded"), "false");
+  await load.onclick();
+  assert.equal(Reflect.get(content, "hidden"), false);
+  assert.equal(Reflect.get(load, "aria-expanded"), "true");
+  assert.equal(fieldRequests.length, beforeToggle);
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
   const fieldText = (node: Element) => node.children.map(child => child.textContent).join(" · ");
-  assert.match(fieldText(fields[2]!.children[0]!), /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
+  assert.match(fieldText(content.children[0]!), /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
 
-  assert.match(fieldText(fields[2]!.children[2]!), /音频要求（原文）：MP3 up to 250 MB/);
-  assert.match(fieldText(fields[2]!.children[3]!), /图片要求（原文）：Up to 3 images/);
-  assert.match(fieldText(fields[2]!.children[4]!), /视频要求（原文）：MP4 or MOV/);
-  const optional = fields[2]!.children[5]!;
+  assert.match(fieldText(content.children[2]!), /音频要求（原文）：MP3 up to 250 MB/);
+  assert.match(fieldText(content.children[3]!), /图片要求（原文）：Up to 3 images/);
+  assert.match(fieldText(content.children[4]!), /视频要求（原文）：MP4 or MOV/);
+  const optional = content.children[5]!;
   assert.match(optional.children[0]!.textContent, /其他参数/);
   assert.match(fieldText(optional.children[1]!), /duration.*0\.5.*2–10/);
 
