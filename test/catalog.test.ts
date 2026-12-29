@@ -1136,6 +1136,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await lookup.onsubmit({ preventDefault() {} });
   assert.equal((nodes.get("open-comparison") as Element).href, "../text-cost/?input=32000&output=0#compare&filter=qwen");
   assert.equal(results.children.length, 1);
+  for (const invalid of [comparison.replace("qwen", ""), comparison.replace("filter=", "fitler=")]) {
+    query.value = invalid;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal((nodes.get("filter-error") as { hidden: boolean }).hidden, false);
+  }
   query.value = comparison.replace("output=0", "output=0&output=3");
   await lookup.onsubmit({ preventDefault() {} });
   assert.equal((nodes.get("comparison-notice") as { hidden: boolean }).hidden, true);
@@ -2152,7 +2157,12 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.deepEqual(nodes["estimate-model"], { href: "", textContent: "", hidden: true });
     assert.ok(nodes.details.hidden && !linkWarning.hidden);
     assert.ok(!linkWarning.textContent.includes("private"));
-    run("?model=a/b", "#compare&filter=a&filter=b");
+    for (const hash of ["#compare&filter=", "#compare&fitler=free", "#compare&filter=a&filter=b"]) {
+      run("?model=a/b", hash);
+      assert.ok(nodes.details.hidden && !linkWarning.hidden);
+      assert.ok(new URL(nodes.language.href).hash.includes("refilter=1"));
+    }
+    run("?model=a/b&filter=free", "#compare");
     assert.ok(nodes.details.hidden && !linkWarning.hidden);
     for (const query of ["input=99&input=100&output=0", "output=0", "input=1e2&output=0"]) {
       const input = Object.assign(nodes.input, { value: "99" });
@@ -2705,7 +2715,7 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   assert.equal(nodes.model.value, "a/b");
   assert.equal(nodes.filter.value, "a/");
   assert.equal(nodes.estimate.textContent, "$0.0002");
-  for (const tail of ["input=1", "input=1&input=2&output=3", "input=0&output=3", "input=1&output=2#filter=b%2Fa"]) {
+  for (const tail of ["input=1", "input=1&input=2&output=3", "input=0&output=3", "input=1&output=2#filter=b%2Fa", "input=1&output=2#compare&filter="]) {
     paste("model=a%2Fb%3Afree&" + tail);
     assert.equal(nodes.model.value, "a/b");
   }

@@ -1789,7 +1789,8 @@
     const url = new URL(value);
     const fragment = new URLSearchParams(url.hash.slice(1));
     if (!fragment.has("compare")) return;
-    if (fragment.get("compare") || [...fragment.keys()].some(key =>
+    if (url.searchParams.has("filter") || (fragment.has("filter") && !fragment.get("filter")) ||
+        fragment.get("compare") || [...fragment.keys()].some(key =>
       !["compare", "filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return false;
     const counts = new URLSearchParams();
     for (const key of ["input", "output"]) {
