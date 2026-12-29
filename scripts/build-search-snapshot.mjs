@@ -57,6 +57,11 @@ for (const { name, required_inputs, record } of rows) {
   // Preserve media guidance even when a field is conditional.
   function keepMediaDescription(key, field) {
     const description = schema.properties[key].description;
+    if (key === "duration") {
+      const value = schema.properties[key].default;
+      if (Number.isFinite(value) || typeof value === "string") field.default = value;
+      if (typeof description === "string") field.description = description;
+    }
     if (/^(?:(?:first|end|reference|input|human|garment|texture|style|ref|front|back|left|right|top|bottom|left_front|right_front)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof description === "string") field.description = description;
   }
   required.forEach((key, i) => keepMediaDescription(key, compact[1][i]));

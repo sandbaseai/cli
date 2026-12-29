@@ -1307,7 +1307,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie", "audio", "images", "video"], properties: {
       images: {type: "array", description: "Up to 3 images."},
       video: {type: "string", description: "MP4 or MOV."},
-      audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10},
+      audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10, default: 5, description: "Seconds.", enum: [3, 4, 5, 6, 7, 8, 9, 10]},
       human_image_url: {type: "string", description: "Person photo."},
       garment_image_url: {type: "string", description: "Garment photo."},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
@@ -1340,6 +1340,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.match(optional.children[2]!.textContent, /人物照片网址.*Person photo/);
   assert.match(optional.children[3]!.textContent, /服装照片网址.*Garment photo/);
+  assert.match(optional.children[1]!.textContent, /默认值 5.*Seconds.*允许值.*10/);
   const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: pages }) });
   query.value = "demo/page";
