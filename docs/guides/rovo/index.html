@@ -7,7 +7,7 @@
 <meta name="description" content="Set up SandBase MCP for Rovo CLI with Node.js 20+, verify the personal configuration and troubleshoot missing tools or a custom MCP path.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/rovo/">
 <link rel="stylesheet" href="../../assets/guide.css?v=106d12d9cfa6">
-<link rel="stylesheet" href="../../assets/client-steps.css?v=7f031f5c3cb8">
+<link rel="stylesheet" href="../../assets/client-steps.css?v=8d8c6c28277e">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/rovo/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/rovo/">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/rovo/">
@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="Set up SandBase MCP for Rovo CLI with Node.js 20+, verify the personal configuration and troubleshoot missing tools or a custom MCP path.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/guides-rovo.png">
 <meta name="twitter:image:alt" content="Rovo CLI MCP setup and troubleshooting | SandBase CLI">
-<script defer src="../../assets/setup.js?v=38a675415b89"></script>
+<script defer src="../../assets/setup.js?v=2f2b03bd4287"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=rovo#install"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/rovo/">中文指南</a></header>
@@ -55,6 +55,7 @@
 <p>Use SandBase CLI v0.3.28 or later. This guide covers the default personal configuration for <a href="https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta">Atlassian Rovo CLI</a>.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
 <p>Run <code>rovo --version</code> in your terminal. If the command is missing, install Rovo CLI first. With Node.js 20 or later, install SandBase using npm. If you use Homebrew, upgrade through Homebrew instead.</p>
+<label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">Use npx without a global install</label>
 <pre class="install-commands" data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest</code>
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">

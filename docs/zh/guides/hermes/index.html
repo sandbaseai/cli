@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/hermes/">
 <link rel="stylesheet" href="../../../assets/guide.css?v=106d12d9cfa6">
-<link rel="stylesheet" href="../../../assets/client-steps.css?v=7f031f5c3cb8">
+<link rel="stylesheet" href="../../../assets/client-steps.css?v=8d8c6c28277e">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="icon" href="../../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="为 Hermes Agent 接入 SandBase MCP 并验证本地 Skill。按 HERMES_HOME 定位 config.yaml，排查同名服务冲突并在调用前查看价格。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-hermes.png">
 <meta name="twitter:image:alt" content="Hermes 接入 SandBase MCP 教程与故障排查">
-<script defer src="../../../assets/setup.js?v=38a675415b89"></script>
+<script defer src="../../../assets/setup.js?v=2f2b03bd4287"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=hermes#install"><img src="../../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../../guides/hermes/">English</a></header>
@@ -57,8 +57,9 @@
 <p>请在启动 Hermes Agent 的同一环境里运行安装命令。修改文件前先确认当前配置目录。</p>
 <pre><code>hermes --help</code></pre>
 <p>确认终端能找到 Hermes。默认配置是 <code>~/.hermes/config.yaml</code>，Skill 目录是 <code>~/.hermes/skills/sandbase</code>。设置过 <code>HERMES_HOME</code> 时，两个路径都以该目录为起点。</p>
-<h2 id="compatibility">1. 安装并检查版本</h2>
+<h2 id="compatibility">1. 检查兼容性</h2>
 <p>需要 Node.js 20 或更新版本。已用 Homebrew 安装？只需检查版本。</p>
+<label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">用 npx 临时运行（无需全局安装）</label>
 <pre class="install-commands" data-copy="复制安装和检查命令"><code>npm install -g @sandbaseai/cli@latest</code>
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">

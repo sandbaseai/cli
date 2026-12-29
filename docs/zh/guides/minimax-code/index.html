@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/minimax-code/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/minimax-code/">
 <link rel="stylesheet" href="../../../assets/guide.css?v=106d12d9cfa6">
-<link rel="stylesheet" href="../../../assets/client-steps.css?v=7f031f5c3cb8">
+<link rel="stylesheet" href="../../../assets/client-steps.css?v=8d8c6c28277e">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/minimax-code/">
 <link rel="icon" href="../../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="在 MiniMax Code 中配置 SandBase MCP。逐步完成安装、浏览器授权和连接诊断，检查 ~/.minimax/mcp.json，并在执行任务前查看 API 价格。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-minimax-code.png">
 <meta name="twitter:image:alt" content="MiniMax Code 接入 SandBase MCP 教程与故障排查">
-<script defer src="../../../assets/setup.js?v=38a675415b89"></script>
+<script defer src="../../../assets/setup.js?v=2f2b03bd4287"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=minimax-code#install"><img src="../../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../../guides/minimax-code/">English</a></header>
@@ -53,8 +53,9 @@
 <a href="#missing-tools">工具缺失</a>
 <a href="#explore">免登录试用</a></nav>
 <p>MiniMax Code 需要 SandBase CLI 0.3.15 或更新版本。若目录中找不到该客户端，请通过原安装渠道升级。</p>
-<h2 id="compatibility">1. 安装并检查版本</h2>
+<h2 id="compatibility">1. 检查兼容性</h2>
 <p>需要 Node.js 20 或更新版本。已用 Homebrew 安装？只需检查版本。</p>
+<label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">用 npx 临时运行（无需全局安装）</label>
 <pre class="install-commands" data-copy="复制安装和检查命令"><code>npm install -g @sandbaseai/cli@latest</code>
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">

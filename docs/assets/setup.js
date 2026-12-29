@@ -153,6 +153,38 @@
     syncSection();
   }
 
+  function renderCommand(block, text) {
+    const parts = text.split(/( +)/);
+    block.replaceChildren(...parts.map(part => {
+      if (!part.startsWith("--")) return part;
+      const flag = document.createElement("span");
+      flag.className = "command-flag";
+      flag.textContent = part;
+      return flag;
+    }));
+  }
+
+  const preference = "sandbase.inspect.npx";
+  const temporary = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest";
+  function bindRunner(toggle, render) {
+    function restore() {
+      try { toggle.checked = sessionStorage.getItem(preference) === "1"; }
+      catch { toggle.checked = false; }
+      render();
+    }
+    toggle.onchange = () => {
+      try {
+        if (toggle.checked) sessionStorage.setItem(preference, "1");
+        else sessionStorage.removeItem(preference);
+      } catch { /* Keep the switch usable without storage. */ }
+      render();
+    };
+    restore();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) restore();
+    });
+  }
+
   if (!client) {
     const commands = [];
     const launcher = document.querySelector("[data-python-commands]");
@@ -181,6 +213,22 @@
         actions.className = "install-actions";
         block.after(actions);
         actions.append(button, check);
+        const toggle = document.querySelector("#guide-npx");
+        if (toggle) {
+          const original = [...block.childNodes];
+          const snippets = [...document.querySelectorAll(".client-guide main code")]
+            .filter(code => /^sandbase(?:\.cmd)? /.test(code.textContent))
+            .map(code => [code, code.textContent]);
+          bindRunner(toggle, () => {
+            for (const [code, text] of snippets) {
+              renderCommand(code, toggle.checked ? text.replace(/^sandbase(?:\.cmd)? /, temporary + " ") : text);
+            }
+            if (toggle.checked) block.replaceChildren(version);
+            else block.replaceChildren(...original);
+            button.hidden = toggle.checked;
+          });
+          toggle.parentElement.hidden = false;
+        }
       }
       if (!launcher) continue;
       const code = block.querySelector("code");
@@ -203,7 +251,7 @@
   }
 
   const npx = document.querySelector("#inspect-npx");
-  const runner = () => npx?.checked ? (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest" : executable;
+  const runner = () => npx?.checked ? temporary : executable;
   const connectRunner = document.querySelector("#connect-npx");
   let renderedClient;
   function update() {
@@ -365,14 +413,7 @@
         if (fixed && command.previous === text) continue;
         command.previous = text;
         // Keep options intact at line breaks without changing clipboard text.
-        const parts = text.split(/( +)/);
-        block.replaceChildren(...parts.map(part => {
-          if (!part.startsWith("--")) return part;
-          const flag = document.createElement("span");
-          flag.className = "command-flag";
-          flag.textContent = part;
-          return flag;
-        }));
+        renderCommand(block, text);
         button.hidden = !fixed && !valid;
         delete button.dataset.feedback;
         button.nextElementSibling.textContent = "";
@@ -388,29 +429,15 @@
       field.dispatchEvent(new Event("input"));
     });
     if (npx) {
-      // Share only the runner preference across pages in this tab.
-      const preference = "sandbase.inspect.npx";
-      function restoreRunner() {
-        try { npx.checked = sessionStorage.getItem(preference) === "1"; }
-        catch { npx.checked = false; }
-        showRunner();
-      }
-      function showRunner() {
+      bindRunner(npx, () => {
         if (connectRunner) {
           connectRunner.checked = npx.checked;
           update();
         }
         document.querySelector("#inspect-install").hidden = npx.checked;
         document.querySelector("#inspect-temporary").hidden = !npx.checked;
-      }
-      npx.onchange = () => {
-        try {
-          if (npx.checked) sessionStorage.setItem(preference, "1");
-          else sessionStorage.removeItem(preference);
-        } catch { /* Private browsing may disable storage. */ }
-        showRunner();
-        renderId();
-      };
+        if (!editor.hidden) renderId();
+      });
       if (connectRunner) {
         connectRunner.onchange = () => {
           npx.checked = connectRunner.checked;
@@ -418,10 +445,6 @@
         };
         document.querySelector("#connect-choice").hidden = false;
       }
-      restoreRunner();
-      window.addEventListener("pageshow", event => {
-        if (event.persisted) { restoreRunner(); renderId(); }
-      });
       document.querySelector("#npx-choice").hidden = false;
     }
     const launcher = document.querySelector("#python-windows");
