@@ -202,6 +202,9 @@
     return;
   }
 
+  const npx = document.querySelector("#inspect-npx");
+  const runner = () => npx?.checked ? (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest" : executable;
+  const connectRunner = document.querySelector("#connect-npx");
   let renderedClient;
   function update() {
     renderedClient = client.value;
@@ -237,7 +240,7 @@
       const argument = document.createElement("span");
       argument.className = "client-argument";
       argument.textContent = "--client " + id;
-      pre.append(executable + " " + action + " ", argument);
+      pre.append(runner() + " " + action + " ", argument);
       group.append(heading, pre);
       addCopy(pre, label);
     }
@@ -326,8 +329,6 @@
     const catalog = document.querySelector("#inspect-catalog");
     const browse = catalog.textContent;
     const installReturn = document.querySelector("#install-return");
-    const npx = document.querySelector("#inspect-npx");
-    const runner = () => npx?.checked ? (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest" : executable;
     const offline = id => python + " examples/python/import_catalog.py --show " + id + " --json";
     const commands = [
       ["#model-command", id => runner() + " inspect " + id, t("Copy inspection command", "复制查价命令")],
@@ -395,6 +396,10 @@
         showRunner();
       }
       function showRunner() {
+        if (connectRunner) {
+          connectRunner.checked = npx.checked;
+          update();
+        }
         document.querySelector("#inspect-install").hidden = npx.checked;
         document.querySelector("#inspect-temporary").hidden = !npx.checked;
       }
@@ -406,6 +411,13 @@
         showRunner();
         renderId();
       };
+      if (connectRunner) {
+        connectRunner.onchange = () => {
+          npx.checked = connectRunner.checked;
+          npx.onchange();
+        };
+        document.querySelector("#connect-choice").hidden = false;
+      }
       restoreRunner();
       window.addEventListener("pageshow", event => {
         if (event.persisted) { restoreRunner(); renderId(); }
