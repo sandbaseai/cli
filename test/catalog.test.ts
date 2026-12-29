@@ -203,6 +203,7 @@ test("localized guides preserve the selected client and language during recovery
       const page = await readFile("docs/" + lang + path + "index.html", "utf8");
       const home = await readFile("docs/" + lang + "index.html", "utf8");
       const setup = page.split('id="compatibility">')[1]!.split('id="sign-in">')[0]!;
+      assert.ok(setup.includes('id="guide-npx"'), path);
       const commands = [...setup.matchAll(/<pre(?: class="install-commands")? data-copy="[^"]+">([\s\S]*?)<\/pre>/g)].map(m => m[1]);
       assert.deepEqual(commands, [
         '<code>npm install -g @sandbaseai/cli@latest</code>\n<code class="version-check">sandbase --version</code>',

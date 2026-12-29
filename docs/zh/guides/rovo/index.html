@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/rovo/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/rovo/">
 <link rel="stylesheet" href="../../../assets/guide.css?v=106d12d9cfa6">
-<link rel="stylesheet" href="../../../assets/client-steps.css?v=7f031f5c3cb8">
+<link rel="stylesheet" href="../../../assets/client-steps.css?v=8d8c6c28277e">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/rovo/">
 <link rel="icon" href="../../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="为 Rovo CLI 配置 SandBase MCP，检查个人配置文件和 Skill，验证工具是否可用，排查自定义 MCP 路径和工具缺失。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-rovo.png">
 <meta name="twitter:image:alt" content="Rovo CLI 接入 SandBase MCP 教程与故障排查">
-<script defer src="../../../assets/setup.js?v=38a675415b89"></script>
+<script defer src="../../../assets/setup.js?v=2f2b03bd4287"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=rovo#install"><img src="../../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../../guides/rovo/">English</a></header>
@@ -55,6 +55,7 @@
 <p>需要 SandBase CLI v0.3.28 或更高版本。本指南适用于 <a href="https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta">Atlassian Rovo CLI</a> 的默认个人配置。</p>
 <h2 id="compatibility">1. 检查兼容性</h2>
 <p>先运行 <code>rovo --version</code>。若找不到命令，请先安装 Rovo CLI。使用 Node.js 20 或更高版本时，可用 npm 安装 SandBase。已通过 Homebrew 安装的用户请沿用原渠道升级。</p>
+<label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">用 npx 临时运行（无需全局安装）</label>
 <pre class="install-commands" data-copy="复制安装和检查命令"><code>npm install -g @sandbaseai/cli@latest</code>
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">

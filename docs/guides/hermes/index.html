@@ -7,7 +7,7 @@
 <meta name="description" content="Connect Hermes Agent to SandBase MCP and verify the local Skill. Locate config.yaml with HERMES_HOME, resolve server conflicts and check prices before a run.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="stylesheet" href="../../assets/guide.css?v=106d12d9cfa6">
-<link rel="stylesheet" href="../../assets/client-steps.css?v=7f031f5c3cb8">
+<link rel="stylesheet" href="../../assets/client-steps.css?v=8d8c6c28277e">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/hermes/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/hermes/">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/hermes/">
@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="Connect Hermes Agent to SandBase MCP and verify the local Skill. Locate config.yaml with HERMES_HOME, resolve server conflicts and check prices before a run.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/guides-hermes.png">
 <meta name="twitter:image:alt" content="Hermes MCP setup and troubleshooting | SandBase CLI">
-<script defer src="../../assets/setup.js?v=38a675415b89"></script>
+<script defer src="../../assets/setup.js?v=2f2b03bd4287"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=hermes#install"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../../zh/guides/hermes/">中文指南</a></header>
@@ -59,6 +59,7 @@
 <p>Confirm that the Hermes CLI is available. By default the adapter reads <code>~/.hermes/config.yaml</code> and manages <code>~/.hermes/skills/sandbase</code>. When <code>HERMES_HOME</code> is set, both paths start there instead.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
 <p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, run only the version check.</p>
+<label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">Use npx without a global install</label>
 <pre class="install-commands" data-copy="Copy installation and version check"><code>npm install -g @sandbaseai/cli@latest</code>
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">

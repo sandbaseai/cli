@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/openclaw/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/openclaw/">
 <link rel="stylesheet" href="../../../assets/guide.css?v=106d12d9cfa6">
-<link rel="stylesheet" href="../../../assets/client-steps.css?v=7f031f5c3cb8">
+<link rel="stylesheet" href="../../../assets/client-steps.css?v=8d8c6c28277e">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/openclaw/">
 <link rel="icon" href="../../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="连接 SandBase 前检查 OpenClaw 是否支持 MCP 和 Skill 安装。验证本地桥接，排查同名服务冲突，了解卸载后会保留哪些内容。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-openclaw.png">
 <meta name="twitter:image:alt" content="OpenClaw 接入 SandBase MCP 教程与故障排查">
-<script defer src="../../../assets/setup.js?v=38a675415b89"></script>
+<script defer src="../../../assets/setup.js?v=2f2b03bd4287"></script>
 </head>
 <body class="client-guide">
 <header><a data-model-link href="../../?client=openclaw#install"><img src="../../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../../guides/openclaw/">English</a></header>
@@ -59,8 +59,9 @@
 openclaw --help
 openclaw skills --help</code></pre>
 <p>主命令列表应有 <code>mcp</code>，skills 子命令应有 <code>install</code>。适配器需要 MCP 的 show、set、unset 和 Skill 安装能力。缺少命令时，先检查 PATH 指向的版本并更新 OpenClaw，再授权。重新登录无法补齐命令。</p>
-<h2 id="compatibility">1. 安装并检查版本</h2>
+<h2 id="compatibility">1. 检查兼容性</h2>
 <p>需要 Node.js 20 或更新版本。已用 Homebrew 安装？只需检查版本。</p>
+<label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">用 npx 临时运行（无需全局安装）</label>
 <pre class="install-commands" data-copy="复制安装和检查命令"><code>npm install -g @sandbaseai/cli@latest</code>
 <code class="version-check">sandbase --version</code></pre>
 <details class="compat">

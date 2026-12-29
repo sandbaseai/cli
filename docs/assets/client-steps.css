@@ -64,3 +64,16 @@
   margin: 0 .875rem 0 .625rem;
 }
 .client-guide h1 + nav { margin-top: 1.25rem; }
+
+.client-guide .guide-runner:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  width: fit-content;
+  font-weight: 500;
+  cursor: pointer;
+}
+.guide-runner input { margin: 0; width: 1rem; height: 1rem; accent-color: var(--accent); }
+.client-guide .install-actions button[hidden] { display: none; }
+.client-guide .command-flag { white-space: nowrap; }
