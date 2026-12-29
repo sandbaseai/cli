@@ -1265,6 +1265,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       .filter((row: { type: string, price: { free_quota?: boolean } }) => row.type === "api" && row.price.free_quota === true)
       .map(({ description, ...item }: Record<string, unknown>) => item));
     const quotaPage = await readFile("docs/" + lang + "api-quota/index.html", "utf8");
+    const eligibility = quotaPage.match(/id="quota-eligibility">(.+?)<\/script>/)?.[1];
+    assert.ok(eligibility);
+    assert.deepEqual(JSON.parse(eligibility), {
+      date: snapshot.generated_at.slice(0, 10),
+      ids: JSON.parse(quotas).map((row: { name: string }) => row.name)
+    });
     const directory = quotaPage.split("<!-- quota platforms -->")[1]?.split("<!-- end quota platforms -->")[0];
     assert.ok(directory?.includes(snapshot.generated_at.slice(0, 10)));
     const counts = new Map<string, number>();
