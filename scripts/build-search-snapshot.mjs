@@ -65,6 +65,14 @@ const json = JSON.stringify({ scope: "free", generated_at, count: free.length, m
 // Model and keyword lookups can show dated pricing before either network request finishes.
 const llms = summaries.filter(item => item.type === "llm");
 const quotaRows = summaries.filter(item => item.type === "api" && item.price?.free_quota === true);
+// Keep the landing page small. Mixed namespaces need exact API IDs.
+const namespace = row => row.name.split("/")[0];
+const otherNamespaces = new Set(rows.filter(row => row.type !== "api").map(namespace));
+const apis = rows.filter(row => row.type === "api");
+const routes = JSON.stringify({
+  namespaces: [...new Set(apis.map(namespace).filter(name => !otherNamespaces.has(name)))],
+  ids: apis.filter(row => otherNamespaces.has(namespace(row))).map(row => row.name)
+}).replaceAll("<", "\\u003c");
 const vendorCounts = new Map();
 for (const { vendor } of quotaRows) vendorCounts.set(vendor, (vendorCounts.get(vendor) || 0) + 1);
 const labels = new Map(Object.entries({
@@ -170,7 +178,13 @@ for (const file of [
   const separator = file === "README.fr.md" ? " " : /^README\.(de|pt-BR)\./.test(file) ? "." : ",";
   const before = previous.replaceAll(",", separator);
   if (!text.includes(before)) throw new Error("Missing catalog count in " + file);
-  outputs.set(url, text.replaceAll(before, current.replaceAll(",", separator)));
+  let output = text.replaceAll(before, current.replaceAll(",", separator));
+  if (file.endsWith("/index.html")) {
+    const marker = /<script type="application\/json" id="api-routes">.*?<\/script>/;
+    if (!marker.test(output)) throw new Error("Missing API routes in " + file);
+    output = output.replace(marker, () => '<script type="application/json" id="api-routes">' + routes + '</script>');
+  }
+  outputs.set(url, output);
 }
 
 // Validate both languages and both snapshots before touching deployed assets.

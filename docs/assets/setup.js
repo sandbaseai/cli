@@ -421,6 +421,10 @@
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
+  const routes = model && document.querySelector("#api-routes");
+  const apiRoutes = routes && JSON.parse(routes.textContent);
+  const dataApi = apiRoutes && (apiRoutes.namespaces.includes(model.split("/")[0]) || apiRoutes.ids.includes(model));
+
   function syncLanguageLinks() {
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
@@ -432,14 +436,16 @@
       if (python === "py -3") choices.set("python", "py");
       catalog.search = choices.toString();
     }
-    for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"]]) {
+    for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"], ["#quota-help", "api-quota/"]]) {
       const help = document.querySelector(selector);
       if (!help) continue;
       const url = new URL(path, location.href);
-      if (selector === "#key-help" && windows) url.searchParams.set("shell", "cmd");
+      if (windows && (selector === "#key-help" || selector === "#quota-help")) url.searchParams.set("shell", "cmd");
       if (python === "py -3") url.searchParams.set("python", "py");
       if (client.value) url.searchParams.set("client", client.value);
-      if (keepModel) url.searchParams.set("model", model);
+      if (keepModel && (selector !== "#quota-help" || dataApi)) {
+        url.searchParams.set("model", model);
+      }
       help.href = url.href;
     }
     for (const { link, base } of languageLinks) {
