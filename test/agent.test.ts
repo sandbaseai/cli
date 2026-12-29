@@ -145,6 +145,14 @@ test("discover help and invalid queries stay local and suggest the public catalo
     assert.equal(result.code, 2);
     assert.match(JSON.parse(result.out).error.hint, /Usage: sandbase discover/);
   }
+  for (const name of ["exa/search", "deepseek/deepseek-v4.1-flash:free", "exa/search-private", "private/model"]) {
+    const result = await cli("inspect", ["--name", name, "-j"], env, fetch);
+    const failure = JSON.parse(result.out).error;
+    assert.equal(failure.code, "AUTH_REQUIRED");
+    const suffix = name.includes("private") ? "" : "#filters=q=" + encodeURIComponent(name);
+    assert.ok(failure.hint.endsWith("/cli/catalog/" + suffix));
+    assert.doesNotMatch(failure.hint, /private/);
+  }
   const guest = await cli("discover", ["web search", "-j"], env, fetch);
   assert.equal(guest.code, 1);
   assert.ok(JSON.parse(guest.out).error.hint.endsWith("/cli/catalog/#filters=q=web-search"));

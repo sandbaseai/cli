@@ -29,7 +29,7 @@
 
 ## Start here
 
-[Connect one client](handbook/first-client.md) · [Check pricing and troubleshoot](handbook/price-check.md) · [Choose a media model](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md) · [Build semantic search](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.md)
+[Connect one client](https://github.com/sandbaseai/cli/blob/main/handbook/first-client.md) · [Check pricing and troubleshoot](https://github.com/sandbaseai/cli/blob/main/handbook/price-check.md) · [Choose a media model](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md) · [Build semantic search](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.md)
 
 <details>
 <summary>Explore the catalog without installing the CLI</summary>
@@ -133,7 +133,7 @@ Homebrew users can run the same read-only check with `sandbase catalog --json`.
 |---|---|
 | Data APIs — search, social, scraping, e-commerce, finance | 100 free calls/day per organization, then paid per call (price shown by `sandbase inspect`) |
 | Discovery, inspection, run status, balance, file upload | **Free** |
-| Models — LLM, image, video, audio | Per call, per million tokens, or based on inputs. See [audio and text cost examples](handbook/price-check.md). |
+| Models — LLM, image, video, audio | Per call, per million tokens, or based on inputs. See [audio and text cost examples](https://github.com/sandbaseai/cli/blob/main/handbook/price-check.md). |
 
 When the service flags a listing as coming soon, `search` labels it and `inspect` omits run examples. In `inspect --json`, check for `status: "coming_soon"` before using `cli` or `example_arguments`.
 
@@ -460,14 +460,14 @@ If SandBase saves you setup time, [star the repository](https://github.com/sandb
 
 ## Adding a client
 
-[Request a client](https://github.com/sandbaseai/cli/issues/new?template=feature-request.yml) with a link to its MCP configuration docs, or [follow the adapter checklist](CONTRIBUTING.md#adding-a-client) to contribute support. For model or API requests, use the [SandBase catalog](https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml).
+[Request a client](https://github.com/sandbaseai/cli/issues/new?template=feature-request.yml) with a link to its MCP configuration docs, or [follow the adapter checklist](https://github.com/sandbaseai/cli/blob/main/CONTRIBUTING.md#adding-a-client) to contribute support. For model or API requests, use the [SandBase catalog](https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml).
 
 ## Community
 
 - [Ask a question or share what you built](https://github.com/sandbaseai/cli/discussions)
 - [Report a reproducible bug](https://github.com/sandbaseai/cli/issues/new?template=bug-report.yml)
 - [Propose an integration or improvement](https://github.com/sandbaseai/cli/issues/new?template=feature-request.yml)
-- [Contribute to SandBase CLI](./CONTRIBUTING.md)
+- [Contribute to SandBase CLI](https://github.com/sandbaseai/cli/blob/main/CONTRIBUTING.md)
 
 Community-curated listings:
 
