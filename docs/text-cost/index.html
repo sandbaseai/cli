@@ -140,7 +140,7 @@ header #language{min-width:48px;justify-content:center}
 <p id="snapshot-warning" hidden></p>
 <p id="link-warning" role="alert" hidden></p>
 <noscript>Enable JavaScript or use the Python guide below.</noscript>
-<label for="filter">Filter models (optional)</label>
+<label for="filter">Filter by model or paste a store link (optional)</label>
 <input type="search" id="filter" autocomplete="off" spellcheck="false" placeholder="DeepSeek / Qwen / :free" aria-controls="model">
 <label for="model">Model ID</label>
 <select id="model"></select>
@@ -637,6 +637,16 @@ header #language{min-width:48px;justify-content:center}
     update();
   }
   filter.addEventListener("input", () => {
+    // Resolve only exact snapshot IDs. A partial store path must not select a nearby model.
+    const store = /^https:\/\/www\.sandbase\.ai\/(models?)\/([^\s?#\\]+?)\/?(?:#[^\s]*)?$/.exec(filter.value.trim());
+    if (store) {
+      let id = "";
+      try { id = decodeURIComponent(store[2]); } catch { /* Keep malformed links unmatched. */ }
+      if (store[1] === "models" && /^deepseek\/deepseek-v4\.1-flash(?:-1214)?-free$/.test(id)) {
+        id = id.slice(0, -5) + ":free";
+      }
+      if (Object.hasOwn(models, id)) filter.value = id;
+    }
     const value = filter.value.trim();
     if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1)) &&
         Object.hasOwn(models, value.slice(1, -1))) filter.value = value.slice(1, -1);

@@ -428,6 +428,16 @@
     update();
   }
   filter.addEventListener("input", () => {
+    // Resolve only exact snapshot IDs. A partial store path must not select a nearby model.
+    const store = /^https:\/\/www\.sandbase\.ai\/(models?)\/([^\s?#\\]+?)\/?(?:#[^\s]*)?$/.exec(filter.value.trim());
+    if (store) {
+      let id = "";
+      try { id = decodeURIComponent(store[2]); } catch { /* Keep malformed links unmatched. */ }
+      if (store[1] === "models" && /^deepseek\/deepseek-v4\.1-flash(?:-1214)?-free$/.test(id)) {
+        id = id.slice(0, -5) + ":free";
+      }
+      if (Object.hasOwn(models, id)) filter.value = id;
+    }
     const value = filter.value.trim();
     if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1)) &&
         Object.hasOwn(models, value.slice(1, -1))) filter.value = value.slice(1, -1);
