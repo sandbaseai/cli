@@ -681,6 +681,10 @@ test("free denials show request UTC and only a validated request ID without a re
       assert.equal(calls, 1);
       assert.equal(result.code, 1);
       const hint = json ? JSON.parse(result.out).error.hint : result.err;
+      if (json) {
+        const utc = hint.match(/UTC (.{19})/)[1] + "+00:00";
+        assert.deepEqual(JSON.parse(result.out).error.free_model_trace, id === valid ? { utc, request_id: valid } : { utc });
+      }
       assert.match(hint, /UTC \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/);
       assert.ok(hint.includes(id === valid ? "request ID " + valid : "request ID unavailable"));
       assert.doesNotMatch(result.out + result.err, /private-|abcdef0123456789|top up/i);

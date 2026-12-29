@@ -45,7 +45,14 @@ class Output {
   print(text: string): void { this.out(text); }
   data(value: Record<string, unknown>): void { this.out(JSON.stringify(this.notes.length ? { ...value, notes: this.notes } : value, null, 2)); }
   error(error: SandBaseError): void {
-    if (this.json) this.out(JSON.stringify({ error: { code: error.code, message: error.message, ...(error.hint ? { hint: error.hint } : {}) }, ...(error.runId ? { run_id: error.runId } : {}), ...(this.notes.length ? { notes: this.notes } : {}) }, null, 2));
+    if (this.json) this.data({
+      error: {
+        code: error.code, message: error.message,
+        ...(error.hint ? { hint: error.hint } : {}),
+        ...(error.freeModelTrace ? { free_model_trace: error.freeModelTrace } : {}),
+      },
+      ...(error.runId ? { run_id: error.runId } : {}),
+    });
     else this.err(`Error [${error.code}]: ${error.message}${error.runId ? `\nRun: ${error.runId}` : ""}${error.hint ? `\nNext: ${error.hint}` : ""}`);
   }
   notice(text: string): void { if (this.json) this.notes.push(text); else this.err(text); }

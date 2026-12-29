@@ -16,7 +16,8 @@ export type ErrorCode =
   | "INVALID_INPUT" | "NETWORK" | "UPSTREAM" | "RUN_FAILED" | "INVALID_RESPONSE" | "TOOL_ERROR" | "USAGE";
 
 export class SandBaseError extends Error {
-  constructor(readonly code: ErrorCode, message: string, readonly hint?: string, readonly status?: number, readonly runId?: string) { super(message); this.name = "SandBaseError"; }
+  constructor(readonly code: ErrorCode, message: string, readonly hint?: string, readonly status?: number, readonly runId?: string,
+    readonly freeModelTrace?: { utc: string; request_id?: string }) { super(message); this.name = "SandBaseError"; }
 }
 
 export function webUrl(env = process.env): string { return (env.SANDBASE_WEB_URL || "https://www.sandbase.ai").replace(/\/+$/, ""); }
@@ -218,7 +219,10 @@ export class SandBaseMCPClient {
           "Share only these details with support: UTC " + trace.utc +
           (trace.requestId ? ", request ID " + trace.requestId : " (request ID unavailable)") +
           ". https://sandbaseai.github.io/cli/free-models/#http-402",
-          error.status, error.runId);
+          error.status, error.runId, {
+            utc: trace.utc.slice(0, 19) + "+00:00",
+            ...(trace.requestId ? { request_id: trace.requestId } : {}),
+          });
       }
       if (error.status === 503) {
         throw new SandBaseError(error.code, "Service unavailable (503).",
