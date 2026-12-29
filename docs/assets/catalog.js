@@ -886,6 +886,10 @@
 
   // Parse only the documented search form. Never interpret shell expressions.
   const searchPrefix = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+(?:search|discover)(?:[ \t]+|$)/;
+  function joinCommandLines(value) {
+    if (!/^(?:sandbase|npx|python3|py)\b/.test(value)) return value;
+    return value.replace(/[ \t][\\`^]\r?\n[ \t]*/g, " ");
+  }
   function pastedSearch(value) {
     const command = value.replace(searchPrefix, "");
     // Consume one complete argument at a time. A second occurrence is ambiguous.
@@ -1938,7 +1942,7 @@
     if (get("request-model")) get("request-model").hidden = true;
     resetRecovery();
     // Examples and complete commands define their own filters. Keep the catalog source.
-    const value = get("query").value.trim();
+    const value = joinCommandLines(get("query").value.trim());
     const comparison = comparisonLink(value);
     if (get("comparison-notice")) get("comparison-notice").hidden = true;
     if (!event.submitter?.value && comparison !== undefined) {
@@ -2202,6 +2206,19 @@
     if (pending && !index) preview();
     else clearPreview();
   }
+  // Single-line inputs discard line breaks before the input event.
+  get("query").onpaste = event => {
+    const field = get("query");
+    if (field.selectionStart !== 0 || field.selectionEnd !== field.value.length) return;
+    const raw = event.clipboardData?.getData("text/plain").trim();
+    if (!raw || !/[\r\n]/.test(raw)) return;
+    const value = joinCommandLines(raw);
+    if (/[\r\n]/.test(value) || value === raw) return;
+    if (searchPrefix.test(value) ? !pastedSearch(value) : inspectionQuery(value) === value) return;
+    event.preventDefault();
+    field.value = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
   get("lookup").oninput = event => {
     if (event?.target === get("query")) sharedLimit = "";
     filtersChanged();
