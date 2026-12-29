@@ -269,6 +269,13 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   word-break: keep-all;
 }
 
+/* Keep wrapped arguments visually attached to their command. */
+#steps .command .client-argument { text-indent: 0; }
+#install #steps .command-wrap .command {
+  padding-inline-start: calc(var(--command-inset) + 2ch);
+  text-indent: -2ch;
+}
+
 @media (max-width: 359px) {
   #install .command-wrap .install-commands.command {
     padding-inline: 8px;
