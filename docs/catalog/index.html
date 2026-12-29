@@ -305,10 +305,27 @@ h1 + p { margin-bottom: 4px; }
 .input-field .field-note { color: var(--muted); font-size: .875rem; }
 .input-field summary { min-height: 44px; }
 </style>
-<script defer src="../assets/catalog.js?v=1450bc795cb9"></script>
+<script defer src="../assets/catalog.js?v=9deda28d094f"></script>
 </head>
 <body>
 <header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="zh-CN" href="../zh/catalog/">中文</a></header>
+<script>
+  // The deferred catalog script validates setup choices before translating the link.
+  if (location.search || location.hash) {
+    const link = document.getElementById("language");
+    let pending = false;
+    function followWhenReady(event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      pending = true;
+    }
+    link.addEventListener("click", followWhenReady);
+    document.addEventListener("DOMContentLoaded", () => {
+      link.removeEventListener("click", followWhenReady);
+      if (pending) location.assign(link.href);
+    }, { once: true });
+  }
+</script>
 <main>
 <p class="label">SandBase Catalog</p>
 <h1>Search AI models and APIs by task or ID</h1>
