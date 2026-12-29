@@ -730,10 +730,19 @@
     };
   }
 
-  function renderUntil(limit) {
+  function renderUntil(limit, retained) {
+    const list = get("results");
+    const focused = retained && document.activeElement;
     for (const item of matches.slice(shown, limit)) {
-      get("results").append(resultRow(item));
+      const node = retained?.get(item.name) || resultRow(item);
+      const current = list.children[shown];
+      if (!current) list.append(node);
+      else if (current !== node) list.insertBefore(node, current);
       shown++;
+    }
+    if (retained) {
+      while (list.children.length > shown) list.lastElementChild.remove();
+      if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
     }
     get("more").hidden = shown >= matches.length;
     const request = get("request-model");
@@ -1276,9 +1285,9 @@
       }
     }
     // Descriptions can finish after the reader has expanded several pages.
-    // Only reuse rows from the same snapshot and in the same visible order.
+    // Only reuse rows from the same snapshot.
     const pageSize = Number(sharedLimit || 15);
-    const limit = keepPosition && shown ? Math.max(pageSize, shown) : pageSize;
+    let limit = keepPosition && shown ? Math.max(pageSize, shown) : pageSize;
     const unchanged = keepPosition && shown && matches.length >= shown &&
       previous.slice(0, shown).every((item, i) => item.name === matches[i].name);
     const loadingDescriptions = index.scope === "summary" && pending;
@@ -1296,9 +1305,25 @@
         break;
       }
     }
+    let retained;
     if (!unchanged) {
+      const list = get("results");
+      if (keepPosition && shown) {
+        // Reuse live controls, including any in-flight schema loads and copy feedback.
+        retained = new Map(previous.slice(0, shown).map((item, i) => [item.name, list.children[i]]));
+        for (const [name, node] of retained) {
+          const focused = node.contains?.(document.activeElement);
+          if (!focused && !node.querySelector?.("details[open]")) continue;
+          const row = matches.findIndex(item => item.name === name);
+          if (row < 0) continue;
+          limit = Math.max(limit, row + 1);
+          if (focused && !returnPosition) {
+            const rect = node.getBoundingClientRect();
+            if (rect.bottom > 0 && rect.top < window.innerHeight) position = { row, top: rect.top };
+          }
+        }
+      } else list.replaceChildren();
       shown = 0;
-      get("results").replaceChildren();
     }
     let row = position?.row;
     // On a cold return the browser may already have the complete snapshot.
@@ -1306,7 +1331,7 @@
       const original = comparePrices(rankModels(index.models, parsed, type, onlyFree, true).flat());
       row = matches.indexOf(original[row]);
     }
-    renderUntil(Math.max(limit, position?.shown || 0, (row ?? -1) + 1));
+    renderUntil(Math.max(limit, position?.shown || 0, (row ?? -1) + 1), retained);
     if (position && (!loadingDescriptions || position.summary)) {
       const { top } = position;
       if (!loadingDescriptions) returnPosition = undefined;
