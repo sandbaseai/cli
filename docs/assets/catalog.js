@@ -840,8 +840,9 @@
   const apiTasks = {
     "搜索": ["search"],
     "评论": ["comment"],
-    "视频评论": ["video comment"],
-    "评论回复": ["comment replies", "sub comments"],
+    "视频评论": ["video comment", "video sub comment"],
+    "评论回复": ["comment replies", "comment reply", "sub comment"],
+    "评论热词": ["comment keywords", "comment tokens", "comment word list", "comment word cloud"],
     "用户资料": ["user profile", "user info"],
     "用户信息": ["user profile", "user info"],
     "视频详情": ["one video", "video detail", "video info", "single video"],
@@ -924,7 +925,7 @@
     for (let i = 0; i < tokens.length; i++) {
       const token = Object.hasOwn(platforms, tokens[i]) ? platforms[tokens[i]] : tokens[i];
       if ((quotaApi || selectedPlatform || vendorSlug) && Object.hasOwn(apiTasks, token)) {
-        tasks.push(apiTasks[token]);
+        tasks.push(token);
         continue;
       }
       const prefix = token === "free" || token === "免费";
@@ -1035,8 +1036,14 @@
       const name = item.name.toLowerCase();
       if (tasks.length) {
         // A metric in the description does not establish the purpose of an endpoint.
-        const label = (name.split("/").at(-1) + " " + title).replaceAll("-", " ");
-        if (!tasks.every(options => options.some(term => label.includes(term)))) continue;
+        const endpoint = name.split("/").at(-1);
+        const label = (endpoint + " " + title).replaceAll("-", " ");
+        if (!tasks.every(task => apiTasks[task].some(term => label.includes(term)))) continue;
+        // Comment analytics and permission checks do not return comment threads.
+        if (tasks.includes("评论") || tasks.includes("视频评论")) {
+          if (apiTasks["评论热词"].some(term => label.includes(term)) ||
+              /(?:^|-)(?:stats|metrics|config|likers|reactions|translate|allow|count|open)(?:-|$)/.test(endpoint)) continue;
+        }
       }
       if (byTool) {
         // Compare every ID in the forward direction so collisions remain visible.
