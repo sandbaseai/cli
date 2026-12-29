@@ -2083,6 +2083,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
       "text-prices": { textContent: JSON.stringify({ generated_at: table.generated_at,
         models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
       "estimate-model": { href: "", textContent: "", hidden: true },
+      "adjust-count": { hidden: true, textContent: "" }, error: { textContent: "" },
       share: field(0), filter: { value: "", addEventListener() {} }, input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, estimate: { textContent: "" }, details: { hidden: false }
     };
@@ -2106,6 +2107,10 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.equal(nodes.estimate.textContent, "$0.000199");
     nodes.input.valueAsNumber = 151;
     run();
+    assert.match(nodes.error.textContent, / 1 token/);
+    assert.match(nodes["adjust-count"].textContent, /49 token/);
+    assert.equal(nodes.output.valueAsNumber, 50);
+    assert.equal(nodes["adjust-count"].hidden, false);
     assert.equal(nodes.estimate.textContent, "");
     assert.ok(nodes.details.hidden);
     nodes.input.valueAsNumber = 99;

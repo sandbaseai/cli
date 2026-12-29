@@ -344,6 +344,9 @@
     get("details").hidden = true;
     get("estimate").textContent = "";
     get("python").textContent = "";
+    const adjust = get("adjust-count");
+    adjust.hidden = true;
+    adjust.onclick = null;
     let error = "";
     if (!row && !id && (compare.open || missingModel)) {
       get("error").textContent = "";
@@ -352,8 +355,26 @@
     if (!row) error = t("No supported text price. Choose a listed model.", "当前型号没有可用文本报价，请从列表选择。");
     else if (!get("input").validity.valid || !get("output").validity.valid)
       error = t("Enter whole token counts. Input must be 1–100,000,000 and output 0–100,000,000.", "请填写整数。输入范围为 1 至 1 亿，输出范围为 0 至 1 亿。");
-    else if (row.context && prompt + output > row.context)
-      error = t("Input and output exceed the catalog context limit of ", "输入和输出总数超过目录上下文上限 ") + row.context + " tokens";
+    else if (row.context && prompt + output > row.context) {
+      const remaining = row.context - prompt;
+      const excess = output - remaining;
+      error = t("Context limit: ", "上下文上限为 ") + row.context +
+        t(" tokens. Reduce input and output combined by at least ", " token。输入和输出合计至少减少 ") +
+        excess + t(excess === 1 ? " token." : " tokens.", " token。");
+      adjust.textContent = remaining > 0
+        ? t("Set output to ", "将输出调整为 ") + remaining + t(remaining === 1 ? " token" : " tokens", " token")
+        : t("Edit input tokens", "修改输入 token 数");
+      adjust.hidden = false;
+      adjust.onclick = () => {
+        const field = get(remaining > 0 ? "output" : "input");
+        if (remaining > 0) {
+          field.value = String(remaining);
+          update();
+        }
+        field.focus();
+        field.select();
+      };
+    }
     get("error").textContent = error;
     if (error) return;
     const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
