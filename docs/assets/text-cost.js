@@ -455,6 +455,13 @@
     refilter = false;
     const query = filter.value.trim().toLowerCase();
     const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
+    const fallback = get("catalog-fallback");
+    const term = filter.value.trim();
+    if (fallback && get("catalog-search")) {
+      fallback.hidden = ids.length > 0 || !validFilter(term) || !/^[a-z0-9._-]+\/[a-z0-9._-]/i.test(term);
+      get("catalog-search").href = "../catalog/" + setupQuery("?") +
+        (fallback.hidden ? "" : "#filters=q=" + encodeURIComponent(term));
+    }
     const previous = model.value;
     model.length = 1;
     for (const id of ids) model.add(new Option(id, id));
@@ -477,12 +484,12 @@
   // Never navigate to pasted input.
   filter.onpaste = event => {
     const text = event.clipboardData?.getData("text/plain").trim();
-    // Only extract a known snapshot ID from a complete setup command.
+    // A partial command ID must never select a nearby text model.
     const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(text);
-    if (command && Object.hasOwn(models, command[1])) {
+    if (command) {
       event.preventDefault();
       filter.value = command[1];
-      applyFilter(true, command[1]);
+      applyFilter(true, Object.hasOwn(models, command[1]) ? command[1] : "");
       filter.onchange();
       return;
     }
