@@ -2600,3 +2600,31 @@ test("offline support extracts only trace fields and clears stale file reads", a
   leave();
   assert.equal(code.textContent, "");
 });
+
+test("editing an exact paid ID replaces a free estimate while restoring a shared filter keeps its selection", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/text-cost.js", "utf8");
+  let edit!: () => void;
+  const field = { valueAsNumber: 100, validity: { valid: true }, addEventListener() {} };
+  const models = { "a/b": { tiers: [[0, 1, 1]] }, "a/b:free": { tiers: [[0, 0, 0]] } };
+  const nodes = {
+    "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models }) },
+    filter: { value: "", addEventListener(_: string, fn: () => void) { edit = fn; } },
+    model: { ...field, value: "", options: [{}], add() {} }, input: field, output: field,
+    share: field, language: { href: "https://example.org/" }, estimate: { textContent: "" }, eligibility: { hidden: false }
+  };
+  runInNewContext(script, { URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b:free", hash: "#filter=a%2Fb" },
+    document: { documentElement: { lang: "en" }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
+  assert.equal(nodes.model.value, "a/b:free");
+  assert.equal(nodes.estimate.textContent, "$0");
+  nodes.filter.value = "a/b";
+  edit();
+  assert.equal(nodes.model.value, "a/b");
+  assert.equal(nodes.estimate.textContent, "$0.0002");
+  assert.equal(nodes.eligibility.hidden, true);
+  nodes.filter.value = "“a/b:free”";
+  edit();
+  assert.equal(nodes.model.value, "a/b:free");
+  assert.equal(nodes.eligibility.hidden, false);
+});
