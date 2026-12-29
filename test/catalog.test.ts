@@ -2220,6 +2220,20 @@ test("data API quota guides distinguish eligibility from remaining calls without
   }
 });
 
+test("software metadata matches the local installation requirements and canonical language", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const pkg = JSON.parse(await readFile("package.json", "utf8"));
+  for (const lang of ["", "zh/"]) {
+    const html = await readFile("docs/" + lang + "index.html", "utf8");
+    const app = JSON.parse(html.split('<script type="application/ld+json">')[1]!.split("</script>")[0]!);
+    assert.equal(app["@type"], "SoftwareApplication");
+    assert.equal(app.inLanguage, lang ? "zh-CN" : "en");
+    assert.ok(html.includes('<link rel="canonical" href="' + app.url + '"'));
+    assert.equal(app.softwareRequirements, "Node.js " + pkg.engines.node.replace(/^>=/, "") + "+");
+    assert.ok(app.description.includes(String(clientCatalog.length)));
+  }
+});
+
 test("guide directories lead to client checks and the error page has working recovery links", async () => {
   const { readFile } = await import("node:fs/promises");
   const missing = await readFile("docs/404.html", "utf8");
@@ -2238,7 +2252,10 @@ test("guide directories lead to client checks and the error page has working rec
       assert.ok(page.includes('id="' + section + '"'));
       const trail = page.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>\s*<h1>/)?.[1] ?? "";
       assert.ok(trail.includes('itemtype="https://schema.org/BreadcrumbList"'));
-      assert.ok(trail.includes('itemprop="item" data-model-link href="../"'));
+      // The interactive link carries the selected model. The indexed URL must stay stable.
+      assert.ok(trail.includes('<link itemprop="item" href="../">'));
+      assert.equal(trail.match(/itemprop="item"/g)?.length, 1);
+      assert.ok(trail.includes('<a data-model-link href="../">'));
       assert.deepEqual([...trail.matchAll(/itemprop="position" content="(\d+)"/g)].map(m => m[1]), ["1", "2"]);
       const label = clientCatalog.find(c => c.id === client)?.label;
       assert.ok(trail.includes('<span itemprop="name">' + label + '</span>'));
