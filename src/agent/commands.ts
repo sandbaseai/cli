@@ -296,7 +296,7 @@ async function discover({ q, limit, values, quotaOnly, api }: ReturnType<typeof 
   if (!items.length) {
     out.print(q ? `No tools matched "${q}". Try fewer words or remove filters.` : "No tools matched these filters. Try a task such as web search.");
     printHints(out, data.hints, data.warnings);
-    out.print(discoveryHint(values.type));
+    out.print(discoveryHint(q, values.type));
     return 0;
   }
   const rows = items.map(item => [String(item.tool_name ?? item.name ?? item.id ?? ""), String(item.category ?? item.type ?? ""), String(item.vendor ?? item.vendor_slug ?? ""), isUpcoming(item) ? "Coming soon" : formatPrice(item.pricing), truncate(String(item.description ?? ""), 60)]);
@@ -335,11 +335,24 @@ function schemaRows(schema: unknown): { rows: string[][]; example: Record<string
 
 const catalogHint = "Browse IDs and snapshot prices without signing in at https://sandbaseai.github.io/cli/catalog/";
 
-function discoveryHint(type?: string): string {
-  // Only forward public categories shared by CLI and catalog, never arbitrary input.
-  return type && ["llm", "api", "embedding", "image", "audio", "video"].includes(type)
-    ? catalogHint + "#filters=type=" + type
-    : catalogHint;
+// Only link to preset catalog tasks. Never interpolate user text or vendor filters.
+const catalogTasks = [
+  "必应以图搜图", "谷歌识图", "公众号文章搜索", "视频号账号搜索", "视频号评论",
+  "Bing reverse image search", "Google Lens", "WeChat MP article search",
+  "WeChat Channels account search", "WeChat Channels video comments",
+];
+
+function discoveryHint(q: string, type?: string, quotaOnly = false): string {
+  const zh = /\p{Script=Han}/u.test(q);
+  if (quotaOnly) return zh
+    ? "免登录查看支持共享额度的接口 " + quotaCatalog.replace("/cli/", "/cli/zh/")
+    : "Browse quota-eligible APIs without signing in at " + quotaCatalog;
+  const base = zh ? "免登录查看型号及价格快照 https://sandbaseai.github.io/cli/zh/catalog/" : catalogHint;
+  const task = catalogTasks.find(name => name.toLowerCase() === q.toLowerCase());
+  const filters = new URLSearchParams();
+  if (task && (!type || type === "api")) filters.set("q", task);
+  if (type && ["llm", "api", "embedding", "image", "audio", "video"].includes(type)) filters.set("type", type);
+  return filters.toString() ? base + "#filters=" + filters : base;
 }
 
 const discoverUsage = `Usage: sandbase discover [QUERY] [-q <text>] [-t <type>] [--vendor <slug>] [-l <limit>] [-j] [--client <client>]
@@ -611,7 +624,7 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   let hint = catalogHint;
   try {
     const filters = command === "discover" ? parseDiscovery(argv) : undefined;
-    if (filters) hint = filters.quotaOnly ? "Browse quota-eligible APIs without signing in at " + quotaCatalog : discoveryHint(filters.values.type);
+    if (filters) hint = discoveryHint(filters.q, filters.values.type, filters.quotaOnly);
     const discovery = filters ? { ...filters, api: await client(filters.values, env, deps.fetchImpl) } : undefined;
     const inspection = command === "inspect" ? await prepareInspection(argv, env, deps.fetchImpl) : undefined;
     const pendingNotice = command === "keys" ? Promise.resolve(undefined) : updateNotice(env);
