@@ -1281,26 +1281,41 @@
     const limit = keepPosition && shown ? Math.max(pageSize, shown) : pageSize;
     const unchanged = keepPosition && shown && matches.length >= shown &&
       previous.slice(0, shown).every((item, i) => item.name === matches[i].name);
+    const loadingDescriptions = index.scope === "summary" && pending;
+    let position = returnPosition;
+    if (!unchanged && keepPosition && shown && !position) {
+      // Descriptions can move the item being read beyond the last expanded page.
+      // Anchor the visible row in memory, including after the user scrolls on Back.
+      const rows = get("results").children;
+      for (let i = 0; i < shown; i++) {
+        const rect = rows[i]?.getBoundingClientRect?.();
+        if (!rect || rect.top >= window.innerHeight) break;
+        if (rect.bottom <= 0) continue;
+        const row = matches.findIndex(item => item.name === previous[i].name);
+        if (row >= 0) position = { row, top: rect.top };
+        break;
+      }
+    }
     if (!unchanged) {
       shown = 0;
       get("results").replaceChildren();
     }
-    const loadingDescriptions = index.scope === "summary" && pending;
-    let row = returnPosition?.row;
-    // A summary result can move when descriptions add new matches ahead of it.
-    // Rebuild the original ordering in memory instead of saving IDs in history.
-    if (returnPosition?.summary && index.scope !== "summary" && query) {
+    let row = position?.row;
+    // On a cold return the browser may already have the complete snapshot.
+    if (position?.summary && index.scope !== "summary" && query) {
       const original = comparePrices(rankModels(index.models, parsed, type, onlyFree, true).flat());
       row = matches.indexOf(original[row]);
     }
-    renderUntil(Math.max(limit, returnPosition?.shown || 0, (row ?? -1) + 1));
-    if (returnPosition && (!loadingDescriptions || returnPosition.summary)) {
-      const { top } = returnPosition;
+    renderUntil(Math.max(limit, position?.shown || 0, (row ?? -1) + 1));
+    if (position && (!loadingDescriptions || position.summary)) {
+      const { top } = position;
       if (!loadingDescriptions) returnPosition = undefined;
       if (row < 0 || row >= shown) return;
       const target = get("results").children[row];
       requestAnimationFrame(() => {
-        if (target.isConnected) window.scrollBy(0, target.getBoundingClientRect().top - top);
+        if (!target.isConnected) return;
+        window.scrollBy(0, target.getBoundingClientRect().top - top);
+        if (returnPosition === position) returnPosition = undefined;
       });
     }
   }
