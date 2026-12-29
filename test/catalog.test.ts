@@ -1242,9 +1242,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       return new Promise<Response>(resolve => { finishFirst = resolve; });
     }
     if (url.endsWith("/index.json")) return Response.json({generated_at: "now", models: [{
-      ...items[0], name: "demo/batch", required_inputs: ["targets", "cookie", "audio"], record: "catalog/models/demo/batch.json"
+      ...items[0], name: "demo/batch", required_inputs: ["targets", "cookie", "audio", "images", "video"], record: "catalog/models/demo/batch.json"
     }]});
-    return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie", "audio"], properties: {
+    return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie", "audio", "images", "video"], properties: {
+      images: {type: "array", description: "Up to 3 images."},
+      video: {type: "string", description: "MP4 or MOV."},
       audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
@@ -1268,7 +1270,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
 
   assert.match(fields[2]!.children[2]!.textContent, /音频要求（原文）：MP3 up to 250 MB/);
-  const optional = fields[2]!.children[3]!;
+  assert.match(fields[2]!.children[3]!.textContent, /图片要求（原文）：Up to 3 images/);
+  assert.match(fields[2]!.children[4]!.textContent, /视频要求（原文）：MP4 or MOV/);
+  const optional = fields[2]!.children[5]!;
   assert.match(optional.children[0]!.textContent, /其他参数/);
   assert.match(optional.children[1]!.textContent, /duration.*0\.5.*2–10/);
 

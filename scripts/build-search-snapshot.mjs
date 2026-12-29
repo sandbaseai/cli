@@ -56,7 +56,7 @@ for (const { name, required_inputs, record } of rows) {
   const compact = JSON.parse(JSON.stringify([required, fields, optional], keys));
   // Keep file requirements without shipping prose for every parameter.
   required.forEach((key, i) => {
-    if (["audio", "audio_url", "reference_audio"].includes(key) && typeof fields[i].description === "string") {
+    if (/^(?:(?:first|end|reference|input)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof fields[i].description === "string") {
       compact[1][i].description = fields[i].description;
     }
   });
