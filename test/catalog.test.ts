@@ -2576,7 +2576,10 @@ test("offline support extracts only trace fields and clears stale file reads", a
   await choose(report);
   assert.deepEqual(JSON.parse(code.textContent), { utc, request_id: report.request_id });
   const error = { code: "INSUFFICIENT_BALANCE", message: "private", free_model_trace: { utc, request_id: report.request_id, raw: "private" } };
-  await choose({ error });
+  paste.value = JSON.stringify({ error }, null, 2);
+  paste.oninput();
+  assert.equal(paste.value, "");
+  paste.oninput();
   assert.deepEqual(JSON.parse(code.textContent), { utc, request_id: report.request_id });
   for (const invalid of [{ error: { ...error, code: "AUTH_FAILED" } }, { error, ...report }, { error: { ...error, free_model_trace: null } }]) {
     await choose(invalid);
