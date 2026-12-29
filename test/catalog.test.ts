@@ -477,7 +477,8 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(keyHelp.searchParams.get("model"), "exa/search");
   assert.equal(guide.searchParams.get("model"), "exa/search");
   const base = "https://sandbaseai.github.io/cli/";
-  for (const value of ["demo/a:free", "sandbase.cmd inspect demo/a:free --json",
+  for (const value of ["demo/a:free", "`demo/a:free`", '"demo/a:free"', "'demo/a:free'",
+    "“demo/a:free”", "‘demo/a:free’", "「demo/a:free」", "sandbase.cmd inspect demo/a:free --json",
     'sandbase inspect -n "demo/a:free" -j', "sandbase.cmd inspect --json --name='demo/a:free'",
     "sandbase inspect demo/a:free --client codex", "sandbase inspect --client=claude-code -n demo/a:free -j",
     "npx -y @sandbaseai/cli@latest inspect -j -ndemo/a:free",
@@ -497,6 +498,7 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
   for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
+    "“demo/a:free’", "`demo/a:free` extra", "`sandbase inspect demo/a:free`",
     "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
     "sandbase inspect demo/a:free --client codex --client cursor", "sandbase inspect demo/a:free --client codex && echo test",
     "sandbase inspect --name=demo/a:free -n demo/b",
