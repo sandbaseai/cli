@@ -428,7 +428,9 @@
   }
   client.disabled = false;
   const recovery = document.querySelector("#resume");
-  const sections = new Set(["#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#verify", "#resume", "#inspect", "#preview", "#tools"]);
+  const archive = document.querySelector('#resume input[value="1"]');
+  const registry = document.querySelector('#resume input[value="0"]');
+  const sections = new Set(["#verify-archive", "#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#verify", "#resume", "#inspect", "#preview", "#tools"]);
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
@@ -474,7 +476,11 @@
     const ids = new URLSearchParams(location.search).getAll("client");
     const id = ids.length === 1 ? ids[0] : "";
     client.value = [...client.options].some(option => option.value === id) ? id : "";
-    if (recovery && location.hash === "#resume") recovery.open = true;
+    if (recovery && (location.hash === "#resume" || location.hash === "#verify-archive")) {
+      recovery.open = true;
+      const choice = location.hash === "#verify-archive" ? archive : registry;
+      choice.checked = true;
+    }
     if (["#compat", "#upgrade"].includes(location.hash)) document.getElementById(location.hash.slice(1)).open = true;
     if (location.hash === "#preview") {
       const example = document.querySelector(".example");
@@ -483,6 +489,16 @@
     if (renderedClient !== client.value) update();
     syncLanguageLinks();
   }
+
+  recovery?.addEventListener("change", event => {
+    if (event.target !== archive && event.target !== registry) return;
+    const url = new URL(location.href);
+    url.hash = archive.checked ? "#verify-archive" : "#resume";
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      history.replaceState(history.state, "", url);
+    }
+    syncLanguageLinks();
+  });
 
   client.addEventListener("change", () => {
     const url = new URL(location.href);

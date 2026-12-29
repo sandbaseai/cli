@@ -115,6 +115,7 @@ test("both recovery guides pin the same archive and verify it before local insta
     const recovery = page.split('<details id="resume">')[1]!.split("</details>")[0]!;
     const commands = [...recovery.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
     assert.equal(commands.length, 5);
+    assert.ok(recovery.includes('id="verify-archive"'));
     assert.equal(recovery.match(/type="radio" name="recovery"/g)?.length, 2);
     assert.ok(recovery.includes('href="#connect"'));
     const archivePath = recovery.split('class="archive-path">')[1]!;
@@ -413,6 +414,11 @@ test("homepage derives inspection commands from public links without copying oth
     "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
   };
+  const archive = { checked: false };
+  const registry = { checked: true };
+  let changeMethod = (_event: { target: object }) => {};
+  const recovery = { open: false, addEventListener(_: string, fn: typeof changeMethod) { changeMethod = fn; } };
+  Object.assign(nodes, { "#resume": recovery, '#resume input[value="1"]': archive, '#resume input[value="0"]': registry });
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
   let restore = () => {};
   const prefs = new Map([["sandbase.inspect.npx", "1"]]);
@@ -444,6 +450,16 @@ test("homepage derives inspection commands from public links without copying oth
   location.searchParams.set("client", "codex");
   restore();
   assert.equal(picker.value, "codex");
+  archive.checked = true;
+  changeMethod({ target: archive });
+  assert.equal(location.hash, "#verify-archive");
+  archive.checked = false;
+  restore();
+  assert.ok(recovery.open && archive.checked);
+  assert.equal(location.searchParams.get("client"), "codex");
+  archive.checked = false;
+  changeMethod({ target: registry });
+  assert.equal(location.hash, "#resume");
   const quotaHelp = nodes["#quota-help"] as URL;
   assert.equal(quotaHelp.searchParams.get("client"), "codex");
   assert.equal(quotaHelp.searchParams.get("model"), "exa/search");
