@@ -1994,7 +1994,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
     append(...items: ShareNode[]) { this.children.push(...items); }
   }
   const links: ShareNode[] = [];
-  const row = { getBoundingClientRect: () => ({ top: 25 }) };
+  const row = { querySelector: () => ({ open: true }), getBoundingClientRect: () => ({ top: 25 }) };
   let followResult = () => {};
   const nodes: Record<string, object> = {
     "platform-choices": { replaceChildren() {} },
@@ -2115,6 +2115,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   free.checked = false;
   query.value = "private term";
   followResult();
+  assert.match(JSON.stringify(history.state), /"commandsOpen":true/);
   assert.ok(!JSON.stringify(history.state).includes(query.value));
   query.value = "";
   pageshow();

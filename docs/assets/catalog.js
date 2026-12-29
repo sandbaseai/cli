@@ -1422,6 +1422,10 @@
       if (!loadingDescriptions) returnPosition = undefined;
       if (row < 0 || row >= shown) return;
       const target = get("results").children[row];
+      if (position.commandsOpen) {
+        const panel = target.querySelector("details");
+        if (panel) panel.open = true;
+      }
       requestAnimationFrame(() => {
         if (!target.isConnected) return;
         window.scrollBy(0, target.getBoundingClientRect().top - top);
@@ -2175,7 +2179,8 @@
       const row = Array.prototype.indexOf.call(get("results").children, item);
       if (row < 0) return;
       const top = item.getBoundingClientRect().top;
-      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit, summary: index?.scope === "summary", unfiltered: !hasSearchFilters() } }, "");
+      const commandsOpen = Boolean(item.querySelector("details")?.open);
+      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit, commandsOpen, summary: index?.scope === "summary", unfiltered: !hasSearchFilters() } }, "");
     });
     window.addEventListener("pageshow", event => {
       const position = history.state?.catalogPosition;
