@@ -41,6 +41,7 @@
 <a href="#exa">Web search</a>
 <a href="#inspect">Price and inputs</a>
 <a href="#embeddings">Embeddings</a>
+<a href="#speech">Speech and audio</a>
 <a href="#coming-soon">Coming soon</a>
 <a href="#troubleshooting">Troubleshooting</a>
 </nav>
@@ -71,6 +72,11 @@
 <p>For semantic search, send a model ID (<code>model</code>) and text (<code>input</code>) to <code>POST /v1/embeddings</code>. Read the first vector from <code>data[0].embedding</code>. Running these examples may use credits.</p>
 <ul><li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/openai/text-embedding-3-large.md#call-it">openai/text-embedding-3-large</a></li><li><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/alibaba/text-embedding-v4.md#call-it">alibaba/text-embedding-v4</a></li></ul>
 <p>Tutorial · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.md">Rank search results offline with Python</a></p>
+<h2 id="speech">Speech to text or text to speech?</h2>
+<p>For a meeting transcript, browse <a href="../catalog/#filters=q=speech-to-text&amp;type=audio">speech-to-text models</a>. Expand the input details and load the limits. For example, <a href="../catalog/#filters=q=cohere%2Ftranscribe">Cohere Transcribe</a> requires <code>audio</code> and accepts MP3 and WAV files.</p>
+<p>For narration from a script, browse <a href="../catalog/#filters=q=text-to-speech&amp;type=audio">text-to-speech models</a>. For example, <a href="../catalog/#filters=q=alibaba%2Fqwen-audio-3-tts">Qwen Audio 3 TTS</a> requires <code>text</code>. You can check inputs without uploading files.</p>
+<p>After signing in, check transcription pricing and inputs with this command. It sends no recording. For duration-based pricing, use the actual length in seconds to <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md">estimate the cost of a meeting transcript</a>. Get permission before processing private recordings.</p>
+<pre data-copy="Copy transcription price check"><code>npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect cohere/transcribe --json</code></pre>
 <h2 id="coming-soon">Why is there no run command for a model I found?</h2>
 <p>From CLI 0.3.27, <code>search</code> shows <strong>Coming soon</strong> in the price column when the service marks a listing as upcoming. You cannot call it yet. A missing price does not mean the model is free.</p>
 <p>If <code>inspect --json</code> returns <code>"status": "coming_soon"</code>, skip that listing in your script. The response omits <code>cli</code> and <code>example_arguments</code>. To find an alternative, <a href="../catalog/#filters=type=llm">browse language models</a> by task and check availability and pricing with <code>inspect</code> before calling one.</p>

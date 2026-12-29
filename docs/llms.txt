@@ -28,6 +28,7 @@ SandBase CLI provides seven MCP tools for model discovery, schema and pricing in
 
 - [Connect one client and verify access](https://raw.githubusercontent.com/sandbaseai/cli/main/handbook/first-client.md) · [连接单个客户端并验证授权](https://raw.githubusercontent.com/sandbaseai/cli/main/handbook/first-client.zh-CN.md)
 - [Estimate costs from prices and remaining quota](https://raw.githubusercontent.com/sandbaseai/cli/main/handbook/price-check.md) · [根据单价和剩余额度估算费用](https://raw.githubusercontent.com/sandbaseai/cli/main/handbook/price-check.zh-CN.md)
+- [Speech-to-text and text-to-speech inputs and pricing](https://sandbaseai.github.io/cli/search/#speech) · [中文](https://sandbaseai.github.io/cli/zh/search/#speech)
 - [Choose a media model by input and output](https://raw.githubusercontent.com/sandbaseai/sandbase/main/docs/guides/media-selection.md) · [按输入和输出选择多媒体模型](https://raw.githubusercontent.com/sandbaseai/sandbase/main/docs/guides/media-selection.zh-CN.md)
 - [Rank search results offline with Python](https://raw.githubusercontent.com/sandbaseai/sandbase/main/docs/guides/semantic-search.md) · [用 Python 离线练习语义搜索排序](https://raw.githubusercontent.com/sandbaseai/sandbase/main/docs/guides/semantic-search.zh-CN.md)
 
