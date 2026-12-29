@@ -376,6 +376,11 @@ test("homepage derives inspection commands from public links without copying oth
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   class Block {
+    flags: string[] = [];
+    replaceChildren(...parts: (string | Block)[]) {
+      this.flags = parts.flatMap(part => typeof part === "string" ? [] : [part.textContent]);
+      this.textContent = parts.map(part => typeof part === "string" ? part : part.textContent).join("");
+    }
     textContent = "";
     hidden = false;
     dataset = {};
@@ -427,6 +432,7 @@ test("homepage derives inspection commands from public links without copying oth
   npx.onchange();
   assert.deepEqual([...prefs], [["sandbase.inspect.npx", "1"]]);
   assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
+  assert.deepEqual(offline.flags, ["--show", "--json"]);
   assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show exa/search --json");
   npx.checked = false;
   npx.onchange();

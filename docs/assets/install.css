@@ -165,6 +165,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #install #model-placeholder { margin: 0; }
 #model-check article { min-width: 0; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; }
 #model-check h3 { font: 500 1.125rem/1.6rem system-ui,sans-serif; margin: 0; }
+.command-flag { white-space: nowrap; }
 #install #model-check .command { font-size: .8125rem; }
 #model-check article > p:last-child { font-size: .94rem; }
 .example { margin-top: 16px; padding-block: 20px; border-block: 1px solid var(--line); }
