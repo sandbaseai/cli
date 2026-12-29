@@ -118,6 +118,8 @@ test("both recovery guides pin the same archive and verify it before local insta
     const commands = [...recovery.matchAll(/<pre [^>]*data-copy="[^"]*"><code>(.*?)<\/code>/gs)].map(m => m[1]!);
     assert.equal(commands.length, 5);
     assert.ok(recovery.includes('id="verify-archive"'));
+    const npmPath = recovery.split('class="registry-path">')[1]!.split("</div>")[0]!;
+    assert.match(npmPath, /<\/pre>\s*<a [^>]*href="#verify-archive">[^<]*E404[^<]*GitHub/);
     assert.equal(recovery.match(/type="radio" name="recovery"/g)?.length, 2);
     assert.ok(recovery.includes('href="#connect"'));
     const archivePath = recovery.split('class="archive-path">')[1]!;
