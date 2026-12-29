@@ -69,7 +69,22 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #install .intro a { white-space: nowrap; }
 .example summary { cursor: pointer; font-weight: 500; }
 #resume[open] summary, .example[open] summary { margin-bottom: 20px; }
-#install #client-picker { align-items: center; gap: 20px; }
+#install #client-picker { position: relative; align-items: center; gap: 20px; }
+@media (forced-colors: none) {
+  #install #client-picker select { appearance: none; padding-right: 44px; }
+  #client-picker::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    bottom: 22px;
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+}
 #client-picker:not([hidden]) { display: flex; }
 #install select { flex: 1; min-width: 0; margin: 0; min-height: 48px; border-color: var(--text); }
 #install label { font-weight: 500; }
@@ -159,7 +174,8 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 .resource-list a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 8px; border-top: 1px solid var(--line); text-decoration: none; }
 .resource-list a:hover { color: var(--accent); }
 @media (max-width: 820px) {
-  #install .intro, #client-picker:not([hidden]) { display: grid; gap: 12px; align-items: start; }
+  #install .intro { display: grid; gap: 12px; align-items: start; }
+  #install #client-picker:not([hidden]) { display: grid; gap: 8px; }
   #install .intro p { max-width: none; }
   #model-check,.resource-list { grid-template-columns: minmax(0,1fr); }
   #install .command { padding: 16px; }
@@ -175,7 +191,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 .compat { margin: 0; font-size: .94rem; color: var(--muted); }
 @media (min-width: 821px) {
   @supports (grid-template-rows: subgrid) {
-    #model-check article { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+    #model-check article { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
   }
 }
 
@@ -251,7 +267,9 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   #install .install-commands code::before { display: none; }
 }
 
+#model-check article > p:has(+ label:not([hidden])) { margin-bottom: 0; }
 :is(#python-choice,#npx-choice):not([hidden]) {
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
