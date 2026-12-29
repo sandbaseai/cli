@@ -182,7 +182,9 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #model-check article { min-width: 0; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; }
 #model-check h3 { font: 500 1.125rem/1.6rem system-ui,sans-serif; margin: 0; }
 .command-flag { white-space: nowrap; }
-#install #model-check .command { font-size: .8125rem; }
+#model-check .command-wrap, .command-wrap:has(> .install-commands) { container-type: inline-size; }
+#install #model-check .command { font-size: .90625rem; line-height: 1.52; }
+
 #model-check article > p:last-child { font-size: .94rem; }
 .example { margin-top: 16px; padding-block: 20px; border-block: 1px solid var(--line); }
 .example summary { font-size: 1.125rem; }
@@ -235,14 +237,17 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   #install #model-check { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Keep the full line available for the package name on narrow screens. */
-#install .install-commands + button span { display: none; }
+/* Keep narrow commands full width, including in desktop grid columns. */
+#install :is(.install-commands, #model-check .command) + button span { display: none; }
 @media (max-width: 480px) {
   #install .command-wrap .install-commands.command {
     padding: 16px 10px 16px 2rem;
     font-size: .8125rem;
   }
-  #install .install-commands + button {
+}
+@container (max-width: 480px) {
+  #install #model-check .command-wrap .command { padding: 16px; }
+  #install :is(.install-commands, #model-check .command) + button {
     position: static;
     width: 100%;
     grid-template-columns: 20px minmax(0,auto);
@@ -253,8 +258,8 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
     background: #18181b;
     font-size: .875rem;
   }
-  #install .install-commands + button span { display: block; grid-column: 2; }
-  #install .install-commands + button:focus-visible { outline-offset: -3px; }
+  #install :is(.install-commands, #model-check .command) + button span { display: block; grid-column: 2; }
+  #install :is(.install-commands, #model-check .command) + button:focus-visible { outline-offset: -3px; }
 }
 
 /* Align each copy control with its heading, above the selectable command. */

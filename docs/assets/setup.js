@@ -16,7 +16,7 @@
       wrapper.className = "command-wrap";
       pre.before(wrapper);
       wrapper.append(pre, status);
-      if (pre.classList?.contains("install-commands")) {
+      if (pre.classList?.contains("install-commands") || pre.closest?.("#model-check")) {
         const caption = document.createElement("span");
         caption.textContent = label;
         button.append(caption);
