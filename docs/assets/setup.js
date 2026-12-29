@@ -341,6 +341,8 @@
       const changedAvailability = valid !== !!currentId;
       currentId = id;
       if (installReturn) installReturn.hidden = !valid;
+      const previewLink = document.querySelector("#exa-preview");
+      if (previewLink) previewLink.hidden = id !== "exa/search" && id !== "sandbase_exa_search";
       if (changedLink) syncSetupLinks();
       if (changedLink || changedAvailability) update();
       const invalid = !valid && !!value;

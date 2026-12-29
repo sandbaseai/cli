@@ -414,7 +414,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#quota-help": new URL("https://sandbaseai.github.io/cli/api-quota/"),
     "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
-    "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
+    "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
     "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
@@ -487,6 +487,7 @@ test("homepage derives inspection commands from public links without copying oth
   const keyHelp = nodes["#key-help"] as URL;
   assert.equal(keyHelp.searchParams.get("model"), "exa/search");
   assert.equal(guide.searchParams.get("model"), "exa/search");
+  assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), false);
   const base = "https://sandbaseai.github.io/cli/";
   for (const value of ["demo/a:free", "`demo/a:free`", '"demo/a:free"', "'demo/a:free'",
     "“demo/a:free”", "‘demo/a:free’", "「demo/a:free」", "sandbase.cmd inspect demo/a:free --json",
@@ -505,6 +506,7 @@ test("homepage derives inspection commands from public links without copying oth
     field.value = value;
     input();
     assert.equal(catalog.hash, "filters=q=demo%2Fa%3Afree");
+    assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), true);
     assert.equal(guide.searchParams.has("model"), false);
     assert.equal(keyHelp.searchParams.has("model"), false);
     assert.equal(quotaHelp.searchParams.has("model"), false);
@@ -557,6 +559,7 @@ test("homepage derives inspection commands from public links without copying oth
   field.value = "exa/search";
   input();
   assert.equal(guide.searchParams.get("model"), "exa/search");
+  assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), false);
 });
 
 test("API key setup returns to the public inspection without forwarding unrelated fields", async () => {
@@ -888,6 +891,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1, term);
+    assert.ok(results.children[0]?.children.some(child =>
+      child.href?.startsWith("../?model=exa%2Fsearch") && child.href.endsWith("#preview")));
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
     assert.ok(results.children[0]?.children.some(node => node.textContent.includes("适用共享免费额度，超额可能收费")));
     assert.match((nodes.get("notice") as Element).textContent, /sandbase balance/);
