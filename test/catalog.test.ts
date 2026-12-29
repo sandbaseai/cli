@@ -553,7 +553,8 @@ test("homepage derives inspection commands from public links without copying oth
       assert.equal(live.textContent, "sandbase inspect " + id + (free ? ":free" : ""));
     }
   }
-  for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
+  for (const value of [base + "?model=demo/other#preview", base + "text-cost/?model=exa/search#preview",
+    base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
     "“demo/a:free’", "`demo/a:free` extra", "`sandbase inspect demo/a:free`",
     "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
     "sandbase inspect demo/a:free --client codex --client cursor", "sandbase inspect demo/a:free --client codex && echo test",
@@ -593,6 +594,16 @@ test("homepage derives inspection commands from public links without copying oth
   input();
   assert.equal(guide.searchParams.get("model"), "exa/search");
   assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), false);
+  field.value = "demo/private";
+  input();
+  location.hash = "#preview";
+  restore();
+  assert.equal(location.searchParams.get("model"), "exa/search");
+  assert.equal(field.value, "demo/private");
+  location.hash = "#inspect";
+  restore();
+  assert.equal(location.searchParams.has("model"), false);
+  assert.equal(live.textContent, "sandbase inspect demo/private");
 });
 
 test("API key setup returns to the public inspection without forwarding unrelated fields", async () => {
