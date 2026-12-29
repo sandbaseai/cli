@@ -92,7 +92,13 @@
     "图片": "image", "图像": "image", "图片模型": "image", "图像模型": "image",
     "视频": "video", "视频模型": "video", "音频": "audio", "音频模型": "audio"
   };
+  const families = {
+    "可灵": "kwaivgi/kling-", "快手可灵": "kwaivgi/kling-",
+    "万相": "alibaba/wan/", "通义万相": "alibaba/wan/",
+    "千问": "alibaba/qwen", "通义千问": "alibaba/qwen"
+  };
   const aliases = {
+    ...families,
     ...mediaCategories,
     ...Object.fromEntries(Object.keys(upscaleTypes).map(task => [task, "upscaling"])),
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
@@ -169,7 +175,6 @@
     "3d modeling": "3d-modeling",
     "3d modelling": "3d-modeling",
     "3d model generation": "3d-modeling",
-    "可灵": "kling", "快手可灵": "kling",
     "混元3d": "tencent/hunyuan-3d/",
     "腾讯混元3d": "tencent/hunyuan-3d/",
     "hunyuan3d": "tencent/hunyuan-3d/",
@@ -975,6 +980,12 @@
         break;
       }
     }
+    // Split only a known family followed by a complete task. Leave literal IDs alone.
+    for (let i = 0; i < tokens.length; i++) {
+      const family = Object.keys(families).find(key => tokens[i].startsWith(key) &&
+        Object.hasOwn(aliases, tokens[i].slice(key.length)));
+      if (family) tokens.splice(i, 1, family, tokens[i].slice(family.length));
+    }
     let keywords = [];
     const tasks = [];
     let freeLlm = false;
@@ -1066,6 +1077,7 @@
 
   function rankModels(models, { words, terms, tasks, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree, summaryOnly = false) {
     const shopping = terms.filter(term => Object.hasOwn(shoppingTasks, term));
+    const prefixes = words.filter(word => Object.hasOwn(families, word)).map(word => families[word]);
     const phrase = terms.join(" ");
     const tag = terms.join("-");
     const byTool = toolName.test(query);
@@ -1088,6 +1100,7 @@
       if (vendorSlug && !item.name.toLowerCase().startsWith(vendorSlug + "/")) continue;
       if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
       if (types.some(kind => kind !== item.type)) continue;
+      if (prefixes.some(prefix => !item.name.toLowerCase().startsWith(prefix))) continue;
       if (requiredTags.length && (isUpcoming(item) || requiredTags.some(tag => !item.tags.includes(tag)))) continue;
       const title = (item.display_name || "").toLowerCase();
       const name = item.name.toLowerCase();
