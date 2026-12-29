@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Set SANDBASE_API_KEY in PowerShell, Bash or Zsh, fix no coprocess on macOS and troubleshoot HTTP 401 in the SandBase CLI and Python, TypeScript or Go SDKs.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-key.png">
 <meta name="twitter:image:alt" content="Fix SandBase API key errors and HTTP 401 | CLI and SDKs">
-<script defer src="../assets/setup.js?v=08e3a22bd268"></script>
+<script defer src="../assets/setup.js?v=3bce59a1345b"></script>
 </head>
 <body>
 <header><a data-model-link href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/api-key/">中文</a></header>
@@ -77,6 +77,7 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 <p>Check that the key is active in the intended workspace. Restart the app or notebook after updating its environment. For browser sign-in, clear any unintended key override first, then follow the <a data-model-link href="../#install">client setup guide</a>.</p>
 <p>The SDKs read the key passed to the constructor or the process environment. CLI sign-in alone does not set it. Check your SDK example before retrying.</p>
 <h2 id="sdk">How can I test a SandBase API key without running a model?</h2>
+<p id="offline-record" hidden><a data-model-link href="../sdk-offline/#examples">Check this model’s example offline · <code></code></a></p>
 <p><a href="#powershell">Windows PowerShell</a> · <a href="#sdk-path">404 /v1/v1</a> · <a href="#sdk-install">SDK import errors</a></p>
 <h3 id="curl">Check your API key with curl</h3>
 <p>Run this where you <a href="#shell">set the key</a>. It only calls <code>GET /v1/models</code> and requires no SDK.</p>
@@ -94,7 +95,7 @@ printf 'Authorization: Bearer %s\n' "$SANDBASE_API_KEY" |
 <h3 id="sdk-path">Why does /v1/v1 return HTTP 404?</h3>
 <p>If the request path is <code>/v1/v1/models</code> or <code>/v1/v1/run</code>, check <code>SANDBASE_BASE_URL</code> and your SDK constructor options. For direct connections, use <code>https://api.sandbase.ai</code> with the SandBase SDK and <code>https://api.sandbase.ai/v1</code> with the OpenAI client. Keep any path prefix required by a custom proxy.</p>
 <p>Verify with <code>GET /v1/models</code> through the same SDK. The curl check above uses a fixed address and cannot test your SDK configuration.</p>
-<p><a href="../sdk-offline/">Test the SDKs offline without an API key</a></p>
+<p><a data-model-link href="../sdk-offline/">Test the SDKs offline without an API key</a></p>
 <h3 id="sdk-install">Does the SDK fail before it sends a request?</h3>
 <p>Check the installation in the same terminal. These checks need no API key.</p>
 <ul>

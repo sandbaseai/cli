@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="下载一份 SandBase 源码包，在 Windows、macOS 或 Linux 上离线测试 Python、JavaScript 和 Go SDK。无需 pip、npm、Go 模块代理或 API 密钥，附命令和预期结果。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-sdk-offline.png">
 <meta name="twitter:image:alt" content="离线测试 Python、JavaScript 和 Go SDK | SandBase">
-<script defer src="../../assets/setup.js?v=08e3a22bd268"></script>
+<script defer src="../../assets/setup.js?v=3bce59a1345b"></script>
 <style>
 #example-options:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; }
 #example-options label { display:flex; align-items:center; min-height:44px; gap:8px; }
@@ -76,8 +76,8 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <p>切换语言需要对应的 Node.js 或 Go 环境。</p>
 </div>
 <p><a id="example-catalog" href="../catalog/">在目录中选择其他示例</a></p>
-<details><summary>手动检查已保存的示例（JavaScript 和 Go 无需 Python）</summary>
-<p>打开 <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">Exa Search 调用示例</a>，选择一种语言，只复制对应代码块，保存到下方路径。仍在仓库根目录运行检查命令。成功时通常没有输出。这些命令不会执行示例或验证密钥。</p>
+<details id="example-manual"><summary>手动检查已保存的示例（JavaScript 和 Go 无需 Python）</summary>
+<p>打开 <a id="example-source" href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">Exa Search 调用示例</a>，选择一种语言，只复制对应代码块，保存到下方路径。仍在仓库根目录运行检查命令。成功时通常没有输出。这些命令不会执行示例或验证密钥。</p>
 <h3>Python</h3>
 <p>保存为 <code>sdk/python/example.py</code>。PowerShell 中将 <code>python3</code> 换成 <code>py -3</code>。</p>
 <pre data-copy="复制 Python 语法检查命令"><code>python3 -m py_compile sdk/python/example.py</code></pre>
@@ -91,9 +91,9 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <h2 id="next">首次请求前</h2>
 <p>离线检查只验证本地代码。联网后，选择当前终端，在隐藏输入提示下设置密钥。检查模型列表访问权限无需安装 SDK，也不会运行模型。</p>
 <ul>
-<li><a href="../api-key/#shell">Bash 或 Zsh · 设置密钥后用 curl 检查</a></li>
-<li><a href="../api-key/#powershell">Windows PowerShell · 设置密钥并检查</a></li>
-<li><a href="../api-key/#sdk-auth">已安装 SDK · 使用同一终端验证身份</a></li>
+<li><a data-example-auth href="../api-key/#shell">Bash 或 Zsh · 设置密钥后用 curl 检查</a></li>
+<li><a data-example-auth href="../api-key/#powershell">Windows PowerShell · 设置密钥并检查</a></li>
+<li><a data-example-auth href="../api-key/#sdk-auth">已安装 SDK · 使用同一终端验证身份</a></li>
 </ul>
-<p>验证通过后，<a href="../catalog/#sdk">查看调用示例</a>并核对价格。实际调用可能消耗额度。</p>
+<p>验证通过后，<a id="example-result" href="../catalog/#sdk">查看调用示例</a>并核对价格。实际调用可能消耗额度。</p>
 </main></body></html>

@@ -642,21 +642,26 @@ test("API key setup returns to the public inspection without forwarding unrelate
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const query of ["client=codex", "client=codex&client=cursor"]) {
-    const location = new URL("https://example.org/api-key/?model=a/b:free&python=py&shell=cmd&extra=ignored&" + query + "#curl");
+    const location = new URL("https://example.org/api-key/?model=a/b:free&lang=go&python=py&shell=cmd&extra=ignored&" + query + "#curl");
     const back = new URL("../#inspect", location);
     const language = new URL("../zh/api-key/", location);
+    const offline = new URL("../sdk-offline/#examples", location);
     const external = new URL("https://www.sandbase.ai/console/keys");
     const document = {
       documentElement: { lang: "en" },
       querySelector: (s: string) => s === "header a[lang]" ? language : s === "#key-guide",
-      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, external] : [],
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, offline, external] : [],
       getElementById: () => ({ matches: () => true })
     };
     runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
     assert.equal(back.hash, "#inspect");
     assert.equal(language.hash, "#curl");
     assert.equal(external.search, "");
-    for (const link of [back, language]) {
+    assert.equal(offline.hash, "#examples");
+    assert.equal(offline.searchParams.get("lang"), "go");
+    assert.equal(language.searchParams.get("lang"), "go");
+    assert.equal(back.searchParams.has("lang"), false);
+    for (const link of [back, language, offline]) {
       assert.equal(link.searchParams.get("model"), "a/b:free");
       assert.equal(link.searchParams.get("client"), query === "client=codex" ? "codex" : null);
       assert.equal(link.searchParams.get("shell"), "cmd");

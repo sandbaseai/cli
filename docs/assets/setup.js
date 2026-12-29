@@ -76,6 +76,13 @@
 
   const quota = document.querySelector("#quota-command");
   const keyGuide = document.querySelector("#key-guide");
+  const exampleLanguage = params.getAll("lang").length === 1 && ["js", "go"].includes(params.get("lang"))
+    ? params.get("lang") : "python";
+  const offlineRecord = document.querySelector("#offline-record");
+  if (offlineRecord && model) {
+    offlineRecord.querySelector("code").textContent = model;
+    offlineRecord.hidden = false;
+  }
   const windowsReturn = document.querySelector("#windows-return");
   const clients = params.getAll("client");
   const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
@@ -105,6 +112,9 @@
         const acceptsModel = link.id !== "free-help" || model.endsWith(":free");
         if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
         else if (model) url.searchParams.delete("model");
+      }
+      if (keyGuide && exampleLanguage !== "python" && /\/(?:api-key|sdk-offline)\/$/.test(url.pathname)) {
+        url.searchParams.set("lang", exampleLanguage);
       }
       if ((keyGuide || freeLookup || windowsReturn || quota) && selected) url.searchParams.set("client", selected);
       if (python === "py -3") url.searchParams.set("python", "py");
@@ -205,6 +215,7 @@
     if (example && ids.length && !model) {
       example.hidden = true;
       document.querySelector("#example-error").hidden = false;
+      document.querySelector("#example-manual").hidden = true;
       document.querySelector("#example-id").parentElement.hidden = true;
     } else if (example) {
       const id = model || "exa/search";
@@ -215,8 +226,13 @@
       document.querySelector("#example-options").hidden = false;
       document.querySelector("#example-powershell").hidden = true;
       const catalog = document.querySelector("#example-catalog");
-      language.value = params.getAll("lang").length === 1 && ["js", "go"].includes(params.get("lang"))
-        ? params.get("lang") : "python";
+      language.value = exampleLanguage;
+      const source = document.querySelector("#example-source");
+      if (source && model) {
+        source.href = "https://github.com/sandbaseai/sandbase/blob/main/docs/models/" +
+          model.replaceAll(":", "~3A") + ".md#call-it";
+        source.textContent = model;
+      }
       powershell.checked = params.getAll("python").length === 1 && python === "py -3";
       function refreshExample(syncAddress = false) {
         const flag = language.value === "python" ? "" : " --language " + language.value;
@@ -232,7 +248,17 @@
         const directory = new URL(catalog.href);
         directory.search = choices.toString();
         catalog.href = directory.href;
+        const result = document.querySelector("#example-result");
+        if (result && model) {
+          directory.hash = "filters=" + new URLSearchParams({ q: model });
+          result.href = directory.href;
+        }
         if (model) choices.set("model", model);
+        for (const auth of document.querySelectorAll("a[data-example-auth]")) {
+          const target = new URL(auth.href);
+          target.search = choices.toString();
+          auth.href = target.href;
+        }
         const link = new URL(alternate.href);
         link.search = choices.toString();
         alternate.href = link.href;
