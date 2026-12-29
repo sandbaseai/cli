@@ -404,6 +404,7 @@ test("homepage derives inspection commands from public links without copying oth
   const field = { value: "", setAttribute() {}, addEventListener(name: string, fn: typeof input) {
     if (name === "input") input = fn;
   } };
+  const connectRunner = { checked: false, onchange() {} };
   const npx = { checked: false, onchange() {} };
   const exaOffline = new Block(), exaLive = new Block();
   const live = new Block(), offline = new Block(), installReturn = new Block();
@@ -427,6 +428,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#query-error": new Block(), "#query-editor": new Block(),
     "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
+    "#connect-npx": connectRunner, "#connect-choice": new Block(),
     "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
     "#exa-offline": exaOffline, "#inspect-example": exaLive,
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
@@ -469,8 +471,10 @@ test("homepage derives inspection commands from public links without copying oth
   assert.deepEqual(JSON.parse(queryJson.textContent), { query: "example" });
   assert.equal(npx.checked, true);
   assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
-  npx.checked = false;
-  npx.onchange();
+  assert.equal(connectRunner.checked, true);
+  connectRunner.checked = false;
+  connectRunner.onchange();
+  assert.equal(npx.checked, false);
   assert.equal(exaLive.textContent.split("\n")[1], "sandbase inspect exa/search");
   assert.equal(prefs.size, 0);
   npx.checked = true;

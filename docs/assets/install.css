@@ -285,7 +285,8 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 }
 
 #model-check article > p:has(+ label:not([hidden])) { margin-bottom: 0; }
-:is(#python-choice,#npx-choice):not([hidden]) {
+#connect-choice { margin-top: 12px; }
+:is(#connect-choice,#python-choice,#npx-choice):not([hidden]) {
   margin-bottom: 16px;
   display: flex;
   align-items: center;
@@ -296,7 +297,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   cursor: pointer;
   color: var(--text);
 }
-#python-windows, #inspect-npx { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+#connect-npx, #python-windows, #inspect-npx { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 
 #resume .recovery-method {
   margin: 0;
