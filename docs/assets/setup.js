@@ -429,10 +429,12 @@
   if (input) {
     const output = document.querySelector("#query-json");
     const error = document.querySelector("#query-error");
+    const reset = document.querySelector("#query-reset");
     const label = t("Copy input JSON", "复制输入 JSON");
     const copy = addCopy(output, label);
     function preview() {
       const empty = !input.value.trim();
+      if (reset) reset.disabled = input.value === input.defaultValue;
       input.setAttribute("aria-invalid", String(empty));
       error.textContent = empty ? t("Enter a query to preview JSON.", "请输入搜索内容以预览 JSON。") : "";
       output.hidden = copy.hidden = empty;
@@ -441,6 +443,11 @@
       output.textContent = empty ? "" : JSON.stringify({ query: input.value });
     }
     input.addEventListener("input", preview);
+    if (reset) reset.onclick = () => {
+      input.value = input.defaultValue;
+      preview();
+      input.select();
+    };
     document.querySelector("#query-editor").hidden = false;
     preview();
   }

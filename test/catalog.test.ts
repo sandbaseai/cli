@@ -233,6 +233,8 @@ test("input previews include a usable fallback and offline inspection command", 
     const sample = page.match(/id="query-json"><code>([^<]+)<\/code>/)?.[1];
     assert.ok(sample);
     assert.deepEqual(JSON.parse(sample), { query: "OpenAI Codex documentation" });
+    assert.equal(page.match(/<textarea id="query-input"[^>]*>([^<]*)<\/textarea>/)?.[1], JSON.parse(sample).query);
+    assert.ok(page.includes('id="query-reset"'));
     assert.ok(page.includes("import_catalog.py --show sandbase_exa_search --json"));
     for (const id of ["codex", "cursor", "claude-code", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
       const guide = await readFile("docs/" + lang + "guides/" + id + "/index.html", "utf8");
@@ -407,6 +409,11 @@ test("homepage derives inspection commands from public links without copying oth
   const launcher = { checked: false, onchange() {} };
   const catalog = { hash: "", textContent: "Browse catalog" };
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
+  let editQuery = () => {};
+  const queryInput = { value: "example", defaultValue: "example", select() {}, setAttribute() {},
+    addEventListener(_: string, fn: typeof editQuery) { editQuery = fn; } };
+  const queryReset = { disabled: true, onclick() {} };
+  const queryJson = new Block();
   const nodes: Record<string, unknown> = {
     "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
@@ -414,6 +421,8 @@ test("homepage derives inspection commands from public links without copying oth
     "#quota-help": new URL("https://sandbaseai.github.io/cli/api-quota/"),
     "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
+    "#query-input": queryInput, "#query-reset": queryReset, "#query-json": queryJson,
+    "#query-error": new Block(), "#query-editor": new Block(),
     "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
     "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
@@ -438,6 +447,17 @@ test("homepage derives inspection commands from public links without copying oth
       if (name === "hashchange") restore = fn;
     } }
   });
+  queryInput.value = 'first line\n"中文"';
+  editQuery();
+  assert.deepEqual(JSON.parse(queryJson.textContent), { query: queryInput.value });
+  assert.equal(queryReset.disabled, false);
+  queryInput.value = "  \n ";
+  editQuery();
+  assert.equal(queryJson.hidden, true);
+  queryReset.onclick();
+  assert.equal(queryJson.hidden, false);
+  assert.equal(queryReset.disabled, true);
+  assert.deepEqual(JSON.parse(queryJson.textContent), { query: "example" });
   assert.equal(npx.checked, true);
   assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
   npx.checked = false;
