@@ -524,6 +524,8 @@
 
   const routes = model && document.querySelector("#api-routes");
   const apiRoutes = routes && JSON.parse(routes.textContent);
+  const textRoutes = model && document.querySelector("#text-routes");
+  const canEstimate = textRoutes && JSON.parse(textRoutes.textContent).includes(model);
   const dataApi = apiRoutes && (apiRoutes.namespaces.includes(model.split("/")[0]) || apiRoutes.ids.includes(model));
 
   let previewActive = false;
@@ -549,6 +551,22 @@
       if (windows) choices.set("shell", "cmd");
       if (python === "py -3") choices.set("python", "py");
       catalog.search = choices.toString();
+      const costHelp = document.querySelector("#cost-help");
+      if (costHelp) {
+        const url = new URL("text-cost/", location.href);
+        url.search = choices.toString();
+        if (keepModel && canEstimate) {
+          // Include the example counts so the offline estimator can replay the same link.
+          url.searchParams.set("model", model);
+          url.searchParams.set("input", "1000");
+          url.searchParams.set("output", "200");
+        }
+        costHelp.href = url.href;
+        const shortcut = document.querySelector("#inspect-cost");
+        shortcut.hidden = !(keepModel && canEstimate);
+        if (shortcut.hidden) shortcut.removeAttribute("href");
+        else shortcut.href = url.href;
+      }
       // Only the original public ID may travel in a request URL.
       const hint = document.querySelector("#paste-hint");
       if (hint) hint.hidden = Boolean(keepModel);

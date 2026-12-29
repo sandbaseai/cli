@@ -1,6 +1,6 @@
 // node scripts/build-text-prices.mjs ../sandbase/catalog/text-prices.json
 import { readFile, writeFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export async function preparePrices(filePath, expectedDate) {
   const pages = new Map();
@@ -41,6 +41,15 @@ export async function preparePrices(filePath, expectedDate) {
     const block = /<script type="application\/json" id="text-prices">.*?<\/script>/s;
     if (!block.test(html)) throw new Error("Missing text price block");
     pages.set(file, html.replace(block, () => '<script type="application/json" id="text-prices">' + json + '</script>'));
+  }
+  // The landing pages only need the IDs that the estimator can price.
+  const ids = JSON.stringify(Object.keys(data.models));
+  for (const lang of ["", "zh/"]) {
+    const file = fileURLToPath(new URL("../docs/" + lang + "index.html", import.meta.url));
+    const html = await readFile(file, "utf8");
+    const marker = /<script type="application\/json" id="text-routes">.*?<\/script>/;
+    if (!marker.test(html)) throw new Error("Missing text price routes in " + file);
+    pages.set(file, html.replace(marker, () => '<script type="application/json" id="text-routes">' + ids + '</script>'));
   }
   return pages;
 }
