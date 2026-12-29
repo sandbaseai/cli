@@ -1331,20 +1331,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await first;
   assert.doesNotMatch(fields[2]!.textContent, /未能核对/);
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
-  assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
+  const fieldText = (node: Element) => node.children.map(child => child.textContent).join(" · ");
+  assert.match(fieldText(fields[2]!.children[0]!), /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
 
-  assert.match(fields[2]!.children[2]!.textContent, /音频要求（原文）：MP3 up to 250 MB/);
-  assert.match(fields[2]!.children[3]!.textContent, /图片要求（原文）：Up to 3 images/);
-  assert.match(fields[2]!.children[4]!.textContent, /视频要求（原文）：MP4 or MOV/);
+  assert.match(fieldText(fields[2]!.children[2]!), /音频要求（原文）：MP3 up to 250 MB/);
+  assert.match(fieldText(fields[2]!.children[3]!), /图片要求（原文）：Up to 3 images/);
+  assert.match(fieldText(fields[2]!.children[4]!), /视频要求（原文）：MP4 or MOV/);
   const optional = fields[2]!.children[5]!;
   assert.match(optional.children[0]!.textContent, /其他参数/);
-  assert.match(optional.children[1]!.textContent, /duration.*0\.5.*2–10/);
+  assert.match(fieldText(optional.children[1]!), /duration.*0\.5.*2–10/);
 
-  assert.match(optional.children[2]!.textContent, /人物照片网址.*Person photo/);
-  assert.match(optional.children[3]!.textContent, /服装照片网址.*Garment photo/);
-  assert.match(optional.children[1]!.textContent, /默认值 5.*Seconds.*允许值.*10/);
-  assert.match(optional.children[4]!.textContent, /生成音频.*默认值 false.*Toggle audio/);
-  assert.match(optional.children[5]!.textContent, /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
+  assert.match(fieldText(optional.children[2]!), /人物照片网址.*Person photo/);
+  assert.match(fieldText(optional.children[3]!), /服装照片网址.*Garment photo/);
+  assert.match(fieldText(optional.children[1]!), /默认值 5.*允许值.*10.*Seconds/);
+  assert.match(fieldText(optional.children[4]!), /生成音频.*默认值 false.*Toggle audio/);
+  assert.match(fieldText(optional.children[5]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
   const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: pages }) });
   query.value = "demo/page";
