@@ -852,6 +852,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children.length, 1);
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   items.pop();
+  const upscaleMention = { ...items[0]!, type: "image", name: "demo/upscale", description: "remove backgrounds", tags: ["upscaling"] };
+  items.push({ ...items[0]!, type: "image", name: "demo/remove-bg", tags: ["image-to-image"] }, upscaleMention);
+  for (const term of ["一键抠图", "去背景", "照片去背景", "background remover", "remove bg", "remove background"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1, term);
+    assert.equal(results.children[0]?.children[0]?.textContent, "demo/remove-bg");
+  }
+  items.splice(-2);
   const mesh = "tencent/hunyuan-3d/demo";
   items.push({ ...items[0]!, type: "image", name: mesh, tags: ["multiview-to-3d"] },
     { ...items[0]!, type: "image", name: "demo/motion", vendor: "multiview-to-3d", tags: ["text-to-3d", "character-animation"] });

@@ -127,6 +127,9 @@
     "图片生成视频": "image-to-video", "照片生成视频": "image-to-video",
     "图片反推提示词": "image-to-prompt", "视频反推提示词": "video-to-prompt",
     "背景移除": "remove-background", "去除背景": "remove-background", "抠图": "remove-background",
+    "去背景": "remove-background", "一键抠图": "remove-background", "图片抠图": "remove-background",
+    "照片去背景": "remove-background", "去掉背景": "remove-background", "移除背景": "remove-background",
+    "background remover": "remove-background", "remove bg": "remove-background", "remove-bg": "remove-background",
     图片生成: "text-to-image",
     生成图片: "text-to-image",
     视频生成: "text-to-video",
@@ -1037,6 +1040,10 @@
             (tags.includes("ecommerce") && shoppingTasks[task].some(path => name.endsWith(path)))) tags.push(task);
       }
       if (shopping.some(task => !tags.includes(task))) continue;
+      if (terms.includes("remove-background") && !tags.includes("remove-background")) {
+        if (!name.endsWith("/remove-bg") && !name.endsWith("/remove-background") && !title.includes("remove background")) continue;
+        tags.push("remove-background");
+      }
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, item.description, ...tags].join(" ").toLowerCase();
@@ -1044,8 +1051,7 @@
       if (matchExa && !/(?:^|[^a-z0-9])exa(?![a-z0-9])/.test(text)) continue;
       const all = terms.every((term, i) => text.includes(words[i]) || text.includes(term) ||
         text.includes(term.replaceAll("-", " ")));
-      const direct = terms.some(term => tags.includes(term) || (term === "remove-background" &&
-        (name.includes(term) || title.includes("remove background"))));
+      const direct = terms.some(term => tags.includes(term));
       if (query === item.vendor?.toLowerCase()) groups[0].push(item);
       else if (tags.includes(tag) || (all && direct)) groups[1].push(item);
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
