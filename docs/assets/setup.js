@@ -108,6 +108,20 @@
       document.querySelector("#catalog-return").hidden = false;
     }
     if (quota) {
+      const snapshot = document.querySelector("#quota-eligibility");
+      const status = document.querySelector("#quota-status");
+      if (snapshot && status) {
+        const { date, ids } = JSON.parse(snapshot.textContent);
+        const message = ids.includes(model)
+          ? t("Listed for shared quota. Check current eligibility and remaining calls before use.",
+              "适用组织共享额度。调用前请核对最新资格和剩余次数。")
+          : t("Not listed for shared quota. Check current pricing before use.",
+              "未标记为适用共享额度。请先核对最新价格，勿假定调用免费。");
+        status.querySelector("strong").textContent = model;
+        status.querySelector("small").textContent = date + t(" snapshot", " 快照");
+        status.querySelector("span").textContent = message;
+        status.hidden = false;
+      }
       quota.textContent = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect " + model + " --json";
       document.querySelector("#quota-example").textContent = t(
         "Check " + model + " or choose a different ID from the ",

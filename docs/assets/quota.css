@@ -23,3 +23,12 @@
   .quota-platforms { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: .75rem; }
   .quota-platforms a { font-size: .875rem; padding-inline: 0; overflow-wrap: anywhere; }
 }
+
+#quota-status {
+  border-left: 3px solid var(--accent);
+  padding: .5rem 1rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#quota-status small { color: var(--muted); white-space: nowrap; }
+#quota-status span { display: block; margin: .35rem 0; }
