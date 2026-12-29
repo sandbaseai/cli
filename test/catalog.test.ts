@@ -491,6 +491,8 @@ test("homepage derives inspection commands from public links without copying oth
     "py -3 examples/python/import_catalog.py --show demo/a:free --json",
     base + "text-cost/?model=demo%2Fa%3Afree&input=1000&output=200",
     "https://github.com/sandbaseai/sandbase/blob/58410f894685e208cc0464e8b2973499026e33f4/docs/models/demo/a~3Afree.md#call-it",
+    "https://github.com/sandbaseai/sandbase/blob/main/catalog/models/demo/a~3Afree.json",
+    "https://raw.githubusercontent.com/sandbaseai/sandbase/refs/heads/main/catalog/models/demo/a~3Afree.json",
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/a~3Afree.md#call-it"]) {
     field.value = value;
     input();
@@ -995,6 +997,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["sandbase inspect --name exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/?model=exa%2Fsearch#inspect", "exa/search"],
     ["https://github.com/sandbaseai/sandbase/blob/58410f894685e208cc0464e8b2973499026e33f4/docs/models/exa/search.md#pricing", "exa/search"],
+    ["https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json#L1", "exa/search"],
+    ["https://raw.githubusercontent.com/sandbaseai/sandbase/refs/heads/main/catalog/models/exa/search.json#L1", "exa/search"],
     ["https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#pricing", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/text-cost/?model=exa%2Fsearch&input=1000&output=0#filter=exa&catalog=2026-12-28T00%3A45%3A04Z", "exa/search"],
     ["sandbase_demo_transcribe", "demo/transcribe"],
