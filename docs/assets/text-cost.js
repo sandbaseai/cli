@@ -394,7 +394,8 @@
     // Editing an exact ID takes precedence over a previously selected :free variant.
     // Restoring a shared filter must respect the model explicitly chosen in the URL.
     if (editing && exact) model.value = exact;
-    else if ((editing || !missingModel) && ids.length === 1) model.value = ids[0];
+    // A single remaining match cannot stand in for a retired or mistyped linked ID.
+    else if (ids.length === 1 && (editing || (!missingModel && !params.has("model")))) model.value = ids[0];
     else model.value = ids.includes(previous) ? previous : "";
     update();
   }
