@@ -13,14 +13,24 @@
     const link = row.querySelector("a") || row;
     const url = new URL(link.href);
     const id = url.searchParams.get("client") || url.pathname.split("/").at(-2);
-    return { row, link, name: normalize(link.textContent), id: normalize(id) };
+    return { row, link, name: normalize(link.textContent), id, normalizedId: normalize(id) };
   });
 
+  // Match only a standalone command. Navigation always uses the existing guide links.
+  function pastedCommand() {
+    return /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor)[ \t]+--client(?:=|[ \t]+)([a-z0-9-]+)$/.exec(input.value.trim());
+  }
+
+  function verifyLink(row) {
+    return pastedCommand()?.[1] === "doctor" && row.querySelector('a[href$="#verify"]');
+  }
+
   function filter() {
+    const command = pastedCommand();
     const query = normalize(input.value);
     let count = 0;
-    for (const { row, name, id } of rows) {
-      row.hidden = !(name.includes(query) || id.includes(query));
+    for (const { row, name, id, normalizedId } of rows) {
+      row.hidden = command ? id !== command[2] : !(name.includes(query) || normalizedId.includes(query));
       if (!row.hidden) count++;
     }
     guides.hidden = document.getElementById("walkthroughs").hidden = !guides.querySelector("li:not([hidden])");
@@ -33,7 +43,14 @@
     more.hidden = noGroups;
     more.textContent = query ? (zh ? "接入命令" : "Setup commands") : moreTitle;
     more.nextElementSibling.hidden = noGroups || (Boolean(query) &&
-      !rows.some(({ row, id }) => id === "iflowcli" && !row.hidden));
+      !rows.some(({ row, id }) => id === "iflow-cli" && !row.hidden));
+    if (command && count === 1) {
+      const match = rows.find(({ row }) => !row.hidden);
+      status.textContent = verifyLink(match.row)
+        ? (zh ? "按回车查看连接验证步骤" : "Press Enter for verification steps")
+        : (zh ? "按回车查看接入步骤" : "Press Enter for setup steps");
+      return;
+    }
     status.textContent = !query ? "" : count
       ? (zh ? "找到 " + count + " 个客户端" : count + (count === 1 ? " client found" : " clients found"))
       : (zh ? "未找到客户端。请尝试更短的名称，或清除筛选。" : "No clients found. Try a shorter name or clear the filter.");
@@ -50,7 +67,9 @@
     if (event.key === "Escape") clear();
     if (event.key === "Enter") {
       const matches = rows.filter(({ row }) => !row.hidden);
-      if (matches.length === 1) matches[0].link.click();
+      if (matches.length !== 1) return;
+      const { row, link } = matches[0];
+      (verifyLink(row) || link).click();
     }
   });
   window.addEventListener("pageshow", filter);
