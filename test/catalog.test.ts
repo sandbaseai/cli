@@ -422,6 +422,8 @@ test("homepage derives inspection commands from public links without copying oth
   const archive = { checked: false };
   const registry = { checked: true };
   let changeMethod = (_event: { target: object }) => {};
+  let toggle = () => {};
+  const upgrade = { id: "upgrade", open: false, addEventListener(_: string, fn: typeof toggle) { toggle = fn; } };
   const recovery = { open: false, addEventListener(_: string, fn: typeof changeMethod) { changeMethod = fn; } };
   Object.assign(nodes, { "#resume": recovery, '#resume input[value="1"]': archive, '#resume input[value="0"]': registry });
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
@@ -430,7 +432,7 @@ test("homepage derives inspection commands from public links without copying oth
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
     sessionStorage: { getItem: prefs.get.bind(prefs), setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) },
     document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
-      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : [], createElement: () => new Block() },
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : s.startsWith("details#") ? [upgrade] : [], createElement: () => new Block() },
     history: { replaceState(_: unknown, title: string, url: URL) { location.href = url.href; } },
     URL, URLSearchParams, location, window: { addEventListener(name: string, fn: typeof restore) {
       if (name === "hashchange") restore = fn;
@@ -455,6 +457,12 @@ test("homepage derives inspection commands from public links without copying oth
   location.searchParams.set("client", "codex");
   restore();
   assert.equal(picker.value, "codex");
+  upgrade.open = true;
+  toggle();
+  assert.equal(location.hash, "#upgrade");
+  upgrade.open = false;
+  toggle();
+  assert.equal(location.hash, "#install");
   archive.checked = true;
   changeMethod({ target: archive });
   assert.equal(location.hash, "#verify-archive");
