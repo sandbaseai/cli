@@ -602,7 +602,8 @@
         "$" + price.usd_from + "–$" + price.usd_to;
       label += t(" · Example pricing: ", " · 示例价格 ") + range;
     } else if (Number.isFinite(price.usd_reference)) {
-      label += t(" · Reference price: $", " · 参考价格 $") + price.usd_reference;
+      label += t(" · Reference price: $", " · 参考价格 $") + price.usd_reference +
+        t(" (varies with usage)", "（实际费用随用量变化）");
     }
     const id = element("code", item.name);
     const safe = safeId(item.name);
