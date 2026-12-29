@@ -1330,6 +1330,9 @@
             get("query").value = get("type").value = get("price-sort").value = "";
           });
       }
+    } else if (excluded) {
+      offerRecovery("", t("Show all " + ranked.length + " matches by relevance",
+        "按相关性查看全部 " + ranked.length + " 条匹配结果"), () => { get("price-sort").value = ""; });
     }
     // Descriptions can finish after the reader has expanded several pages.
     // Only reuse rows from the same snapshot.

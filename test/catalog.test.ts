@@ -1326,8 +1326,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     }
     assert.ok((nodes.get("notice") as Element).textContent.includes("已排除 " + (prices.length - ids.length)));
   }
-  sort.value = "";
-  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(recovery.hidden, false);
+  assert.ok((nodes.get("recover") as Element).textContent.includes("全部 " + units.length + " 条"));
+  await recovery.onclick({ preventDefault() {} });
+  assert.equal(sort.value, "");
+  assert.equal(recovery.hidden, true);
   assert.equal(results.children.length, units.length);
   assert.equal(results.children.at(-1)?.children[2]?.textContent, "audio · Demo · 示例价格 $0.04");
 
