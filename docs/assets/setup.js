@@ -506,6 +506,20 @@
     syncLanguageLinks();
   }
 
+  // Native disclosure clicks do not set a fragment. Keep language links and
+  // reloads on the active panel without scrolling or adding history entries.
+  for (const panel of document.querySelectorAll("details#resume, details#upgrade, details#compat, details.example")) {
+    panel.addEventListener("toggle", () => {
+      const section = panel === recovery && archive.checked ? "#verify-archive" : "#" + (panel.id || "preview");
+      if (panel.open === (location.hash === section)) return;
+      const url = new URL(location.href);
+      if (url.protocol !== "https:" && url.protocol !== "http:") return;
+      url.hash = panel.open ? section : panel.id ? "#install" : "#inspect";
+      history.replaceState(history.state, "", url);
+      syncLanguageLinks();
+    });
+  }
+
   recovery?.addEventListener("change", event => {
     if (event.target !== archive && event.target !== registry) return;
     const url = new URL(location.href);
