@@ -1049,6 +1049,14 @@
     if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
     if (vendorSlug) tokens.pop();
+    // Keep the task when "search" separates the allowance and API nouns.
+    const phrase = tokens.join(" ");
+    const allowance = /^free (data|search|web search) apis?$/.exec(phrase) ||
+      /^免费 *(数据|搜索|网页搜索) *(?:apis?|接口)$/.exec(phrase);
+    if (allowance) {
+      const task = { 数据: "data", 搜索: "search", 网页搜索: "web search" }[allowance[1]] || allowance[1];
+      tokens.splice(0, tokens.length, "free", "api", ...(task === "data" ? [] : task.split(" ")));
+    }
     let quotaApi = false;
     if (tokens.length === 1 && tokens[0].includes("免费")) {
       for (const task of Object.keys(apiTasks)) {
