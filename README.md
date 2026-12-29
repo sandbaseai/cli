@@ -252,14 +252,6 @@ Preview the complete compatibility catalog without signing in or changing any fi
 sandbase catalog --json
 ```
 
-```sh
-# Connect all detected clients at once
-sandbase connect
-
-# Or target one specific client
-sandbase connect --client cursor
-```
-
 ### OpenClaw quickstart
 
 [OpenClaw setup and troubleshooting](https://sandbaseai.github.io/cli/guides/openclaw/)
@@ -332,17 +324,14 @@ The integration is independently listed by
 
 ## Install, upgrade and troubleshoot
 
-A one-off `npx ... connect` does not install the `sandbase` command. Before running more commands, install it once. Each `npx -y @sandbaseai/cli@latest …` call first checks the npm registry, which adds seconds per command (more on slow networks or registry mirrors):
+If `sandbase` is missing after a one-off npx connection, [install the CLI](#setup). Once signed in, try these read-only commands.
 
 ```sh
-npm install -g @sandbaseai/cli@latest
-sandbase connect
-# search accepts the same options as discover
 sandbase search "web search" -t api
 sandbase inspect sandbase_twitter_web_search_timeline
 ```
 
-Discovery and inspection do not start billable work. Review the inputs and current price before using `sandbase run`. Upgrade through the same method you installed with: npm users can repeat the install command above; Homebrew users run `brew update`, then `brew upgrade sandbaseai/tap/sandbaseai-cli`. Avoid mixing both installation methods. [Still seeing an older version after upgrading?](https://sandbaseai.github.io/cli/#upgrade)
+Discovery and inspection do not start billable work. Review the inputs and current price before using `sandbase run`. Upgrade through the same method you installed with: npm users can repeat the [npm install command](#setup); Homebrew users run `brew update`, then `brew upgrade sandbaseai/tap/sandbaseai-cli`. Avoid mixing both installation methods. [Still seeing an older version after upgrading?](https://sandbaseai.github.io/cli/#upgrade)
 
 After upgrading, run `sandbase setup` and `sandbase doctor --client <client-id>`, then restart your AI client or open a new session. Complete any requested sign-in in your browser. Without a local AI client, obtain an [API key](https://www.sandbase.ai/console/keys), supply it as `SANDBASE_API_KEY`, and use terminal commands directly. Keep the run ID for async work and resume with `sandbase runs get -r <run_id> -w` instead of submitting it again.
 
@@ -453,13 +442,7 @@ discover → inspect → run
 
 ## Get Started
 
-```sh
-sandbase connect
-```
-
-Then ask your agent to do something it couldn't before.
-
-**[Create an account →](https://sandbase.ai)** — every organization gets 100 free data API calls a day.
+[Install the CLI and choose a client](#setup) · **[Create an account →](https://sandbase.ai)** — every organization gets 100 free data API calls a day.
 
 If SandBase saves you setup time, [star the repository](https://github.com/sandbaseai/cli) — it helps more agent users discover the project.
 

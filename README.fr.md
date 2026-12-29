@@ -118,11 +118,6 @@ sandbase connect --client minimax-code
 
 Chaque version GitHub publie son propre SHA-256 : vous pouvez donc épingler et vérifier une archive exacte.
 
-```sh
-sandbase connect
-sandbase connect --client cursor
-```
-
 ---
 
 ## Tarifs
