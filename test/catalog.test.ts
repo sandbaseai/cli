@@ -411,6 +411,7 @@ test("homepage derives inspection commands from public links without copying oth
   const live = new Block(), offline = new Block(), installReturn = new Block();
   const launcher = { checked: false, onchange() {} };
   const catalog = { hash: "", textContent: "Browse catalog" };
+  const quotaShortcut = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   let editQuery = () => {};
   const queryInput = { value: "example", defaultValue: "example", select() {}, setAttribute() {},
@@ -427,7 +428,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#query-format": queryFormat, "#query-input": queryInput, "#query-reset": queryReset, "#query-json": queryJson,
     "#query-error": new Block(), "#query-editor": new Block(),
-    "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
+    "#inspect-quota": quotaShortcut, "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
     "#connect-npx": connectRunner, "#connect-choice": new Block(),
     "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
@@ -510,6 +511,8 @@ test("homepage derives inspection commands from public links without copying oth
   changeMethod({ target: registry });
   assert.equal(location.hash, "#resume");
   const quotaHelp = nodes["#quota-help"] as URL;
+  assert.equal(quotaShortcut.hidden, false);
+  assert.equal(quotaShortcut.href, quotaHelp.href);
   assert.equal(quotaHelp.searchParams.get("client"), "codex");
   assert.equal(quotaHelp.searchParams.get("model"), "exa/search");
   const upgradeWindows = nodes["#upgrade-windows"] as URL;
@@ -601,6 +604,8 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), false);
   field.value = "demo/private";
   input();
+  assert.equal(quotaShortcut.hidden, true);
+  assert.equal(quotaShortcut.href, "");
   location.hash = "#preview";
   restore();
   assert.equal(location.searchParams.get("model"), "exa/search");
