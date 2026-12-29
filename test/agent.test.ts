@@ -664,3 +664,26 @@ test("quota search distinguishes missing sign-in, incompatible type and an empty
   assert.match(empty.out, /本批结果.*[\s\S]*超额可能收费/);
   assert.doesNotMatch(empty.out, /paid/);
 });
+
+test("free denials show request UTC and only a validated request ID without a retry", async () => {
+  const env = await home();
+  const credential = "abcdef0123456789abcdef0123456789";
+  env.SANDBASE_API_KEY = credential;
+  const valid = "a1234567-1234-1234-1234-123456789abc";
+  for (const id of [valid, null, "private-value", credential.toUpperCase(), "a".repeat(65)]) {
+    for (const json of [true, false]) {
+      let calls = 0;
+      const result = await cli("inspect", ["demo/x:free", ...(json ? ["-j"] : [])], env, async () => {
+        calls++;
+        return { ok: false, status: 402, text: async () => "insufficient credit private-value",
+          headers: { get: name => name === "x-request-id" ? id : "private-header" } };
+      });
+      assert.equal(calls, 1);
+      assert.equal(result.code, 1);
+      const hint = json ? JSON.parse(result.out).error.hint : result.err;
+      assert.match(hint, /UTC \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/);
+      assert.ok(hint.includes(id === valid ? "request ID " + valid : "request ID unavailable"));
+      assert.doesNotMatch(result.out + result.err, /private-|abcdef0123456789|top up/i);
+    }
+  }
+});
