@@ -829,7 +829,7 @@
     const command = args && /^[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(args);
     if (command) return safeId(command[2]) || toolName.test(command[2]) ? command[2] : value;
     // Decode the repository's Windows-safe model paths locally, without fetching a URL.
-    const doc = /^https:\/\/github\.com\/sandbaseai\/sandbase\/blob\/main\/docs\/models\/([^\s?#\\]+)\.md(?:#[^\s]*)?$/.exec(value);
+    const doc = /^https:\/\/github\.com\/sandbaseai\/sandbase\/blob\/(?:main|[0-9a-fA-F]{40})\/docs\/models\/([^\s?#\\]+)\.md(?:#[^\s]*)?$/.exec(value);
     if (doc) {
       try {
         const id = decodeURIComponent(doc[1]).replace(/~([\dA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));

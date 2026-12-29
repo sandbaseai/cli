@@ -289,7 +289,7 @@
     const url = new URL(value);
     let id;
     if (url.hostname === "github.com") {
-      const doc = /^\/sandbaseai\/sandbase\/blob\/main\/docs\/models\/(.+)\.md$/.exec(url.pathname);
+      const doc = /^\/sandbaseai\/sandbase\/blob\/(?:main|[0-9a-fA-F]{40})\/docs\/models\/(.+)\.md$/.exec(url.pathname);
       if (!doc) return "";
       try {
         id = decodeURIComponent(doc[1]).replace(/~([\dA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
