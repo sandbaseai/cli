@@ -54,12 +54,13 @@ for (const { name, required_inputs, record } of rows) {
   const fields = required.map(key => schema.properties[key]);
   const optional = Object.entries(schema.properties ?? {}).filter(([key]) => !required.includes(key));
   const compact = JSON.parse(JSON.stringify([required, fields, optional], keys));
-  // Keep file requirements without shipping prose for every parameter.
-  required.forEach((key, i) => {
-    if (/^(?:(?:first|end|reference|input)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof fields[i].description === "string") {
-      compact[1][i].description = fields[i].description;
-    }
-  });
+  // Preserve media guidance even when a field is conditional.
+  function keepMediaDescription(key, field) {
+    const description = schema.properties[key].description;
+    if (/^(?:(?:first|end|reference|input|human|garment|texture|style|ref|front|back|left|right|top|bottom|left_front|right_front)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof description === "string") field.description = description;
+  }
+  required.forEach((key, i) => keepMediaDescription(key, compact[1][i]));
+  for (const [key, field] of compact[2]) keepMediaDescription(key, field);
   constraints[name] = compact;
 }
 outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),

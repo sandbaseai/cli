@@ -420,7 +420,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=5", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=6", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -518,11 +518,13 @@
           if (field.type === "array" && field.items) {
             for (const limit of inputLimits(field.items)) parts.push(t("Each item: ", "每项限制：") + limit);
           }
-          if (/^(?:(?:first|end|reference|input)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof field.description === "string" &&
+          if (/^(?:(?:first|end|reference|input|human|garment|texture|style|ref|front|back|left|right|top|bottom|left_front|right_front)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof field.description === "string" &&
               field.description.trim()) {
             const label = key.includes("audio") ? t("Audio input: ", "音频要求（原文）：")
               : key.includes("image") ? t("Image input: ", "图片要求（原文）：")
               : t("Video input: ", "视频要求（原文）：");
+            if (zh && key === "human_image_url") parts.push("人物照片网址");
+            else if (zh && key === "garment_image_url") parts.push("服装照片网址");
             parts.push(label + field.description.trim());
           }
           const line = element("p", parts.join(" · "));
@@ -713,7 +715,7 @@
       if (preview && item.type === "llm" && !upcoming) {
         row.append(element("a", t("Preview offline", "离线预览请求"), freeGuide + "#" + preview[1]));
       }
-      const panel = commands(item, validRecord && (required?.length || item.input_rules?.length || item.type === "api"));
+      const panel = commands(item, validRecord);
       if (!upcoming && item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
