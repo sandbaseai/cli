@@ -183,6 +183,13 @@
     "video generation": "text-to-video",
     "generate videos": "text-to-video",
     "speech synthesis": "text-to-speech",
+    "虚拟试衣": "virtual-try-on", "虚拟换装": "virtual-try-on", "图片换装": "virtual-try-on",
+    "virtual try on": "virtual-try-on", "virtual try-on": "virtual-try-on",
+    "图片分割": "image-segmentation", "图像分割": "image-segmentation", "image segmentation": "image-segmentation",
+    "图片扩图": "image-outpaint", "扩图": "image-outpaint", "图像扩展": "image-outpaint",
+    "image outpainting": "image-outpaint", "zoom out": "image-outpaint",
+    "视角调整": "viewpoint-change", "多角度图片": "viewpoint-change", "change viewpoint": "viewpoint-change",
+    "图像编辑": "image-editing", "照片编辑": "image-editing",
     "会议转写": "speech-to-text", "会议录音转文字": "speech-to-text", "meeting transcription": "speech-to-text",
     "音频降噪": "audio-denoising", "录音降噪": "audio-denoising", "去除背景噪音": "audio-denoising",
     "audio denoising": "audio-denoising", "noise reduction": "audio-denoising",
@@ -205,9 +212,12 @@
     "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
     "background removal": "image", "remove background": "image"};
   // A prompt writer may mention text-to-image without generating images.
-  const outputTypes = { "text-to-image": "image", "image-to-image": "image",
+  const outputTypes = {
+    "virtual-try-on": "image", "image-segmentation": "image", "image-outpaint": "image", "viewpoint-change": "image",
+    "text-to-image": "image", "image-to-image": "image",
     "text-to-video": "video", "image-to-video": "video", "remove-background": "image" };
-  const audioTasks = new Set(["voice-cloning", "audio-denoising", "stem-separation", "dubbing"]);
+  const taggedTasks = new Set(["image-segmentation", "image-outpaint", "virtual-try-on", "viewpoint-change",
+    "voice-cloning", "audio-denoising", "stem-separation", "dubbing"]);
   const taskTags = new Set(Object.values(aliases));
   let index, matches, shown, localIndex;
   let linkedFilters = false;
@@ -1116,7 +1126,9 @@
       }
       if (name.endsWith("/video-dubbing")) tags.push("dubbing");
       if (name.endsWith("/stem-separation")) tags.push("stem-separation");
-      if (terms.some(term => audioTasks.has(term) && !tags.includes(term))) continue;
+      if (tags.includes("segmentation")) tags.push("image-segmentation");
+      if (name.endsWith("/outpaint")) tags.push("image-outpaint");
+      if (terms.some(term => taggedTasks.has(term) && !tags.includes(term))) continue;
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, summaryOnly ? "" : item.description, ...tags].join(" ").toLowerCase();
