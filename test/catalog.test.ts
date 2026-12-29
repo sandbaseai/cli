@@ -2424,6 +2424,11 @@ test("every sitemap page has reciprocal language links and a localized share pre
     assert.ok(copyLabels.every(label => label?.trim() && !/^(Copy|复制)$/i.test(label.trim())), file);
     assert.equal(meta("og:url"), urls[i]);
     assert.equal(meta("og:locale"), file.startsWith("zh/") ? "zh_CN" : "en_US");
+    assert.equal(meta("og:locale:alternate"), file.startsWith("zh/") ? "en_US" : "zh_CN", file);
+    const headPrefix = html.split(/<style\b|<script\b|<\/head>/, 1)[0]!;
+    for (const key of ["og:url", "og:image", "twitter:image", "twitter:image:alt"]) {
+      assert.ok(headPrefix.includes('="' + key + '"'), file + " " + key);
+    }
     const slug = file.slice(0, -"index.html".length).slice(0, -1).replaceAll("/", "-") || "home";
     const card = "assets/social/" + slug + ".png";
     const bytes = await readFile("docs/" + card);
