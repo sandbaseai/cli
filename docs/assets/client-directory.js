@@ -22,7 +22,8 @@
   }
 
   function verifyLink(row) {
-    return pastedCommand()?.[1] === "doctor" && row.querySelector('a[href$="#verify"]');
+    if (pastedCommand()?.[1] !== "doctor") return null;
+    return row.hash === "#verify" ? row : row.querySelector('a[href$="#verify"]');
   }
 
   function filter() {
@@ -31,6 +32,9 @@
     let count = 0;
     for (const { row, name, id, normalizedId } of rows) {
       row.hidden = command ? id !== command[2] : !(name.includes(query) || normalizedId.includes(query));
+      if (row.closest("[data-diagnostics]")) {
+        row.hash = command?.[1] === "doctor" && !row.hidden ? "#verify" : "#connect";
+      }
       if (!row.hidden) count++;
     }
     guides.hidden = document.getElementById("walkthroughs").hidden = !guides.querySelector("li:not([hidden])");

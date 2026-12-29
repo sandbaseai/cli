@@ -211,6 +211,10 @@
     commands.className = "client-commands";
     function command(action, label) {
       const group = document.createElement("div");
+      if (action === "doctor") {
+        group.id = "verify";
+        group.tabIndex = -1;
+      }
       const heading = document.createElement("h3");
       heading.textContent = action === "connect" ? t("Connect", "连接客户端") : t("Check connection", "检查连接");
       commands.append(group);
@@ -399,7 +403,7 @@
   }
   client.disabled = false;
   const recovery = document.querySelector("#resume");
-  const sections = new Set(["#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#resume", "#inspect", "#preview", "#tools"]);
+  const sections = new Set(["#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#verify", "#resume", "#inspect", "#preview", "#tools"]);
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
@@ -457,6 +461,7 @@
       url.hash = "#connect";
     } else {
       url.searchParams.delete("client");
+      if (url.hash === "#verify") url.hash = "#connect";
     }
     if (url.protocol === "https:" || url.protocol === "http:") {
       history.replaceState(history.state, "", url);

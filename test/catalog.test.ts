@@ -2182,9 +2182,11 @@ test("each client has one named guide or preselected setup link in each language
   for (const lang of ["", "zh/"]) {
     const html = await readFile("docs/" + lang + "guides/index.html", "utf8");
     const links = [...html.matchAll(/<a data-model-link href="([^"]+)">([^<]+)<\/a>/g)];
-    for (const { id, label } of clientCatalog) {
+    const diagnostics = html.split('<p class="clients" data-diagnostics>')[1]!.split("</p>")[0]!;
+    for (const { id, label, delivery } of clientCatalog) {
       const targets = links.filter(m => m[2] === label).map(m => m[1]);
       assert.equal(targets.length, 1, label);
+      assert.equal(diagnostics.includes("?client=" + id + "#connect"), delivery === "adapter" && targets[0] !== id + "/", id);
       assert.ok(targets[0] === id + "/" || targets[0] === "../?client=" + id + "#connect", label);
     }
   }
