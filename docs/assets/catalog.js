@@ -183,6 +183,12 @@
     "video generation": "text-to-video",
     "generate videos": "text-to-video",
     "speech synthesis": "text-to-speech",
+    "会议转写": "speech-to-text", "会议录音转文字": "speech-to-text", "meeting transcription": "speech-to-text",
+    "音频降噪": "audio-denoising", "录音降噪": "audio-denoising", "去除背景噪音": "audio-denoising",
+    "audio denoising": "audio-denoising", "noise reduction": "audio-denoising",
+    "声音克隆": "voice-cloning", "语音克隆": "voice-cloning", "voice cloning": "voice-cloning",
+    "人声分离": "stem-separation", "音轨分离": "stem-separation", "stem separation": "stem-separation",
+    "视频配音": "dubbing", "video dubbing": "dubbing",
     "录音转文字": "speech-to-text", "录音转文本": "speech-to-text", "录音转写": "speech-to-text",
     "transcribe recording": "speech-to-text", "recording transcription": "speech-to-text",
     "audio transcription": "speech-to-text", "audio to text": "speech-to-text",
@@ -193,6 +199,7 @@
   const taskTypes = {
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...upscaleTypes,
+    "会议转写": "audio", "会议录音转文字": "audio", "meeting transcription": "audio",
     "录音转文字": "audio", "录音转文本": "audio", "录音转写": "audio",
     "transcribe recording": "audio", "recording transcription": "audio",
     "图片去背景": "image", "识别图片": "llm", "图片识别": "llm",
@@ -200,6 +207,7 @@
   // A prompt writer may mention text-to-image without generating images.
   const outputTypes = { "text-to-image": "image", "image-to-image": "image",
     "text-to-video": "video", "image-to-video": "video", "remove-background": "image" };
+  const audioTasks = new Set(["voice-cloning", "audio-denoising", "stem-separation", "dubbing"]);
   const taskTags = new Set(Object.values(aliases));
   let index, matches, shown, localIndex;
   let linkedFilters = false;
@@ -1106,6 +1114,9 @@
         if (!name.endsWith("/remove-bg") && !name.endsWith("/remove-background") && !title.includes("remove background")) continue;
         tags.push("remove-background");
       }
+      if (name.endsWith("/video-dubbing")) tags.push("dubbing");
+      if (name.endsWith("/stem-separation")) tags.push("stem-separation");
+      if (terms.some(term => audioTasks.has(term) && !tags.includes(term))) continue;
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, summaryOnly ? "" : item.description, ...tags].join(" ").toLowerCase();

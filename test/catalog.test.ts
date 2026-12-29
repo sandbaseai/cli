@@ -800,11 +800,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     { ...items[0]!, name: "demo/movie", type: "video", tags: ["image-to-video", "text-to-video"] },
     { ...items[0]!, name: "demo/voice", type: "audio", tags: ["mentions image-to-video", "speech-to-text"] });
   for (const [term, name] of [["图像生成", "demo/draw"], ["text to image", "demo/draw"],
-    ["录音转文字", "demo/voice"], ["transcribe recording", "demo/voice"],
+    ["会议转写", "demo/voice"], ["录音转文字", "demo/voice"], ["transcribe recording", "demo/voice"],
     ["图片反推提示词", "demo/image-to-prompt"], ["图片生成视频", "demo/movie"], ["文字生成视频", "demo/movie"]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(row => row.children[0]?.textContent), [name], term);
+  }
+  for (const [term, tag] of [["音频降噪", "audio-denoising"], ["语音克隆", "voice-cloning"],
+    ["音轨分离", "stem-separation"], ["视频配音", "dubbing"]] as const) {
+    items.at(-1)!.tags = [tag];
+    items.at(-2)!.tags = ["mentions " + tag];
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["demo/voice"], term);
   }
   items.splice(-3);
   items.push({ ...items[0]!, name: "threads/web/search", vendor: "Threads", tags: ["exact phrase"] });
