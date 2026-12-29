@@ -919,11 +919,31 @@
 
   function offlineKeywords(value) {
     const args = value.replace(offlinePrefix, "");
-    if (args === "--free-only") return { query: "", free: "1" };
-    const match = /^--search (?:(["'])([^"'\r\n]+)\1|([^\s"';&|<>]+))(?: --limit ([1-9][0-9]?|100))?(?: --json)?$/.exec(args);
-    const query = (match?.[2] || match?.[3])?.trim();
-    if (!query || query.startsWith("-") || query.includes("://")) return null;
-    return { query, limit: match[4] || "" };
+    const token = /--(free-only|json|type|price-sort|limit|search)(?:[ \t]+|$)/y;
+    const argument = /(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+))(?:[ \t]+|$)/y;
+    const options = new Map();
+    while (token.lastIndex < args.length) {
+      const key = token.exec(args)?.[1];
+      if (!key || options.has(key)) return null;
+      if (key === "free-only" || key === "json") {
+        options.set(key, "1");
+        continue;
+      }
+      argument.lastIndex = token.lastIndex;
+      const match = argument.exec(args);
+      const text = match?.slice(1).find(part => part !== undefined)?.trim();
+      if (!text || text.startsWith("-") || text.includes("://")) return null;
+      token.lastIndex = argument.lastIndex;
+      options.set(key, text);
+    }
+    const query = options.get("search") || "";
+    const type = options.get("type"), free = options.get("free-only");
+    const sort = options.get("price-sort"), limit = options.get("limit");
+    if (!query && !type && !free && !sort) return null;
+    if (type && !["api", "llm", "embedding", "image", "audio", "video", "multimodal"].includes(type)) return null;
+    if (sort && !["call", "input", "output"].includes(sort)) return null;
+    if (limit && !/^(?:[1-9][0-9]?|100)$/.test(limit)) return null;
+    return { query, type, free, sort, limit };
   }
 
   function inspectionQuery(input) {
@@ -1986,7 +2006,8 @@
         get("more").hidden = true;
         shown = 0;
         get("notice").textContent = offlinePrefix.test(value)
-          ? t("Paste a catalog filter link, --search keywords or the ID after --show.", "请粘贴目录筛选链接、--search 关键词或 --show 后的模型 ID。")
+          ? t("Paste a filter link or the ID after --show. For local searches, remove --remote and use each filter once. Limit: 1–100.",
+              "可直接粘贴筛选链接或 --show 后的 ID。粘贴本地搜索命令时请去掉 --remote，每个筛选项只写一次，--limit 填 1 到 100。")
           : t('Paste just the keywords or use sandbase search "web search" -t api.',
               '请只粘贴关键词，或使用 sandbase search "网页搜索" -t api。');
         revealStatus();
