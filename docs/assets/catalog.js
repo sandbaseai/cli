@@ -804,6 +804,11 @@
 
   function inspectionQuery(input) {
     const value = input.trim();
+    // Match the pricing form for standalone Markdown and quoted references.
+    if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1))) {
+      const inner = value.slice(1, -1);
+      if (safeId(inner) || toolName.test(inner)) return inner;
+    }
     if (offlinePrefix.test(value)) {
       const match = /^--show ([^\s]+) --json$/.exec(value.replace(offlinePrefix, ""));
       return match && (safeId(match[1]) || toolName.test(match[1])) ? match[1] : value;
