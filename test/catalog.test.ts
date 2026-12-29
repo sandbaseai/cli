@@ -2614,8 +2614,17 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     model: { ...field, value: "", options: [{}], add() {} }, input: field, output: field,
     share: field, language: { href: "https://example.org/" }, estimate: { textContent: "" }, eligibility: { hidden: false }
   };
-  runInNewContext(script, { URLSearchParams, URL, Option: class {}, location: { search: "?model=a/b:free", hash: "#filter=a%2Fb" },
-    document: { documentElement: { lang: "en" }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} } });
+  const restore = (search: string, hash: string) => runInNewContext(script, {
+    URLSearchParams, URL, Option: class {}, location: { search, hash },
+    document: { documentElement: { lang: "en" }, getElementById: (id: keyof typeof nodes) => nodes[id] ?? {} }
+  });
+  restore("?model=a/b:free-old&input=100&output=100", "#filter=a%2Fb%3Afree");
+  assert.equal(nodes.filter.value, "a/b:free");
+  assert.equal(nodes.model.value, "");
+  assert.equal(nodes.estimate.textContent, "");
+  edit();
+  assert.equal(nodes.model.value, "a/b:free");
+  restore("?model=a/b:free", "#filter=a%2Fb");
   assert.equal(nodes.model.value, "a/b:free");
   assert.equal(nodes.estimate.textContent, "$0");
   nodes.filter.value = "a/b";
