@@ -82,6 +82,17 @@ fi
 
 mkdir "$audit_dir/unpacked"
 tar -xzf "$tarball" -C "$audit_dir/unpacked"
+node --input-type=module - "$audit_dir/unpacked/package" <<'NODE'
+import { readFileSync } from "node:fs";
+const root = process.argv[2];
+const manifest = JSON.parse(readFileSync(root + "/package.json", "utf8"));
+if (manifest.readmeFilename || manifest.readme || process.env.REQUIRE_NPM_README === "true") {
+  const main = readFileSync(root + "/README.md", "utf8");
+  if (!main.trim() || manifest.readmeFilename !== "README.md" || manifest.readme !== main) {
+    throw new Error("Packaged npm metadata must match the main README.md");
+  }
+}
+NODE
 if grep -ERIl --binary-files=without-match \
   -e '-----BEGIN .*PRIVATE KEY-----' \
   -e 'npm_[A-Za-z0-9]\{20,\}' \
