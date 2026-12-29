@@ -430,6 +430,7 @@
     const output = document.querySelector("#query-json");
     const error = document.querySelector("#query-error");
     const reset = document.querySelector("#query-reset");
+    const format = document.querySelector("#query-format");
     const label = t("Copy input JSON", "复制输入 JSON");
     const copy = addCopy(output, label);
     function preview() {
@@ -440,9 +441,14 @@
       output.hidden = copy.hidden = empty;
       delete copy.dataset.feedback;
       copy.nextElementSibling.textContent = "";
-      output.textContent = empty ? "" : JSON.stringify({ query: input.value });
+      const http = format?.value === "http";
+      copy.title = http ? t("Copy HTTP request body", "复制 HTTP 请求体") : label;
+      copy.setAttribute("aria-label", copy.title);
+      const params = { query: input.value };
+      output.textContent = empty ? "" : JSON.stringify(http ? { model: "exa/search", ...params } : params, null, 2);
     }
     input.addEventListener("input", preview);
+    if (format) format.onchange = preview;
     if (reset) reset.onclick = () => {
       input.value = input.defaultValue;
       preview();
