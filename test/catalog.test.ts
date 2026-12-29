@@ -525,6 +525,7 @@ test("homepage derives inspection commands from public links without copying oth
     base + "catalog/#filters=q=demo%2Fa%3Afree",
     "python3 examples/python/import_catalog.py --show demo/a:free --json",
     "py -3 examples/python/import_catalog.py --show demo/a:free --json",
+    "python3 examples/python/import_catalog.py --show demo/a:free",
     base + "text-cost/?model=demo%2Fa%3Afree&input=1000&output=200",
     "https://github.com/sandbaseai/sandbase/blob/58410f894685e208cc0464e8b2973499026e33f4/docs/models/demo/a~3Afree.md#call-it",
     "https://github.com/sandbaseai/sandbase/blob/main/catalog/models/demo/a~3Afree.json",
@@ -1277,6 +1278,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(priorSort.value, "");
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   for (const command of ["python3 examples/python/import_catalog.py --show exa/search --json",
+    "py -3 examples/python/import_catalog.py --show exa/search",
+    'python3 examples/python/import_catalog.py --search "web search exa" --limit 3',
     "sandbase inspect exa/search", "https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch",
     "https://sandbaseai.github.io/cli/api-quota/?model=exa%2Fsearch#eligibility",
     'sandbase.cmd search "web search" --vendor exa -t api',

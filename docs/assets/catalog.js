@@ -917,6 +917,15 @@
 
   const offlinePrefix = /^(?:python3|py -3) examples\/python\/import_catalog\.py(?:\s|$)/;
 
+  function offlineKeywords(value) {
+    const args = value.replace(offlinePrefix, "");
+    if (args === "--free-only") return { query: "", free: "1" };
+    const match = /^--search (?:(["'])([^"'\r\n]+)\1|([^\s"';&|<>]+))(?: --limit ([1-9][0-9]?|100))?(?: --json)?$/.exec(args);
+    const query = (match?.[2] || match?.[3])?.trim();
+    if (!query || query.startsWith("-") || query.includes("://")) return null;
+    return { query, limit: match[4] || "" };
+  }
+
   function inspectionQuery(input) {
     const value = input.trim();
     // Match the pricing form for standalone Markdown and quoted references.
@@ -925,7 +934,7 @@
       if (safeId(inner) || toolName.test(inner)) return inner;
     }
     if (offlinePrefix.test(value)) {
-      const match = /^--show ([^\s]+) --json$/.exec(value.replace(offlinePrefix, ""));
+      const match = /^--show ([^\s]+)(?: --json)?$/.exec(value.replace(offlinePrefix, ""));
       return match && (safeId(match[1]) || toolName.test(match[1])) ? match[1] : value;
     }
     const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(value);
@@ -1970,14 +1979,14 @@
     } else if (inspected !== value) {
       preset = { query: inspected };
     } else if (searchPrefix.test(value) || offlinePrefix.test(value)) {
-      const pasted = offlinePrefix.test(value) ? null : pastedSearch(value);
+      const pasted = offlinePrefix.test(value) ? offlineKeywords(value) : pastedSearch(value);
       if (!pasted) {
         clearPreview();
         get("results").replaceChildren();
         get("more").hidden = true;
         shown = 0;
         get("notice").textContent = offlinePrefix.test(value)
-          ? t("Paste a catalog filter link or the ID after --show.", "请粘贴目录筛选链接或 --show 后的模型 ID。")
+          ? t("Paste a catalog filter link, --search keywords or the ID after --show.", "请粘贴目录筛选链接、--search 关键词或 --show 后的模型 ID。")
           : t('Paste just the keywords or use sandbase search "web search" -t api.',
               '请只粘贴关键词，或使用 sandbase search "网页搜索" -t api。');
         revealStatus();
@@ -2214,7 +2223,8 @@
     if (!raw || !/[\r\n]/.test(raw)) return;
     const value = joinCommandLines(raw);
     if (/[\r\n]/.test(value) || value === raw) return;
-    if (searchPrefix.test(value) ? !pastedSearch(value) : inspectionQuery(value) === value) return;
+    if (searchPrefix.test(value) ? !pastedSearch(value) :
+        inspectionQuery(value) === value && !(offlinePrefix.test(value) && offlineKeywords(value))) return;
     event.preventDefault();
     field.value = value;
     field.dispatchEvent(new Event("input", { bubbles: true }));
