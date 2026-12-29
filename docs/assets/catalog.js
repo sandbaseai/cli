@@ -1158,7 +1158,7 @@
       if (vendorSlug && !name.startsWith(vendorSlug + "/")) continue;
       if ((knownVendor && !name.startsWith(prefix)) || !nearId(id, name)) continue;
       if (suggestion) return;
-      suggestion = item.name;
+      suggestion = item;
     }
     return suggestion;
   }
@@ -1228,11 +1228,18 @@
             get("type").value = get("price-sort").value = "";
           });
       } else if (suggested) {
-        offerRecovery(t("No matching ID. Check the spelling.", "没有匹配的型号，请检查拼写。"),
-          t("Search for ", "搜索 ") + suggested, () => {
+        const resetPrice = !comparePrices([suggested]).length;
+        const action = resetPrice
+          ? t("Clear price sorting and search for ", "取消价格排序并搜索 ")
+          : t("Search for ", "搜索 ");
+        offerRecovery(resetPrice
+          ? t("The suggested ID has no price in the selected unit.", "建议的 ID 没有所选单位的价格。")
+          : t("No matching ID. Check the spelling.", "没有匹配的型号，请检查拼写。"),
+          action + suggested.name, () => {
+            if (resetPrice) get("price-sort").value = "";
             get("query").value = [
               parsed.platform && 'platform:"' + parsed.platform + '"',
-              suggested,
+              suggested.name,
               parsed.vendorSlug && "vendor:" + parsed.vendorSlug
             ].filter(Boolean).join(" ");
             if (onlyFree) get("free").checked = true;
