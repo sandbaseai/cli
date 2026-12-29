@@ -2114,6 +2114,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(exitLocal.hidden, true);
   assert.equal(results.children.length, 0);
 
+  const languageOnly = { href: "" };
+  runInNewContext(script, { ...context, location: new URL("https://sandbaseai.github.io/cli/catalog/?lang=go"),
+    window: { addEventListener() {} }, document: { ...context.document, querySelectorAll: () => [],
+      getElementById: (id: string) => id === "language" ? languageOnly : context.document.getElementById(id) } });
+  assert.ok(languageOnly.href.endsWith("/catalog/?lang=go"));
   const location = new URL("https://sandbaseai.github.io/cli/catalog/?client=codex&shell=cmd&python=py&lang=go&model=other/id&extra=private");
   const links = ["../?model=exa%2Fsearch#inspect", "../api-quota/", "../sdk-offline/#examples", "../#connect"]
     .map(path => new URL(path, location));

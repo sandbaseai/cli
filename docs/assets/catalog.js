@@ -52,6 +52,7 @@
   const preference = preferences ? "?" + preferences : "";
   const exampleLanguage = ["js", "go"].includes(choice("lang")) ? choice("lang") : "";
   const exampleChoices = [preferences, exampleLanguage && "lang=" + exampleLanguage].filter(Boolean).join("&");
+  const catalogPreference = exampleChoices ? "?" + exampleChoices : "";
   const freeGuide = "../free-models/" + preference;
   if (windowsPython) {
     const examples = get("offline-examples");
@@ -1893,7 +1894,7 @@
     index = localIndex = null;
     exitLocal.hidden = true;
     if (sharing) sharing.hidden = false;
-    if (location.hash) history.replaceState(null, "", location.pathname + preference);
+    if (location.hash) history.replaceState(null, "", location.pathname + catalogPreference);
     resetDirectory();
     get("filter-error").hidden = true;
     get("notice").textContent = t("Local file cleared. Search the public catalog.", "已清除本地文件，可以搜索公开目录。");
@@ -2166,8 +2167,8 @@
   }
   const sharing = get("sharing");
   const language = get("language");
-  const alternate = (zh ? "../../catalog/" : "../zh/catalog/") + (exampleChoices ? "?" + exampleChoices : "");
-  if (preference) resetLanguage();
+  const alternate = (zh ? "../../catalog/" : "../zh/catalog/") + catalogPreference;
+  if (catalogPreference) resetLanguage();
   // Carry only validated public links across languages. Never add typed or local searches to history.
   function resetLanguage() {
     if (language) language.href = alternate;
@@ -2180,7 +2181,7 @@
     // Once the form diverges, reloading or copying the old fragment would
     // reopen unrelated results. Only explicit sharing should encode edits.
     if (typeof location !== "undefined" && /^#filters(?:=|$)/.test(location.hash)) {
-      history.replaceState(history.state, "", location.pathname + preference);
+      history.replaceState(history.state, "", location.pathname + catalogPreference);
     }
   }
 
