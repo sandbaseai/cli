@@ -648,6 +648,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }));
   class Element {
     children: Element[] = [];
+    insertBefore(child: Element, before: Element) {
+      this.children = this.children.filter(node => node !== child);
+      this.children.splice(this.children.indexOf(before), 0, child);
+    }
     value = "";
     textContent = "";
     href = "";
@@ -1500,6 +1504,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }));
   const revision = { revision: "moving", generated_at: snapshot.generated_at };
   let anchored = false;
+  let reading: Element | undefined;
   runInNewContext(script, {
     ...context, Uint8Array, Response, Blob, DecompressionStream,
     window: { innerHeight: 800 },
@@ -1507,6 +1512,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     fetch: async (url: string) => {
       if (url.endsWith("summary.json.gz")) return Response.json({ ...revision, models: moving, count: moving.length });
       if (!url.endsWith("descriptions.json.gz")) throw new Error("offline");
+      reading = results.children[14];
       results.children.forEach((child, i) => Object.assign(child, {
         getBoundingClientRect: () => ({ top: (i - 14) * 100, bottom: (i - 13) * 100 })
       }));
@@ -1517,6 +1523,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await lookup.onsubmit({ preventDefault() {} });
   assert.equal(results.children[15]?.children[0]?.textContent, "demo/clip-15");
   assert.equal(anchored, true);
+  assert.equal(results.children[15], reading, "keep the original panel and its controls");
 
   // Recover a failed description transfer without fetching the summary twice.
   for (const status of [503, 404]) {
