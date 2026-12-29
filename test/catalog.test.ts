@@ -818,7 +818,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.deepEqual(results.children.map(child => child.children[0]?.textContent),
       ["douyin/video-comments", "douyin/paid-comments"], term);
   }
-  items.splice(-4);
+  for (const id of ["hot-comment-tokens", "check-allow-comment-with-pic", "video-sub-comment", "item-report-comments"]) {
+    items.push({ ...eligible, name: "douyin/" + id });
+  }
+  for (const [term, ids] of [
+    ["抖音评论", ["video-comments", "paid-comments", "video-sub-comment", "item-report-comments"]],
+    ["抖音评论回复", ["video-sub-comment"]],
+    ["抖音评论热词", ["hot-comment-tokens"]]
+  ] as const) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ids.map(id => "douyin/" + id), term);
+  }
+  items.splice(-8);
   for (const [vendor, term] of [["Bing Maps", "必应地图免费接口"], ["App Store", "免费额度苹果商店"],
     ["Toutiao", "今日头条免费API"]] as const) {
     eligible.vendor = vendor;
