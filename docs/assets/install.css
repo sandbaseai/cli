@@ -162,7 +162,21 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #install #model-editor #model-error:not(:empty) { margin-top: 8px; font-weight: 600; color: var(--text); }
 #model-placeholder { grid-column: 1/-1; }
 #inspect-catalog { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: .94rem; font-weight: 600; text-decoration: none; }
-#inspect-catalog::after { content: "→"; }
+#inspect-catalog::after, .inspection-links a::after { content: "→"; }
+.inspection-links { margin-top: 6px; }
+.inspection-links:not(:has(a:not([hidden]))) { display: none; }
+.inspection-links a:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: .94rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.inspection-links a:not([hidden]) ~ a:not([hidden]) { border-top: 1px solid var(--line); }
+.inspection-links a:is(:hover,:focus-visible) { text-decoration: underline; }
 #model-check article .command-wrap + p { margin-bottom: 0; }
 #install #model-placeholder { margin: 0; }
 #model-check article { min-width: 0; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; }

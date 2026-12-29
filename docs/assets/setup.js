@@ -549,6 +549,25 @@
       if (windows) choices.set("shell", "cmd");
       if (python === "py -3") choices.set("python", "py");
       catalog.search = choices.toString();
+      // Only the original public ID may travel in a request URL.
+      const hint = document.querySelector("#paste-hint");
+      if (hint) hint.hidden = Boolean(keepModel);
+      for (const [selector, path, matches] of [
+        ["#inspect-quota", "api-quota/", dataApi],
+        ["#inspect-free", "free-models/#http-402", model.endsWith(":free")]
+      ]) {
+        const link = document.querySelector(selector);
+        if (!link) continue;
+        link.hidden = !(keepModel && matches);
+        if (link.hidden) {
+          link.removeAttribute("href");
+          continue;
+        }
+        const target = new URL(path, location.href);
+        target.search = choices.toString();
+        target.searchParams.set("model", model);
+        link.href = target.href;
+      }
     }
     for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"], ["#quota-help", "api-quota/"]]) {
       const help = document.querySelector(selector);
