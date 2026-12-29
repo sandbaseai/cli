@@ -1746,8 +1746,18 @@ test("catalog shares only explicit filters and restores validated fragments", as
     "filter-error": warning, language, sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
-  runInNewContext(script, { clearTimeout, location, URL, URLSearchParams,
-    window: { addEventListener: (_: string, fn: () => void) => { restore = fn; } },
+  let pageshow = () => {};
+  const history = {
+    state: { catalogPosition: { row: 4, top: 50, shown: 15, sharedLimit: "" } } as Record<string, unknown>,
+    replaceState(state: Record<string, unknown>) { this.state = state; }
+  };
+  runInNewContext(script, { clearTimeout, location, URL, URLSearchParams, history,
+    performance: { getEntriesByType: () => [{ type: "back_forward" }] },
+    setTimeout: (fn: () => void) => fn(),
+    window: { addEventListener: (name: string, fn: (event?: object) => void) => {
+      if (name === "hashchange") restore = fn;
+      if (name === "pageshow") pageshow = () => fn({ persisted: false });
+    } },
     document: { documentElement: {lang: "en"}, createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
   });
   assert.equal(submissions, 0);
@@ -1821,6 +1831,18 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(sort.value, "");
   assert.equal(submissions, 4);
   assert.ok(!links[0]!.textContent.includes("limit="));
+  const saved = history.state;
+  pageshow();
+  assert.equal(submissions, 4, "local files must not trigger an automatic search");
+  nodes.file = { files: [] };
+  history.state = saved;
+  const beforeBack = submissions;
+  query.value = "web search";
+  pageshow();
+  assert.equal(submissions, beforeBack + 1);
+  assert.equal(history.state.catalogPosition, undefined);
+  pageshow();
+  assert.equal(submissions, beforeBack + 1);
 });
 
 test("both calculators share rates and apply whole-request input thresholds", async () => {

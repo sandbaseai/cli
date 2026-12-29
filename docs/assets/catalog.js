@@ -186,6 +186,7 @@
   const taskTags = new Set(Object.values(aliases));
   let index, matches, shown, localIndex;
   let linkedFilters = false;
+  let returnPosition;
   function usingLocalFile() {
     return Boolean(get("file").files?.length || (index && index === localIndex));
   }
@@ -1237,7 +1238,15 @@
       shown = 0;
       get("results").replaceChildren();
     }
-    renderUntil(limit);
+    renderUntil(Math.max(limit, returnPosition?.shown || 0));
+    if (returnPosition && shown > returnPosition.row) {
+      const { row, top } = returnPosition;
+      returnPosition = undefined;
+      const target = get("results").children[row];
+      requestAnimationFrame(() => {
+        if (target.isConnected) window.scrollBy(0, target.getBoundingClientRect().top - top);
+      });
+    }
   }
 
   function validate(data, freeOnly = false) {
@@ -1896,6 +1905,7 @@
     syncFilters();
   }
   function filtersChanged() {
+    returnPosition = undefined;
     syncFilters();
     if (get("comparison-notice")) get("comparison-notice").hidden = true;
     get("filter-error").hidden = true;
@@ -1954,9 +1964,37 @@
       get("lookup").requestSubmit();
       if (language) language.href = alternate + "#filters=" + filters;
     }
+    // Remember only layout and paging on this history entry. The browser owns form
+    // restoration. Never persist typed keywords, model IDs or local file contents.
+    get("results").addEventListener?.("click", event => {
+      if (!event.target.closest("a") || usingLocalFile() || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const item = event.target.closest("li");
+      const row = Array.prototype.indexOf.call(get("results").children, item);
+      if (row < 0) return;
+      const top = item.getBoundingClientRect().top;
+      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit } }, "");
+    });
     window.addEventListener("pageshow", event => {
-      if (!event.persisted) return;
-      syncRunner(inspectionPrefix());
+      const position = history.state?.catalogPosition;
+      if (position) {
+        const state = { ...history.state };
+        delete state.catalogPosition;
+        history.replaceState(state, "");
+      }
+      if (event.persisted) {
+        syncRunner(inspectionPrefix());
+        return;
+      }
+      if (performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
+      if (!position) return;
+      // Form values are restored after pageshow on a cold history traversal.
+      setTimeout(() => {
+        if (usingLocalFile() || !(get("query").value.trim() || get("type").value ||
+            get("free").checked || get("price-sort")?.value)) return;
+        returnPosition = position;
+        sharedLimit = position.sharedLimit;
+        get("lookup").requestSubmit();
+      }, 0);
     });
     window.addEventListener("hashchange", restoreFilters);
     restoreFilters();
