@@ -2888,6 +2888,16 @@ test("offline support extracts only trace fields and clears stale file reads", a
     assert.ok(result.hidden);
     assert.equal(code.textContent, "");
   }
+  for (const [time, id] of [["request_utc", "request_id"], ["requestUtc", "requestId"], ["RequestUTC", "RequestID"]] as const) {
+    const fields = { [time]: utc.replace("+00:00", "Z"), [id]: report.request_id };
+    await choose(fields);
+    assert.deepEqual(JSON.parse(code.textContent), { utc, request_id: report.request_id });
+    await choose({ [time]: fields[time] });
+    assert.deepEqual(JSON.parse(code.textContent), { utc });
+    await choose({ ...fields, body: "private" });
+    assert.ok(result.hidden);
+    assert.equal(code.textContent, "");
+  }
   await choose({ ...report, request_id: "private" });
   assert.deepEqual(JSON.parse(code.textContent), { utc });
   for (const bad of [{ ...report, utc: "2026-02-30T01:00:00+00:00" }, { ...report, model: "other" }, null]) {

@@ -36,7 +36,7 @@
 #trace-result pre { overflow-wrap: anywhere; }
 </style>
 <script defer src="../assets/setup.js?v=3bce59a1345b"></script>
-<script defer src="../assets/free-trace.js?v=09718319d980"></script>
+<script defer src="../assets/free-trace.js?v=ca40ee04ed90"></script>
 </head>
 <body>
 <header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/free-models/">中文</a></header>
@@ -77,7 +77,33 @@
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">Check the snapshot without signing in</a> · <a data-model-link href="../#inspect">Check live pricing with the CLI after sign-in</a><br>The snapshot cannot confirm workspace eligibility.</p>
 <p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
 <details id="trace-reader" hidden><summary>Extract support details in your browser</summary>
-<p id="trace-help">Use check_free_chat.py JSON or CLI error JSON containing free_model_trace. Processing stays on this device. Pasted text clears immediately. Never include keys or headers.</p>
+<p id="trace-help">Use SDK time and request ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace. Processing stays on this device. Pasted text clears immediately. Never include keys or headers.</p>
+<details><summary>Extract time and request ID from an SDK error</summary>
+<p>Use the SDK error already caught as <code>err</code>. Paste only the printed JSON. No new request is needed.</p>
+<details><summary>Python</summary>
+<p><code>SandBaseError</code></p>
+<pre data-copy="Copy extraction code · Python"><code>import json
+print(json.dumps({
+    "request_utc": err.request_utc,
+    "request_id": err.request_id
+}))</code></pre>
+</details>
+<details><summary>JavaScript / TypeScript</summary>
+<p><code>SandBaseError</code></p>
+<pre data-copy="Copy extraction code · JavaScript / TypeScript"><code>console.log(JSON.stringify({
+  requestUtc: err.requestUtc,
+  requestId: err.requestId
+}));</code></pre>
+</details>
+<details><summary>Go</summary>
+<p><code>*sandbase.Error · encoding/json, fmt</code></p>
+<pre data-copy="Copy extraction code · Go"><code>trace, _ := json.Marshal(map[string]string{
+    "RequestUTC": err.RequestUTC,
+    "RequestID": err.RequestID,
+})
+fmt.Println(string(trace))</code></pre>
+</details>
+</details>
 <label for="trace-paste">Paste diagnostic JSON</label>
 <textarea id="trace-paste" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="trace-help"></textarea>
 <label for="trace-file">Or choose a JSON file</label>

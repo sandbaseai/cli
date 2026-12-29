@@ -11,10 +11,17 @@
   // Keep only the two support fields from Python or CLI free-model diagnostics. Never echo
   // file names, parser errors, server messages or arbitrary JSON properties.
   function extract(text) {
-    const report = JSON.parse(text);
+    let report = JSON.parse(text);
     const cli = report.error?.free_model_trace;
     if (cli !== undefined) {
       if (!["INSUFFICIENT_BALANCE", "TOOL_ERROR"].includes(report.error.code) || "model" in report || "utc" in report) throw new Error();
+    } else if (!("model" in report)) {
+      const fields = [["request_utc", "request_id"], ["requestUtc", "requestId"], ["RequestUTC", "RequestID"]]
+        .find(pair => Object.hasOwn(report, pair[0]) && Object.keys(report).every(key => pair.includes(key)));
+      if (!fields) throw new Error();
+      const stamp = report[fields[0]];
+      if (typeof stamp !== "string" || !stamp.endsWith("Z")) throw new Error();
+      report = { utc: stamp.slice(0, -1) + "+00:00", request_id: report[fields[1]] };
     } else if (!["deepseek/deepseek-v4.1-flash:free", "deepseek/deepseek-v4.1-flash-1214:free"].includes(report.model)) {
       throw new Error();
     }
@@ -45,8 +52,8 @@
 
   function invalid() {
     message.textContent = zh
-      ? "请使用 check_free_chat.py 的诊断 JSON 或含 free_model_trace 的 CLI 错误 JSON（最大 64 KiB）。"
-      : "Use check_free_chat.py JSON or CLI error JSON containing free_model_trace (up to 64 KiB).";
+      ? "请使用 SDK 请求时间和 ID 字段、check_free_chat.py 的诊断 JSON 或含 free_model_trace 的 CLI 错误 JSON（最大 64 KiB）。"
+      : "Use SDK time and ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace (up to 64 KiB).";
   }
 
   function readPaste(text) {
