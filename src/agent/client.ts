@@ -162,7 +162,7 @@ export class SandBaseMCPClient {
   /** The single API endpoint for this session. */
   activeUrl(): string { return this.endpoint.url; }
 
-  async rpc(method: string, params?: unknown): Promise<unknown> {
+  async rpc(method: string, params?: unknown, trace?: { requestId?: string }): Promise<unknown> {
     const id = this.nextId++;
     const body = JSON.stringify({ jsonrpc: "2.0", id, method, ...(params === undefined ? {} : { params }) });
     const url = this.endpoint.url;
@@ -181,6 +181,12 @@ export class SandBaseMCPClient {
       throw new SandBaseError("NETWORK", `Cannot reach SandBase at ${host} (${reason}).`, UNREACHABLE_HINT);
     }
     this.attempts.push({ url, outcome: `HTTP ${response.status}` });
+    if (trace) {
+      const id = response.headers.get("x-request-id");
+      const credential = this.endpoint.credential.toLowerCase();
+      if (id && /^[a-fA-F0-9-]{16,64}$/.test(id) && !credential.includes(id.toLowerCase()) &&
+          !id.toLowerCase().includes(credential)) trace.requestId = id;
+    }
     const session = response.headers.get("mcp-session-id"); if (session) this.session = session;
     const text = await response.text();
     if (!response.ok) throw httpError(response.status, text, host, this.env);
@@ -195,18 +201,23 @@ export class SandBaseMCPClient {
   }
 
   async tool(name: string, args: Record<string, unknown> = {}): Promise<ToolOutput> {
+    const free = (name === "sandbase_run" || name === "sandbase_inspect")
+      && typeof args.name === "string" && args.name.endsWith(":free");
+    // Keep diagnostics local to this call, including when RPCs overlap.
+    const trace: { utc: string; requestId?: string } | undefined = free ? { utc: new Date().toISOString() } : undefined;
     try {
-      return toolOutput(await this.rpc("tools/call", { name, arguments: args }), this.env);
+      return toolOutput(await this.rpc("tools/call", { name, arguments: args }, trace), this.env);
     } catch (error) {
-      const free = (name === "sandbase_run" || name === "sandbase_inspect")
-        && typeof args.name === "string" && args.name.endsWith(":free");
-      if (!free || !(error instanceof SandBaseError)) throw error;
+      if (!trace || !(error instanceof SandBaseError)) throw error;
       // A free model denial alone does not establish that a top-up will help.
       const balance = error.code === "INSUFFICIENT_BALANCE" ||
         (error.code === "TOOL_ERROR" && /insufficient (balance|credit|funds)|payment required/i.test(error.message));
       if (balance && !/spending limit/i.test(error.message)) {
         throw new SandBaseError(error.code, "The workspace could not access this :free model.",
-          "Keep the exact :free ID. Check current pricing and workspace eligibility. Share only the UTC time and request ID with support: https://sandbaseai.github.io/cli/free-models/#http-402",
+          "Keep the exact :free ID. Check current pricing and workspace eligibility. " +
+          "Share only these details with support: UTC " + trace.utc +
+          (trace.requestId ? ", request ID " + trace.requestId : " (request ID unavailable)") +
+          ". https://sandbaseai.github.io/cli/free-models/#http-402",
           error.status, error.runId);
       }
       if (error.status === 503) {
