@@ -53,7 +53,14 @@ for (const { name, required_inputs, record } of rows) {
   }
   const fields = required.map(key => schema.properties[key]);
   const optional = Object.entries(schema.properties ?? {}).filter(([key]) => !required.includes(key));
-  constraints[name] = JSON.parse(JSON.stringify([required, fields, optional], keys));
+  const compact = JSON.parse(JSON.stringify([required, fields, optional], keys));
+  // Keep file requirements without shipping prose for every parameter.
+  required.forEach((key, i) => {
+    if (["audio", "audio_url", "reference_audio"].includes(key) && typeof fields[i].description === "string") {
+      compact[1][i].description = fields[i].description;
+    }
+  });
+  constraints[name] = compact;
 }
 outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),
   gzipSync(JSON.stringify({ ...meta, constraints }), { level: 9 }));

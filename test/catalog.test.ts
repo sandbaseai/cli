@@ -1242,10 +1242,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       return new Promise<Response>(resolve => { finishFirst = resolve; });
     }
     if (url.endsWith("/index.json")) return Response.json({generated_at: "now", models: [{
-      ...items[0], name: "demo/batch", required_inputs: ["targets", "cookie"], record: "catalog/models/demo/batch.json"
+      ...items[0], name: "demo/batch", required_inputs: ["targets", "cookie", "audio"], record: "catalog/models/demo/batch.json"
     }]});
-    return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie"], properties: {
-      cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10},
+    return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie", "audio"], properties: {
+      audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
@@ -1267,7 +1267,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
   assert.match(fields[2]!.children[0]!.textContent, /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
 
-  const optional = fields[2]!.children[2]!;
+  assert.match(fields[2]!.children[2]!.textContent, /音频要求（原文）：MP3 up to 250 MB/);
+  const optional = fields[2]!.children[3]!;
   assert.match(optional.children[0]!.textContent, /其他参数/);
   assert.match(optional.children[1]!.textContent, /duration.*0\.5.*2–10/);
 

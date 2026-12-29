@@ -402,7 +402,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=3", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=4", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -499,6 +499,10 @@
           }
           if (field.type === "array" && field.items) {
             for (const limit of inputLimits(field.items)) parts.push(t("Each item: ", "每项限制：") + limit);
+          }
+          if (["audio", "audio_url", "reference_audio"].includes(key) && typeof field.description === "string" &&
+              field.description.trim()) {
+            parts.push(t("Audio input: ", "音频要求（原文）：") + field.description.trim());
           }
           const line = element("p", parts.join(" · "));
           const choices = field.enum || field.items?.enum;
