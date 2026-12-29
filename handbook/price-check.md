@@ -23,6 +23,18 @@ Skip discovery if you know the full ID. Inspection describes one API. Balance re
 
 At a hypothetical rate of USD 0.01 per call, 200 calls would cost USD 2 at list price. For token pricing, use the [text cost calculator](https://sandbaseai.github.io/cli/text-cost/).
 
+## What does a 30-minute transcript cost?
+
+After signing in, check the current pricing and inputs without uploading a recording.
+
+```sh
+sandbase inspect cohere/transcribe --json
+```
+
+In this catalog snapshot, `cohere/transcribe` rounds audio duration up to whole seconds at USD 0.25 per hour. With a known duration of 30 minutes, the estimate is `1800 × 0.25 ÷ 3600 = USD 0.125`. Multiplying the USD 0.004167 reference price by the file count would ignore duration.
+
+This formula uses 600 seconds when duration is unavailable. Before processing a batch, verify the live formula and the duration of each recording.
+
 ## Budget for 10,000 text requests
 
 Open the [prefilled calculator](https://sandbaseai.github.io/cli/text-cost/?model=alibaba%2Fqwen3.7-flash&input=1000&output=200) and check the token counts for one request. At example rates of $0.03 per million input tokens and $0.13 per million output tokens, one request costs `(1000 × 0.03 + 200 × 0.13) ÷ 1000000 = $0.000056`. That comes to **$0.56 for 10,000 identical requests**. Multiply the single-request price by the request count. Combining all the inputs can incorrectly trigger a long-context rate.

@@ -255,7 +255,7 @@ sandbase unregister --client hermes
 
 - 数据 API（搜索、社交、抓取、电商、金融）每个组织每天 100 次免费调用（按 UTC 日重置，所有适用的数据 API 共享），超出后按次计费，价格以 `sandbase inspect` 显示为准。
 - discover、inspect、运行状态、余额、文件上传免费，不扣费。
-- 模型（LLM、图像、视频、音频）按次或按百万 token 计费。
+- 模型（LLM、图像、视频、音频）可按次、按百万 token 或按输入参数计费。参见[录音转写与文本费用示例](handbook/price-check.zh-CN.md)。
 
 服务端标记为即将上线的条目会在 `search` 中显示为 Coming soon，`inspect` 会省略运行示例。脚本读取 `inspect --json` 的 `cli` 或 `example_arguments` 前，请先检查是否为 `status: "coming_soon"`。
 

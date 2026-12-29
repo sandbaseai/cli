@@ -133,7 +133,7 @@ Homebrew users can run the same read-only check with `sandbase catalog --json`.
 |---|---|
 | Data APIs — search, social, scraping, e-commerce, finance | 100 free calls/day per organization, then paid per call (price shown by `sandbase inspect`) |
 | Discovery, inspection, run status, balance, file upload | **Free** |
-| Models — LLM, image, video, audio | Paid per call or per million tokens |
+| Models — LLM, image, video, audio | Per call, per million tokens, or based on inputs. See [audio and text cost examples](handbook/price-check.md). |
 
 When the service flags a listing as coming soon, `search` labels it and `inspect` omits run examples. In `inspect --json`, check for `status: "coming_soon"` before using `cli` or `example_arguments`.
 
