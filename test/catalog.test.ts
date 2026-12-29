@@ -666,7 +666,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     focus() { focused = this; }
     scrollIntoView() { this.visible = true; }
     append(...nodes: Element[]) { this.children.push(...nodes); }
-    replaceChildren(...nodes: Element[]) { this.children = nodes; }
+    replaceChildren(...nodes: (Element | string)[]) {
+      if (nodes.some(node => typeof node === "string")) {
+        this.textContent = nodes.map(node => typeof node === "string" ? node : node.textContent).join("");
+      }
+      this.children = nodes.filter((node): node is Element => typeof node !== "string");
+    }
     setAttribute(name: string, value: string) { Object.assign(this, { [name]: value }); }
   }
   const results = new Element();
@@ -718,6 +723,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.deepEqual(Object.fromEntries(failure.searchParams), {
     template: "free-model.yml", model: "demo/chat:free"
   });
+  assert.deepEqual(commands[2]!.children.map(node => node.textContent), ["--show", "--json"]);
   assert.equal(commands[8]!.textContent, "sandbase_demo_chat_free");
   for (const button of [firstRow[1], commands[3], commands[6], commands[9]]) {
     await (button as unknown as { onclick(): Promise<void> }).onclick();

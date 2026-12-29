@@ -306,6 +306,11 @@
     ]) {
       const code = element("code", text);
       const description = text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint);
+      if (text.startsWith(launcher + " ")) {
+        code.className = "offline-command";
+        code.replaceChildren(...text.split(/( +)/).map(part =>
+          part.startsWith("--") ? element("span", part) : part));
+      }
       if (text.startsWith(inspectPrefix)) {
         code.className = "inspect-command";
         if (item.record && !usingLocalFile()) {
