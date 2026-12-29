@@ -811,7 +811,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["douyin/video-comments"]);
   }
-  items.splice(-3);
+  items.push(Object.assign({}, eligible, { name: "douyin/paid-comments", price: {} }));
+  for (const term of ['platform:"Douyin" 评论', "抖音评论", "Douyin 评论", "评论 vendor:douyin"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(child => child.children[0]?.textContent),
+      ["douyin/video-comments", "douyin/paid-comments"], term);
+  }
+  items.splice(-4);
   for (const [vendor, term] of [["Bing Maps", "必应地图免费接口"], ["App Store", "免费额度苹果商店"],
     ["Toutiao", "今日头条免费API"]] as const) {
     eligible.vendor = vendor;

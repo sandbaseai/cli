@@ -837,7 +837,7 @@
   }
 
   // Keep query interpretation and ranking aligned with import_catalog.py.
-  const quotaTasks = {
+  const apiTasks = {
     "搜索": ["search"],
     "评论": ["comment"],
     "视频评论": ["video comment"],
@@ -881,7 +881,7 @@
     if (vendorSlug) tokens.pop();
     let quotaApi = false;
     if (tokens.length === 1 && tokens[0].includes("免费")) {
-      for (const task of Object.keys(quotaTasks)) {
+      for (const task of Object.keys(apiTasks)) {
         const prefix = tokens[0].slice(0, -task.length);
         if (tokens[0].endsWith(task) && quotaTerms.some(term => prefix.endsWith(term))) {
           tokens.splice(0, 1, prefix, task);
@@ -904,14 +904,27 @@
       quotaApi = true;
       break;
     }
+    // Match task phrases typed directly or appended to a platform directory link.
+    let selectedPlatform = alias ? text : platform?.[1];
+    if (!quotaApi && !selectedPlatform && !vendorSlug) {
+      const compact = tokens.join("");
+      for (const [key, vendor] of Object.entries(platforms)) {
+        const prefix = [key, vendor].find(part =>
+          compact.startsWith(part) && Object.hasOwn(apiTasks, compact.slice(part.length)));
+        if (!prefix) continue;
+        selectedPlatform = vendor;
+        tokens.splice(0, tokens.length, compact.slice(prefix.length));
+        break;
+      }
+    }
     let keywords = [];
     const tasks = [];
     let freeLlm = false;
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
       const token = Object.hasOwn(platforms, tokens[i]) ? platforms[tokens[i]] : tokens[i];
-      if (quotaApi && Object.hasOwn(quotaTasks, token)) {
-        tasks.push(quotaTasks[token]);
+      if ((quotaApi || selectedPlatform || vendorSlug) && Object.hasOwn(apiTasks, token)) {
+        tasks.push(apiTasks[token]);
         continue;
       }
       const prefix = token === "free" || token === "免费";
@@ -970,8 +983,8 @@
     for (const term of terms) if (Object.hasOwn(outputTypes, term)) types.push(outputTypes[term]);
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
-    if (quotaApi) types.push("api");
-    return { words, terms, tasks, free, platform: alias ? text : platform?.[1], vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
+    if (quotaApi || tasks.length) types.push("api");
+    return { words, terms, tasks, free, platform: selectedPlatform, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
