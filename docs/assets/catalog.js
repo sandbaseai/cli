@@ -2025,7 +2025,17 @@
   };
   get("lookup").onsubmit = event => submit(event);
   get("refresh").onclick = event => submit(event, Boolean(index));
-  get("more").onclick = () => renderUntil(shown + 15);
+  get("more").onclick = () => {
+    const first = shown;
+    renderUntil(first + 15);
+    // The button moves below the new rows, or disappears on the last page.
+    // Start reading at the ID without adding another tab stop to every row.
+    const id = get("results").children[first]?.children[0];
+    if (!id) return;
+    id.tabIndex = -1;
+    id.focus({ preventScroll: true });
+    id.scrollIntoView({ block: "nearest" });
+  };
 
   // Keep the static directory usable until all search handlers are installed.
   const interactive = get("interactive-directory");
