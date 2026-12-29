@@ -214,25 +214,37 @@
       document.querySelector("#example-id").textContent = id;
       document.querySelector("#example-options").hidden = false;
       document.querySelector("#example-powershell").hidden = true;
-      language.value = ["js", "go"].includes(params.get("lang")) ? params.get("lang") : "python";
-      powershell.checked = python === "py -3";
-      function refreshExample() {
+      const catalog = document.querySelector("#example-catalog");
+      language.value = params.getAll("lang").length === 1 && ["js", "go"].includes(params.get("lang"))
+        ? params.get("lang") : "python";
+      powershell.checked = params.getAll("python").length === 1 && python === "py -3";
+      function refreshExample(syncAddress = false) {
         const flag = language.value === "python" ? "" : " --language " + language.value;
         code.textContent = (powershell.checked ? "py -3" : "python3") +
           " -I examples/python/check_example.py " + id + flag;
         const button = code.parentElement.nextElementSibling;
         if (button) button.textContent = code.parentElement.dataset.copy;
+        const choices = new URLSearchParams();
+        if (language.value !== "python") choices.set("lang", language.value);
+        if (powershell.checked) choices.set("python", "py");
+        if (windows) choices.set("shell", "cmd");
+        if (selected) choices.set("client", selected);
+        const directory = new URL(catalog.href);
+        directory.search = choices.toString();
+        catalog.href = directory.href;
+        if (model) choices.set("model", model);
         const link = new URL(alternate.href);
-        link.searchParams.set("lang", language.value);
-        if (powershell.checked) link.searchParams.set("python", "py");
-        else link.searchParams.delete("python");
+        link.search = choices.toString();
         alternate.href = link.href;
-        const catalog = new URL(document.querySelector("#example-catalog").href);
-        if (powershell.checked) catalog.searchParams.set("python", "py");
-        else catalog.searchParams.delete("python");
-        document.querySelector("#example-catalog").href = catalog.href;
+        if (syncAddress && /^https?:$/.test(location.protocol)) {
+          const url = new URL(location.href);
+          url.search = link.search;
+          url.hash = "examples";
+          history.replaceState(history.state, "", url);
+          alternate.hash = url.hash;
+        }
       }
-      language.onchange = powershell.onchange = refreshExample;
+      language.onchange = powershell.onchange = () => refreshExample(true);
       refreshExample();
     }
     const launcher = document.querySelector("[data-python-commands]");

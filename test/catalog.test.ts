@@ -2114,7 +2114,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(exitLocal.hidden, true);
   assert.equal(results.children.length, 0);
 
-  const location = new URL("https://sandbaseai.github.io/cli/catalog/?client=codex&shell=cmd&python=py&model=other/id&extra=private");
+  const location = new URL("https://sandbaseai.github.io/cli/catalog/?client=codex&shell=cmd&python=py&lang=go&model=other/id&extra=private");
   const links = ["../?model=exa%2Fsearch#inspect", "../api-quota/", "../sdk-offline/#examples", "../#connect"]
     .map(path => new URL(path, location));
   runInNewContext(script, { ...context, location, window: { addEventListener() {} },
@@ -2126,6 +2126,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(link.searchParams.get("python"), "py");
     assert.equal(link.searchParams.has("extra"), false);
     assert.equal(link.searchParams.get("model"), link.hash === "#inspect" ? "exa/search" : null);
+    assert.equal(link.searchParams.get("lang"), link.hash === "#examples" ? "go" : null);
   }
   assert.deepEqual(links.map(link => link.hash), ["#inspect", "", "#examples", "#connect"]);
 });
@@ -2744,6 +2745,42 @@ test("localized task pages and assistant index link to matching tutorials", asyn
       if (repo === "cli") assert.ok(await readFile(file, "utf8"));
     }
   }
+});
+
+test("offline example choices survive reload and changing records does not carry the old ID", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  let address = "https://example.org/sdk-offline/?model=a%2Fb%3Afree&extra=private";
+  function openGuide() {
+    const language = { value: "", onchange() {} };
+    const windows = { checked: false, onchange() {} };
+    const code = { textContent: "", parentElement: {} };
+    const catalog = new URL("https://example.org/catalog/");
+    const nodes = new Map<string, object>([
+      ["#example-check", { querySelector: () => code }], ["#example-id", {}],
+      ["#example-options", {}], ["#example-powershell", {}], ["#example-language", language],
+      ["#example-windows", windows], ["#example-catalog", catalog],
+      ["header a[lang]", new URL("https://example.org/zh/sdk-offline/")]
+    ]);
+    runInNewContext(script, {
+      URL, URLSearchParams, location: new URL(address), window: { addEventListener() {} },
+      history: { replaceState(_: unknown, title: string, url: URL) { address = url.href; } },
+      document: { documentElement: { lang: "en" }, getElementById: () => null,
+        querySelector: (s: string) => nodes.get(s), querySelectorAll: () => [] }
+    });
+    return { language, windows, code, catalog };
+  }
+  const guide = openGuide();
+  guide.language.value = "go";
+  guide.language.onchange();
+  guide.windows.checked = true;
+  guide.windows.onchange();
+  assert.equal(new URL(address).hash, "#examples");
+  assert.ok(!address.includes("private"));
+  assert.equal(guide.catalog.searchParams.get("model"), null);
+  assert.equal(guide.catalog.searchParams.get("lang"), "go");
+  assert.equal(openGuide().code.textContent, "py -3 -I examples/python/check_example.py a/b:free --language go");
 });
 
 test("both offline SDK guides keep every copied check at the repository root", async () => {
