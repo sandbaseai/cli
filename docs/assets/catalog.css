@@ -1,3 +1,25 @@
+.resource-links { display: grid; margin: 1rem 0; column-gap: 1rem; }
+.resource-links strong { margin-bottom: .5rem; }
+.resource-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .25rem;
+  border-top: 1px solid var(--line);
+  min-height: 44px;
+  padding: .5rem .25rem;
+  color: var(--ink);
+  font-size: .9375rem;
+  text-decoration: none;
+}
+.resource-links a::after { content: "→"; color: var(--muted); }
+.resource-links a:is(:hover,:focus-visible) { background: var(--alt); color: var(--accent); }
+.resource-links.tasks { grid-template-columns: repeat(auto-fit,minmax(min(100%, 8.25rem),1fr)); }
+.resource-links.tasks strong { grid-column: 1 / -1; }
+.resource-links.tasks a { font-size: .875rem; }
+@media (min-width: 38rem) {
+  .resource-links.sdks { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
 .inspect-choice { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; cursor: pointer; color: var(--ink); }
 .inspect-choice input { flex: none; width: 16px; height: 16px; margin: 0; }
 input[type=file] { max-width: 100%; }
