@@ -72,6 +72,25 @@ blockquote { margin: 1.4rem 0; padding: .6rem 1.2rem; border-left: 3px solid var
 button { display: block; min-height: 44px; margin: -.45rem 0 1.15rem; padding: .625rem 1.25rem; border: 1px solid var(--control); border-radius: 0; background: var(--surface); color: var(--ink); font: 500 .95rem/1.4 system-ui,sans-serif; cursor: pointer; max-width: 100%; }
 button:hover { background: var(--accent); border-color: var(--accent); color: var(--canvas); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Attach each action to its command while keeping standalone controls separate. */
+pre[data-copy]:has(+ button) { margin-bottom: 0; }
+pre[data-copy] code { font: 400 .90625rem/1.52 ui-monospace,monospace; }
+pre[data-copy] + button {
+  width: 100%;
+  margin-top: 0;
+  border: 0;
+  border-top: 1px solid #52525b;
+  background: #18181b;
+  color: #f4f4f5;
+  font-size: .875rem;
+}
+pre[data-copy] + button:is(:hover,:focus-visible) { color: #d9ff43; }
+@media (max-width: 36rem) {
+  pre[data-copy] { padding: 1rem; }
+  pre[data-copy] + button { padding-inline: .875rem; }
+}
+h1 .phrase { display: inline-block; max-width: 100%; }
 .resource-links { display: grid; margin: 1rem 0; column-gap: 1rem; }
 .resource-links strong { margin-bottom: .5rem; }
 .resource-links a {
