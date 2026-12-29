@@ -399,7 +399,7 @@ Check current pricing and inputs without running the model. Sign in first for li
 Keep any :free suffix. Use -n or --name instead of a positional ID.
 ${catalogHint}`;
 
-async function prepareInspection(argv: string[], env: NodeJS.ProcessEnv, fetchImpl?: FetchLike) {
+function parseInspection(argv: string[]) {
   let parsed;
   try {
     parsed = parseArgs({ args: argv, options: { ...commonOptions, name: { type: "string", short: "n", multiple: true } }, allowPositionals: true });
@@ -419,10 +419,10 @@ async function prepareInspection(argv: string[], env: NodeJS.ProcessEnv, fetchIm
   if (/^(?:MODEL_ID|<model_id(?:\|tool_name)?>)$/i.test(name) || /^https?:\/\//i.test(name)) {
     throw new SandBaseError("USAGE", "Replace the placeholder or link with a model ID such as exa/search.", inspectUsage);
   }
-  return { name, api: await client(parsed.values, env, fetchImpl) };
+  return { name, values: parsed.values };
 }
 
-async function inspect({ name, api }: Awaited<ReturnType<typeof prepareInspection>>, out: Output): Promise<number> {
+async function inspect({ name, api }: { name: string; api: SandBaseMCPClient }, out: Output): Promise<number> {
   const { data } = await api.tool("sandbase_inspect", { name });
   const tool = String(data.tool_name ?? data.name ?? name);
   if (isUpcoming(data)) {
@@ -656,7 +656,12 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
     const filters = command === "discover" ? parseDiscovery(argv) : undefined;
     if (filters) hint = discoveryHint(filters.q, filters.values.type, filters.quotaOnly);
     const discovery = filters ? { ...filters, api: await client(filters.values, env, deps.fetchImpl) } : undefined;
-    const inspection = command === "inspect" ? await prepareInspection(argv, env, deps.fetchImpl) : undefined;
+    const target = command === "inspect" ? parseInspection(argv) : undefined;
+    // Only the public examples in --help may appear in a guest link.
+    if (target?.name === "exa/search" || target?.name === "deepseek/deepseek-v4.1-flash:free") {
+      hint += "#filters=q=" + encodeURIComponent(target.name);
+    }
+    const inspection = target ? { name: target.name, api: await client(target.values, env, deps.fetchImpl) } : undefined;
     const pendingNotice = command === "keys" ? Promise.resolve(undefined) : updateNotice(env);
     const notice = async () => { const text = await Promise.race([pendingNotice, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2500).unref())]); if (text) out.notice(text); };
     if (json) await notice();

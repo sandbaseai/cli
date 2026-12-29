@@ -41,6 +41,22 @@ tarball="$audit_dir/$tarball_name"
 
 tar -tzf "$tarball" | LC_ALL=C sort > "$audit_dir/files.txt"
 
+# Relative README links must also work after installation outside the checkout.
+node --input-type=module - "$audit_dir/files.txt" <<'NODE'
+import { readFileSync } from "node:fs";
+import { posix } from "node:path";
+const files = new Set(readFileSync(process.argv[2], "utf8").split("\n"));
+for (const entry of files) {
+  if (!/^package\/README(?:\.[a-zA-Z-]+)?\.md$/.test(entry)) continue;
+  const readme = readFileSync(entry.slice("package/".length), "utf8");
+  for (const [, url] of readme.matchAll(/(?:\]\(|href="|src=")([^)"\s]+)/g)) {
+    if (/^(?:https?:|mailto:|#)/.test(url)) continue;
+    const target = posix.join("package", url.split(/[?#]/)[0]);
+    if (!files.has(target)) throw new Error(entry + " links to missing package file " + url);
+  }
+}
+NODE
+
 while IFS= read -r entry; do
   case "$entry" in
     package/package.json|package/README.md|package/README.de.md|package/README.es.md|package/README.fr.md|package/README.ja.md|package/README.ko.md|package/README.pt-BR.md|package/README.zh-CN.md|package/llms-install.md|package/LICENSE|package/assets/mcp-bridge.mjs|package/skills/sandbase/SKILL.md|package/skills/sandbase/skill.json|package/dist/*.js|package/dist/*.d.ts)
