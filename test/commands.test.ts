@@ -328,6 +328,25 @@ test("older OpenClaw gets upgrade guidance without a contradictory login prompt"
   }
 });
 
+test("invalid client IDs suggest only offline previews without running a guess", () => {
+  for (const [command, value, ids] of [
+    ["catalog", "Claude Code", ["claude-code"]],
+    ["connect", "claude", ["claude-code", "claude-desktop"]],
+    ["doctor", "gemini", ["gemini-cli"]],
+    ["setup", "Kiro IDE", ["kiro"]],
+    ["unregister", "coedx", ["codex"]],
+    ["catalog", "MiniMaxCode", ["minimax-code"]],
+    ["catalog", "private-value", []],
+  ] as const) {
+    const result = spawnSync(process.execPath, [cli, command, "--client", value], { encoding: "utf8" });
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.deepEqual(result.stderr.split("\n").filter(line => line.startsWith("  sandbase ")),
+      ids.map(id => "  sandbase catalog --client " + id));
+    assert.ok(!result.stderr.includes("private-value"));
+  }
+});
+
 test("invalid commands suggest only unambiguous help without echoing input", () => {
   for (const [input, help] of [
     ["serach", "search --help"], ["inspct", "inspect --help"], ["connectt", "connect --help"],
