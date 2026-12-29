@@ -2920,6 +2920,24 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
       preventDefault() { handled = true; } });
     assert.ok(handled);
   };
+  for (const [command, expected] of [
+    ["sandbase inspect a/b", "a/b"],
+    ["npx.cmd -y @sandbaseai/cli@latest inspect a/b:free", "a/b:free"],
+    ["py -3 examples/python/import_catalog.py --show a/b --json", "a/b"],
+    ["python3 examples/python/import_catalog.py --show a/b:free --json", "a/b:free"],
+    ["sandbase inspect a/b:f", ""],
+    ["sandbase inspect a/b; echo private-value", ""]
+  ]) {
+    let handled = false;
+    (nodes.filter as unknown as { onpaste(event: object): void }).onpaste({
+      clipboardData: { getData: () => command }, preventDefault() { handled = true; }
+    });
+    assert.equal(handled, Boolean(expected));
+    if (expected) {
+      assert.equal(nodes.model.value, expected);
+      assert.equal(new URL(address).searchParams.get("model"), expected);
+    }
+  }
   const inspection = "https://sandbaseai.github.io/cli/zh/?model=a%2Fb&input=100&output=100#inspect";
   (nodes.filter as unknown as { onpaste(event: object): void }).onpaste({
     clipboardData: { getData: () => inspection }, preventDefault() {}

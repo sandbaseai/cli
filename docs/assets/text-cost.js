@@ -474,9 +474,18 @@
   }
   // Commit a matched filter only after the user finishes editing.
   filter.onchange = () => syncAddress(new URL(get("language").href));
-  // Parse only copied calculator and inspection links, never navigate to pasted input.
+  // Never navigate to pasted input.
   filter.onpaste = event => {
     const text = event.clipboardData?.getData("text/plain").trim();
+    // Only extract a known snapshot ID from a complete setup command.
+    const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(text);
+    if (command && Object.hasOwn(models, command[1])) {
+      event.preventDefault();
+      filter.value = command[1];
+      applyFilter(true, command[1]);
+      filter.onchange();
+      return;
+    }
     if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:text-cost\/)?\?/.test(text)) return;
     const url = new URL(text);
     const inspection = !url.pathname.endsWith("/text-cost/");
