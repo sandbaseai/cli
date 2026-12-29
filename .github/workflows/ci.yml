@@ -37,4 +37,6 @@ jobs:
       - name: Build
         run: npm run build
       - name: Audit npm package
-        run: npm run audit:package
+        run: |
+          node scripts/prepare-npm-readme.mjs
+          REQUIRE_NPM_README=true npm run audit:package
