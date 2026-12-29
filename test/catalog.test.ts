@@ -1073,6 +1073,20 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const priorSort = new Element();
   priorSort.value = "input";
   nodes.set("price-sort", priorSort);
+  Object.assign(eligible, { price: { free_quota: true, usd_per_call: 0 } });
+  for (const unit of ["input", "call"]) {
+    priorSort.value = unit;
+    query.value = "exa/serch vendor:exa";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, false);
+    assert.equal((nodes.get("recover") as Element).textContent.includes("取消价格排序"), unit === "input");
+    assert.equal(priorSort.value, unit);
+    await recovery.onclick({ preventDefault() {} });
+    assert.equal(query.value, "exa/search vendor:exa");
+    assert.equal(priorSort.value, unit === "input" ? "" : "call");
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+  priorSort.value = "input";
   selectedType.value = "video";
   freeFilter.checked = true;
   await lookup.onsubmit({ preventDefault() {}, submitter: { value: "free API" } });
