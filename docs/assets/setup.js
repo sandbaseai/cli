@@ -59,7 +59,7 @@
   const windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
   const executable = windows ? "sandbase.cmd" : "sandbase";
   if (windows) {
-    for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .client-guide main code, #install .install-start > .install-content > pre code, #compat pre code, #inspect-example code")) {
+    for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .client-guide main code, #install .install-start > .install-content > pre code, #compat pre code")) {
       code.textContent = code.textContent.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ");
     }
   }
@@ -327,13 +327,17 @@
     const installReturn = document.querySelector("#install-return");
     const npx = document.querySelector("#inspect-npx");
     const runner = () => npx?.checked ? (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest" : executable;
+    const offline = id => python + " examples/python/import_catalog.py --show " + id + " --json";
     const commands = [
       ["#model-command", id => runner() + " inspect " + id, t("Copy inspection command", "复制查价命令")],
-      ["#offline-command", id => python + " examples/python/import_catalog.py --show " + id + " --json", t("Copy offline command", "复制离线命令")]
-    ].map(([selector, format, label]) => {
+      ["#offline-command", offline, t("Copy offline command", "复制离线命令")],
+      ["#exa-offline", () => offline("sandbase_exa_search"), t("Copy offline Exa command", "复制 Exa 离线命令"), true],
+      ["#inspect-example", () => `${runner()} discover -q "exa search" -t api -l 3\n${runner()} inspect exa/search`,
+        t("Copy discovery and inspection commands", "复制查找和检查命令"), true]
+    ].map(([selector, format, label, fixed]) => {
       const block = document.querySelector(selector);
-      return { block, format, button: addCopy(block, label) };
-    });
+      return block && { block, format, fixed, button: addCopy(block, label) };
+    }).filter(Boolean);
     function renderId() {
       const value = field.value.trim();
       const id = inspectionId(value);
@@ -353,9 +357,13 @@
       // Keep edits in the fragment, out of the request URL and referrer.
       catalog.hash = valid ? "filters=" + new URLSearchParams({ q: id }) : "";
       catalog.textContent = valid ? t("View this ID in the catalog", "在目录中查看此 ID") : browse;
-      for (const { block, format, button } of commands) {
+      for (const command of commands) {
+        const { block, format, button, fixed } = command;
+        const text = format(valid ? id : "MODEL_ID");
+        if (fixed && command.previous === text) continue;
+        command.previous = text;
         // Keep options intact at line breaks without changing clipboard text.
-        const parts = format(valid ? id : "MODEL_ID").split(/( +)/);
+        const parts = text.split(/( +)/);
         block.replaceChildren(...parts.map(part => {
           if (!part.startsWith("--")) return part;
           const flag = document.createElement("span");
@@ -363,7 +371,7 @@
           flag.textContent = part;
           return flag;
         }));
-        button.hidden = !valid;
+        button.hidden = !fixed && !valid;
         delete button.dataset.feedback;
         button.nextElementSibling.textContent = "";
       }
@@ -424,8 +432,6 @@
     document.querySelector("#model-placeholder").hidden = true;
     editor.hidden = false;
   }
-  const example = document.querySelector("#inspect-example");
-  if (example) addCopy(example, t("Copy discovery and inspection commands", "复制查找和检查命令"));
   const input = document.querySelector("#query-input");
   if (input) {
     const output = document.querySelector("#query-json");

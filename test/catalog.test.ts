@@ -405,6 +405,7 @@ test("homepage derives inspection commands from public links without copying oth
     if (name === "input") input = fn;
   } };
   const npx = { checked: false, onchange() {} };
+  const exaOffline = new Block(), exaLive = new Block();
   const live = new Block(), offline = new Block(), installReturn = new Block();
   const launcher = { checked: false, onchange() {} };
   const catalog = { hash: "", textContent: "Browse catalog" };
@@ -427,6 +428,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
     "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
+    "#exa-offline": exaOffline, "#inspect-example": exaLive,
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
   };
   const archive = { checked: false };
@@ -469,11 +471,13 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
   npx.checked = false;
   npx.onchange();
+  assert.equal(exaLive.textContent.split("\n")[1], "sandbase inspect exa/search");
   assert.equal(prefs.size, 0);
   npx.checked = true;
   npx.onchange();
   assert.deepEqual([...prefs], [["sandbase.inspect.npx", "1"]]);
   assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
+  assert.equal(exaLive.textContent.split("\n")[1], "npx -y @sandbaseai/cli@latest inspect exa/search");
   assert.deepEqual(offline.flags, ["--show", "--json"]);
   assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show exa/search --json");
   npx.checked = false;
@@ -568,6 +572,7 @@ test("homepage derives inspection commands from public links without copying oth
   launcher.checked = true;
   launcher.onchange();
   assert.equal(location.searchParams.get("python"), "py");
+  assert.equal(exaOffline.textContent, "py -3 examples/python/import_catalog.py --show sandbase_exa_search --json");
   assert.equal(guide.searchParams.get("python"), "py");
   assert.equal(offline.textContent, "py -3 examples/python/import_catalog.py --show MODEL_ID --json");
   field.value = base + "zh/catalog/?python=py#filters=q=sandbase_bing_reverse_image";
