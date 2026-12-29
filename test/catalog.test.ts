@@ -2869,6 +2869,7 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     model: { ...field, value: "", options: [{}], add() {} }, input: field, output: field,
     "input-count": { textContent: "" }, "input-rate": { textContent: "" }, "output-cost": { textContent: "" },
     "variant-cost": { hidden: true, textContent: "" },
+    "catalog-fallback": { hidden: true }, "catalog-search": { href: "" },
     share: field, language: { href: "https://example.org/" }, estimate: { textContent: "" }, eligibility: { hidden: false }
   };
   let address = "";
@@ -2920,24 +2921,35 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
       preventDefault() { handled = true; } });
     assert.ok(handled);
   };
-  for (const [command, expected] of [
+  for (const [command, expected, accepted = true] of [
     ["sandbase inspect a/b", "a/b"],
     ["npx.cmd -y @sandbaseai/cli@latest inspect a/b:free", "a/b:free"],
     ["py -3 examples/python/import_catalog.py --show a/b --json", "a/b"],
     ["python3 examples/python/import_catalog.py --show a/b:free --json", "a/b:free"],
     ["sandbase inspect a/b:f", ""],
-    ["sandbase inspect a/b; echo private-value", ""]
-  ]) {
+    ["sandbase inspect a/b; echo private-value", "", false]
+  ] as const) {
     let handled = false;
     (nodes.filter as unknown as { onpaste(event: object): void }).onpaste({
       clipboardData: { getData: () => command }, preventDefault() { handled = true; }
     });
-    assert.equal(handled, Boolean(expected));
+    assert.equal(handled, accepted);
+    if (handled) assert.equal(nodes.model.value, expected);
     if (expected) {
-      assert.equal(nodes.model.value, expected);
       assert.equal(new URL(address).searchParams.get("model"), expected);
     }
   }
+  (nodes.filter as unknown as { onpaste(event: object): void }).onpaste({
+    clipboardData: { getData: () => "sandbase inspect exa/search" }, preventDefault() {}
+  });
+  assert.equal(nodes.filter.value, "exa/search");
+  assert.equal(nodes.model.value, "");
+  assert.equal(nodes.estimate.textContent, "");
+  assert.equal(nodes["catalog-fallback"].hidden, false);
+  assert.ok(nodes["catalog-search"].href.endsWith("#filters=q=exa%2Fsearch"));
+  nodes.filter.value = "a/b";
+  edit();
+  assert.equal(nodes["catalog-fallback"].hidden, true);
   const inspection = "https://sandbaseai.github.io/cli/zh/?model=a%2Fb&input=100&output=100#inspect";
   (nodes.filter as unknown as { onpaste(event: object): void }).onpaste({
     clipboardData: { getData: () => inspection }, preventDefault() {}

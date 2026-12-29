@@ -81,6 +81,8 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 #compare{margin-top:1rem;border-block:1px solid var(--line)}
 #compare summary{padding:.8rem 0;cursor:pointer;color:var(--accent);font-weight:700}
 #filter{scroll-margin-top:4rem}
+#catalog-fallback{margin:.5rem 0;color:var(--muted);font-size:.9375rem}
+#catalog-fallback a{display:inline-flex;align-items:center;min-height:44px}
 .request-size{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:8px 14px;background:var(--surface);border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .request-size strong{font-weight:500;overflow-wrap:anywhere;min-width:0}
 #edit-request{padding:0;margin:0;min-height:44px;background:transparent;color:var(--accent);border:0;font-size:.9375rem}
@@ -144,6 +146,7 @@ header #language{min-width:48px;justify-content:center}
 <noscript>Enable JavaScript or use the Python guide below.</noscript>
 <label for="filter">Filter models or paste a link or inspection command</label>
 <input type="search" id="filter" autocomplete="off" spellcheck="false" placeholder="DeepSeek / Qwen / :free" aria-controls="model">
+<p id="catalog-fallback" role="status" hidden>No matching text price. <a id="catalog-search" href="../catalog/">Search the full catalog for this ID</a></p>
 <label for="model">Model ID</label>
 <select id="model"></select>
 <div class="counts">
@@ -666,6 +669,13 @@ header #language{min-width:48px;justify-content:center}
     refilter = false;
     const query = filter.value.trim().toLowerCase();
     const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
+    const fallback = get("catalog-fallback");
+    const term = filter.value.trim();
+    if (fallback && get("catalog-search")) {
+      fallback.hidden = ids.length > 0 || !validFilter(term) || !/^[a-z0-9._-]+\/[a-z0-9._-]/i.test(term);
+      get("catalog-search").href = "../catalog/" + setupQuery("?") +
+        (fallback.hidden ? "" : "#filters=q=" + encodeURIComponent(term));
+    }
     const previous = model.value;
     model.length = 1;
     for (const id of ids) model.add(new Option(id, id));
@@ -688,12 +698,12 @@ header #language{min-width:48px;justify-content:center}
   // Never navigate to pasted input.
   filter.onpaste = event => {
     const text = event.clipboardData?.getData("text/plain").trim();
-    // Only extract a known snapshot ID from a complete setup command.
+    // A partial command ID must never select a nearby text model.
     const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(text);
-    if (command && Object.hasOwn(models, command[1])) {
+    if (command) {
       event.preventDefault();
       filter.value = command[1];
-      applyFilter(true, command[1]);
+      applyFilter(true, Object.hasOwn(models, command[1]) ? command[1] : "");
       filter.onchange();
       return;
     }
