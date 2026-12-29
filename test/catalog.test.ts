@@ -2103,6 +2103,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(query.value, "");
   assert.equal(exitLocal.hidden, true);
   assert.equal(results.children.length, 0);
+
+  const location = new URL("https://sandbaseai.github.io/cli/catalog/?client=codex&shell=cmd&python=py&model=other/id&extra=private");
+  const links = ["../?model=exa%2Fsearch#inspect", "../api-quota/", "../sdk-offline/#examples", "../#connect"]
+    .map(path => new URL(path, location));
+  runInNewContext(script, { ...context, location, window: { addEventListener() {} },
+    document: { ...context.document, querySelectorAll: (key: string) =>
+      key === 'a[href^="../"]:not([lang])' ? links : [] } });
+  for (const link of links) {
+    assert.equal(link.searchParams.get("client"), "codex");
+    assert.equal(link.searchParams.get("shell"), "cmd");
+    assert.equal(link.searchParams.get("python"), "py");
+    assert.equal(link.searchParams.has("extra"), false);
+    assert.equal(link.searchParams.get("model"), link.hash === "#inspect" ? "exa/search" : null);
+  }
+  assert.deepEqual(links.map(link => link.hash), ["#inspect", "", "#examples", "#connect"]);
 });
 
 test("catalog shares only explicit filters and restores validated fragments", async () => {
@@ -2152,7 +2167,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
       if (name === "hashchange") restore = fn;
       if (name === "pageshow") pageshow = () => fn({ persisted: false });
     } },
-    document: { documentElement: {lang: "en"}, createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
+    document: { documentElement: {lang: "en"}, querySelectorAll: () => [], createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
   });
   assert.equal(submissions, 0);
   assert.equal(links.length, 0);

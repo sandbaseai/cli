@@ -56,13 +56,14 @@
     if (examples) examples.textContent = examples.textContent.replace(/^python3 /gm, "py -3 ");
   }
   if (preference) {
-    for (const link of document.querySelectorAll?.('a[href^="../search/"]') || []) {
-      link.search = preference;
+    // Static examples already contain their own model IDs and fragments.
+    // Merge only validated setup choices, just as for dynamic search results.
+    const choices = new URLSearchParams(preferences);
+    for (const link of document.querySelectorAll('a[href^="../"]:not([lang])')) {
+      const params = new URLSearchParams(link.search);
+      for (const [key, value] of choices) params.set(key, value);
+      link.search = params.toString();
     }
-    const costs = get("compare-costs");
-    if (costs) costs.href = "../text-cost/" + preference + "#compare";
-    const guide = get("free-guide");
-    if (guide) guide.href = freeGuide;
   }
   const source = "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json";
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
