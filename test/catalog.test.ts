@@ -816,6 +816,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(row => row.children[0]?.textContent), [name], term);
   }
+  Object.assign(items.at(-3)!, { type: "video", name: "kwaivgi/kling-video/demo", tags: ["image-to-video"] });
+  for (const term of ["可灵图生视频", "可灵 图生视频", "快手可灵视频", "kwaivgi/kling-video/demo"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["kwaivgi/kling-video/demo"], term);
+  }
   for (const [term, type] of [["视频", "video"], ["图片模型", "image"], ["音频", "audio"]] as const) {
     Object.assign(items.at(-3)!, { type, name: "demo/neutral", tags: [] });
     query.value = term;
