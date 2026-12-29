@@ -1294,7 +1294,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   query.value = "demo";
   await lookup.onsubmit({ preventDefault() {} });
   const labels = results.children.map(row => row.children[2]?.textContent);
-  assert.deepEqual(labels, ["llm · Demo · 示例价格 $0.1", "llm · Demo · 示例价格 $0.2–$0.8", "llm · Demo · 参考价格 $0.04"]);
+  assert.deepEqual(labels, ["llm · Demo · 示例价格 $0.1", "llm · Demo · 示例价格 $0.2–$0.8", "llm · Demo · 参考价格 $0.04（实际费用随用量变化）"]);
 
   const sort = new Element();
   nodes.set("price-sort", sort);
