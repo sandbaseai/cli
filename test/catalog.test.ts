@@ -1362,6 +1362,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: priced }) });
   query.value = "demo";
   await lookup.onsubmit({ preventDefault() {} });
+  assert.match((nodes.get("notice") as Element).textContent, /实际费用可能高于最高示例价/);
   const labels = results.children.map(row => row.children[2]?.textContent);
   assert.deepEqual(labels, ["llm · Demo · 示例价格 $0.1", "llm · Demo · 示例价格 $0.2–$0.8", "llm · Demo · 参考价格 $0.04（实际费用随用量变化）"]);
 

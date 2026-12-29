@@ -1304,6 +1304,10 @@
       priceNotice += t(" · Sorted by base rates. Longer inputs can change both rates.",
         " · 按基础档单价排序，长输入可能改变输入和输出单价。");
     }
+    if (matches.some(({ price }) => Number.isFinite(price?.usd_from) && Number.isFinite(price?.usd_to))) {
+      priceNotice += t(" · Example prices use sample inputs. Actual charges can exceed the highest example.",
+        " · 示例价格按样例参数计算，实际费用可能高于最高示例价。");
+    }
     if (!onlyFree && words.includes("free")) priceNotice += t(
       " · Keyword matches may be paid. Search for free LLMs or free API to filter by eligibility.",
       " · 关键词结果可能收费。搜索「免费大模型」或「免费 API」可按资格筛选。");
