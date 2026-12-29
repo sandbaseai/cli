@@ -314,6 +314,7 @@
     } else if (/^\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?$/.test(url.pathname)) {
       if (new URLSearchParams(url.hash.slice(1)).has("compare") || url.searchParams.getAll("model").length !== 1) return "";
       id = url.searchParams.get("model");
+      if (url.hash === "#preview" && (!/^\/cli\/(?:zh\/)?$/.test(url.pathname) || id !== "exa/search")) return "";
     }
     return id && validId(id) ? id : "";
   }
@@ -476,9 +477,21 @@
   const apiRoutes = routes && JSON.parse(routes.textContent);
   const dataApi = apiRoutes && (apiRoutes.namespaces.includes(model.split("/")[0]) || apiRoutes.ids.includes(model));
 
-  function syncLanguageLinks() {
+  let previewActive = false;
+  function syncLanguageLinks(url = new URL(location.href)) {
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
+    const preview = url.hash === "#preview";
+    // The example always previews Exa. Never publish an edited ID or query.
+    if (preview || previewActive) {
+      if (preview) url.searchParams.set("model", "exa/search");
+      else if (keepModel) url.searchParams.set("model", model);
+      else url.searchParams.delete("model");
+      previewActive = preview;
+    }
+    if (url.href !== location.href && ["https:", "http:"].includes(url.protocol)) {
+      history.replaceState(history.state, "", url);
+    }
     const catalog = document.querySelector("#inspect-catalog");
     if (catalog) {
       const choices = new URLSearchParams();
@@ -502,7 +515,8 @@
     for (const { link, base } of languageLinks) {
       const next = new URL(base);
       if (client.value) next.searchParams.set("client", client.value);
-      if (keepModel) next.searchParams.set("model", model);
+      if (preview) next.searchParams.set("model", "exa/search");
+      else if (keepModel) next.searchParams.set("model", model);
       if (windows) next.searchParams.set("shell", "cmd");
       if (python === "py -3") next.searchParams.set("python", "py");
       if (sections.has(location.hash)) next.hash = location.hash;
@@ -537,8 +551,7 @@
       const url = new URL(location.href);
       if (url.protocol !== "https:" && url.protocol !== "http:") return;
       url.hash = panel.open ? section : panel.id ? "#install" : "#inspect";
-      history.replaceState(history.state, "", url);
-      syncLanguageLinks();
+      syncLanguageLinks(url);
     });
   }
 
