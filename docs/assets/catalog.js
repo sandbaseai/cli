@@ -1143,7 +1143,7 @@
       (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
   }
 
-  function suggestId(words, type, onlyFree) {
+  function suggestId({ words, platform, vendorSlug }, type, onlyFree) {
     const id = words[0];
     if (words.length !== 1 || id.length > 160 || !id.includes("/")) return;
     const prefix = id.slice(0, id.indexOf("/") + 1);
@@ -1154,6 +1154,8 @@
     for (const item of index.models) {
       if ((!matchesType(type, item.type)) || (onlyFree && !item.name.endsWith(":free"))) continue;
       const name = item.name.toLowerCase();
+      if (platform && item.vendor !== platform) continue;
+      if (vendorSlug && !name.startsWith(vendorSlug + "/")) continue;
       if ((knownVendor && !name.startsWith(prefix)) || !nearId(id, name)) continue;
       if (suggestion) return;
       suggestion = item.name;
@@ -1197,7 +1199,7 @@
     emptyNotice = "";
     resetRecovery();
     if (!matches.length) {
-      const suggested = !quotaApi && !excluded && suggestId(words, type, onlyFree);
+      const suggested = !quotaApi && !excluded && suggestId(parsed, type, onlyFree);
       if (choices.length > 1) {
         offerRecovery(t("Several platform names match. Choose the exact spelling.", "有多个平台名称匹配，请选择准确的名称。"));
         for (const name of choices) {
@@ -1228,7 +1230,11 @@
       } else if (suggested) {
         offerRecovery(t("No matching ID. Check the spelling.", "没有匹配的型号，请检查拼写。"),
           t("Search for ", "搜索 ") + suggested, () => {
-            get("query").value = suggested;
+            get("query").value = [
+              parsed.platform && 'platform:"' + parsed.platform + '"',
+              suggested,
+              parsed.vendorSlug && "vendor:" + parsed.vendorSlug
+            ].filter(Boolean).join(" ");
             if (onlyFree) get("free").checked = true;
           });
       } else if (new Set(types).size > 1) {
