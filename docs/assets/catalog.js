@@ -889,8 +889,8 @@
   function pastedSearch(value) {
     const command = value.replace(searchPrefix, "");
     // Consume one complete argument at a time. A second occurrence is ambiguous.
-    const arg = /(?:(?:-t[ \t]*|--type(?:[ \t]+|=))(api|llm|embedding|image|audio|video|multimodal)|--vendor(?:[ \t]+|=)([a-zA-Z0-9][a-zA-Z0-9._-]*)|(?:-l[ \t]*|--limit(?:[ \t]+|=))([1-9][0-9]?|100)|(-j|--json)|(?:(?:-q[ \t]*|--query(?:[ \t]+|=)))?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+)))(?:[ \t]+|$)/y;
-    const keys = ["type", "vendor", "limit", "json", "query", "query", "query"];
+    const arg = /(?:(?:-t[ \t]*|--type(?:[ \t]+|=))(api|llm|embedding|image|audio|video|multimodal)|--vendor(?:[ \t]+|=)([a-zA-Z0-9][a-zA-Z0-9._-]*)|(?:-l[ \t]*|--limit(?:[ \t]+|=))([1-9][0-9]?|100)|(-j|--json)|--client(?:[ \t]+|=)([a-z0-9][a-z0-9-]{0,47})|(?:(?:-q[ \t]*|--query(?:[ \t]+|=)))?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';&|<>]+)))(?:[ \t]+|$)/y;
+    const keys = ["type", "vendor", "limit", "json", "client", "query", "query", "query"];
     const options = new Map();
     while (arg.lastIndex < command.length) {
       const match = arg.exec(command);

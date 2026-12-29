@@ -1109,13 +1109,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   items.pop();
 
   for (const command of ["sandbase discover --vendor exa --json",
+    'sandbase search --client codex --vendor exa -t api -q "web search"',
+    "npx -y @sandbaseai/cli@latest discover --vendor exa --client=claude-code --json",
     'sandbase search --vendor exa -j -l 3 -t api -q "web search"']) {
     query.value = command;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   }
-  for (const command of ["sandbase search --vendor exa --vendor demo", "sandbase search exa -l 1 --limit 2",
+  for (const command of ["sandbase search --vendor exa --vendor demo",
+    "sandbase search exa --client codex --client=cursor", "sandbase search --client codex",
+    "sandbase search exa --client", "sandbase search exa --client=bad/name", "sandbase search exa -l 1 --limit 2",
     "sandbase search -q exa extra", "sandbase discover --vendor", "sandbase search exa --unknown"]) {
     query.value = command;
     await lookup.onsubmit({ preventDefault() {} });
