@@ -397,6 +397,8 @@ test("homepage derives inspection commands from public links without copying oth
   const nodes: Record<string, unknown> = {
     "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
+    "#api-routes": { textContent: JSON.stringify({ namespaces: ["exa"], ids: [] }) },
+    "#quota-help": new URL("https://sandbaseai.github.io/cli/api-quota/"),
     "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
     "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
@@ -434,6 +436,9 @@ test("homepage derives inspection commands from public links without copying oth
   location.searchParams.set("client", "codex");
   restore();
   assert.equal(picker.value, "codex");
+  const quotaHelp = nodes["#quota-help"] as URL;
+  assert.equal(quotaHelp.searchParams.get("client"), "codex");
+  assert.equal(quotaHelp.searchParams.get("model"), "exa/search");
   const upgradeWindows = nodes["#upgrade-windows"] as URL;
   assert.equal(upgradeWindows.hash, "#install");
   assert.equal(upgradeWindows.searchParams.get("client"), "codex");
@@ -460,6 +465,7 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(catalog.hash, "filters=q=demo%2Fa%3Afree");
     assert.equal(guide.searchParams.has("model"), false);
     assert.equal(keyHelp.searchParams.has("model"), false);
+    assert.equal(quotaHelp.searchParams.has("model"), false);
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
@@ -1265,6 +1271,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       .filter((row: { type: string, price: { free_quota?: boolean } }) => row.type === "api" && row.price.free_quota === true)
       .map(({ description, ...item }: Record<string, unknown>) => item));
     const quotaPage = await readFile("docs/" + lang + "api-quota/index.html", "utf8");
+    const landing = await readFile("docs/" + lang + "index.html", "utf8");
+    const routes = JSON.parse(landing.match(/id="api-routes">(.+?)<\/script>/)![1]!);
+    for (const row of snapshot.models) {
+      assert.equal(routes.namespaces.includes(row.name.split("/")[0]) || routes.ids.includes(row.name),
+        row.type === "api", row.name);
+    }
     const eligibility = quotaPage.match(/id="quota-eligibility">(.+?)<\/script>/)?.[1];
     assert.ok(eligibility);
     assert.deepEqual(JSON.parse(eligibility), {
