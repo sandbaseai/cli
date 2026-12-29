@@ -369,7 +369,7 @@
     if (!field.type && Array.isArray(alternatives)) return alternatives.map(value => inputType(value, depth + 1)).join(" | ");
     if (Array.isArray(field.type)) return field.type.join(" | ");
     if (field.type === "array" && field.items) return "array<" + inputType(field.items, depth + 1) + ">";
-    return field.type || "?";
+    return field.type || (Array.isArray(field.enum) && field.enum.length ? "enum" : "?");
   }
 
   function inputLimits(field) {
@@ -432,7 +432,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=7", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=8", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -476,6 +476,20 @@
       clearTimeout(timer);
     }
   }
+
+  const mediaOptions = {
+    duration: "时长",
+    resolution: "分辨率",
+    aspect_ratio: "宽高比",
+    quality: "质量",
+    texture_resolution: "纹理分辨率",
+    generate_audio: "生成音频",
+    generate_audio_switch: "生成音频",
+    output_format: "输出格式",
+    image_number: "图片数量",
+    dynamic_range: "动态范围",
+    num_images: "图片数量"
+  };
 
   function inputDetails(panel, item) {
     const label = t("Load input types and limits", "加载参数类型和限制");
@@ -522,12 +536,14 @@
               field.anyOf.map(option => option.required.join(" + ")).join(" / ");
           }
           const parts = [text, ...inputLimits(field)];
-          if (key === "duration") {
-            if (Number.isFinite(field.default) || typeof field.default === "string") {
+          const mediaOption = Object.hasOwn(mediaOptions, key);
+          if (mediaOption) {
+            if (zh) parts.push(mediaOptions[key]);
+            if (Number.isFinite(field.default) || typeof field.default === "string" || typeof field.default === "boolean") {
               parts.push(t("Default ", "默认值 ") + JSON.stringify(field.default));
             }
             if (typeof field.description === "string" && field.description.trim()) {
-              parts.push(t("Duration: ", "时长说明（原文）：") + field.description.trim());
+              parts.push(t("", "原文：") + field.description.trim());
             }
           }
           if (field.type === "array") {
@@ -552,7 +568,7 @@
           if (!Array.isArray(choices) || !choices.length) return line;
           const values = choices.map(value => JSON.stringify(value)).join(", ");
           const label = field.enum ? t("Allowed values", "允许值") : t("Allowed per item", "每项允许值");
-          if (choices.length <= (key === "duration" ? 12 : 6)) {
+          if (choices.length <= (mediaOption ? 12 : 6)) {
             line.textContent += " · " + label + " " + values;
             return line;
           }

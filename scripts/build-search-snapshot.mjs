@@ -37,6 +37,7 @@ for (const [part, payload] of [["summary", { models: summaries }], ["v2-summary"
 
 // Keep the fallback separate so browsing and ordinary searches never download it.
 const constraints = Object.create(null);
+const mediaOptions = new Set(["duration", "resolution", "aspect_ratio", "quality", "texture_resolution", "generate_audio", "generate_audio_switch", "output_format", "image_number", "num_images", "dynamic_range"]);
 const keys = ["type", "items", "required", "anyOf", "oneOf", "enum", "format", "pattern",
   "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"];
 for (const { name, required_inputs, record } of rows) {
@@ -57,9 +58,9 @@ for (const { name, required_inputs, record } of rows) {
   // Preserve media guidance even when a field is conditional.
   function keepMediaDescription(key, field) {
     const description = schema.properties[key].description;
-    if (key === "duration") {
+    if (mediaOptions.has(key)) {
       const value = schema.properties[key].default;
-      if (Number.isFinite(value) || typeof value === "string") field.default = value;
+      if (Number.isFinite(value) || typeof value === "string" || typeof value === "boolean") field.default = value;
       if (typeof description === "string") field.description = description;
     }
     if (/^(?:(?:first|end|reference|input|human|garment|texture|style|ref|front|back|left|right|top|bottom|left_front|right_front)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof description === "string") field.description = description;
