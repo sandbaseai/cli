@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/free-models/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
 <script defer src="../assets/setup.js?v=33"></script>
-<script defer src="../assets/free-trace.js?v=1"></script>
+<script defer src="../assets/free-trace.js?v=2"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/free-models/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -32,6 +32,7 @@
 .launcher { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; font-size: .9rem; color: var(--muted); }
 .launcher input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .launcher + pre { margin-top: 0; }
+#trace-paste { display: block; width: 100%; min-height: 48px; margin: .5rem 0 1rem; padding: .75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--control); font: inherit; resize: vertical; }
 #trace-file { display: block; max-width: 100%; min-height: 44px; margin-top: .5rem; }
 #trace-result pre { overflow-wrap: anywhere; }
 </style>
@@ -75,8 +76,10 @@
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">Check the snapshot without signing in</a> · <a data-model-link href="../#inspect">Check live pricing with the CLI after sign-in</a><br>The snapshot cannot confirm workspace eligibility.</p>
 <p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
 <details id="trace-reader" hidden><summary>Extract support details in your browser</summary>
-<p>Choose only a diagnostic from check_free_chat.py. The file stays on this device. Never select keys or request headers.</p>
-<label for="trace-file">Choose diagnostic JSON</label>
+<p id="trace-help">Use only diagnostic JSON from check_free_chat.py. Processing stays on this device. Pasted text clears immediately. Never include keys or headers.</p>
+<label for="trace-paste">Paste diagnostic JSON</label>
+<textarea id="trace-paste" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="trace-help"></textarea>
+<label for="trace-file">Or choose a JSON file</label>
 <input id="trace-file" type="file" accept=".json,application/json" autocomplete="off">
 <p id="trace-message" role="status"></p>
 <div id="trace-result" hidden><pre data-copy="Copy support details"><code></code></pre></div>

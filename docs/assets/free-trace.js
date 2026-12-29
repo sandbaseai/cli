@@ -1,6 +1,7 @@
 (() => {
   const panel = document.getElementById("trace-reader");
   const input = document.getElementById("trace-file");
+  const paste = document.getElementById("trace-paste");
   const result = document.getElementById("trace-result");
   const output = result.querySelector("code");
   const message = document.getElementById("trace-message");
@@ -21,10 +22,43 @@
 
   function clear() {
     revision++;
-    input.value = "";
+    paste.value = input.value = "";
     output.textContent = message.textContent = "";
     result.hidden = true;
   }
+
+  function show(text) {
+    const trace = extract(text);
+    output.textContent = JSON.stringify(trace);
+    message.textContent = trace.request_id
+      ? (zh ? "分享前请核对时间和请求 ID。" : "Review the time and request ID before sharing.")
+      : (zh ? "未找到有效的请求 ID，只需提供时间。" : "No valid request ID found. Share only the time.");
+    result.querySelector("button").textContent = result.querySelector("pre").dataset.copy;
+    result.hidden = false;
+  }
+
+  function invalid() {
+    message.textContent = zh
+      ? "请使用 check_free_chat.py 生成的完整诊断 JSON（最大 64 KiB）。"
+      : "Use the complete diagnostic JSON from check_free_chat.py (up to 64 KiB).";
+  }
+
+  function readPaste(text) {
+    clear();
+    if (!text) return;
+    try {
+      if (text.length > 65536 || new TextEncoder().encode(text).length > 65536) throw new Error();
+      show(text);
+    } catch {
+      invalid();
+    }
+  }
+  paste.onpaste = event => {
+    if (!event.clipboardData) return;
+    event.preventDefault();
+    readPaste(event.clipboardData.getData("text/plain"));
+  };
+  paste.oninput = () => readPaste(paste.value);
 
   input.onchange = async () => {
     const file = input.files[0];
@@ -33,18 +67,10 @@
     const current = revision;
     try {
       if (file.size > 65536) throw new Error();
-      const trace = extract(await file.text());
-      if (current !== revision) return;
-      output.textContent = JSON.stringify(trace);
-      message.textContent = trace.request_id
-        ? (zh ? "分享前请核对时间和请求 ID。" : "Review the time and request ID before sharing.")
-        : (zh ? "未找到有效的请求 ID，只需提供时间。" : "No valid request ID found. Share only the time.");
-      result.querySelector("button").textContent = result.querySelector("pre").dataset.copy;
-      result.hidden = false;
+      const text = await file.text();
+      if (current === revision) show(text);
     } catch {
-      if (current === revision) message.textContent = zh
-        ? "请选择 check_free_chat.py 生成的原始 JSON 文件（最大 64 KiB）。"
-        : "Choose the original JSON file from check_free_chat.py (up to 64 KiB).";
+      if (current === revision) invalid();
     }
   };
   panel.ontoggle = () => { if (!panel.open) clear(); };

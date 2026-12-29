@@ -2545,14 +2545,16 @@ test("the SDK handoff offers shell checks that reject malformed keys before curl
 test("offline support extracts only trace fields and clears stale file reads", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
+  const paste = { value: "", oninput() {} };
   const input = { files: [] as { size: number; text(): Promise<string> }[], onchange: async () => {} };
   const code = { textContent: "" };
   const result = { hidden: true, querySelector: (s: string) => s === "code" ? code : { dataset: { copy: "Copy" } } };
   const nodes: Record<string, unknown> = {
-    "trace-reader": {}, "trace-file": input, "trace-result": result, "trace-message": {}
+    "trace-reader": {}, "trace-paste": paste, "trace-file": input, "trace-result": result, "trace-message": {}
   };
   let leave = () => {};
   runInNewContext(await readFile("docs/assets/free-trace.js", "utf8"), {
+    TextEncoder,
     document: { documentElement: { lang: "en" }, getElementById: (id: string) => nodes[id] },
     window: { addEventListener: (_: string, fn: () => void) => { leave = fn; } }
   });
@@ -2573,6 +2575,18 @@ test("offline support extracts only trace fields and clears stale file reads", a
   }
   await Promise.all([choose(report), choose(report, 65537)]);
   assert.ok(result.hidden);
+  const pending = choose(report);
+  paste.value = JSON.stringify({ ...report, request_id: "private" });
+  paste.oninput();
+  await pending;
+  assert.equal(paste.value, "");
+  assert.deepEqual(JSON.parse(code.textContent), { utc });
+  for (const value of ["private", JSON.stringify({ ...report, raw: "文".repeat(22000) })]) {
+    paste.value = value;
+    paste.oninput();
+    assert.ok(result.hidden);
+    assert.equal(paste.value + code.textContent, "");
+  }
   await choose(report);
   leave();
   assert.equal(code.textContent, "");
