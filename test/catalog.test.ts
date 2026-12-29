@@ -852,6 +852,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children.length, 1);
   assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
   items.pop();
+  const mesh = "tencent/hunyuan-3d/demo";
+  items.push({ ...items[0]!, type: "image", name: mesh, tags: ["multiview-to-3d"] },
+    { ...items[0]!, type: "image", name: "demo/motion", vendor: "multiview-to-3d", tags: ["text-to-3d", "character-animation"] });
+  for (const term of ["混元 3D", "3D建模", "3D modeling", "多图转3D", "Hunyuan3D 3D建模"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1, term);
+    assert.equal(results.children[0]?.children[0]?.textContent, mesh);
+  }
+  items.splice(-2);
   for (const type of ["image", "video"]) {
     items.push({ ...items[0]!, type, name: "demo/" + type, tags: ["upscaling"] });
   }
