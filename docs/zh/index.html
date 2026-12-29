@@ -239,16 +239,29 @@ sandbase --version</code></pre>
       </div>
       <details class="compat" id="upgrade">
         <summary>升级后仍显示旧版本？</summary>
-        <p>与<a href="https://github.com/sandbaseai/cli/releases/latest">最新发布版</a>对照。若列出多个路径，先确认终端优先使用哪一份。</p>
-        <pre class="command" data-copy="复制 macOS / Linux 检查命令"><code>type -a sandbase
+        <p>按终端选择命令，对照<a href="https://github.com/sandbaseai/cli/releases/latest">最新发布版</a>对照。若有多个路径，先检查第一项。</p>
+        <div class="client-commands">
+          <div>
+            <h3>macOS / Linux</h3>
+            <pre class="command" data-copy="复制 macOS / Linux 检查命令"><code>type -a sandbase
 sandbase --version</code></pre>
-        <pre class="command" data-copy="复制 PowerShell 检查命令"><code>Get-Command sandbase.cmd -All
+          </div>
+          <div>
+            <h3>Windows PowerShell</h3>
+            <pre class="command" data-copy="复制 PowerShell 检查命令"><code>Get-Command sandbase.cmd -All
 sandbase.cmd --version</code></pre>
+          </div>
+        </div>
         <p>沿用原安装方式。全局 npm 用户可重跑<a href="#install">安装命令</a>。安装在个人目录时，请按 <a href="#resume">macOS / Linux</a> 或 <a id="upgrade-windows" href="windows/#install">Windows</a> 指南更新。</p>
         <p>仅限 Homebrew 用户。升级后对比最后两行输出。若版本不同，请将 Homebrew 的 bin 目录移到 PATH 中旧版本目录之前。</p>
-        <pre class="command" data-copy="复制 Homebrew 升级命令"><code>brew update &amp;&amp; brew upgrade sandbaseai/tap/sandbaseai-cli
+        <div class="client-commands">
+          <div>
+            <h3>Homebrew</h3>
+            <pre class="command" data-copy="复制 Homebrew 升级命令"><code>brew update &amp;&amp; brew upgrade sandbaseai/tap/sandbaseai-cli
 "$(brew --prefix sandbaseai/tap/sandbaseai-cli)/bin/sandbase" --version
 sandbase --version</code></pre>
+          </div>
+        </div>
       </details>
       <details class="compat" id="compat">
         <summary>查看支持的客户端</summary>

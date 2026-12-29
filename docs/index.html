@@ -268,16 +268,29 @@ sandbase --version</code></pre>
       </div>
       <details class="compat" id="upgrade">
         <summary>Still seeing an older version after upgrading?</summary>
-        <p>Compare with the <a href="https://github.com/sandbaseai/cli/releases/latest">latest release</a>. If multiple paths appear, check which copy your shell uses first.</p>
-        <pre class="command" data-copy="Copy macOS / Linux checks"><code>type -a sandbase
+        <p>Run only the checks for your terminal. Compare with the <a href="https://github.com/sandbaseai/cli/releases/latest">latest release</a>. If multiple paths appear, check which copy your shell uses first.</p>
+        <div class="client-commands">
+          <div>
+            <h3>macOS / Linux</h3>
+            <pre class="command" data-copy="Copy macOS / Linux checks"><code>type -a sandbase
 sandbase --version</code></pre>
-        <pre class="command" data-copy="Copy PowerShell checks"><code>Get-Command sandbase.cmd -All
+          </div>
+          <div>
+            <h3>Windows PowerShell</h3>
+            <pre class="command" data-copy="Copy PowerShell checks"><code>Get-Command sandbase.cmd -All
 sandbase.cmd --version</code></pre>
+          </div>
+        </div>
         <p>Use the original install method. For global npm, repeat the <a href="#install">install command</a>. For a local install, follow the <a href="#resume">macOS / Linux</a> or <a id="upgrade-windows" href="windows/#install">Windows</a> steps.</p>
         <p>Homebrew only. Compare the last two versions. If they differ, move the Homebrew bin directory ahead of the older installation in PATH.</p>
-        <pre class="command" data-copy="Copy Homebrew upgrade"><code>brew update &amp;&amp; brew upgrade sandbaseai/tap/sandbaseai-cli
+        <div class="client-commands">
+          <div>
+            <h3>Homebrew</h3>
+            <pre class="command" data-copy="Copy Homebrew upgrade"><code>brew update &amp;&amp; brew upgrade sandbaseai/tap/sandbaseai-cli
 "$(brew --prefix sandbaseai/tap/sandbaseai-cli)/bin/sandbase" --version
 sandbase --version</code></pre>
+          </div>
+        </div>
       </details>
       <details class="compat" id="compat">
         <summary>Check supported clients</summary>
