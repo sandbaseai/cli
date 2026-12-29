@@ -746,7 +746,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const firstRow = results.children[0]!.children;
   assert.ok(firstRow.some(child => child.href ===
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/chat~3Afree.md#call-it"));
-  const commands = firstRow.at(-1)!.children;
+  const panel = firstRow.at(-1)!.children;
+  assert.equal(panel[1]!.textContent, "加载参数类型和限制");
+  const commands = panel.slice(3);
   const report = new URL(commands.at(-1)!.children[0]!.href);
   assert.equal(report.origin + report.pathname, "https://github.com/sandbaseai/sandbase/issues/new");
   assert.deepEqual(Object.fromEntries(report.searchParams), {
@@ -759,9 +761,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.deepEqual(Object.fromEntries(failure.searchParams), {
     template: "free-model.yml", model: "demo/chat:free"
   });
-  assert.deepEqual(commands[2]!.children.map(node => node.textContent), ["--show", "--json"]);
-  assert.equal(commands[8]!.textContent, "sandbase_demo_chat_free");
-  for (const button of [firstRow[1], commands[3], commands[6], commands[9]]) {
+  assert.deepEqual(commands[1]!.children.map(node => node.textContent), ["--show", "--json"]);
+  assert.equal(commands[7]!.textContent, "sandbase_demo_chat_free");
+  for (const button of [firstRow[1], commands[2], commands[5], commands[8]]) {
     await (button as unknown as { onclick(): Promise<void> }).onclick();
   }
   assert.deepEqual(copied, ["demo/chat:free",
@@ -1286,6 +1288,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       images: {type: "array", description: "Up to 3 images."},
       video: {type: "string", description: "MP4 or MOV."},
       audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10},
+      human_image_url: {type: "string", description: "Person photo."},
+      garment_image_url: {type: "string", description: "Garment photo."},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
@@ -1314,6 +1318,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(optional.children[0]!.textContent, /其他参数/);
   assert.match(optional.children[1]!.textContent, /duration.*0\.5.*2–10/);
 
+  assert.match(optional.children[2]!.textContent, /人物照片网址.*Person photo/);
+  assert.match(optional.children[3]!.textContent, /服装照片网址.*Garment photo/);
   const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: pages }) });
   query.value = "demo/page";
