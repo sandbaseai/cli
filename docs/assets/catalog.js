@@ -497,8 +497,21 @@
     button.type = "button";
     const status = element("div", "");
     status.setAttribute("role", "status");
-    let active;
+    const output = element("div", "");
+    const fields = element("div", "");
+    output.append(status, fields);
+    let active, summary;
+    function showFields(open) {
+      fields.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = open ? t("Hide inputs", "收起参数") : t("Show inputs", "展开参数");
+      status.textContent = open ? summary : "";
+    }
     button.onclick = async () => {
+      if (summary) {
+        showFields(fields.hidden);
+        return;
+      }
       if (active) {
         active.abort();
         active = null;
@@ -601,9 +614,14 @@
         }
         if (!rows.length) rows.push(element("p", t("No fields listed. Check the full schema before calling.", "未列出参数，调用前请查看完整说明。")));
         if (date) rows.push(element("p", t("Snapshot · ", "参数快照 · ") + date));
-        status.replaceChildren(...rows, element("p", t("Check the full schema for additional conditions.",
+        fields.replaceChildren(...rows, element("p", t("Check the full schema for additional conditions.",
           "其他条件限制请查看完整参数说明。")));
-        button.hidden = true;
+        const count = schema.required.length;
+        summary = !count && others.length
+          ? t(others.length + " fields · Check conditional requirements", "共 " + others.length + " 项，请核对条件必填项")
+          : t("Required fields: " + count + " · Other fields: " + others.length,
+            "必填字段 " + count + " 项 · 其他字段 " + others.length + " 项");
+        showFields(true);
       } catch {
         if (stopped()) return;
         status.textContent = t("Could not verify the fields. Open Schema and pricing or retry.",
@@ -616,7 +634,7 @@
         clearTimeout(timer);
       }
     };
-    panel.append(button, status);
+    panel.append(button, output);
   }
 
   function safeId(name) {
