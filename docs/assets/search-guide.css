@@ -28,3 +28,21 @@ h2:target { text-decoration: underline; text-decoration-color: var(--accent); te
   .guide-sections a { font-size: .875rem; padding-inline: .125rem; }
 }
 .guide-sections a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.windows-guide pre { margin-bottom: 0; padding: 1rem; }
+.windows-guide pre code { font: 400 .875rem/1.7 ui-monospace,monospace; }
+.windows-guide pre code span { display: inline-block; max-width: 100%; vertical-align: top; }
+.windows-guide pre + button {
+  width: 100%;
+  margin-top: 0;
+  border: 0;
+  border-top: 1px solid #52525b;
+  background: #18181b;
+  color: #f4f4f5;
+  font-size: .875rem;
+}
+.windows-guide pre + button:is(:hover,:focus-visible) { color: #d9ff43; }
+@media (max-width: 26rem) {
+  .windows-guide pre { padding-inline: .75rem; }
+  .windows-guide pre code { font-size: .8125rem; }
+}

@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
 <link rel="stylesheet" href="../../assets/guide.css?v=2">
-<link rel="stylesheet" href="../../assets/search-guide.css?v=2">
+<link rel="stylesheet" href="../../assets/search-guide.css?v=3">
 <script defer src="../../assets/setup.js?v=41"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-windows.png">
 <meta name="twitter:image:alt" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
 </head>
-<body>
+<body class="windows-guide">
 <header><a data-model-link href="../?shell=cmd"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../windows/">English</a></header>
 <main>
 <p class="label">Windows · PowerShell</p>
@@ -46,14 +46,14 @@
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <p>应依次显示 Node.js 版本（至少 20）和 CLI 版本。找不到 node.exe 或 npx.cmd 时，安装含 npm 的 <a href="https://nodejs.org/zh-cn/download">Node.js LTS</a> 并重新打开终端。首次下载需要联网。</p>
 <p>只想检查版本时，若镜像返回 E404 且允许访问 npm 官方源，可用以下命令重试。无需安装到用户目录。</p>
-<pre data-copy="复制官方源版本检查命令"><code>npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version</code></pre>
+<pre data-copy="复制官方源版本检查命令"><code>npx.cmd <span><span>--registry=</span>https://registry.npmjs.org</span> -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">解决 EPERM 或拒绝访问</h2>
 <p>全局安装无法写入 Program Files 时，可改装到个人目录。这条命令不会修改 npm 的默认安装位置。</p>
-<pre data-copy="复制安装命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<pre data-copy="复制安装命令"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
 <p>安装成功后，直接<a href="#path">设置 PATH 并检查版本</a>。仅当镜像返回 E404 时才需要重试。</p>
-<h2 id="registry">npm 镜像找不到安装包，返回 E404</h2>
+<h2 id="registry">npm 镜像返回 E404</h2>
 <p>如果下载地址指向镜像且返回 E404，可用下面的命令重试用户目录安装。仅本次使用 npm 官方源。若组织要求使用内部源，请遵循组织规定。前一步已安装成功时，请直接<a href="#path">检查 PATH</a>。</p>
-<pre data-copy="复制镜像故障恢复命令"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest</code></pre>
+<pre data-copy="复制镜像故障恢复命令"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" <span><span>--registry=</span>https://registry.npmjs.org</span> @sandbaseai/cli@latest</code></pre>
 <h2 id="path">找不到 sandbase 命令</h2>
 <p>安装成功后，将目录加入当前终端的 PATH。每次新开终端时重复这一步。</p>
 <pre data-copy="复制 PATH 和版本检查"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"

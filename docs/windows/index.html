@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
 <link rel="stylesheet" href="../assets/guide.css?v=2">
-<link rel="stylesheet" href="../assets/search-guide.css?v=2">
+<link rel="stylesheet" href="../assets/search-guide.css?v=3">
 <script defer src="../assets/setup.js?v=41"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="icon" href="../assets/sandbase.svg" type="image/svg+xml">
@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/windows.png">
 <meta name="twitter:image:alt" content="Install SandBase CLI on Windows without admin rights">
 </head>
-<body>
+<body class="windows-guide">
 <header><a data-model-link href="../?shell=cmd"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/windows/">中文</a></header>
 <main>
 <p class="label">Windows · PowerShell</p>
@@ -46,14 +46,14 @@
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <p>Expect Node.js 20 or later and a CLI version. If node.exe or npx.cmd is missing, install <a href="https://nodejs.org/en/download">Node.js LTS with npm</a> and open a new terminal. The first download needs internet access.</p>
 <p>If a mirror returns E404 and public npm access is permitted, retry just the version check without installing in your profile.</p>
-<pre data-copy="Copy version check using the public npm registry"><code>npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version</code></pre>
+<pre data-copy="Copy version check using the public npm registry"><code>npx.cmd <span><span>--registry=</span>https://registry.npmjs.org</span> -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">Fix EPERM or access denied</h2>
 <p>If a global install cannot write to Program Files, install in your own profile. This leaves the default npm prefix unchanged.</p>
-<pre data-copy="Copy installation"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
+<pre data-copy="Copy installation"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
 <p>Installed successfully? <a href="#path">Set PATH and check the version</a>. Only retry below if the mirror returned E404.</p>
-<h2 id="registry">Fix npm E404 when a mirror cannot find the package</h2>
+<h2 id="registry">Fix npm mirror E404 errors</h2>
 <p>If the download URL points to a mirror and returns E404, retry the profile installation below. This selects the public npm registry for one command. Keep using your approved registry if required. If the previous install succeeded, skip to <a href="#path">the PATH check</a>.</p>
-<pre data-copy="Copy npm mirror recovery"><code>npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest</code></pre>
+<pre data-copy="Copy npm mirror recovery"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" <span><span>--registry=</span>https://registry.npmjs.org</span> @sandbaseai/cli@latest</code></pre>
 <h2 id="path">PowerShell cannot find sandbase</h2>
 <p>After installation succeeds, add the folder to this terminal’s PATH. Repeat this block in each new terminal.</p>
 <pre data-copy="Copy PATH and version check"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"

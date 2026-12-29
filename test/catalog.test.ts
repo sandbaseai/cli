@@ -31,7 +31,9 @@ test("installation copy blocks stop before optional client checks", async () => 
       ["sandbase catalog", "sandbase catalog --json", "npx -y @sandbaseai/cli@latest catalog --json",
         "npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --json"]);
     const windows = await readFile("docs/" + lang + "windows/index.html", "utf8");
-    assert.ok(windows.includes("npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version</code></pre>"));
+    assert.equal(windows.split("<span><span>--registry=</span>https://registry.npmjs.org</span>").length - 1, 2);
+    const plain = windows.replaceAll("<span>", "").replaceAll("</span>", "");
+    assert.ok(plain.includes("npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version</code></pre>"));
     assert.ok(windows.includes("sandbase.cmd --version</code></pre>"));
     assert.ok(windows.includes("<code>sandbase.cmd catalog --json</code></pre>"));
     assert.ok(windows.includes('href="../?shell=cmd#connect"'));
