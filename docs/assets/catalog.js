@@ -794,7 +794,10 @@
       const match = /^--show ([^\s]+) --json$/.exec(value.replace(offlinePrefix, ""));
       return match && (safeId(match[1]) || toolName.test(match[1])) ? match[1] : value;
     }
-    const command = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(value);
+    const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(value);
+    // A client selects credentials in the CLI, never a different catalog ID.
+    const args = inspect?.[1].replace(/[ \t]--client(?:=|[ \t]+)[a-z0-9][a-z0-9-]{0,47}(?=[ \t]|$)/, "").trimEnd();
+    const command = args && /^[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(args);
     if (command) return safeId(command[2]) || toolName.test(command[2]) ? command[2] : value;
     // Decode the repository's Windows-safe model paths locally, without fetching a URL.
     const doc = /^https:\/\/github\.com\/sandbaseai\/sandbase\/blob\/main\/docs\/models\/([^\s?#\\]+)\.md(?:#[^\s]*)?$/.exec(value);

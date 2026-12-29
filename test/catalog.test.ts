@@ -453,6 +453,7 @@ test("homepage derives inspection commands from public links without copying oth
   const base = "https://sandbaseai.github.io/cli/";
   for (const value of ["demo/a:free", "sandbase.cmd inspect demo/a:free --json",
     'sandbase inspect -n "demo/a:free" -j', "sandbase.cmd inspect --json --name='demo/a:free'",
+    "sandbase inspect demo/a:free --client codex", "sandbase inspect --client=claude-code -n demo/a:free -j",
     "npx -y @sandbaseai/cli@latest inspect -j -ndemo/a:free",
     base + "zh/?model=demo%2Fa%3Afree&extra=ignored#inspect",
     base + "catalog/#filters=q=demo%2Fa%3Afree",
@@ -471,6 +472,7 @@ test("homepage derives inspection commands from public links without copying oth
   }
   for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
     "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
+    "sandbase inspect demo/a:free --client codex --client cursor", "sandbase inspect demo/a:free --client codex && echo test",
     "sandbase inspect --name=demo/a:free -n demo/b",
     "py -3 examples/python/import_catalog.py --show demo/a:free --json && echo test",
     "python3 examples/python/import_catalog.py --show demo/a:free --remote --json",
@@ -916,6 +918,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["sandbase inspect exa/search", "exa/search"],
     ["py -3 examples/python/import_catalog.py --show sandbase_exa_search --json", "exa/search"],
     ["python3 examples/python/import_catalog.py --show exa/search --json", "exa/search"],
+    ["sandbase inspect exa/search --client codex", "exa/search"],
+    ["sandbase.cmd inspect --client=claude-code --name exa/search -j", "exa/search"],
     ["sandbase.cmd inspect --name exa/search -j", "exa/search"],
     ['sandbase inspect -n "exa/search" -j', "exa/search"],
     ["sandbase.cmd inspect --json --name='exa/search'", "exa/search"],
