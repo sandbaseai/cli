@@ -503,6 +503,14 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
+  for (const suffix of ["", "-1214"]) {
+    const id = "deepseek/deepseek-v4.1-flash" + suffix;
+    for (const free of [true, false]) {
+      field.value = "https://www.sandbase.ai/models/" + id + (free ? "-free" : "");
+      input();
+      assert.equal(live.textContent, "sandbase inspect " + id + (free ? ":free" : ""));
+    }
+  }
   for (const value of [base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
     "“demo/a:free’", "`demo/a:free` extra", "`sandbase inspect demo/a:free`",
     "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
@@ -999,6 +1007,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["https://github.com/sandbaseai/sandbase/blob/58410f894685e208cc0464e8b2973499026e33f4/docs/models/exa/search.md#pricing", "exa/search"],
     ["https://github.com/sandbaseai/sandbase/blob/main/catalog/models/exa/search.json#L1", "exa/search"],
     ["https://raw.githubusercontent.com/sandbaseai/sandbase/refs/heads/main/catalog/models/exa/search.json#L1", "exa/search"],
+    ["https://www.sandbase.ai/apis/exa/search#pricing", "exa/search"],
+    ["https://www.sandbase.ai/model/exa/search/", "exa/search"],
     ["https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#pricing", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/text-cost/?model=exa%2Fsearch&input=1000&output=0#filter=exa&catalog=2026-12-28T00%3A45%3A04Z", "exa/search"],
     ["sandbase_demo_transcribe", "demo/transcribe"],

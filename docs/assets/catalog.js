@@ -829,6 +829,16 @@
     const command = args && /^[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(args);
     if (command) return safeId(command[2]) || toolName.test(command[2]) ? command[2] : value;
     // Decode the repository's Windows-safe model paths locally, without fetching a URL.
+    const store = /^https:\/\/www\.sandbase\.ai\/(model|models|apis)\/([^\s?#\\]+?)\/?(?:#[^\s]*)?$/.exec(value);
+    if (store) {
+      let id;
+      try { id = decodeURIComponent(store[2]); } catch { return value; }
+      // Only the confirmed DeepSeek store slugs use -free for the :free ID.
+      if (store[1] === "models" && /^deepseek\/deepseek-v4\.1-flash(?:-1214)?-free$/.test(id)) {
+        id = id.slice(0, -5) + ":free";
+      }
+      return safeId(id) ? id : value;
+    }
     const doc = /^https:\/\/(?:github\.com\/sandbaseai\/sandbase\/blob\/|raw\.githubusercontent\.com\/sandbaseai\/sandbase\/(?:refs\/heads\/)?)(?:main|[0-9a-fA-F]{40})\/(?:docs\/models\/([^\s?#\\]+)\.md|catalog\/models\/([^\s?#\\]+)\.json)(?:\?plain=1)?(?:#[^\s]*)?$/.exec(value);
     if (doc) {
       try {
