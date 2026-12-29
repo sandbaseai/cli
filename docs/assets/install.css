@@ -258,7 +258,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 }
 
 /* Align each copy control with its heading, above the selectable command. */
-.client-commands > div { --command-inset: clamp(8px, 2vw, 20px); display: grid; grid-template-columns: minmax(0,1fr) 48px; }
+.client-commands > div { --command-inset: clamp(14px, 4vw, 20px); display: grid; grid-template-columns: minmax(0,1fr) 48px; }
 .client-commands .command-wrap { display: contents; }
 .client-commands h3 {
   grid-area: 1 / 1 / 2 / -1;
@@ -279,7 +279,9 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 .client-commands :is(.command,.copy-status) { grid-column: 1 / -1; }
 #install .client-commands .command-wrap .command {
   padding: 14px var(--command-inset);
-  font-size: clamp(.8125rem, 1.4vw, .875rem);
+  font-size: .90625rem;
+  line-height: 1.52;
+  text-wrap: balance;
   word-break: keep-all;
 }
 
