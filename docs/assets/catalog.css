@@ -190,3 +190,11 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   #lookup .examples { gap: 6px; }
   h1 { font-size: 1.75rem; }
 }
+
+/* Keep the header height stable while expanding the two navigation targets. */
+header { padding-block: 9px; }
+header a { display: inline-flex; align-items: center; min-height: 48px; }
+header #language { justify-content: center; min-width: 48px; }
+h1 + p { margin-bottom: 4px; }
+.resource-links.cost-link { margin-block: 0 8px; }
+.cost-link a { color: var(--accent); border-top: 0; padding-inline: 0; }

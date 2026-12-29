@@ -247,6 +247,14 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   #lookup .examples { gap: 6px; }
   h1 { font-size: 1.75rem; }
 }
+
+/* Keep the header height stable while expanding the two navigation targets. */
+header { padding-block: 9px; }
+header a { display: inline-flex; align-items: center; min-height: 48px; }
+header #language { justify-content: center; min-width: 48px; }
+h1 + p { margin-bottom: 4px; }
+.resource-links.cost-link { margin-block: 0 8px; }
+.cost-link a { color: var(--accent); border-top: 0; padding-inline: 0; }
 </style>
 <script defer src="../../assets/catalog.js?v=08ec807bc6a1"></script>
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/catalog/">
@@ -272,7 +280,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <p class="label">SandBase Catalog</p>
 <h1>搜索 AI 模型和 API</h1>
 <p>按任务或 ID 查找模型、比较价格快照、查看必填参数，无需密钥。</p>
-<p><a id="compare-costs" href="../text-cost/#compare">比较同一请求的模型费用</a></p>
+<div class="resource-links cost-link"><a id="compare-costs" href="../text-cost/#compare">比较同一请求的模型费用</a></div>
 <div id="static-directory">
 <h2>无需交互搜索也能浏览目录</h2>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/INDEX.md">按类型浏览模型和 API</a> · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/platforms/README.md">按平台浏览</a></p>
@@ -308,8 +316,10 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 </details>
 </form>
 <p><a href="#filters=q=反向搜图">以图搜图 API</a>可用图片网址查找相似网页或商品。网页搜索可选 Bing 或 Google Lens，商品搜索可选 Alibaba.com 或 Channel3。只需输入任务名称，请勿粘贴私人图片地址。</p>
-<p><a href="../search/">用 CLI 搜索模型并查询 API 价格</a></p>
-<p><a href="../api-quota/">查询数据 API 免费次数和重置时间</a></p>
+<nav class="resource-links" aria-label="查询与额度指南">
+<a href="../search/">用 CLI 搜索模型并查询 API 价格</a>
+<a href="../api-quota/">查询数据 API 免费次数和重置时间</a>
+</nav>
 <p>按模型能力筛选、浏览适用共享额度的全部接口或指定平台时，直接使用页面内置快照。免费模型搜索先显示内置快照，同时检查更新。其他搜索会核对目录日期，优先使用同一版压缩快照。GitHub 响应慢时会使用站点快照。点击「刷新」可检查上游索引。除非主动分享链接，关键词只留在浏览器内，不调用模型。示例价格来自样例参数，参考价格为估算值。使用前请核对实时价格和账户资格。</p>
 <details><summary>查价时遇到 AUTH_REQUIRED 怎么办？</summary><p>只查快照时，将 <code>sandbase inspect -n exa/search -j</code> 这样的命令粘贴到<a href="#query">搜索框</a>，保留完整 ID。页面只解析文本。不要粘贴密钥。查实时价格请先<a href="../#connect">连接客户端</a>或<a href="../api-key/#format">设置 API 密钥</a>。</p></details>
 <details><summary>如何区分语音转写和语音合成？</summary><p>搜索「speech to text」找语音转写，用「text to speech」找语音合成。「图生 3D」和「图生3D」都能用。</p></details>
