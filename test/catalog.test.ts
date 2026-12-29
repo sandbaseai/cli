@@ -1494,6 +1494,30 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       : ["search-v2-summary.json.gz"]);
   }
 
+  // A description-only match moves the last visible result beyond page one.
+  const moving = Array.from({ length: 16 }, (_, i) => ({
+    name: i ? "demo/clip-" + i : "demo/first", vendor: "Demo", tags: [], type: "video"
+  }));
+  const revision = { revision: "moving", generated_at: snapshot.generated_at };
+  let anchored = false;
+  runInNewContext(script, {
+    ...context, Uint8Array, Response, Blob, DecompressionStream,
+    window: { innerHeight: 800 },
+    requestAnimationFrame: () => { anchored = true; },
+    fetch: async (url: string) => {
+      if (url.endsWith("summary.json.gz")) return Response.json({ ...revision, models: moving, count: moving.length });
+      if (!url.endsWith("descriptions.json.gz")) throw new Error("offline");
+      results.children.forEach((child, i) => Object.assign(child, {
+        getBoundingClientRect: () => ({ top: (i - 14) * 100, bottom: (i - 13) * 100 })
+      }));
+      return Response.json({ ...revision, descriptions: moving.map(() => "clip") });
+    }
+  });
+  query.value = "clip";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children[15]?.children[0]?.textContent, "demo/clip-15");
+  assert.equal(anchored, true);
+
   // Recover a failed description transfer without fetching the summary twice.
   for (const status of [503, 404]) {
     const paths: string[] = [];
