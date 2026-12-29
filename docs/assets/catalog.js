@@ -1662,7 +1662,9 @@
       return;
     }
     const inspected = inspectionQuery(value);
-    const link = catalogLink.exec(value);
+    const offlineSearch = offlinePrefix.test(value)
+      && /^--search "([^"\s]+)"(?: --json)?$/.exec(value.replace(offlinePrefix, ""));
+    const link = catalogLink.exec(offlineSearch ? offlineSearch[1] : value);
     let preset;
     if (event.submitter?.value) {
       preset = { query: event.submitter.value };
@@ -1684,7 +1686,7 @@
         get("more").hidden = true;
         shown = 0;
         get("notice").textContent = offlinePrefix.test(value)
-          ? t("Paste only the model ID or MCP tool name after --show.", "请只粘贴 --show 后面的模型 ID 或 MCP 工具名。")
+          ? t("Paste a catalog filter link or the ID after --show.", "请粘贴目录筛选链接或 --show 后的模型 ID。")
           : t('Paste just the keywords or use sandbase search "web search" -t api.',
               '请只粘贴关键词，或使用 sandbase search "网页搜索" -t api。');
         revealStatus();
@@ -1823,6 +1825,7 @@
   function resetLanguage() {
     if (language) language.href = alternate;
   }
+  let jsonSearch = false;
   function updateShare() {
     if (!sharing?.open || sharing.hidden) return;
     const output = get("share-output");
@@ -1859,11 +1862,24 @@
     // Use only the canonical host and URL-encoded filters in shell snippets.
     const path = zh ? "zh/" : "";
     const url = "https://sandbaseai.github.io/cli/" + path + "catalog/" + fragment;
-    const command = element("code", launcher + ' examples/python/import_catalog.py --search "' + url + '"');
+    const search = launcher + ' examples/python/import_catalog.py --search "' + url + '"';
+    const command = element("code", search + (jsonSearch ? " --json" : ""));
+    const copy = copyButton(t("Copy offline search", "复制离线搜索命令"), command, "Python");
+    const format = element("label", "");
+    format.className = "inspect-choice";
+    const checkbox = element("input", "");
+    checkbox.type = "checkbox";
+    checkbox.checked = jsonSearch;
+    checkbox.onchange = () => {
+      jsonSearch = checkbox.checked;
+      command.textContent = search + (jsonSearch ? " --json" : "");
+      copy.resetFeedback();
+    };
+    format.append(checkbox, element("span", t("Return results as JSON", "以 JSON 格式返回结果")));
     const guide = "https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog" + (zh ? ".zh-CN" : "") + ".md";
     output.append(
       offlineHint(t("Run from the SandBase repository root using your local snapshot.", "在 SandBase 仓库根目录运行，用本地快照搜索。")),
-      command, copyButton(t("Copy offline search", "复制离线搜索命令"), command, "Python"),
+      format, command, copy,
       element("a", t("Offline catalog guide", "离线目录指南"), guide)
     );
   }

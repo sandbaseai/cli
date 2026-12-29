@@ -1746,7 +1746,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
     "filter-error": warning, language, sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
-  runInNewContext(script, { location, URL, URLSearchParams,
+  runInNewContext(script, { clearTimeout, location, URL, URLSearchParams,
     window: { addEventListener: (_: string, fn: () => void) => { restore = fn; } },
     document: { documentElement: {lang: "en"}, createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
   });
@@ -1758,13 +1758,20 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(shared.search, "");
   assert.ok(shared.hash.endsWith("&sort=call"));
   sort.value = "";
-  assert.equal(links[5]!.textContent, 'python3 examples/python/import_catalog.py --search "' + shared.href + '"');
-  assert.ok(links[7]!.href.endsWith("/offline-catalog.md"));
+  assert.equal(links[6]!.textContent, 'python3 examples/python/import_catalog.py --search "' + shared.href + '"');
+  assert.ok(links[8]!.href.endsWith("/offline-catalog.md"));
   assert.equal(links[4]!.children[0]!.href, "https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip");
+  const format = links[5]!.children[0]! as ShareNode & { checked: boolean; onchange(): void };
+  format.checked = true;
+  format.onchange();
+  assert.ok(links[6]!.textContent.endsWith('" --json'));
+  format.checked = false;
+  format.onchange();
+  assert.ok(links[6]!.textContent.endsWith('"'));
   query.value = 'quote " & $() ' + String.fromCharCode(96);
   sharing.ontoggle();
-  assert.match(links[5]!.textContent, /q=quote\+%22\+%26\+%24%28%29\+%60&type=api"$/);
-  assert.ok(!links[5]!.textContent.includes("private"));
+  assert.match(links[6]!.textContent, /q=quote\+%22\+%26\+%24%28%29\+%60&type=api"$/);
+  assert.ok(!links[6]!.textContent.includes("private"));
   assert.equal(new URL(links[3]!.href, location).pathname, "/cli/zh/catalog/");
   location.hash = shared.hash;
   query.value = type.value = "";
@@ -1790,7 +1797,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(warning.hidden, true);
   assert.equal(language.href, alternate + "#filters=q=exa&type=api&limit=3");
   assert.ok(links[0]!.textContent.endsWith("type=api&limit=3"));
-  assert.ok(links[5]!.textContent.includes("type=api&limit=3"));
+  assert.ok(links[6]!.textContent.includes("type=api&limit=3"));
   location.hash = "#filters=free=1";
   restore();
   assert.equal(language.href, alternate + "#filters=free=1");
