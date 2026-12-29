@@ -261,6 +261,8 @@ const discoveryAliases = new Map<string, string>([
   ["搜网页", "web search"], ["搜索网页", "web search"],
   ["文生图", "text-to-image"], ["图生图", "image-to-image"],
   ["文生视频", "text-to-video"], ["图生视频", "image-to-video"],
+  ["语音转写", "speech-to-text"], ["语音转录", "speech-to-text"],
+  ["音频转文本", "speech-to-text"], ["音频转文字", "speech-to-text"], ["语音转文本", "speech-to-text"],
   ["语音识别", "speech-to-text"], ["语音合成", "text-to-speech"],
   ["语音转文字", "speech-to-text"], ["文字转语音", "text-to-speech"],
 ]);
@@ -362,7 +364,8 @@ function discoveryHint(q: string, type?: string, quotaOnly = false): string {
     : "Browse quota-eligible APIs without signing in at " + quotaCatalog;
   const base = zh ? "免登录查看型号及价格快照 https://sandbaseai.github.io/cli/zh/catalog/" : catalogHint;
   const normalized = (discoveryAliases.get(q) ?? q).toLowerCase().replace(/ +/g, "-");
-  const tag = [...catalogTaskTypes.keys()].find(name => name === normalized);
+  const tag = ["audio-to-text", "speech-recognition", "audio-transcription"].includes(normalized)
+    ? "speech-to-text" : [...catalogTaskTypes.keys()].find(name => name === normalized);
   const task = catalogTasks.find(name => name.toLowerCase() === q.toLowerCase());
   const filters = new URLSearchParams();
   if (task && (!type || type === "api")) filters.set("q", task);

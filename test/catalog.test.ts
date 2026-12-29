@@ -968,6 +968,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["图片变清晰", "demo/image"], ["照片 画质增强", "demo/image"], ["视频画质修复", "demo/video"],
     ["photo upscaler", "demo/image"], ["video enhancer", "demo/video"],
     ["图片 放大", "demo/image"], ["upscale video", "demo/video"],
+    ...["audio to text", "audio-to-text", "speech recognition", "语音转写", "语音转录", "音频转文本"]
+      .map(term => [term, "demo/transcribe"] as const),
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
