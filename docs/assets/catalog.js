@@ -1177,18 +1177,25 @@
 
   function suggestId({ words, platform, vendorSlug }, type, onlyFree) {
     const id = words[0];
-    if (words.length !== 1 || id.length > 160 || !id.includes("/")) return;
+    if (words.length !== 1 || id.length > 160) return;
+    const tool = toolName.test(id);
+    if (!tool && !id.includes("/")) return;
     const prefix = id.slice(0, id.indexOf("/") + 1);
     // Keep an existing vendor even when its models are hidden by filters.
     if (prefix === "/" || prefix === id) return;
-    const knownVendor = index.models.some(item => item.name.toLowerCase().startsWith(prefix));
+    const knownVendor = !tool && index.models.some(item => item.name.toLowerCase().startsWith(prefix));
     let suggestion;
     for (const item of index.models) {
       if ((!matchesType(type, item.type)) || (onlyFree && !item.name.endsWith(":free"))) continue;
       const name = item.name.toLowerCase();
       if (platform && item.vendor !== platform) continue;
       if (vendorSlug && !name.startsWith(vendorSlug + "/")) continue;
-      if ((knownVendor && !name.startsWith(prefix)) || !nearId(id, name)) continue;
+      if (tool) {
+        // Preserve the provider and never suggest a paid ID for an explicit free suffix.
+        if (!id.startsWith(mcpName(name.split("/")[0]) + "_")) continue;
+        if (id.endsWith("_free") && !name.endsWith(":free")) continue;
+        if (!nearId(id, mcpName(name))) continue;
+      } else if ((knownVendor && !name.startsWith(prefix)) || !nearId(id, name)) continue;
       if (suggestion) return;
       suggestion = item;
     }
