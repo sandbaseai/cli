@@ -2415,7 +2415,14 @@ test("request comparison sorts by the active tier and excludes over-limit models
   input.valueAsNumber = 100;
   update();
   assert.deepEqual(ids(), ["c/d", "a/b"]);
-  assert.equal(ranking.querySelector(), undefined);
+  assert.equal(ranking.querySelector()?.textContent, "a/b");
+  assert.equal(ranking.children[1]!.children[0]!.ariaCurrent, "true");
+  nodes.compare.open = false;
+  update();
+  assert.equal(nodes["return-ranking"].hidden, false);
+  nodes["return-ranking"].onclick();
+  nodes.compare.ontoggle();
+  assert.equal(focused, "a/b");
   assert.equal(ranking.children[1]!.children[1]!.textContent, "$0.0005");
   assert.equal(nodes["request-size"].textContent, "100 input · 0 output tokens");
   input.valueAsNumber = 101;
@@ -2435,6 +2442,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
   nodes.compare.open = true;
   input.valueAsNumber = 105;
   update();
+  assert.equal(ranking.querySelector(), undefined);
   assert.match(nodes.coverage.textContent, /101 tokens.*at least 4 tokens/);
   assert.equal(nodes["recover-comparison"].hidden, false);
   assert.ok(compareShare.disabled);

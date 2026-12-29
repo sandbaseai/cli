@@ -98,7 +98,7 @@
   }
   const back = get("return-ranking");
   let expanded = 10;
-  let selection = "";
+  let selection = params.has("model") ? model.value : "";
   let returning = false;
   let lastQuery;
   back.onclick = () => {
@@ -118,10 +118,9 @@
     const key = JSON.stringify([filter.value, get("input").valueAsNumber, get("output").valueAsNumber]);
     if (key !== lastQuery) {
       expanded = 10;
-      selection = lastQuery === undefined && compare.open && params.has("model") ? model.value : "";
       lastQuery = key;
     }
-    if (model.value !== selection) selection = "";
+    // Counts can change the ranking without changing the selected model.
     back.hidden = !selection || compare.open;
     if (!compare.open) return;
     const list = get("ranking");
@@ -163,8 +162,7 @@
       : a.total < b.total ? -1 : 1);
     if (selection) {
       const index = rows.findIndex(row => row.id === selection);
-      if (index < 0) selection = "";
-      else expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
+      if (index >= 0) expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
     }
     if (!rows.length) {
       recover.hidden = false;
@@ -431,7 +429,11 @@
     get("python").textContent = offlineCommand(false);
     get("details").hidden = false;
   }
-  for (const field of [model, get("input"), get("output")]) field.addEventListener("input", () => update());
+  model.addEventListener("input", () => {
+    selection = model.value;
+    update();
+  });
+  for (const field of [get("input"), get("output")]) field.addEventListener("input", () => update());
   function applyFilter(editing = false, pastedId) {
     refilter = false;
     const query = filter.value.trim().toLowerCase();
@@ -450,6 +452,7 @@
     // A single remaining match cannot stand in for a retired or mistyped linked ID.
     else if (ids.length === 1 && (editing || (!missingModel && !params.has("model")))) model.value = ids[0];
     else model.value = ids.includes(previous) ? previous : "";
+    selection = model.value;
     update(editing);
   }
   // Commit a matched filter only after the user finishes editing.
