@@ -2550,14 +2550,15 @@ test("offline support extracts only trace fields and clears stale file reads", a
   const code = { textContent: "" };
   const result = { hidden: true, querySelector: (s: string) => s === "code" ? code : { dataset: { copy: "Copy" } } };
   const nodes: Record<string, unknown> = {
-    "trace-reader": {}, "trace-paste": paste, "trace-file": input, "trace-result": result, "trace-message": {}
+    "trace-reader": { open: false }, "trace-paste": paste, "trace-file": input, "trace-result": result, "trace-message": {}
   };
   let leave = () => {};
   runInNewContext(await readFile("docs/assets/free-trace.js", "utf8"), {
-    TextEncoder,
+    TextEncoder, location: { hash: "#trace-reader" },
     document: { documentElement: { lang: "en" }, getElementById: (id: string) => nodes[id] },
-    window: { addEventListener: (_: string, fn: () => void) => { leave = fn; } }
+    window: { addEventListener: (name: string, fn: () => void) => { if (name === "pagehide") leave = fn; } }
   });
+  assert.equal((nodes["trace-reader"] as { open: boolean }).open, true);
   const utc = "2026-12-26T07:15:00+00:00";
   const report = { utc, model: "deepseek/deepseek-v4.1-flash:free", request_id: "123456789abcdef0", raw: "private" };
   const choose = (value: unknown, size = 512) => {

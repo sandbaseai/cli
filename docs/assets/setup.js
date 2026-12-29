@@ -147,7 +147,7 @@
     }
     function syncSection() {
       const section = document.getElementById(location.hash.slice(1));
-      alternate.hash = section?.matches("h2, h3") ? location.hash : "";
+      alternate.hash = section?.matches("h2, h3, details#trace-reader") ? location.hash : "";
     }
     window.addEventListener("hashchange", syncSection);
     syncSection();

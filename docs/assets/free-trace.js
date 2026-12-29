@@ -76,4 +76,9 @@
   panel.ontoggle = () => { if (!panel.open) clear(); };
   window.addEventListener("pagehide", clear);
   panel.hidden = false;
+  function openLinkedReader() {
+    if (location.hash === "#trace-reader") panel.open = true;
+  }
+  window.addEventListener("hashchange", openLinkedReader);
+  openLinkedReader();
 })();
