@@ -646,6 +646,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const items = ["demo/chat:free-preview", "demo/chat:free"].map(name => ({
     name, vendor: "Demo", type: "llm", tags: ["chat"], record: "catalog/models/demo/chat~3Afree.json"
   }));
+  let focused: Element | undefined;
   class Element {
     children: Element[] = [];
     insertBefore(child: Element, before: Element) {
@@ -656,7 +657,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     textContent = "";
     href = "";
     visible = false;
-    focus() {}
+    focus() { focused = this; }
     scrollIntoView() { this.visible = true; }
     append(...nodes: Element[]) { this.children.push(...nodes); }
     replaceChildren(...nodes: Element[]) { this.children = nodes; }
@@ -1197,6 +1198,20 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const optional = fields[2]!.children[2]!;
   assert.match(optional.children[0]!.textContent, /其他参数/);
   assert.match(optional.children[1]!.textContent, /duration.*0\.5.*2–10/);
+
+  const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
+  runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: pages }) });
+  query.value = "demo/page";
+  await lookup.onsubmit({ preventDefault() {} });
+  const more = nodes.get("more") as { onclick(): void; hidden: boolean };
+  for (const first of [15, 30]) {
+    assert.equal(results.children.length, first);
+    more.onclick();
+    const next = results.children[first]!.children[0]!;
+    assert.equal(focused, next);
+    assert.equal(next.visible, true);
+    assert.equal(more.hidden, first === 30);
+  }
 
   const priced = [
     { name: "demo/single", price: { usd_from: 0.1, usd_to: 0.1 } },
