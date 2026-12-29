@@ -198,3 +198,16 @@ header #language { justify-content: center; min-width: 48px; }
 h1 + p { margin-bottom: 4px; }
 .resource-links.cost-link { margin-block: 0 8px; }
 .cost-link a { color: var(--accent); border-top: 0; padding-inline: 0; }
+
+.input-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .25rem;
+  padding-block: .875rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: .9375rem;
+}
+.input-field > strong { font-size: 1rem; word-break: keep-all; }
+.input-field .field-note { color: var(--muted); font-size: .875rem; }
+.input-field summary { min-height: 44px; }

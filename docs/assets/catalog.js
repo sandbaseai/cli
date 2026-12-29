@@ -535,15 +535,18 @@
             text += t(" · Requires one of ", " · 至少提供一组 ") +
               field.anyOf.map(option => option.required.join(" + ")).join(" / ");
           }
-          const parts = [text, ...inputLimits(field)];
+          const line = element("div", "");
+          line.className = "input-field";
+          const parts = [...inputLimits(field)];
+          let description = "";
           const mediaOption = Object.hasOwn(mediaOptions, key);
           if (mediaOption) {
-            if (zh) parts.push(mediaOptions[key]);
+            if (zh) text += " · " + mediaOptions[key];
             if (Number.isFinite(field.default) || typeof field.default === "string" || typeof field.default === "boolean") {
               parts.push(t("Default ", "默认值 ") + JSON.stringify(field.default));
             }
             if (typeof field.description === "string" && field.description.trim()) {
-              parts.push(t("", "原文：") + field.description.trim());
+              description = field.description.trim();
             }
           }
           if (field.type === "array") {
@@ -561,23 +564,31 @@
               : t("Video input: ", "视频要求（原文）：");
             if (zh && key === "human_image_url") parts.push("人物照片网址");
             else if (zh && key === "garment_image_url") parts.push("服装照片网址");
-            parts.push(label + field.description.trim());
+            description = label + field.description.trim();
           }
-          const line = element("p", parts.join(" · "));
+          line.append(element("strong", text));
+          if (parts.length) line.append(element("span", parts.join(" · ")));
           const choices = field.enum || field.items?.enum;
-          if (!Array.isArray(choices) || !choices.length) return line;
-          const values = choices.map(value => JSON.stringify(value)).join(", ");
-          const label = field.enum ? t("Allowed values", "允许值") : t("Allowed per item", "每项允许值");
-          if (choices.length <= (mediaOption ? 12 : 6)) {
-            line.textContent += " · " + label + " " + values;
-            return line;
+          if (Array.isArray(choices) && choices.length) {
+            const values = choices.map(value => JSON.stringify(value)).join(", ");
+            const label = field.enum ? t("Allowed values", "允许值") : t("Allowed per item", "每项允许值");
+            if (choices.length <= (mediaOption ? 12 : 6)) {
+              line.append(element("span", label + " " + values));
+            } else {
+              const options = element("details", "");
+              const summary = element("summary", label + " (" + choices.length + ")");
+              summary.setAttribute("aria-label", key + " · " + summary.textContent);
+              options.append(summary, element("p", values));
+              line.append(options);
+            }
           }
-          const options = element("details", "");
-          options.append(element("summary", key + " · " + label + " (" + choices.length + ")"),
-            element("p", values));
-          const group = element("div", "");
-          group.append(line, options);
-          return group;
+          if (description) {
+            const note = element("span", description);
+            note.className = "field-note";
+            if (mediaOption) note.lang = "en";
+            line.append(note);
+          }
+          return line;
         };
         const rows = schema.required.map(renderField);
         const others = Object.keys(schema.properties ?? {}).filter(key => !schema.required.includes(key));
