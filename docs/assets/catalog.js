@@ -990,6 +990,8 @@
       allowed.push("input", "output");
     } else if (pathname.endsWith("/api-quota/")) {
       if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#examples", "#chat"].includes(hash)) return value;
+    } else if (hash === "#preview") {
+      if (params.get("model") !== "exa/search") return value;
     } else if (hash && hash !== "#inspect") return value;
     for (const [key, item] of params) {
       if (!allowed.includes(key) || params.getAll(key).length !== 1 ||
