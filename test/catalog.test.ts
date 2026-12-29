@@ -2148,6 +2148,9 @@ test("localized troubleshooting headings have matching deep links", async () => 
         assert.ok(home.includes('href="search/#coming-soon"'));
         assert.ok(html.includes('href="../catalog/#filters=type=multimodal"'));
         assert.ok(ids.includes("coming-soon"));
+        const intro = html.split("<h1>")[1]!.split("<nav")[0]!;
+        assert.ok(intro.includes('href="../catalog/"'));
+        assert.ok(intro.includes("<code>sandbase inspect</code>"));
         const navigation = html.split('<nav class="guide-sections"')[1]!.split("</nav>")[0]!;
         assert.deepEqual([...navigation.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), ids);
         const terminal = html.split('<h2 id="terminal">')[1]!.split("<h2")[0]!;
