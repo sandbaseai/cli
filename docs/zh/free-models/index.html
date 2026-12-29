@@ -36,7 +36,7 @@
 #trace-result pre { overflow-wrap: anywhere; }
 </style>
 <script defer src="../../assets/setup.js?v=3bce59a1345b"></script>
-<script defer src="../../assets/free-trace.js?v=09718319d980"></script>
+<script defer src="../../assets/free-trace.js?v=ca40ee04ed90"></script>
 </head>
 <body>
 <header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../free-models/">English</a></header>
@@ -77,7 +77,33 @@
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">免登录查看目录快照</a> · <a data-model-link href="../#inspect">登录后用 CLI 查实时价格</a><br>快照无法确认工作区资格。</p>
 <p>对照请求中的完整型号，确认末尾有 <code>:free</code>，再核对当前价格与工作区资格。单凭 402 无法确定原因。反馈问题无需先充值，只向支持团队提供 UTC 时间和请求 ID。不要公开密钥、完整请求头或原始响应。</p>
 <details id="trace-reader" hidden><summary>在浏览器中提取反馈信息</summary>
-<p id="trace-help">使用 check_free_chat.py 的诊断 JSON 或含 free_model_trace 的 CLI 错误 JSON。内容只在本机处理，粘贴后立即清空原文。请勿包含密钥或请求头。</p>
+<p id="trace-help">使用 SDK 时间和请求 ID 字段、check_free_chat.py 的诊断 JSON 或含 free_model_trace 的 CLI 错误 JSON。内容只在本机处理，粘贴后立即清空原文。请勿包含密钥或请求头。</p>
+<details><summary>从 SDK 错误中提取时间和请求 ID</summary>
+<p>在错误处理代码中，将已捕获的 SDK 错误命名为 <code>err</code>，只粘贴下方代码输出的 JSON。无需重发请求。</p>
+<details><summary>Python</summary>
+<p><code>SandBaseError</code></p>
+<pre data-copy="复制提取代码 · Python"><code>import json
+print(json.dumps({
+    "request_utc": err.request_utc,
+    "request_id": err.request_id
+}))</code></pre>
+</details>
+<details><summary>JavaScript / TypeScript</summary>
+<p><code>SandBaseError</code></p>
+<pre data-copy="复制提取代码 · JavaScript / TypeScript"><code>console.log(JSON.stringify({
+  requestUtc: err.requestUtc,
+  requestId: err.requestId
+}));</code></pre>
+</details>
+<details><summary>Go</summary>
+<p><code>*sandbase.Error · encoding/json, fmt</code></p>
+<pre data-copy="复制提取代码 · Go"><code>trace, _ := json.Marshal(map[string]string{
+    "RequestUTC": err.RequestUTC,
+    "RequestID": err.RequestID,
+})
+fmt.Println(string(trace))</code></pre>
+</details>
+</details>
 <label for="trace-paste">粘贴诊断 JSON</label>
 <textarea id="trace-paste" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="trace-help"></textarea>
 <label for="trace-file">或选择 JSON 文件</label>
