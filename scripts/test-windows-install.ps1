@@ -4,7 +4,9 @@ New-Item -ItemType Directory -Path $env:LOCALAPPDATA | Out-Null
 function Get-Commands($file) {
     $html = Get-Content $file -Raw -Encoding UTF8
     foreach ($block in [regex]::Matches($html, '(?s)<pre data-copy="[^"]+"><code>(.*?)</code>')) {
-        [Net.WebUtility]::HtmlDecode($block.Groups[1].Value) -split '\r?\n'
+        # Match the copy button's textContent while preserving literal, encoded characters.
+        $command = $block.Groups[1].Value -creplace '</?span>', ''
+        [Net.WebUtility]::HtmlDecode($command) -split '\r?\n'
     }
 }
 $commands = @(Get-Commands 'docs/windows/index.html')
