@@ -988,6 +988,24 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await recovery.onclick({ preventDefault() {} });
     assert.equal(query.value, "exa/search");
   }
+  const originalVendor = eligible.vendor;
+  eligible.vendor = "Exa";
+  items.push({ ...eligible, vendor: "Google", name: "google/other" });
+  for (const scoped of ['platform:"Google" exa/serch', "exa/serch vendor:google"]) {
+    query.value = scoped;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, true, scoped);
+  }
+  for (const scoped of ['platform:"Exa" exa/serch', "exa/serch vendor:exa", 'platform:"Exa" exa/serch vendor:exa']) {
+    query.value = scoped;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, false, scoped);
+    await recovery.onclick({ preventDefault() {} });
+    assert.equal(query.value, scoped.replace("serch", "search"));
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+  items.pop();
+  eligible.vendor = originalVendor;
   for (const name of ["eax/other", "eaz/search"]) {
     items.push({ ...items[0]!, name });
     query.value = "eax/search";
