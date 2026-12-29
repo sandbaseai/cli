@@ -285,10 +285,15 @@ header #language{min-width:48px;justify-content:center}
   // A language switch must not broaden an empty comparison or expose an unmatched query.
   let refilter = fragment.has("refilter") && !requestedFilter && !model.value;
   const validFilter = value => /^[A-Za-z0-9._:/-]{0,160}$/.test(value);
-  const invalidComparison = fragment.getAll("filter").length > 1 || !validFilter(requestedFilter) ||
+  const invalidComparison = params.has("filter") || (fragment.has("filter") && !requestedFilter) ||
+    (fragment.has("compare") && [...fragment.keys()].some(key => !["compare", "catalog", "filter", "refilter"].includes(key))) ||
+    fragment.getAll("filter").length > 1 || !validFilter(requestedFilter) ||
     (fragment.has("compare") && (fragment.getAll("compare").length !== 1 || fragment.get("compare") !== "")) ||
     (!fragment.has("compare") && requestedFilter && initial && !initial.toLowerCase().includes(requestedFilter.toLowerCase()));
-  if (invalidComparison) model.value = "";
+  if (invalidComparison) {
+    model.value = "";
+    refilter = true;
+  }
   else if (fragment.has("compare")) compare.open = true;
   function calculatorHash(comparing, stamp) {
     const query = filter.value.trim().toLowerCase();
@@ -526,7 +531,7 @@ header #language{min-width:48px;justify-content:center}
     const fields = missingCounts.filter(field => !get(field).validity.valid)
       .map(field => field === "input" ? t("input tokens", "输入 token 数") : t("output tokens", "输出 token 数"));
     if ((ambiguousModel || (missingModel && !compare.open)) && !model.value) fields.push(t("model ID", "模型 ID"));
-    if (invalidComparison && !compare.open && !model.value) fields.push(t("comparison filter", "比较筛选条件"));
+    if (invalidComparison && refilter && !compare.open && !model.value) fields.push(t("comparison filter", "比较筛选条件"));
     warning.hidden = !fields.length;
     warning.textContent = fields.length ? t("Incomplete or conflicting link. Check ", "链接不完整或参数冲突，请核对") +
       fields.join(t(", ", "、")) + t(" before estimating.", "，再估算费用。") : "";
@@ -660,7 +665,7 @@ header #language{min-width:48px;justify-content:center}
     if (!unique(query, ["model", "input", "output", "client", "shell", "python"]) ||
         !unique(hash, ["compare", "filter", "catalog"]) || (hash.has("catalog") && !stamp) ||
         !validCount(query.getAll("input"), "input") || !validCount(query.getAll("output"), "output") ||
-        !validFilter(term) || (id !== null && !Object.hasOwn(models, id)) ||
+        (hash.has("filter") && !term) || !validFilter(term) || (id !== null && !Object.hasOwn(models, id)) ||
         (comparing ? hash.get("compare") !== "" : !id) ||
         (id && !id.toLowerCase().includes(term.toLowerCase()))) {
       const warning = get("link-warning");
