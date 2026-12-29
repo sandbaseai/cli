@@ -83,6 +83,12 @@ else {
   } else if (!commandHelp.has(command)) {
     const candidates = [...commandHelp.keys(), ...agentCommands, "help", "version"];
     const input = command.toLowerCase();
+    if (input === "login" || input === "models") {
+      console.error(input === "login"
+        ? "To sign in, use sandbase connect. See sandbase connect --help for client options."
+        : "Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\".");
+      process.exit(2);
+    }
     const matches = candidates.filter(name => isCloseCommand(input, name));
     const suggestion = candidates.includes(input) ? input : matches.length === 1 ? matches[0] : undefined;
     const help = suggestion === "version" ? "--version" : suggestion && suggestion !== "help" ? suggestion + " --help" : "--help";

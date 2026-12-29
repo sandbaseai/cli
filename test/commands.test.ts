@@ -359,6 +359,19 @@ test("invalid commands suggest only unambiguous help without echoing input", () 
   }
 });
 
+test("first-time login and models guesses give safe next steps without running commands", () => {
+  for (const [input, expected] of [
+    ["login", /sandbase connect --help/],
+    ["MODELS", /https:\/\/sandbaseai\.github\.io\/cli\/catalog\/\nAfter sign-in, use sandbase search/],
+  ] as const) {
+    const result = spawnSync(process.execPath, [cli, input, "private-value"], { encoding: "utf8" });
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, expected);
+    assert.doesNotMatch(result.stderr, /private-value/);
+  }
+});
+
 test("help topics match --help and discard trailing arguments", () => {
   for (const topic of ["search", "inspect", "run", "keys", "connect", "unregister", "catalog"]) {
     const expected = spawnSync(process.execPath, [cli, topic, "--help"], { encoding: "utf8" });
