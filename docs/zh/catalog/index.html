@@ -69,7 +69,11 @@ button:disabled { opacity: .65; }
 li { border-top: 1px solid var(--line); padding: 1rem 0; font-size: .95rem; }
 li code { font-weight: bold; font-size: 1.05rem; }
 li div { margin: .25rem 0; }
-.examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+@media (min-width: 760px) {
+  #lookup > .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #lookup details .examples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .examples button { margin: 0; padding: .4rem .7rem; color: var(--ink); background: var(--surface); font-size: .92rem; }
 #notice { scroll-margin-top: 1rem; }
 #query { scroll-margin-top: 4rem; }
@@ -190,7 +194,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 #free { width: 16px; height: 16px; margin: 0; }
 #price-help { display: block; margin-bottom: 12px; color: var(--muted); }
 #lookup .examples { margin: 12px 0; }
-#lookup .examples button { border-color: var(--line); }
+#lookup .examples button { border-color: var(--line); text-wrap: balance; overflow-wrap: anywhere; }
 #lookup .examples button:hover { border-color: var(--accent); color: var(--accent); }
 #lookup p { margin: 0 0 12px; color: var(--muted); }
 #lookup .examples + details { margin-top: 16px; }
@@ -254,7 +258,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <button type="button" id="clear-filters" hidden>清除筛选</button></div>
 <small id="price-help">比价按相同单位的基础档单价排序。示例价、参考价和免费配额不参与排序。</small>
 </details>
-<div class="examples"><button type="submit" value="免费 API">免费额度 API</button><button type="submit" value="免费聊天">免费聊天</button><button type="submit" value="文生图">文生图</button><button type="submit" value="图生视频">图生视频</button><button type="submit" value="文字转语音">文字转语音</button><button type="submit" value="网页搜索">网页搜索</button><button type="submit" value="向量模型">向量模型</button></div>
+<div class="examples"><button type="submit" value="免费 API">免费额度 API</button><button type="submit" value="免费聊天">免费聊天</button><button type="submit" value="文生图">文生图</button><button type="submit" value="图生视频">图生视频</button><button type="submit" value="文字转语音">文字转语音</button><button type="submit" value="网页搜索">网页搜索</button><button type="submit" value="向量模型">向量模型</button><button type="submit" value="反向搜图">以图搜图</button></div>
 <details><summary>按语言模型能力筛选</summary>
 <p>能力筛选会排除尚未上线的模型。要查看待上线模型，请搜索其 ID。用空格组合条件，例如「推理 视觉」会查找同时具备两项能力的模型。</p>
 <div class="examples"><button type="submit" value="推理">推理</button><button type="submit" value="视觉">视觉</button><button type="submit" value="函数调用">函数调用</button><button type="submit" value="结构化输出">结构化输出</button><button type="submit" value="音频输入">音频输入</button><button type="submit" value="推理 视觉">推理 视觉</button></div></details>

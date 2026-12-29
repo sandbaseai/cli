@@ -69,7 +69,11 @@ button:disabled { opacity: .65; }
 li { border-top: 1px solid var(--line); padding: 1rem 0; font-size: .95rem; }
 li code { font-weight: bold; font-size: 1.05rem; }
 li div { margin: .25rem 0; }
-.examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+@media (min-width: 760px) {
+  #lookup > .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #lookup details .examples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .examples button { margin: 0; padding: .4rem .7rem; color: var(--ink); background: var(--surface); font-size: .92rem; }
 #notice { scroll-margin-top: 1rem; }
 #query { scroll-margin-top: 4rem; }
@@ -190,7 +194,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 #free { width: 16px; height: 16px; margin: 0; }
 #price-help { display: block; margin-bottom: 12px; color: var(--muted); }
 #lookup .examples { margin: 12px 0; }
-#lookup .examples button { border-color: var(--line); }
+#lookup .examples button { border-color: var(--line); text-wrap: balance; overflow-wrap: anywhere; }
 #lookup .examples button:hover { border-color: var(--accent); color: var(--accent); }
 #lookup p { margin: 0 0 12px; color: var(--muted); }
 #lookup .examples + details { margin-top: 16px; }
@@ -239,7 +243,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <form id="lookup">
 <label for="query">Model ID, MCP tool name, vendor or task</label>
 <div class="query-bar">
-<input id="query" type="search" placeholder="Keyword, link or command">
+<input id="query" type="search" placeholder="Task, ID or link">
 <button id="submit">Search</button>
 </div>
 <details id="filters">
@@ -254,7 +258,7 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 <button type="button" id="clear-filters" hidden>Clear filters</button></div>
 <small id="price-help">Price sorting compares base rates in the same unit. It ignores estimates, examples and free quotas.</small>
 </details>
-<div class="examples"><button type="submit" value="free API">APIs with free quota</button><button type="submit" value="free chat">free chat</button><button type="submit" value="text-to-image">text-to-image</button><button type="submit" value="image-to-video">image-to-video</button><button type="submit" value="text-to-speech">text-to-speech</button><button type="submit" value="web-search">web search</button><button type="submit" value="text embeddings">Text embeddings</button></div>
+<div class="examples"><button type="submit" value="free API">Free quota APIs</button><button type="submit" value="free chat">Free chat</button><button type="submit" value="text-to-image">Text to image</button><button type="submit" value="image-to-video">Image to video</button><button type="submit" value="text-to-speech">Text to speech</button><button type="submit" value="web-search">Web search</button><button type="submit" value="text embeddings">Text embeddings</button><button type="submit" value="reverse image search">Search by image</button></div>
 <details><summary>Filter by language model capability</summary>
 <p>Capability filters exclude upcoming models. Search by ID to check a planned model. Combine capabilities with spaces. For example, “vision models tool calling” requires both tags. Add a provider name to narrow the results.</p>
 <div class="examples"><button type="submit" value="reasoning models">Reasoning models</button><button type="submit" value="vision models">Vision models</button><button type="submit" value="tool calling">Tool calling</button><button type="submit" value="structured output">Structured output</button><button type="submit" value="audio input models">Audio input models</button><button type="submit" value="free reasoning models">Free reasoning models</button></div></details>
