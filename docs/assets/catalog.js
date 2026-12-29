@@ -432,7 +432,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=6", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=7", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -522,6 +522,14 @@
               field.anyOf.map(option => option.required.join(" + ")).join(" / ");
           }
           const parts = [text, ...inputLimits(field)];
+          if (key === "duration") {
+            if (Number.isFinite(field.default) || typeof field.default === "string") {
+              parts.push(t("Default ", "默认值 ") + JSON.stringify(field.default));
+            }
+            if (typeof field.description === "string" && field.description.trim()) {
+              parts.push(t("Duration: ", "时长说明（原文）：") + field.description.trim());
+            }
+          }
           if (field.type === "array") {
             parts.push(t("Use JSON brackets [ ] even for one item", "只有一项也要用 JSON 方括号 [ ]"));
           } else if (field.type === "object") {
@@ -544,7 +552,7 @@
           if (!Array.isArray(choices) || !choices.length) return line;
           const values = choices.map(value => JSON.stringify(value)).join(", ");
           const label = field.enum ? t("Allowed values", "允许值") : t("Allowed per item", "每项允许值");
-          if (choices.length <= 6) {
+          if (choices.length <= (key === "duration" ? 12 : 6)) {
             line.textContent += " · " + label + " " + values;
             return line;
           }
