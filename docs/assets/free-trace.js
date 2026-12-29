@@ -64,7 +64,10 @@
     event.preventDefault();
     readPaste(event.clipboardData.getData("text/plain"));
   };
-  paste.oninput = () => readPaste(paste.value);
+  paste.oninput = () => {
+    // Multiline insertion can emit more input events after readPaste clears the field.
+    if (paste.value) readPaste(paste.value);
+  };
 
   input.onchange = async () => {
     const file = input.files[0];
