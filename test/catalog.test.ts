@@ -1816,8 +1816,13 @@ test("catalog shares only explicit filters and restores validated fragments", as
     append(...items: ShareNode[]) { this.children.push(...items); }
   }
   const links: ShareNode[] = [];
+  const row = { getBoundingClientRect: () => ({ top: 25 }) };
+  let followResult = () => {};
   const nodes: Record<string, object> = {
     "platform-choices": { replaceChildren() {} },
+    results: { children: [row], addEventListener(event: string, fn: (event: object) => void) {
+      if (event === "click") followResult = () => fn({ target: { closest: () => row } });
+    } },
     "filter-error": warning, language, sharing, query, type, free, "price-sort": sort, lookup: {requestSubmit: () => submissions++},
     "share-output": { replaceChildren: () => links.splice(0), append: (...items: typeof links) => links.push(...items) }
   };
@@ -1891,7 +1896,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(language.href, alternate + "#filters=free=1");
   let cleared = false;
   Object.assign(nodes.lookup!, {reset() { query.value = type.value = sort.value = ""; free.checked = false; }});
-  nodes.results = {replaceChildren() { cleared = true; }};
+  Object.assign(nodes.results!, {replaceChildren() { cleared = true; }});
   nodes.preview = {replaceChildren() {}};
   location.hash = "";
   restore();
@@ -1927,6 +1932,19 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(history.state.catalogPosition, undefined);
   pageshow();
   assert.equal(submissions, beforeBack + 1);
+
+  type.value = sort.value = "";
+  free.checked = false;
+  query.value = "private term";
+  followResult();
+  assert.ok(!JSON.stringify(history.state).includes(query.value));
+  query.value = "";
+  pageshow();
+  assert.equal(submissions, beforeBack + 1, "missing restored filters must not trigger a full listing");
+  followResult();
+  pageshow();
+  assert.equal(submissions, beforeBack + 2, "restore an intentionally unfiltered listing");
+  assert.equal(history.state.catalogPosition, undefined);
 });
 
 test("both calculators share rates and apply whole-request input thresholds", async () => {

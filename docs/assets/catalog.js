@@ -2018,7 +2018,11 @@
       get("lookup").requestSubmit();
       if (language) language.href = alternate + "#filters=" + filters;
     }
-    // Remember only layout and paging on this history entry. The browser owns form
+    function hasSearchFilters() {
+      return Boolean(get("query").value.trim() || get("type").value ||
+        get("free").checked || get("price-sort")?.value);
+    }
+    // Remember only layout, paging and whether all rows were requested. The browser owns form
     // restoration. Never persist typed keywords, model IDs or local file contents.
     get("results").addEventListener?.("click", event => {
       if (!event.target.closest("a") || usingLocalFile() || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -2026,7 +2030,7 @@
       const row = Array.prototype.indexOf.call(get("results").children, item);
       if (row < 0) return;
       const top = item.getBoundingClientRect().top;
-      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit } }, "");
+      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit, unfiltered: !hasSearchFilters() } }, "");
     });
     window.addEventListener("pageshow", event => {
       const position = history.state?.catalogPosition;
@@ -2043,8 +2047,8 @@
       if (!position) return;
       // Form values are restored after pageshow on a cold history traversal.
       setTimeout(() => {
-        if (usingLocalFile() || !(get("query").value.trim() || get("type").value ||
-            get("free").checked || get("price-sort")?.value)) return;
+        // A blank form can mean either "browse all" or a lost filtered search.
+        if (usingLocalFile() || (!position.unfiltered && !hasSearchFilters())) return;
         returnPosition = position;
         sharedLimit = position.sharedLimit;
         get("lookup").requestSubmit();
