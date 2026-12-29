@@ -15,28 +15,35 @@
   model.value = Object.hasOwn(models, initial) ? initial : "";
   get("date").textContent = generated_at.replace("T", " ").replace(/Z$/, " UTC");
   const fragment = new URLSearchParams((location.hash || "").slice(1));
-  const catalog = fragment.get("catalog");
-  const validStamp = fragment.getAll("catalog").length === 1 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(catalog) &&
-      Number.isFinite(Date.parse(catalog));
-  if (validStamp && catalog !== generated_at) {
+  function snapshotStamp(fields) {
+    const stamp = fields.get("catalog");
+    return fields.getAll("catalog").length === 1 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp) &&
+      Number.isFinite(Date.parse(stamp)) ? stamp : null;
+  }
+  function showSnapshot(stamp) {
     const warning = get("snapshot-warning");
-    warning.hidden = false;
-    warning.textContent = t(
-      "The catalog used a different snapshot (" + catalog + "). This estimate uses the prices dated above. Check live prices before sending a request.",
-      "目录使用的是另一份快照（" + catalog + "）。本页按上方时间的价格估算，发送请求前请核对实时价格。"
+    warning.hidden = !stamp || stamp === generated_at;
+    warning.textContent = warning.hidden ? "" : t(
+      "The catalog used a different snapshot (" + stamp + "). This estimate uses the prices dated above. Check live prices before sending a request.",
+      "目录使用的是另一份快照（" + stamp + "）。本页按上方时间的价格估算，发送请求前请核对实时价格。"
     );
   }
+  let originalStamp = snapshotStamp(fragment);
+  showSnapshot(originalStamp);
   if (params.has("model")) {
     get("input").value = "1000";
     get("output").value = "200";
   }
   // A truncated or duplicate count can silently change the price tier.
+  function validCount(values, field) {
+    return values.length === 1 && /^[0-9]{1,9}$/.test(values[0]) &&
+      Number(values[0]) >= (field === "input" ? 1 : 0) && Number(values[0]) <= 100000000;
+  }
   const missingCounts = [];
   if (hasCounts) {
     for (const field of ["input", "output"]) {
       const values = params.getAll(field);
-      const valid = values.length === 1 && /^[0-9]{1,9}$/.test(values[0]) &&
-        Number(values[0]) >= (field === "input" ? 1 : 0) && Number(values[0]) <= 100000000;
+      const valid = validCount(values, field);
       get(field).value = valid ? values[0] : "";
       if (!valid) missingCounts.push(field);
     }
@@ -65,7 +72,6 @@
     filter.focus({ preventScroll: true });
     filter.scrollIntoView({ block: "start" });
   };
-  const originalStamp = validStamp ? catalog : null;
   const requestedFilter = fragment.get("filter") || "";
   // A language switch must not broaden an empty comparison or expose an unmatched query.
   let refilter = fragment.has("refilter") && !requestedFilter && !model.value;
@@ -408,7 +414,7 @@
     get("details").hidden = false;
   }
   for (const field of [model, get("input"), get("output")]) field.addEventListener("input", update);
-  function applyFilter(editing = false) {
+  function applyFilter(editing = false, pastedId) {
     refilter = false;
     const query = filter.value.trim().toLowerCase();
     const ids = Object.keys(models).filter(id => id.toLowerCase().includes(query));
@@ -421,12 +427,46 @@
     const exact = ids.find(id => id.toLowerCase() === query);
     // Editing an exact ID takes precedence over a previously selected :free variant.
     // Restoring a shared filter must respect the model explicitly chosen in the URL.
-    if (editing && exact) model.value = exact;
+    if (pastedId !== undefined) model.value = pastedId;
+    else if (editing && exact) model.value = exact;
     // A single remaining match cannot stand in for a retired or mistyped linked ID.
     else if (ids.length === 1 && (editing || (!missingModel && !params.has("model")))) model.value = ids[0];
     else model.value = ids.includes(previous) ? previous : "";
     update();
   }
+  // Parse only copied calculator links, never navigate to pasted input.
+  filter.onpaste = event => {
+    const text = event.clipboardData?.getData("text/plain").trim();
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?text-cost\/\?/.test(text)) return;
+    event.preventDefault();
+    const url = new URL(text);
+    const query = url.searchParams;
+    const hash = new URLSearchParams(url.hash.slice(1));
+    const id = query.get("model");
+    const term = hash.get("filter") || "";
+    const comparing = hash.has("compare");
+    const stamp = snapshotStamp(hash);
+    const unique = (fields, allowed) => [...fields.keys()].every(key =>
+      allowed.includes(key) && fields.getAll(key).length === 1);
+    if (!unique(query, ["model", "input", "output", "client", "shell", "python"]) ||
+        !unique(hash, ["compare", "filter", "catalog"]) || (hash.has("catalog") && !stamp) ||
+        !validCount(query.getAll("input"), "input") || !validCount(query.getAll("output"), "output") ||
+        !validFilter(term) || (id !== null && !Object.hasOwn(models, id)) ||
+        (comparing ? hash.get("compare") !== "" : !id) ||
+        (id && !id.toLowerCase().includes(term.toLowerCase()))) {
+      const warning = get("link-warning");
+      warning.hidden = false;
+      warning.textContent = t("Link not applied. Check the model, filter and both token counts.",
+        "未应用链接。请检查型号、筛选词和输入输出 token 数。");
+      return;
+    }
+    originalStamp = stamp;
+    showSnapshot(stamp);
+    for (const key of ["input", "output"]) get(key).value = query.get(key);
+    filter.value = term;
+    compare.open = comparing;
+    applyFilter(false, id || "");
+  };
   filter.addEventListener("input", () => {
     // Resolve only exact snapshot IDs. A partial store path must not select a nearby model.
     const store = /^https:\/\/www\.sandbase\.ai\/(models?)\/([^\s?#\\]+?)\/?(?:#[^\s]*)?$/.exec(filter.value.trim());

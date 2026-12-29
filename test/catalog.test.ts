@@ -2694,4 +2694,19 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   edit();
   assert.equal(nodes.model.value, "a/b:free");
   assert.equal(nodes.eligibility.hidden, false);
+  const paste = (query: string) => {
+    let handled = false;
+    const field = nodes.filter as unknown as { onpaste(event: object): void };
+    field.onpaste({ clipboardData: { getData: () => "https://sandbaseai.github.io/cli/zh/text-cost/?" + query },
+      preventDefault() { handled = true; } });
+    assert.ok(handled);
+  };
+  paste("model=a%2Fb&input=100&output=100#filter=a%2F");
+  assert.equal(nodes.model.value, "a/b");
+  assert.equal(nodes.filter.value, "a/");
+  assert.equal(nodes.estimate.textContent, "$0.0002");
+  for (const tail of ["input=1", "input=1&input=2&output=3", "input=0&output=3", "input=1&output=2#filter=b%2Fa"]) {
+    paste("model=a%2Fb%3Afree&" + tail);
+    assert.equal(nodes.model.value, "a/b");
+  }
 });
