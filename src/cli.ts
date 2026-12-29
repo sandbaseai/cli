@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { connect, doctor, setup, unregister } from "./commands.js";
 import { clientList } from "./clients.js";
 import { bridgeClients, isBridgeClient, isClient, type BridgeClient, type ConnectClient } from "./types.js";
-import { readableCatalog, stableCatalog } from "./catalog.js";
+import { clientCatalog, readableCatalog, stableCatalog } from "./catalog.js";
 import { agentCommands, agentUsage, isAgentCommand, runAgentCommand } from "./agent/commands.js";
 import { cliVersion } from "./agent/update.js";
 
@@ -58,6 +58,7 @@ else {
     if (args.length && !(args.length === 1 && args[0] === "--json") &&
         !(args.length === 2 && at === 0 && value && isClient(value))) {
       console.error("Usage: sandbase catalog [--client <id> | --json]\nRun sandbase catalog to see supported client IDs.");
+      if (at === 0 && args.length === 2) suggestClient(value);
       process.exit(2);
     }
   } else if (command === "mcp-bridge") {
@@ -69,7 +70,11 @@ else {
         client: { type: "string", multiple: true }, email: { type: "string" },
       } });
       const selected = values.client?.[0] ?? "auto";
-      if ((values.client?.length ?? 0) > 1 || (selected !== "auto" && !isClient(selected))) throw new Error();
+      if ((values.client?.length ?? 0) > 1) throw new Error();
+      if (selected !== "auto" && !isClient(selected)) {
+        suggestClient(selected);
+        throw new Error();
+      }
       setupTarget = selected;
     } catch {
       console.error("Usage: sandbase setup [--client <id>]. List client IDs with sandbase catalog.");
@@ -85,6 +90,7 @@ else {
     process.exit(2);
   } else if (!client || (args.length !== 0 && (at !== 0 || args.length !== 2 || !value))) {
     console.error("Usage: " + commandHelp.get(command) + "\nList client IDs with sandbase catalog.");
+    if (at === 0 && args.length === 2) suggestClient(value);
     process.exit(2);
   }
   const controller = new AbortController(); const signals = ["SIGINT", "SIGTERM"] as const; const abort = () => controller.abort(); for (const signal of signals) process.once(signal, abort);
@@ -101,6 +107,21 @@ else {
     else await unregister(client);
   } catch (e) { const message = e instanceof Error ? e.message : "Unknown failure"; if (message.includes("fetch failed")) console.error("Authorization response may have been lost. Check SandBase Dashboard for a newly created CLI credential, revoke it if present, then retry."); else console.error(message.replace(/(?:sk|cln)-[A-Za-z0-9_-]+/g, "[REDACTED]")); process.exitCode = 1; }
   finally { for (const signal of signals) process.removeListener(signal, abort); }
+}
+
+// Offer only read-only previews. Never pass a guessed ID to a setup or removal command.
+function suggestClient(value?: string): void {
+  if (!value || !/^[a-zA-Z0-9][a-zA-Z0-9 _-]{2,31}$/.test(value)) return;
+  const input = value.toLowerCase().trim().replace(/[ _]+/g, "-");
+  const compact = input.replaceAll("-", "");
+  const exact = clientCatalog.filter(({ id, label }) =>
+    id.replaceAll("-", "") === compact || label.toLowerCase().replaceAll(" ", "") === compact);
+  const matches = exact.length ? exact : clientCatalog.filter(({ id }) =>
+    id.startsWith(input + "-") || isCloseCommand(input, id));
+  if (matches.length) {
+    console.error("Preview matching clients offline:");
+    for (const { id } of matches) console.error("  sandbase catalog --client " + id);
+  }
 }
 
 // Accept one insertion, deletion, substitution or adjacent swap. Never run a guess.
