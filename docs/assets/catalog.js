@@ -26,7 +26,7 @@
     inspectPrefix = next;
   }
 
-  function runnerChoice() {
+  function runnerChoice(name) {
     const label = element("label", "");
     label.className = "inspect-choice";
     const toggle = element("input", "");
@@ -40,7 +40,9 @@
       } catch { /* The choice still applies to this page. */ }
       syncRunner(toggle.checked ? npxPrefix : cliPrefix);
     };
-    label.append(toggle, t("Use npx without a global install (Node.js 20+)", "用 npx 临时运行（Node.js 20+）"));
+    const text = t("Use npx without a global install (Node.js 20+)", "用 npx 临时运行（Node.js 20+）");
+    toggle.ariaLabel = text + t(" · Applies to all results", " · 适用于全部结果") + " · " + name;
+    label.append(toggle, text);
     return label;
   }
   const windowsPython = choice("python") === "py";
@@ -326,8 +328,10 @@
   function commands(item, showInputs) {
     const name = item.name;
     const panel = element("details", "");
-    panel.append(element("summary", showInputs ? t("Input types and inspection commands", "参数类型与查价命令") :
-      t("Inspection commands", "查看参数和查价命令")));
+    const heading = element("summary", showInputs ? t("Input types and inspection commands", "参数类型与查价命令") :
+      t("Inspection commands", "查看参数和查价命令"));
+    heading.ariaLabel = heading.textContent + " · " + name;
+    panel.append(heading);
     if (showInputs) inputDetails(panel, item);
     for (const [hint, text, label] of [
       [t("Offline · Run from the SandBase SDK repository root.", "离线查看参数 · 在 SandBase SDK 仓库根目录运行。"),
@@ -349,7 +353,7 @@
           const path = "../api-key/?model=" + encodeURIComponent(name) + (preferences ? "&" + preferences : "");
           description.append(" ", element("a", t("Set an API key", "设置 API 密钥"), path + "#format"));
         }
-        description.append(runnerChoice());
+        description.append(runnerChoice(name));
       }
       panel.append(description, code, copyButton(label, code, name));
     }
@@ -493,7 +497,12 @@
 
   function inputDetails(panel, item) {
     const label = t("Load input types and limits", "加载参数类型和限制");
-    const button = element("button", label);
+    const button = element("button", "");
+    function setLabel(text) {
+      button.textContent = text;
+      button.ariaLabel = text + " · " + item.name;
+    }
+    setLabel(label);
     button.type = "button";
     const status = element("div", "");
     status.setAttribute("role", "status");
@@ -504,7 +513,7 @@
     function showFields(open) {
       fields.hidden = !open;
       button.setAttribute("aria-expanded", String(open));
-      button.textContent = open ? t("Hide inputs", "收起参数") : t("Show inputs", "展开参数");
+      setLabel(open ? t("Hide inputs", "收起参数") : t("Show inputs", "展开参数"));
       status.textContent = open ? summary : "";
     }
     button.onclick = async () => {
@@ -515,7 +524,7 @@
       if (active) {
         active.abort();
         active = null;
-        button.textContent = label;
+        setLabel(label);
         status.textContent = t("Stopped waiting. Load again to retry.", "已停止等待，可重新加载。");
         return;
       }
@@ -524,7 +533,7 @@
       active = controller;
       // Only the live request belongs to this row. Other rows can share the snapshot.
       const stopped = () => active !== controller;
-      button.textContent = t("Stop waiting", "停止等待");
+      setLabel(t("Stop waiting", "停止等待"));
       status.textContent = t("Reading the public schema…", "正在读取公开参数说明…");
       const timer = setTimeout(() => controller.abort(), 15000);
       const slow = setTimeout(() => {
@@ -626,7 +635,7 @@
         if (stopped()) return;
         status.textContent = t("Could not verify the fields. Open Schema and pricing or retry.",
           "未能核对字段，请查看「参数与价格」或重试。");
-        button.textContent = label;
+        setLabel(label);
       } finally {
         if (!stopped()) active = null;
         clearTimeout(slow);
@@ -807,6 +816,9 @@
         panel.append(help);
       }
       row.append(panel);
+      for (const action of row.children) {
+        if (action.href) action.ariaLabel = action.textContent + " · " + item.name;
+      }
     }
     return row;
   }

@@ -756,6 +756,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/chat~3Afree.md#call-it"));
   const panel = firstRow.at(-1)!.children;
   assert.equal(panel[1]!.textContent, "加载参数类型和限制");
+  for (const control of [panel[0]!, panel[1]!, firstRow.at(-2)!]) {
+    assert.equal(Reflect.get(control, "ariaLabel"), control.textContent + " · demo/chat:free");
+  }
   const commands = panel.slice(3);
   const report = new URL(commands.at(-1)!.children[0]!.href);
   assert.equal(report.origin + report.pathname, "https://github.com/sandbaseai/sandbase/issues/new");
@@ -1333,9 +1336,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await first;
   assert.equal(status.textContent, "必填字段 5 项 · 其他字段 5 项");
   assert.equal(load.textContent, "收起参数");
+  assert.equal(Reflect.get(load, "ariaLabel"), "收起参数 · demo/batch");
   const beforeToggle = fieldRequests.length;
   await load.onclick();
   assert.equal(load.textContent, "展开参数");
+  assert.equal(Reflect.get(load, "ariaLabel"), "展开参数 · demo/batch");
   assert.equal(Reflect.get(content, "hidden"), true);
   assert.equal(Reflect.get(load, "aria-expanded"), "false");
   await load.onclick();
