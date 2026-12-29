@@ -782,6 +782,10 @@
     }
     if (safe) {
       row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "") + "#inspect"));
+      if (item.name === "exa/search" && item.type === "api" && !upcoming) {
+        row.append(element("a", t("Preview input JSON", "预览输入 JSON"),
+          "../?model=exa%2Fsearch" + (preferences ? "&" + preferences : "") + "#preview"));
+      }
       if (item.type === "api") {
         row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "")));
       }
