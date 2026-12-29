@@ -52,6 +52,12 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <pre data-copy="Copy Go checks"><code>go -C sdk/go test ./...</code></pre>
 <p>Look for <code>ok</code> beside the SDK package. The examples may report <code>no test files</code>. If Go cannot find the module, check for <code>sdk/go/go.mod</code>.</p>
 <h2 id="examples">Check a catalog example offline</h2>
+<p>Use Python 3.9+ to check the Exa Search example from the ZIP. This prints <code>OK</code> on success without running the example or verifying credentials.</p>
+<pre data-copy="Copy local example check"><code>python3 -I examples/python/check_example.py exa/search</code></pre>
+<p>Windows PowerShell</p>
+<pre data-copy="Copy PowerShell example check"><code>py -3 -I examples/python/check_example.py exa/search</code></pre>
+<p>Replace <code>exa/search</code> with an exact <a href="../catalog/">catalog ID</a>. The default checks Python syntax. With the corresponding tools installed, append <code>--language js</code> for a Node.js syntax check or <code>--language go</code> for Go vet.</p>
+<details><summary>Check saved files manually (no Python needed for JavaScript or Go)</summary>
 <p>Choose one language in the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">Exa Search examples</a>. Save only its code block at the path below and run the check from the repository root. Success is usually silent. These checks do not execute the example or validate credentials.</p>
 <h3>Python</h3>
 <p>Save as <code>sdk/python/example.py</code>. In PowerShell replace <code>python3</code> with <code>py -3</code>.</p>
@@ -62,6 +68,7 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <h3>Go</h3>
 <p>Save <code>example.go</code> at the repository root. Inside <code>sdk/go</code>, the example’s <code>main</code> package would conflict with the SDK package.</p>
 <pre data-copy="Copy Go static check"><code>go -C sdk/go vet ../../example.go</code></pre>
+</details>
 <h2 id="next">Before your first request</h2>
 <p>Offline checks only test local code. Once online, choose your shell and enter the key at the hidden prompt. Checking access to the model list requires no SDK and does not run a model.</p>
 <ul>

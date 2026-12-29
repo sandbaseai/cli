@@ -52,6 +52,12 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <pre data-copy="复制 Go 测试命令"><code>go -C sdk/go test ./...</code></pre>
 <p>SDK 包名旁应显示 <code>ok</code>，示例目录显示 <code>no test files</code> 属正常情况。若找不到模块，请检查 <code>sdk/go/go.mod</code> 是否存在。</p>
 <h2 id="examples">离线检查目录里的调用示例</h2>
+<p>使用 Python 3.9+ 直接检查 ZIP 中的 Exa Search 示例。命令只检查代码，不会运行示例或验证密钥。成功时显示 <code>OK</code>。</p>
+<pre data-copy="复制本地示例检查命令"><code>python3 -I examples/python/check_example.py exa/search</code></pre>
+<p>Windows PowerShell</p>
+<pre data-copy="复制 PowerShell 示例检查命令"><code>py -3 -I examples/python/check_example.py exa/search</code></pre>
+<p>可将 <code>exa/search</code> 换成<a href="../catalog/">目录</a>中的完整 ID。默认检查 Python 语法。安装对应工具后，追加 <code>--language js</code> 用 Node.js 检查语法，或追加 <code>--language go</code> 运行 Go vet。</p>
+<details><summary>手动检查已保存的示例（JavaScript 和 Go 无需 Python）</summary>
 <p>打开 <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">Exa Search 调用示例</a>，选择一种语言，只复制对应代码块，保存到下方路径。仍在仓库根目录运行检查命令。成功时通常没有输出。这些命令不会执行示例或验证密钥。</p>
 <h3>Python</h3>
 <p>保存为 <code>sdk/python/example.py</code>。PowerShell 中将 <code>python3</code> 换成 <code>py -3</code>。</p>
@@ -62,6 +68,7 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <h3>Go</h3>
 <p>将 <code>example.go</code> 保存在仓库根目录。放进 <code>sdk/go</code> 会导致示例的 <code>main</code> 包与 SDK 包冲突。</p>
 <pre data-copy="复制 Go 静态检查命令"><code>go -C sdk/go vet ../../example.go</code></pre>
+</details>
 <h2 id="next">首次请求前</h2>
 <p>离线检查只验证本地代码。联网后，选择当前终端，在隐藏输入提示下设置密钥。检查模型列表访问权限无需安装 SDK，也不会运行模型。</p>
 <ul>
