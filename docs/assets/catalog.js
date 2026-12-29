@@ -996,6 +996,12 @@
       if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#examples", "#chat"].includes(hash)) return value;
     } else if (hash === "#preview") {
       if (params.get("model") !== "exa/search") return value;
+    } else if (hash === "#inspect" && (params.has("input") || params.has("output"))) {
+      for (const key of ["input", "output"]) {
+        const count = params.get(key);
+        if (!/^[0-9]{1,9}$/.test(count) || Number(count) > 100000000 || (key === "input" && !Number(count))) return value;
+        allowed.push(key);
+      }
     } else if (hash && hash !== "#inspect") return value;
     for (const [key, item] of params) {
       if (!allowed.includes(key) || params.getAll(key).length !== 1 ||
