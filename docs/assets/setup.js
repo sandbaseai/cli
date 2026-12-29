@@ -284,17 +284,18 @@
     const args = inspect?.[1].replace(/[ \t]--client(?:=|[ \t]+)[a-z0-9][a-z0-9-]{0,47}(?=[ \t]|$)/, "").trimEnd();
     const command = args && /^[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(args);
     if (command) return validReference(command[2]) ? command[2] : "";
-    if (!/^https:\/\/(?:sandbaseai\.github\.io|github\.com)\//.test(value) ||
+    const doc = /^https:\/\/(?:github\.com\/sandbaseai\/sandbase\/blob\/|raw\.githubusercontent\.com\/sandbaseai\/sandbase\/(?:refs\/heads\/)?)(?:main|[0-9a-fA-F]{40})\/(?:docs\/models\/([^\s?#\\]+)\.md|catalog\/models\/([^\s?#\\]+)\.json)(?:\?plain=1)?(?:#[^\s]*)?$/.exec(value);
+    if (doc) {
+      try {
+        const id = decodeURIComponent(doc[1] ?? doc[2]).replace(/~([\dA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        return validId(id) ? id : "";
+      } catch { return ""; }
+    }
+    if (!/^https:\/\/sandbaseai\.github\.io\//.test(value) ||
         /[\s\\]/.test(value) || /\/(?:\.|%2e){1,2}(?:\/|$)/i.test(value)) return "";
     const url = new URL(value);
     let id;
-    if (url.hostname === "github.com") {
-      const doc = /^\/sandbaseai\/sandbase\/blob\/(?:main|[0-9a-fA-F]{40})\/docs\/models\/(.+)\.md$/.exec(url.pathname);
-      if (!doc) return "";
-      try {
-        id = decodeURIComponent(doc[1]).replace(/~([\dA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-      } catch { return ""; }
-    } else if (/^\/cli\/(?:zh\/)?catalog\/$/.test(url.pathname) && url.hash.startsWith("#filters=")) {
+    if (/^\/cli\/(?:zh\/)?catalog\/$/.test(url.pathname) && url.hash.startsWith("#filters=")) {
       const filters = new URLSearchParams(url.hash.slice(9));
       if (filters.getAll("q").length !== 1 || [...filters.keys()].some(key => key !== "q")) return "";
       const query = filters.get("q");
