@@ -2679,6 +2679,17 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   assert.equal(nodes["input-rate"].textContent, "$1 per million tokens");
   assert.equal(nodes["output-cost"].textContent, "$0.0001");
   assert.equal(nodes.eligibility.hidden, true);
+  nodes.filter.value = "https://www.sandbase.ai/models/a/b%3Afree#pricing";
+  edit();
+  assert.equal(nodes.model.value, "a/b:free");
+  assert.equal(nodes.estimate.textContent, "$0");
+  nodes.filter.value = "https://www.sandbase.ai/model/a/b";
+  edit();
+  assert.equal(nodes.model.value, "a/b");
+  assert.equal(nodes.estimate.textContent, "$0.0002");
+  nodes.filter.value = "https://www.sandbase.ai/models/a/b:f";
+  edit();
+  assert.equal(nodes.model.value, "");
   nodes.filter.value = "“a/b:free”";
   edit();
   assert.equal(nodes.model.value, "a/b:free");
