@@ -3,7 +3,10 @@ import test from "node:test";
 import { waitForRelease } from "./wait-release.mjs";
 
 function snapshot(url, version = "0.3.20") {
-  if (url.includes("api.github.com")) return JSON.stringify({ tag_name: "v" + version });
+  if (url.includes("api.github.com")) return JSON.stringify({
+    tag_name: "v" + version,
+    assets: [{ name: "sandbaseai-cli-" + version + ".tgz", state: "uploaded", size: 1024 }]
+  });
   if (url.includes("modelcontextprotocol.io")) return JSON.stringify({
     server: { name: "io.github.sandbaseai/cli", version, packages: [{ registryType: "npm", identifier: "@sandbaseai/cli", version }] }
   });
@@ -47,4 +50,21 @@ test("MCP server with an outdated npm reference fails the check", async () => {
     attempts: 1,
     get: url => url.includes("modelcontextprotocol.io") ? snapshot(url, "0.3.19").replace("0.3.19", "0.3.20") : snapshot(url),
   }), /MCP Registry latest/);
+});
+
+test("a published tag must have its matching nonempty archive before installation", async () => {
+  const states = [[], [{ state: "starter", size: 100 }], [{ state: "uploaded", size: 0 }],
+    [{ state: "uploaded", size: 100, name: "sandbaseai-cli-0.3.19.tgz" }]];
+  let retries = 0;
+  const tag = await waitForRelease("0.3.20", {
+    get: url => {
+      if (!url.includes("api.github.com") || retries === states.length) return snapshot(url);
+      const assets = states[retries].map(asset => ({ name: "sandbaseai-cli-0.3.20.tgz", ...asset }));
+      return JSON.stringify({ tag_name: "v0.3.20", assets });
+    },
+    delay: async () => { retries++; },
+    attempts: states.length + 1,
+  });
+  assert.equal(retries, states.length);
+  assert.equal(tag, "v0.3.20");
 });

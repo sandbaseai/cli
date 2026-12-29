@@ -20,9 +20,14 @@ async function read(url) {
 export async function waitForRelease(version, { get = read, delay = sleep, attempts = 16 } = {}) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Expected a stable CLI version");
   const tag = "v" + version;
-  const archive = "https://github.com/sandbaseai/cli/releases/download/" + tag + "/sandbaseai-cli-" + version + ".tgz";
+  const filename = "sandbaseai-cli-" + version + ".tgz";
+  const archive = "https://github.com/sandbaseai/cli/releases/download/" + tag + "/" + filename;
   const checks = [
-    ["GitHub Release", latest, text => JSON.parse(text).tag_name === tag],
+    ["GitHub Release", latest, text => {
+      const release = JSON.parse(text);
+      return release.tag_name === tag && release.assets?.some(asset =>
+        asset.name === filename && asset.state === "uploaded" && asset.size > 0);
+    }],
     ["npm latest", registry, text => JSON.parse(text).version === version],
     ["MCP Registry latest", mcp, text => {
       const { server } = JSON.parse(text);

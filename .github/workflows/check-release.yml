@@ -1,5 +1,11 @@
 name: Check public CLI releases
 on:
+  # The pinned fallback is updated after the npm and MCP release jobs.
+  push:
+    branches: [main]
+    paths:
+      - llms-install.md
+      - .github/workflows/check-release.yml
   workflow_dispatch:
     inputs:
       wait_for_sync:
@@ -30,7 +36,7 @@ jobs:
       - name: Resolve the public release version
         env:
           GH_TOKEN: ${{ github.token }}
-          WAIT_FOR_SYNC: ${{ inputs.wait_for_sync || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.conclusion == 'success') }}
+          WAIT_FOR_SYNC: ${{ inputs.wait_for_sync || github.event_name == 'push' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.conclusion == 'success') }}
         run: |
           if [[ "$WAIT_FOR_SYNC" == "true" ]]; then
             node scripts/wait-release.mjs > "$RUNNER_TEMP/latest-tag"
