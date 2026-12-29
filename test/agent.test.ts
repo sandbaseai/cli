@@ -147,7 +147,19 @@ test("discover help and invalid queries stay local and suggest the public catalo
   }
   const guest = await cli("discover", ["web search", "-j"], env, fetch);
   assert.equal(guest.code, 1);
-  assert.match(JSON.parse(guest.out).error.hint, /sandbaseai.github.io\/cli\/catalog/);
+  assert.ok(JSON.parse(guest.out).error.hint.endsWith("/cli/catalog/#filters=q=web-search"));
+  for (const [query, type, suffix] of [
+    ["文生图", "image", "zh/catalog/#filters=q=text-to-image&type=image"],
+    ["图生视频", "video", "zh/catalog/#filters=q=image-to-video&type=video"],
+    ["Speech To Text", "audio", "catalog/#filters=q=speech-to-text&type=audio"],
+    ["文字转语音", "audio", "zh/catalog/#filters=q=text-to-speech&type=audio"],
+    ["text-to-video", "image", "catalog/#filters=type=image"],
+    ["图生图 private", "image", "zh/catalog/#filters=type=image"],
+  ] as const) {
+    const result = await cli("search", [query, "-t", type, "--vendor", "private", "-j"], env, fetch);
+    assert.ok(JSON.parse(result.out).error.hint.endsWith("/cli/" + suffix));
+    assert.doesNotMatch(result.out, /private/);
+  }
   for (const [query, suffix] of [
     ["视频号评论", "zh/catalog/#filters=q=" + encodeURIComponent("视频号评论") + "&type=api"],
     ["google lens", "catalog/#filters=q=Google+Lens&type=api"],
