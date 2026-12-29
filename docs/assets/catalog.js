@@ -50,18 +50,21 @@
   const preferences = [windowsPython && "python=py", windows && "shell=cmd", clients.has(client) && "client=" + client]
     .filter(Boolean).join("&");
   const preference = preferences ? "?" + preferences : "";
+  const exampleLanguage = ["js", "go"].includes(choice("lang")) ? choice("lang") : "";
+  const exampleChoices = [preferences, exampleLanguage && "lang=" + exampleLanguage].filter(Boolean).join("&");
   const freeGuide = "../free-models/" + preference;
   if (windowsPython) {
     const examples = get("offline-examples");
     if (examples) examples.textContent = examples.textContent.replace(/^python3 /gm, "py -3 ");
   }
-  if (preference) {
+  if (exampleChoices) {
     // Static examples already contain their own model IDs and fragments.
     // Merge only validated setup choices, just as for dynamic search results.
     const choices = new URLSearchParams(preferences);
     for (const link of document.querySelectorAll('a[href^="../"]:not([lang])')) {
       const params = new URLSearchParams(link.search);
       for (const [key, value] of choices) params.set(key, value);
+      if (exampleLanguage && link.pathname.endsWith("/sdk-offline/")) params.set("lang", exampleLanguage);
       link.search = params.toString();
     }
   }
@@ -783,7 +786,7 @@
         row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example));
         if (!upcoming && !usingLocalFile()) {
           row.append(element("a", t("Check example offline", "离线检查示例"),
-            "../sdk-offline/?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "") + "#examples"));
+            "../sdk-offline/?model=" + encodeURIComponent(item.name) + (exampleChoices ? "&" + exampleChoices : "") + "#examples"));
         }
       }
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
@@ -2163,7 +2166,7 @@
   }
   const sharing = get("sharing");
   const language = get("language");
-  const alternate = (zh ? "../../catalog/" : "../zh/catalog/") + preference;
+  const alternate = (zh ? "../../catalog/" : "../zh/catalog/") + (exampleChoices ? "?" + exampleChoices : "");
   if (preference) resetLanguage();
   // Carry only validated public links across languages. Never add typed or local searches to history.
   function resetLanguage() {
