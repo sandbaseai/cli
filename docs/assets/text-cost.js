@@ -365,6 +365,11 @@
     selected.hidden = true;
     get("details").hidden = true;
     get("estimate").textContent = "";
+    const variant = get("variant-cost");
+    if (variant) {
+      variant.hidden = true;
+      variant.textContent = "";
+    }
     get("python").textContent = "";
     const adjust = get("adjust-count");
     adjust.hidden = true;
@@ -405,6 +410,18 @@
       "catalog/" + setupQuery("?") + "#filters=q=" + encodeURIComponent(id);
     selected.hidden = false;
     get("eligibility").hidden = !id.endsWith(":free");
+    const paired = id.endsWith(":free") ? id.slice(0, -5) : "";
+    const paid = paired && Object.hasOwn(models, paired) && models[paired];
+    if (variant && paid?.context && prompt + output <= paid.context) {
+      const cost = quote(paid, prompt, output);
+      if (cost.inputRate > 0 || cost.outputRate > 0) {
+        variant.textContent = t(
+          `Same token counts on ${paired} would cost about ${usd(cost.total)}.`,
+          `相同用量下，付费版 ${paired} 估算为 ${usd(cost.total)}。`
+        );
+        variant.hidden = false;
+      }
+    }
     const eligibility = get("free-eligibility");
     if (eligibility?.href) {
       const guide = new URL(eligibility.href);

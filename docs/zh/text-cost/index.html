@@ -122,6 +122,7 @@ header #language{min-width:48px;justify-content:center}
 #breakdown small{display:block;color:var(--muted);font-size:.875rem}
 #breakdown dd{margin:0;font-weight:550}
 #tier:empty{display:none}
+#variant-cost:not([hidden]){display:block;margin-top:.5rem;overflow-wrap:anywhere}
 #tier,#eligibility,.share-note{color:var(--muted);font-size:.92rem}
 .estimate-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0 .75rem;padding-top:1rem;border-top:1px solid var(--line)}
 .estimate-actions :is(a,button){display:flex;align-items:center;justify-content:center;text-align:center;margin:0;min-height:44px;padding:.5rem .75rem;font:500 .9rem/1.4 system-ui,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink)}
@@ -182,7 +183,7 @@ header #language{min-width:48px;justify-content:center}
 <div><dt><span id="input-count"></span><small id="input-rate"></small></dt><dd id="input-cost"></dd></div>
 <div><dt><span id="output-count"></span><small id="output-rate"></small></dt><dd id="output-cost"></dd></div>
 </dl><p id="tier"></p>
-<p id="eligibility" hidden>估算不代表账户有免费调用资格。<a id="free-eligibility" href="https://sandbaseai.github.io/cli/zh/free-models/#http-402">查看资格说明</a></p>
+<p id="eligibility" hidden>估算不代表账户有免费调用资格。<a id="free-eligibility" href="https://sandbaseai.github.io/cli/zh/free-models/#http-402">查看资格说明</a><span id="variant-cost" hidden></span></p>
 <div class="estimate-actions">
 <button type="button" id="share">复制估算链接</button>
 <a id="examples" href="https://github.com/sandbaseai/sandbase/blob/main/docs/INDEX.md">调用示例</a>
@@ -575,6 +576,11 @@ header #language{min-width:48px;justify-content:center}
     selected.hidden = true;
     get("details").hidden = true;
     get("estimate").textContent = "";
+    const variant = get("variant-cost");
+    if (variant) {
+      variant.hidden = true;
+      variant.textContent = "";
+    }
     get("python").textContent = "";
     const adjust = get("adjust-count");
     adjust.hidden = true;
@@ -615,6 +621,18 @@ header #language{min-width:48px;justify-content:center}
       "catalog/" + setupQuery("?") + "#filters=q=" + encodeURIComponent(id);
     selected.hidden = false;
     get("eligibility").hidden = !id.endsWith(":free");
+    const paired = id.endsWith(":free") ? id.slice(0, -5) : "";
+    const paid = paired && Object.hasOwn(models, paired) && models[paired];
+    if (variant && paid?.context && prompt + output <= paid.context) {
+      const cost = quote(paid, prompt, output);
+      if (cost.inputRate > 0 || cost.outputRate > 0) {
+        variant.textContent = t(
+          `Same token counts on ${paired} would cost about ${usd(cost.total)}.`,
+          `相同用量下，付费版 ${paired} 估算为 ${usd(cost.total)}。`
+        );
+        variant.hidden = false;
+      }
+    }
     const eligibility = get("free-eligibility");
     if (eligibility?.href) {
       const guide = new URL(eligibility.href);

@@ -2862,12 +2862,13 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   const script = await readFile("docs/assets/text-cost.js", "utf8");
   let edit!: () => void;
   const field = { valueAsNumber: 100, validity: { valid: true }, addEventListener() {} };
-  const models = { "a/b": { tiers: [[0, 1, 1]] }, "a/b:free": { tiers: [[0, 0, 0]] } };
+  const models = { "a/b": { context: 200, tiers: [[0, 1, 1]] }, "a/b:free": { tiers: [[0, 0, 0]] } };
   const nodes = {
     "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models }) },
     filter: { value: "", addEventListener(_: string, fn: () => void) { edit = fn; } },
     model: { ...field, value: "", options: [{}], add() {} }, input: field, output: field,
     "input-count": { textContent: "" }, "input-rate": { textContent: "" }, "output-cost": { textContent: "" },
+    "variant-cost": { hidden: true, textContent: "" },
     share: field, language: { href: "https://example.org/" }, estimate: { textContent: "" }, eligibility: { hidden: false }
   };
   let address = "";
@@ -2885,9 +2886,13 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   restore("?model=a/b:free", "#filter=a%2Fb");
   assert.equal(nodes.model.value, "a/b:free");
   assert.equal(nodes.estimate.textContent, "$0");
+  assert.equal(nodes["variant-cost"].hidden, false);
+  assert.ok(nodes["variant-cost"].textContent.includes("a/b would cost about $0.0002"));
   nodes.filter.value = "a/b";
   edit();
   assert.equal(nodes.model.value, "a/b");
+  assert.equal(nodes["variant-cost"].hidden, true);
+  assert.equal(nodes["variant-cost"].textContent, "");
   assert.equal(nodes.estimate.textContent, "$0.0002");
   assert.equal(nodes["input-count"].textContent, "Input · 100 tokens");
   assert.equal(nodes["input-rate"].textContent, "$1 per million tokens");
