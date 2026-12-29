@@ -414,6 +414,7 @@ test("homepage derives inspection commands from public links without copying oth
     addEventListener(_: string, fn: typeof editQuery) { editQuery = fn; } };
   const queryReset = { disabled: true, onclick() {} };
   const queryJson = new Block();
+  const queryFormat = { value: "sdk", onchange() {} };
   const nodes: Record<string, unknown> = {
     "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
@@ -421,7 +422,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#quota-help": new URL("https://sandbaseai.github.io/cli/api-quota/"),
     "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
     "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
-    "#query-input": queryInput, "#query-reset": queryReset, "#query-json": queryJson,
+    "#query-format": queryFormat, "#query-input": queryInput, "#query-reset": queryReset, "#query-json": queryJson,
     "#query-error": new Block(), "#query-editor": new Block(),
     "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
@@ -451,9 +452,15 @@ test("homepage derives inspection commands from public links without copying oth
   editQuery();
   assert.deepEqual(JSON.parse(queryJson.textContent), { query: queryInput.value });
   assert.equal(queryReset.disabled, false);
+  queryFormat.value = "http";
+  queryFormat.onchange();
+  assert.deepEqual(JSON.parse(queryJson.textContent), { model: "exa/search", query: queryInput.value });
   queryInput.value = "  \n ";
   editQuery();
   assert.equal(queryJson.hidden, true);
+  queryFormat.value = "sdk";
+  queryFormat.onchange();
+  assert.equal(queryJson.textContent, "");
   queryReset.onclick();
   assert.equal(queryJson.hidden, false);
   assert.equal(queryReset.disabled, true);
