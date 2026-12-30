@@ -331,9 +331,10 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   #install .install-commands code::before { display: none; }
 }
 
-#model-check article > p:has(+ label:not([hidden])) { margin-bottom: 0; }
-.connect-options { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; margin-top: 8px; }
-#install .connect-options > label:not([hidden]) { margin-bottom: 0; }
+#model-check article > p:has(+ label:not([hidden]), + .command-options > label:not([hidden])) { margin-bottom: 0; }
+.command-options { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; margin-top: 8px; }
+#install .command-options > label:not([hidden]) { margin-bottom: 0; }
+#inspect .command-options { margin-bottom: 16px; }
 :is(#connect-choice,#python-choice,#npx-choice,.shell-choice):not([hidden]) {
   margin-bottom: 16px;
   display: flex;
