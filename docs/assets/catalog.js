@@ -1581,9 +1581,10 @@
     return embedded.get(scope);
   }
 
-  // Descriptions cannot affect these exhaustive tag or vendor filters.
+  // Descriptions cannot affect these exhaustive type, tag or vendor filters.
   function embeddedScope(parsed) {
     if (parsed.free || get("free").checked) return null;
+    if (get("type").value === "llm" && !get("query").value.trim()) return "llm";
     if (parsed.platform) {
       // Exact quota links need no descriptions. Resolve unknown platforms
       // against the full index so vendors without a quota remain discoverable.

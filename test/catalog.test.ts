@@ -1893,6 +1893,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await priorDownload;
     assert.equal(results.children[0], firstEligible);
     const beforeSearch = requests.length;
+    query.value = "";
+    selectedType.value = "llm";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(requests.length, beforeSearch);
+    assert.deepEqual(results.children.map(row => row.children[0]!.textContent),
+      JSON.parse(llms).slice(0, 15).map((row: { name: string }) => row.name));
+    selectedType.value = "";
     for (const term of ["vision models tool calling", "视觉 工具调用"]) {
       query.value = term;
       await lookup.onsubmit({ preventDefault() {} });
