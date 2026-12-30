@@ -463,6 +463,7 @@
     return id && validId(id) ? id : "";
   }
 
+  let pastedCounts;
   const editor = document.querySelector("#model-editor");
   if (editor) {
     const field = document.querySelector("#model-id");
@@ -512,6 +513,19 @@
         button.nextElementSibling.textContent = "";
       }
     }
+    function editId(value) {
+      renderId();
+      // A paste replaces the displayed URL with its ID. Retain only the count
+      // parameters for validation until the next edit, including duplicates.
+      pastedCounts = null;
+      if (currentId && value.startsWith("https://sandbaseai.github.io/")) {
+        pastedCounts = new URLSearchParams();
+        for (const [key, count] of new URL(value).searchParams) {
+          if (countKeys.includes(key)) pastedCounts.append(key, count);
+        }
+      }
+      syncLanguageLinks();
+    }
     field.addEventListener("paste", event => {
       const value = event.clipboardData?.getData("text/plain").trim();
       if (!value) return;
@@ -519,7 +533,7 @@
       if (!id) return;
       event.preventDefault();
       field.value = id;
-      field.dispatchEvent(new Event("input"));
+      editId(value);
     });
     if (npx) {
       bindRunner(npx, () => {
@@ -556,7 +570,7 @@
       document.querySelector("#python-choice").hidden = false;
     }
     field.value = model;
-    field.addEventListener("input", () => { renderId(); syncLanguageLinks(); });
+    field.addEventListener("input", () => editId(field.value.trim()));
     renderId();
     document.querySelector("#model-placeholder").hidden = true;
     editor.hidden = false;
@@ -605,16 +619,17 @@
 
   const routes = model && document.querySelector("#api-routes");
   const apiRoutes = routes && JSON.parse(routes.textContent);
-  const textRoutes = model && document.querySelector("#text-routes");
-  const canEstimate = textRoutes && JSON.parse(textRoutes.textContent).includes(model);
+  const textRoutes = document.querySelector("#text-routes");
+  const pricedIds = textRoutes ? JSON.parse(textRoutes.textContent) : [];
+  const canEstimate = pricedIds.includes(model);
   const dataApi = apiRoutes && (apiRoutes.namespaces.includes(model.split("/")[0]) || apiRoutes.ids.includes(model));
 
   const countKeys = ["input", "output"];
-  function carryEstimate(url) {
-    if (!canEstimate || !countKeys.some(key => params.has(key))) return;
+  function carryEstimate(url, source = canEstimate ? params : null) {
+    if (!source || !countKeys.some(key => source.has(key))) return;
     for (const key of countKeys) {
-      const value = params.get(key);
-      const valid = params.getAll(key).length === 1 && /^[0-9]{1,9}$/.test(value) &&
+      const value = source.get(key);
+      const valid = source.getAll(key).length === 1 && /^[0-9]{1,9}$/.test(value) &&
         Number(value) >= (key === "input" ? 1 : 0) && Number(value) <= 100000000;
       // A blank field triggers the calculator's incomplete-link warning.
       url.searchParams.set(key, valid ? value : "");
@@ -650,20 +665,28 @@
       if (costHelp) {
         const url = new URL("text-cost/", location.href);
         url.search = choices.toString();
-        if (keepModel && canEstimate) {
+        // Only use a canonical ID from the embedded public price table.
+        const pricedId = pricedIds.find(id => id === currentId);
+        if (pricedId) {
           // Include the example counts so the offline estimator can replay the same link.
-          url.searchParams.set("model", model);
+          url.searchParams.set("model", pricedId);
           url.searchParams.set("input", "1000");
           url.searchParams.set("output", "200");
-          carryEstimate(url);
+          const source = pastedCounts || (keepModel ? params : null);
+          carryEstimate(url, source);
+          if (source && countKeys.every(key => source.has(key) && url.searchParams.get(key))) {
+            const settings = new URLSearchParams(choices);
+            for (const key of countKeys) settings.set(key, url.searchParams.get(key));
+            catalog.search = settings.toString();
+          }
         }
         costHelp.href = url.href;
         const shortcut = document.querySelector("#inspect-cost");
-        shortcut.hidden = !(keepModel && canEstimate);
+        shortcut.hidden = !pricedId;
         if (shortcut.hidden) shortcut.removeAttribute("href");
         else shortcut.href = url.href;
       }
-      // Only the original public ID may travel in a request URL.
+      // Keep other setup links tied to the original public ID.
       const hint = document.querySelector("#paste-hint");
       if (hint) hint.hidden = Boolean(keepModel);
       for (const [selector, path, matches] of [
