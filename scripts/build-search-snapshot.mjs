@@ -114,7 +114,8 @@ for (const zh of [false, true]) {
     const filter = encodeURIComponent(vendor + " free API");
     lines.push(`<a data-model-link data-fixed-model href="../catalog/#filters=q=${filter}">${name} <span>${vendorCounts.get(vendor)}</span></a>`);
   }
-  const eligibility = JSON.stringify({ date: generated_at.slice(0, 10), ids: quotaRows.map(row => row.name) })
+  const eligibility = JSON.stringify({ date: generated_at.slice(0, 10), ids: quotaRows.map(row => row.name),
+    vendors: quotaRows.map(row => row.vendor) })
     .replaceAll("<", "\\u003c");
   lines.push("</nav>", '<script type="application/json" id="quota-eligibility">' + eligibility + '</script>');
   outputs.set(url, template.replace(block, () => "<!-- quota platforms -->\n" + lines.join("\n") + "\n<!-- end quota platforms -->"));
