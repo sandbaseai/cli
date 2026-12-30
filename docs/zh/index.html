@@ -228,18 +228,18 @@ sandbase --version</code></pre>
         <a class="client-help" href="#verify-archive">仍遇到 E404？从 GitHub 下载并校验安装包</a>
         </div>
         <div class="archive-path">
-        <h3>1. 下载 v0.3.43</h3>
+        <h3>1. 下载 v0.3.44</h3>
         <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
-        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.43/sandbaseai-cli-0.3.43.tgz</code></pre>
+        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.44/sandbaseai-cli-0.3.44.tgz</code></pre>
         <p>GitHub 超时时，可改在新的空目录里用 npm 下载。两种来源任选其一，下载后留在当前目录。</p>
-        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.43 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.44 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
         <h3>2. 校验并安装</h3>
-        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.43">v0.3.43 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。安装依赖时仍需联网。若校验失败，请在空目录重新下载。</p>
-        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.43.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "664b76566b912a6f50d2c0b42ab3c5b25715528226367662939788f47493a4d9") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.43.tgz &amp;&amp;
+        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.44">v0.3.44 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。安装依赖时仍需联网。若校验失败，请在空目录重新下载。</p>
+        <pre class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.44.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "fb7135a3ab73f2362e24ba0fef994e255dc8117dca076cf3beb788bef302d457") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.44.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
         <h3>3. 在当前终端启用此版本</h3>
-        <p>应显示 0.3.43。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
+        <p>应显示 0.3.44。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
         <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
         </div>
