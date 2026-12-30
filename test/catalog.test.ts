@@ -2401,6 +2401,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(focused, nodes.get("refresh"));
   assert.equal(idle.size, 0);
   assert.match((nodes.get("notice") as Element).textContent, /已停止下载/);
+  query.value = "vision models";
+  lookup.oninput({ target: query });
+  assert.equal((nodes.get("refresh") as Element & { hidden: boolean }).hidden, true);
+  assert.match((nodes.get("notice") as Element).textContent, /搜索条件已更改/);
 
   const collisions = ["demo/a-b", "demo/a_b"].map(name => ({ ...items[0], name }));
   runInNewContext(script, { ...context, fetch: async () => ({ ok: true, json: async () => ({
