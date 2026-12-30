@@ -2324,6 +2324,13 @@
     detachFilters();
     resetRecovery();
     updateShare();
+    if (shown) {
+      matches = [];
+      shown = 0;
+      get("results").replaceChildren();
+      get("more").hidden = true;
+      get("notice").textContent = t("Search again to apply your changes.", "搜索条件已更改，请重新搜索。");
+    }
     if (pending && !index) preview();
     else clearPreview();
   }
