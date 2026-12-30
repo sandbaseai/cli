@@ -2416,7 +2416,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
     } },
     document: { documentElement: {lang: "en"},
       querySelectorAll: (selector: string) => selector === 'a[href="#query"]'
-        ? [{ addEventListener(_name: string, fn: typeof edit) { edit = fn; } }] : [],
+        ? [{ id: "edit", addEventListener(_name: string, fn: typeof edit) { edit = fn; } }] : [],
       createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
   });
   assert.equal(submissions, 0);
@@ -2467,6 +2467,15 @@ test("catalog shares only explicit filters and restores validated fragments", as
   let prevented = false;
   edit({ preventDefault() { prevented = true; } });
   assert.ok(prevented && editing);
+  let focusedType = false;
+  Object.assign(type, { focus() { focusedType = true; } });
+  const filters = { open: false };
+  nodes.filters = filters;
+  query.value = "";
+  editing = prevented = false;
+  edit({ preventDefault() { prevented = true; } });
+  assert.ok(prevented && filters.open && focusedType && !editing);
+  query.value = "exa";
   assert.equal(location.hash, "#filters=q=exa&type=api&limit=3");
   assert.equal(language.href, alternate + "#filters=q=exa&type=api&limit=3");
   assert.ok(links[0]!.textContent.endsWith("type=api&limit=3"));
