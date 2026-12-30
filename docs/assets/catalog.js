@@ -1825,7 +1825,7 @@
     return data;
   }
 
-  async function download(url, compressed, signal, freeOnly = false, refresh = false) {
+  async function download(url, compressed, signal, freeOnly = false, refresh = false, onData) {
     const priority = url.endsWith("summary.json.gz") ? "high" :
       url.endsWith("descriptions.json.gz") ? "low" : "auto";
     const transfer = new AbortController();
@@ -1850,11 +1850,15 @@
       if (response.body && typeof TransformStream !== "undefined") {
         response = new Response(response.body.pipeThrough(new TransformStream({
           transform(chunk, controller) {
-            if (chunk.byteLength) progress();
+            if (chunk.byteLength) {
+              onData?.();
+              onData = null;
+              progress();
+            }
             controller.enqueue(chunk);
           }
         })));
-      }
+      } else onData?.();
       return await decode(response, compressed, freeOnly);
     } finally {
       clearTimeout(idle);
@@ -1957,16 +1961,50 @@
     return validate(data);
   }
 
-  async function downloadPart(file, signal, refresh) {
+  async function downloadPart(file, signal, refresh, onData) {
     const url = assets + file;
     try {
-      return await download(url, true, signal, false, refresh);
+      return await download(url, true, signal, false, refresh, onData);
     } catch (error) {
       // Retry the missing part once, never a cancelled request or invalid JSON.
       if (signal.aborted || !(error?.name === "TypeError" || error?.name === "AbortError" ||
           [502, 503, 504].includes(error?.status))) throw error;
       await new Promise(resolve => setTimeout(resolve, 450));
-      return download(url, true, signal, false, true);
+      return download(url, true, signal, false, true, onData);
+    }
+  }
+
+  async function loadSummary(signal, refresh, page) {
+    function checked(data) {
+      const summary = expandSummary(data);
+      if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
+      if (page?.generatedAt && (summary.generated_at !== page.generatedAt || summary.revision !== page.revision)) {
+        throw new Error("Snapshot changed during deployment");
+      }
+      return summary;
+    }
+    const file = "search-v2-summary.json.gz";
+    if (refresh || globalThis.navigator?.connection?.saveData) {
+      return checked(await downloadPart(file, signal, refresh));
+    }
+    // Only race the larger compatibility copy if no bytes have arrived.
+    // A slow, active transfer should not pay for a second download.
+    const attempt = new AbortController();
+    const stop = () => attempt.abort();
+    signal.addEventListener("abort", stop, { once: true });
+    let timer;
+    try {
+      const deadline = new Promise(resolve => { timer = setTimeout(resolve, 5000); });
+      const primary = downloadPart(file, attempt.signal, false, () => clearTimeout(timer)).then(checked);
+      const early = await Promise.race([primary, deadline]);
+      if (early) return early;
+      if (signal.aborted) throw signal.reason;
+      const alternate = download(assets + "search-summary.json.gz", true, attempt.signal).then(checked);
+      return await Promise.any([primary, alternate]);
+    } finally {
+      stop();
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
     }
   }
 
@@ -2034,11 +2072,7 @@
       }
       // Fetch priority alone cannot prevent descriptions from occupying the
       // connection first. Render searchable prices before requesting more data.
-      const summary = expandSummary(await downloadPart("search-v2-summary.json.gz", signal, refresh));
-      if (typeof summary.revision !== "string" || !summary.revision || summary.count !== summary.models.length) throw new Error();
-      if (page?.generatedAt && (summary.generated_at !== page.generatedAt || summary.revision !== page.revision)) {
-        throw new Error("Snapshot changed during deployment");
-      }
+      const summary = await loadSummary(signal, refresh, page);
       if (!refresh && !signal.aborted && pending?.signal === signal) {
         showSummary(summary, false);
         if (canCache()) void remember({ data: summary, backup: true }, summaryKey);

@@ -1933,6 +1933,70 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       : ["search-v2-summary.json.gz"]);
   }
 
+  // A stalled first byte should not block a usable copy of the same catalog.
+  const previousSamples = nodes.get("samples")!;
+  nodes.set("samples", { dataset: { generatedAt: snapshot.generated_at, revision: snapshot.revision }, querySelectorAll: () => [] });
+  for (const mode of ["stalled", "active", "saveData", "stale"]) {
+    const paths: string[] = [];
+    let started!: () => void;
+    const received = new Promise<void>(resolve => { started = resolve; });
+    let finish!: () => void;
+    let stalled!: AbortSignal;
+    let deadline: (() => void) | undefined;
+    runInNewContext(script, {
+      ...context, Uint8Array, Response, Blob, TransformStream, DecompressionStream,
+      navigator: { connection: { saveData: mode === "saveData" } },
+      setTimeout: (fn: () => void, ms: number) => {
+        if (ms !== 5000) return setTimeout(fn, ms);
+        deadline = fn;
+        return fn;
+      },
+      clearTimeout: (handle: ReturnType<typeof setTimeout> | (() => void)) => {
+        if (typeof handle === "function") deadline = undefined;
+        else clearTimeout(handle);
+      },
+      fetch: async (url: string, { signal }: { signal: AbortSignal }) => {
+        if (url.endsWith(".json")) throw new Error("offline");
+        paths.push(url.split("/").at(-1)!);
+        if (url.endsWith("search-v2-summary.json.gz")) {
+          stalled = signal;
+          return new Response(new ReadableStream<Uint8Array>({
+            start(controller) {
+              started();
+              const split = mode === "active" ? 10 : 0;
+              if (split) controller.enqueue(compressed.slice(0, split));
+              finish = () => { controller.enqueue(compressed.slice(split)); controller.close(); };
+              signal.addEventListener("abort", () => controller.error(signal.reason));
+            }
+          }));
+        }
+        if (url.endsWith("search-summary.json.gz")) {
+          if (mode === "stale") return Response.json({ ...snapshot, revision: "old" });
+          return new Response(new Uint8Array(original));
+        }
+        return new Response(new Uint8Array(descriptions));
+      }
+    });
+    query.value = "exa/search";
+    const pendingLookup = lookup.onsubmit({ preventDefault() {} });
+    await received;
+    await new Promise(resolve => setImmediate(resolve));
+    if (mode === "active" || mode === "saveData") {
+      assert.equal(deadline, undefined);
+      finish();
+    } else {
+      assert.ok(deadline);
+      deadline();
+      if (mode === "stale") finish();
+    }
+    await pendingLookup;
+    assert.equal(stalled.aborted, mode === "stalled", mode);
+    assert.equal(paths.includes("search-summary.json.gz"), mode === "stalled" || mode === "stale");
+    assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");
+  }
+
+  nodes.set("samples", previousSamples);
+
   // A description-only match moves the last visible result beyond page one.
   const moving = Array.from({ length: 16 }, (_, i) => ({
     name: i ? "demo/clip-" + i : "demo/first", vendor: "Demo", tags: [], type: "video"
