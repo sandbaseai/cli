@@ -1432,6 +1432,19 @@
       (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
   }
 
+  // A weaker fallback for two dropped letters without guessing model version numbers.
+  function missingLetters(id, name) {
+    if (name.length !== id.length + 2) return false;
+    const start = id.lastIndexOf("/") + 1;
+    if (id.length - start < 4 || !name.startsWith(id.slice(0, start))) return false;
+    let i = start;
+    for (let j = start; j < name.length; j++) {
+      if (name[j] === id[i]) i++;
+      else if (!/[a-z]/.test(name[j])) return false;
+    }
+    return i === id.length;
+  }
+
   function suggestId({ words, platform, vendorSlug }, type, onlyFree) {
     const id = words[0];
     if (words.length !== 1 || id.length > 160) return;
@@ -1441,7 +1454,8 @@
     // Keep an existing vendor even when its models are hidden by filters.
     if (prefix === "/" || prefix === id) return;
     const knownVendor = !tool && index.models.some(item => item.name.toLowerCase().startsWith(prefix));
-    let suggestion;
+    let suggestion, fallback;
+    let ambiguous = false;
     for (const item of index.models) {
       if ((!matchesType(type, item.type)) || (onlyFree && !item.name.endsWith(":free"))) continue;
       const name = item.name.toLowerCase();
@@ -1452,11 +1466,20 @@
         if (!id.startsWith(mcpName(name.split("/")[0]) + "_")) continue;
         if (id.endsWith("_free") && !name.endsWith(":free")) continue;
         if (!nearId(id, mcpName(name))) continue;
-      } else if ((knownVendor && !name.startsWith(prefix)) || !nearId(id, name)) continue;
+      } else {
+        if (knownVendor && !name.startsWith(prefix)) continue;
+        if (!nearId(id, name)) {
+          if (knownVendor && !suggestion && missingLetters(id, name)) {
+            if (fallback) ambiguous = true;
+            fallback = item;
+          }
+          continue;
+        }
+      }
       if (suggestion) return;
       suggestion = item;
     }
-    return suggestion;
+    return suggestion || (ambiguous ? undefined : fallback);
   }
 
   function search(keepPosition = false) {
