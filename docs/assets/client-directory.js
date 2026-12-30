@@ -21,6 +21,18 @@
     return /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor)[ \t]+--client(?:=|[ \t]+)([a-z0-9-]+)$/.exec(input.value.trim());
   }
 
+  // Apply the runner only when the matching guide is opened. Never store the pasted text.
+  for (const { row, id } of rows) {
+    row.addEventListener("click", event => {
+      const command = pastedCommand();
+      if (!command || command[2] !== id || !event.target.closest("a")) return;
+      try {
+        if (command[0].startsWith("npx")) sessionStorage.setItem("sandbase.inspect.npx", "1");
+        else sessionStorage.removeItem("sandbase.inspect.npx");
+      } catch { /* Guide navigation also works without storage. */ }
+    });
+  }
+
   function verifyLink(row) {
     if (pastedCommand()?.[1] !== "doctor") return null;
     return row.hash === "#verify" ? row : row.querySelector('a[href$="#verify"]');
