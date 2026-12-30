@@ -1713,7 +1713,19 @@
   function search(keepPosition = false) {
     // Do not remove a command the visitor is reading or copying.
     const panel = get("preview");
-    if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) clearPreview();
+    if (!panel.querySelector?.("details[open]") && !panel.contains?.(document.activeElement)) {
+      clearPreview();
+    } else if (!panel.querySelector("#dismiss-preview")) {
+      // Summary and description results can arrive in separate passes.
+      const dismiss = element("button", t("Close preview and view results", "关闭预览，查看结果"));
+      dismiss.id = "dismiss-preview";
+      dismiss.type = "button";
+      dismiss.onclick = () => {
+        clearPreview();
+        revealStatus();
+      };
+      panel.append(dismiss);
+    }
     const type = get("type").value;
     const parsed = parseQuery(get("query").value);
     const { words, free, types, query, quotaApi } = parsed;

@@ -1920,7 +1920,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     const apiRow = apiPreview.children[1]!.children[0]!;
     assert.equal(apiRow.children[0]!.textContent, query.value);
     assert.ok(apiRow.children.some(node => node.href?.startsWith("../api-quota/?model=")));
+    Object.assign(apiPreview, { querySelector: (selector: string) => selector === "details[open]" ? apiRow : null });
     await loadingApi;
+    Reflect.deleteProperty(apiPreview, "querySelector");
+    const dismiss = apiPreview.children[2] as Element & { onclick(): void };
+    assert.match(dismiss.textContent, /关闭预览/);
+    dismiss.onclick();
+    assert.equal(apiPreview.children.length, 0);
+    assert.equal(focused, nodes.get("notice"));
     nodes.delete("llm-index");
     nodes.delete("quota-index");
     nodes.delete("samples");
