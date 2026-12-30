@@ -266,3 +266,17 @@ h1 + p { margin-bottom: 4px; }
 :is(#results, #preview) .input-field > button:is(:hover,:focus-visible) { border-color: var(--accent); }
 .input-field .field-note { color: var(--muted); font-size: .875rem; }
 .input-field summary { min-height: 44px; }
+
+.result-end { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.result-end #more { margin: 0; }
+#edit-end { display: inline-flex; align-items: center; min-height: 44px; }
+#results:empty + .result-end, #skip-results:has(~ .result-end #more[hidden]) { display: none; }
+#skip-results:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
