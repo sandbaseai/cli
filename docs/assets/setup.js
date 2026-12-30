@@ -573,10 +573,6 @@
       toggle.onchange = () => {
         windows = toggle.checked;
         for (const other of shellChoices) other.checked = windows;
-        const url = new URL(location.href);
-        if (windows) url.searchParams.set("shell", "cmd");
-        else url.searchParams.delete("shell");
-        if (/^https?:$/.test(url.protocol)) history.replaceState(history.state, "", url);
         renderLaunchers();
         syncSetupLinks();
         update();
@@ -589,10 +585,6 @@
       launcher.checked = python === "py -3";
       launcher.onchange = () => {
         python = launcher.checked ? "py -3" : "python3";
-        const url = new URL(location.href);
-        if (launcher.checked) url.searchParams.set("python", "py");
-        else url.searchParams.delete("python");
-        if (/^https?:$/.test(url.protocol)) history.replaceState(history.state, "", url);
         renderId();
         syncSetupLinks();
         syncLanguageLinks();
@@ -669,6 +661,13 @@
   let previewActive = false;
   function syncLanguageLinks(url = new URL(location.href)) {
     syncSearchLinks();
+    // Back and Forward can restore a fragment from before a launcher change.
+    // Keep reloads consistent with the commands still displayed in this document.
+    for (const [key, value, enabled] of [["shell", "cmd", windows], ["python", "py", python === "py -3"]]) {
+      const values = url.searchParams.getAll(key);
+      if (enabled && (values.length !== 1 || values[0] !== value)) url.searchParams.set(key, value);
+      else if (!enabled && values.includes(value)) url.searchParams.delete(key);
+    }
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
     const preview = url.hash === "#preview";
@@ -838,6 +837,8 @@
     update();
     syncLanguageLinks();
   });
+  // Query changes during history traversal can suppress hashchange.
+  window.addEventListener("popstate", restoreLocation);
   window.addEventListener("hashchange", restoreLocation);
   window.addEventListener("pageshow", event => {
     if (event.persisted) restoreLocation();
