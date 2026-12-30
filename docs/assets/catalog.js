@@ -2408,7 +2408,9 @@
       "#compare" + (fields.toString() ? "&" + fields : "");
   }
 
-  function offerRetry() {
+  function offerRetry(message) {
+    resultNotice = message;
+    get("notice").textContent = message;
     if (get("preview").hidden) preview();
     get("refresh").textContent = t("Retry search", "重新搜索");
     get("refresh").hidden = false;
@@ -2539,8 +2541,7 @@
         get("submit").disabled = false;
         if (index) search(true);
         else {
-          offerRetry();
-          get("notice").textContent = t("Download stopped. Search again or open a local index.", "已停止下载。可重新搜索或打开本地索引。");
+          offerRetry(t("Download stopped. Search again or open a local index.", "已停止下载。可重新搜索或打开本地索引。"));
         }
         // The stop button is now hidden. Keep keyboard users in the result controls.
         (get("refresh").hidden ? get("notice") : get("refresh")).focus();
@@ -2590,8 +2591,7 @@
         return;
       }
       index = null;
-      offerRetry();
-      get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
+      offerRetry(t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。"));
     } finally {
       if (cancel && (!pending || pending === request)) cancel.hidden = true;
       clearTimeout(timer);
@@ -2697,7 +2697,8 @@
     detachFilters();
     resetRecovery();
     updateShare();
-    // Zero matches also produces a result. Preserve unrelated download and file errors.
+    // Retry and refresh belong to the prior search. Preserve local file errors.
+    get("refresh").hidden = true;
     if (shown || (resultNotice && resultNotice === get("notice").textContent)) {
       resultNotice = "";
       if (get("request-model")) get("request-model").hidden = true;
