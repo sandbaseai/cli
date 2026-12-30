@@ -660,6 +660,11 @@
         if (stopped()) return;
         if (!Array.isArray(schema?.required) ||
             JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs ?? [])) throw new Error();
+        // Keep the two alternative inputs together, ahead of shopping filters.
+        const alternative = item.name === "alibaba-com/image-search" ? "url"
+          : item.name === "channel3-catalog/products-search-by-image" ? "base64_image" : "";
+        const pair = alternative && !schema.required.length && schema.properties?.image_url && schema.properties[alternative]
+          ? ["image_url", alternative] : [];
         const renderField = key => {
           const field = schema.properties[key];
           let text = inputType(field);
@@ -722,6 +727,13 @@
               }
             }
           }
+          const choice = pair.includes(key);
+          if (choice) {
+            description = key === "base64_image" ? t("Base64 image without the data: prefix.", "仅填 Base64 图片内容，去掉 data: 前缀。")
+              : key === "url" ? t("Alibaba.com product page URL.", "填写 Alibaba.com 商品详情页网址。")
+              : alternative === "url" ? t("Public JPG or PNG URL, up to 5 MB.", "填写公开 JPG 或 PNG 图片直链，最大 5 MB。")
+              : t("Public product image URL.", "填写公开的商品图片直链。");
+          }
           const fieldName = element("strong", key);
           const copy = copyButton(t("Copy", "复制"), fieldName, key + " · " + item.name);
           copy.title = t("Copy field name", "复制字段名");
@@ -744,18 +756,21 @@
           if (description) {
             const note = element("span", description);
             note.className = "field-note";
-            if (mediaOption || source) note.lang = "en";
+            if (!choice && (mediaOption || source)) note.lang = "en";
             line.append(note);
           }
           line.append(copy);
           return line;
         };
         const rows = schema.required.map(renderField);
-        const others = Object.keys(schema.properties ?? {}).filter(key => !schema.required.includes(key));
+        const others = pair.concat(Object.keys(schema.properties ?? {}).filter(key => !schema.required.includes(key) && !pair.includes(key)));
         if (others.length) {
           const extra = element("details", "");
           extra.open = !rows.length;
-          extra.append(element("summary", t("Other fields, including conditional inputs", "其他参数（含条件必填项）") + " (" + others.length + ")"));
+          const heading = pair.length
+            ? t("Choose one input: ", "二选一：") + pair.join(t(" or ", " 或 "))
+            : t("Other fields, including conditional inputs", "其他参数（含条件必填项）") + " (" + others.length + ")";
+          extra.append(element("summary", heading));
           const lines = others.map(renderField);
           if (others.length >= 12) {
             const initial = pastedField?.id === item.name ? pastedField.query : "";
@@ -770,7 +785,8 @@
         fields.replaceChildren(...rows, element("p", t("Check the full schema for additional conditions.",
           "其他条件限制请查看完整参数说明。")));
         const count = schema.required.length;
-        summary = !count && others.length
+        summary = pair.length ? t(others.length + " fields · Choose one image input", "共 " + others.length + " 项 · 图片输入二选一")
+          : !count && others.length
           ? t(others.length + " fields · Check conditional requirements", "共 " + others.length + " 项，请核对条件必填项")
           : t("Required fields: " + count + " · Other fields: " + others.length,
             "必填字段 " + count + " 项 · 其他字段 " + others.length + " 项");
