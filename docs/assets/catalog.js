@@ -1086,7 +1086,7 @@
     "粉丝": ["follower", "fans"],
     "用户作品": ["user post", "user videos"]
   };
-  const quotaTerms = ["免费api", "免费接口", "免费额度"];
+  const quotaTerms = ["免费api", "免费接口", "免费额度", "免费配额", "免费额度api", "免费配额api", "免费api额度", "免费api配额"];
   const platforms = {
     "今日头条": "toutiao", "头条": "toutiao", "皮皮虾": "pipixia", "西瓜视频": "xigua",
     "苹果商店": "app store", "苹果应用商店": "app store", "谷歌应用商店": "google play",
@@ -1111,7 +1111,7 @@
     const platform = /^platform:"([^"]+)"(?:\s+|$)/i.exec(text);
     // A bare Chinese platform name selects that platform. Keep multi-word tasks intact.
     const alias = Object.hasOwn(platformAliases, text.toLowerCase());
-    const tokens = alias ? [] : text.slice(platform?.[0].length || 0).toLowerCase().split(/\s+/).filter(Boolean);
+    let tokens = alias ? [] : text.slice(platform?.[0].length || 0).toLowerCase().split(/\s+/).filter(Boolean);
     // Match the Exa page title and Chinese task names without touching IDs or free-quota phrases.
     const task = tokens.slice(0, tokens.at(-1)?.startsWith("vendor:") ? -1 : undefined);
     const phraseKey = task.join(" ");
@@ -1139,6 +1139,9 @@
       tokens.splice(0, tokens.length, "free", "api", ...(task === "data" ? [] : task.split(" ")));
     }
     let quotaApi = false;
+    // Normalize whole allowance phrases without consuming vendor or task terms.
+    const normalized = phrase.replace(/(^| )(?:free (?:apis? (?:quota|allowance)|(?:quota|allowance)(?: apis?)?)|免费 *(?:(?:apis?|接口) *(?:额度|配额)|(?:额度|配额)(?: *(?:apis?|接口))?))(?= |$)/, "$1免费额度");
+    if (normalized !== phrase) tokens = normalized.split(" ");
     if (tokens.length === 1 && tokens[0].includes("免费")) {
       for (const task of Object.keys(apiTasks)) {
         const prefix = tokens[0].slice(0, -task.length);
