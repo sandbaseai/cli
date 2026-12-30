@@ -717,3 +717,36 @@ test("free denials show request UTC and only a validated request ID without a re
     }
   }
 });
+
+test("runs rejects ambiguous IDs and unused list arguments before fetching", async () => {
+  const env = await home();
+  const { fetch, calls } = fakeFetch(() => toolResult({}));
+  for (const args of [
+    ["get"], ["get", "<run_id>"], ["get", "r1", "r2"], ["get", "-r", "r1", "r2"],
+    ["get", "-r", "r1", "--run=r2"], ["get", "--id=r1", "-r", "r2"], ["list", "r1"],
+  ]) {
+    const result = await cli("runs", [...args, "-j"], env, fetch);
+    assert.equal(result.code, 2);
+    const { error } = JSON.parse(result.out);
+    assert.equal(error.code, "USAGE");
+    assert.match(error.hint, /sandbase runs list/);
+    assert.doesNotMatch(result.out, /r1|r2/);
+  }
+  const help = await cli("runs", ["get", "--help"], env, fetch);
+  assert.match(help.out, /sandbase runs get -r pred_abc123 -w -o result.json/);
+  assert.doesNotMatch(help.out, /sandbase upload/);
+  assert.equal(calls.length, 0);
+});
+
+test("runs get accepts a single positional or flagged ID for a read-only lookup", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const { fetch, calls } = fakeFetch(() => toolResult({ status: "running" }));
+  for (const args of [["r1"], ["--run=r1"], ["-r", "r1"], ["--id", "r1"]]) {
+    const result = await cli("runs", ["get", ...args, "-j"], env, fetch);
+    assert.equal(result.code, 0);
+    assert.equal(JSON.parse(result.out).run_id, "r1");
+  }
+  assert.equal(calls.length, 4);
+  for (const call of calls) assert.equal((call.params as { name: string }).name, "sandbase_run_get");
+});

@@ -113,11 +113,11 @@ export function generatedFiles(output: unknown): string[] {
   return [...new Set(files)].slice(0, 20);
 }
 function shellQuote(value: string): string { return `'${value.replace(/'/g, `'\\''`)}'`; }
-type OptionSpec = Record<string, { type: "string" | "boolean"; short?: string }>;
+type OptionSpec = Record<string, { type: "string" | "boolean"; short?: string; multiple?: boolean }>;
 const commonOptions = { json: { type: "boolean", short: "j" }, client: { type: "string" }, help: { type: "boolean", short: "h" } } as const;
-function parse<T extends OptionSpec>(argv: string[], options: T) {
+function parse<const T extends OptionSpec>(argv: string[], options: T, usage = agentUsage) {
   try { return parseArgs({ args: argv, options: { ...commonOptions, ...options }, allowPositionals: true, strict: true }); }
-  catch (error) { throw new SandBaseError("USAGE", error instanceof Error ? error.message : "Invalid arguments.", `Usage:\n${agentUsage}`); }
+  catch (error) { throw new SandBaseError("USAGE", error instanceof Error ? error.message : "Invalid arguments.", `Usage:\n${usage}`); }
 }
 function parseJsonObject(text: string, label: string): Record<string, unknown> {
   let value: unknown;
@@ -495,12 +495,34 @@ async function run(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: Re
   } catch (error) { throw withRunContext(error, view); }
 }
 
+const runsUsage = `sandbase runs list [-l 10] [--model <model>] [--service <svc_id>] [-j]
+sandbase runs get <run_id> [--service <svc_id>] [-w] [--timeout 300] [-o result.json] [-j]
+
+Find an existing run, then check its status without submitting it again.
+  sandbase runs list
+  sandbase runs get pred_abc123
+  sandbase runs get -r pred_abc123 -w -o result.json
+
+Replace pred_abc123 with your run ID. Use -r, --run or --id instead of a positional ID.
+Use -w to wait for output. --timeout limits waiting in seconds and leaves the run active.
+Use --client <client> to select a connected client and -j for JSON.`;
+
 async function runs(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: Required<Pick<AgentDeps, "sleep" | "now">>, fetchImpl?: FetchLike): Promise<number> {
   const [sub, ...rest] = argv;
   if (sub === "get") {
-    const { values, positionals } = parse(rest, { run: { type: "string", short: "r" }, service: { type: "string" }, wait: { type: "boolean", short: "w" }, timeout: { type: "string" }, output: { type: "string", short: "o" } });
-    const runId = (values.run ?? positionals[0] ?? "").trim();
-    if (!runId) throw new SandBaseError("USAGE", "Pass the run id with -r.", "Example: sandbase runs get -r pred_abc123 -w -o result.json");
+    const { values, positionals } = parse(rest, {
+      run: { type: "string", short: "r", multiple: true },
+      id: { type: "string", multiple: true },
+      service: { type: "string" },
+      wait: { type: "boolean", short: "w" },
+      timeout: { type: "string" },
+      output: { type: "string", short: "o" },
+    }, runsUsage);
+    const ids = [...positionals, ...(values.run ?? []), ...(values.id ?? [])];
+    const runId = ids[0]?.trim();
+    if (ids.length !== 1 || !runId || /^(?:<run_id>|RUN_ID)$/i.test(runId)) {
+      throw new SandBaseError("USAGE", "Pass exactly one real run ID. Find it with sandbase runs list.", runsUsage);
+    }
     const timeout = positiveSeconds(values.timeout, 300);
     await assertWritableOutput(values.output);
     const api = await client(values, env, fetchImpl);
@@ -511,7 +533,8 @@ async function runs(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: R
     } catch (error) { throw withRunContext(error, view); }
   }
   if (sub === "list") {
-    const { values } = parse(rest, { limit: { type: "string", short: "l" }, model: { type: "string" }, service: { type: "string" } });
+    const { values, positionals } = parse(rest, { limit: { type: "string", short: "l" }, model: { type: "string" }, service: { type: "string" } }, runsUsage);
+    if (positionals.length) throw new SandBaseError("USAGE", "Use sandbase runs get <run_id> to check one run.", runsUsage);
     const limit = values.limit === undefined ? 10 : Number(values.limit);
     if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw new SandBaseError("USAGE", "--limit must be an integer between 1 and 50.");
     const api = await client(values, env, fetchImpl);
@@ -522,7 +545,7 @@ async function runs(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: R
     out.print(table(["RUN", "MODEL", "STATUS", "COST", "CREATED"], items.map(item => [String(item.id ?? item.run_id ?? ""), String(item.model ?? item.service_id ?? ""), String(item.status ?? ""), item.cost === undefined ? "" : `$${trimNumber(item.cost)}`, String(item.created_at ?? "")])));
     return 0;
   }
-  throw new SandBaseError("USAGE", "Use `sandbase runs get -r <run_id>` or `sandbase runs list`.");
+  throw new SandBaseError("USAGE", "Use `sandbase runs get -r <run_id>` or `sandbase runs list`.", runsUsage);
 }
 
 // What /v1/upload accepts, by extension. Server limits are 20/50/500 MB; video is
@@ -649,7 +672,7 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   const json = argv.includes("-j") || argv.includes("--json");
   const out = new Output(json, deps.out || (text => process.stdout.write(`${text}\n`)), deps.err || (text => process.stderr.write(`${text}\n`)));
   const timing = { sleep: deps.sleep || (ms => new Promise<void>(resolve => setTimeout(resolve, ms))), now: deps.now || Date.now };
-  if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : command === "discover" ? discoverUsage : command === "balance" ? balanceUsage : agentUsage); return 0; }
+  if (argv.includes("-h") || argv.includes("--help")) { out.print(command === "inspect" ? inspectUsage : command === "discover" ? discoverUsage : command === "balance" ? balanceUsage : command === "runs" ? runsUsage : agentUsage); return 0; }
   let code: number;
   let hint = catalogHint;
   try {
