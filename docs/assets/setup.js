@@ -166,8 +166,22 @@
       const snapshot = document.querySelector("#quota-eligibility");
       const status = document.querySelector("#quota-status");
       if (snapshot && status) {
-        const { date, ids } = JSON.parse(snapshot.textContent);
-        const message = ids.includes(model)
+        const { date, ids, vendors = [] } = JSON.parse(snapshot.textContent);
+        const position = ids.indexOf(model);
+        const vendor = vendors[position];
+        // Use the catalog vendor, since API namespaces can span platforms.
+        if (entry && vendor && !vendor.includes('"')) {
+          const count = vendors.filter(name => name === vendor).length;
+          if (count > 1) {
+            const siblings = entry.cloneNode(false);
+            siblings.removeAttribute("id");
+            siblings.hash = "filters=" + new URLSearchParams({ q: 'platform:"' + vendor + '" free API' });
+            siblings.textContent = t("All " + count + " quota-eligible " + vendor + " APIs",
+              vendor + " 适用共享额度的接口（" + count + "）");
+            entry.after(siblings);
+          }
+        }
+        const message = position >= 0
           ? t("Listed for shared quota. Check current eligibility and remaining calls before use.",
               "适用组织共享额度。调用前请核对最新资格和剩余次数。")
           : t("Not listed for shared quota. Check current pricing before use.",

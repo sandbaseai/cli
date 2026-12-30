@@ -1863,7 +1863,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok(eligibility);
     assert.deepEqual(JSON.parse(eligibility), {
       date: snapshot.generated_at.slice(0, 10),
-      ids: JSON.parse(quotas).map((row: { name: string }) => row.name)
+      ids: JSON.parse(quotas).map((row: { name: string }) => row.name),
+      vendors: JSON.parse(quotas).map((row: { vendor: string }) => row.vendor)
     });
     const directory = quotaPage.split("<!-- quota platforms -->")[1]?.split("<!-- end quota platforms -->")[0];
     assert.ok(directory?.includes(snapshot.generated_at.slice(0, 10)));
