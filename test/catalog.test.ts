@@ -1542,6 +1542,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(fieldRequests.length, beforeToggle);
   assert.equal(fieldRequests[1], "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/models/demo/batch.json");
   const fieldText = (node: Element) => node.children.map(child => child.textContent).join(" · ");
+  const copyKey = content.children[0]!.children.at(-1)!;
+  assert.equal(Reflect.get(copyKey, "ariaLabel"), "复制 · targets · demo/batch");
+  await (copyKey as unknown as { onclick(): Promise<void> }).onclick();
+  assert.equal(copied.at(-1), "targets");
+  assert.equal(copyKey.textContent, "已复制");
   assert.match(fieldText(content.children[0]!), /targets · array<object> · 每项必填 url · 元素个数 1–50.*JSON 方括号/);
 
   assert.match(fieldText(content.children[2]!), /音频要求（原文）：MP3 up to 250 MB/);
