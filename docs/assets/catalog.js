@@ -1571,7 +1571,7 @@
       try {
         const rows = JSON.parse(get(scope + "-index")?.textContent || "[]");
         const valid = Array.isArray(rows) && rows.every(row => typeof row?.name === "string" &&
-          Array.isArray(row.tags) && (scope === "llm" ? row.type === "llm" :
+          Array.isArray(row.tags) && (scope !== "quota" ? row.type === scope :
             row.type === "api" && row.price?.free_quota === true && typeof row.vendor === "string"));
         embedded.set(scope, valid ? rows : []);
       } catch {
@@ -1584,7 +1584,8 @@
   // Descriptions cannot affect these exhaustive type, tag or vendor filters.
   function embeddedScope(parsed) {
     if (parsed.free || get("free").checked) return null;
-    if (get("type").value === "llm" && !get("query").value.trim()) return "llm";
+    const type = get("type").value;
+    if (["llm", "embedding"].includes(type) && !get("query").value.trim()) return type;
     if (parsed.platform) {
       // Exact quota links need no descriptions. Resolve unknown platforms
       // against the full index so vendors without a quota remain discoverable.
@@ -2501,7 +2502,7 @@
       (useFreeSnapshot() && get("free-index")?.textContent)
     );
     if (canSwitch || (index?.scope === "free" && !useFreeSnapshot()) ||
-        (["llm", "quota"].includes(index?.scope) && index.scope !== scope)) {
+        (["llm", "embedding", "quota"].includes(index?.scope) && index.scope !== scope)) {
       pending?.abort();
       pending = null;
       index = null;

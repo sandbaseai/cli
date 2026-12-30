@@ -1878,6 +1878,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     const embeddedQuota = new Element();
     embeddedQuota.textContent = quotas;
     nodes.set("quota-index", embeddedQuota);
+    const vectors = new Element();
+    vectors.textContent = html.match(/id="embedding-index">(.+?)<\/script>/)?.[1] ?? "";
+    const vectorIds = snapshot.models.filter((row: { type: string }) => row.type === "embedding")
+      .map((row: { name: string }) => row.name);
+    assert.deepEqual(JSON.parse(vectors.textContent).map((row: { name: string }) => row.name), vectorIds);
+    nodes.set("embedding-index", vectors);
     const embeddedLlm = new Element();
     embeddedLlm.textContent = llms;
     nodes.set("llm-index", embeddedLlm);
@@ -1894,6 +1900,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0], firstEligible);
     const beforeSearch = requests.length;
     query.value = "";
+    selectedType.value = "embedding";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]!.textContent), vectorIds.slice(0, 15));
     selectedType.value = "llm";
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(requests.length, beforeSearch);
@@ -1944,6 +1953,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     dismiss.onclick();
     assert.equal(apiPreview.children.length, 0);
     assert.equal(focused, nodes.get("notice"));
+    nodes.delete("embedding-index");
     nodes.delete("llm-index");
     nodes.delete("quota-index");
     nodes.delete("samples");

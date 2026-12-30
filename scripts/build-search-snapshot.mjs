@@ -121,6 +121,7 @@ for (const zh of [false, true]) {
   outputs.set(url, template.replace(block, () => "<!-- quota platforms -->\n" + lines.join("\n") + "\n<!-- end quota platforms -->"));
 }
 const quotaJson = JSON.stringify(quotaRows).replaceAll("<", "\\u003c");
+const embeddingJson = JSON.stringify(summaries.filter(row => row.type === "embedding")).replaceAll("<", "\\u003c");
 const llmJson = JSON.stringify(llms).replaceAll("<", "\\u003c");
 // Inline the two small stylesheets to avoid blocking first paint on two requests.
 const styles = await Promise.all(["guide", "catalog"].map(name =>
@@ -178,6 +179,7 @@ for (const path of ["catalog", "zh/catalog"]) {
     }
   }
   lines.push("</details>", '<script type="application/json" id="llm-index">' + llmJson + '</script>');
+  lines.push('<script type="application/json" id="embedding-index">' + embeddingJson + '</script>');
   lines.push('<script type="application/json" id="quota-index">' + quotaJson + '</script>');
   const block = /<!-- snapshot examples -->[\s\S]*?<!-- end examples -->/;
   if (!block.test(page)) throw new Error("Missing example markers in " + path);
