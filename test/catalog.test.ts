@@ -1361,7 +1361,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await lookup.onsubmit({ preventDefault() {} });
   assert.equal((nodes.get("open-comparison") as Element).href, "../text-cost/?input=32000&output=0#compare&filter=qwen");
   assert.equal(results.children.length, 1);
-  for (const invalid of [comparison.replace("qwen", ""), comparison.replace("filter=", "fitler=")]) {
+  query.value = comparison.replace("input=", "model=demo%2Fqwen&input=");
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal((nodes.get("open-comparison") as Element).href, "../text-cost/?model=demo%2Fqwen&input=32000&output=0#compare&filter=qwen");
+  for (const invalid of [comparison.replace("input=", "model=demo/other&input="),
+    comparison.replace("input=", "model=a/qwen&model=b/qwen&input="), comparison.replace("qwen", ""), comparison.replace("filter=", "fitler=")]) {
     query.value = invalid;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal((nodes.get("filter-error") as { hidden: boolean }).hidden, false);
@@ -2546,7 +2550,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.match(nodes.tier.textContent, /99 .*\$0\.000199\n100 .*\$0\.0005/);
     assert.equal(nodes.inspect.href, "../?model=a%2Fb&input=" + nodes.input.valueAsNumber + "&output=50#inspect");
     assert.deepEqual(nodes["estimate-model"], {
-      href: "https://sandbaseai.github.io/cli/" + lang + "catalog/#filters=q=a%2Fb", textContent: "a/b", hidden: false
+      href: "https://sandbaseai.github.io/cli/" + lang + "catalog/?input=100&output=50#filters=q=a%2Fb", textContent: "a/b", hidden: false
     });
     nodes.input.valueAsNumber = 99;
     run();

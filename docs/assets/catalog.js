@@ -57,7 +57,20 @@
     const settings = pastedExample?.id === name ? pastedExample.settings : exampleChoices;
     return "../sdk-offline/?model=" + encodeURIComponent(name) + (settings ? "&" + settings : "") + "#examples";
   }
-  const catalogPreference = exampleChoices ? "?" + exampleChoices : "";
+  function estimateCounts(params) {
+    if (!params) return "";
+    const counts = new URLSearchParams();
+    for (const key of ["input", "output"]) {
+      const count = params.get(key);
+      if (params.getAll(key).length !== 1 || !/^[0-9]{1,9}$/.test(count) ||
+          Number(count) < (key === "input" ? 1 : 0) || Number(count) > 100000000) return "";
+      counts.set(key, count);
+    }
+    return counts.toString();
+  }
+  const requestCounts = estimateCounts(options);
+  const catalogChoices = [exampleChoices, requestCounts].filter(Boolean).join("&");
+  const catalogPreference = catalogChoices ? "?" + catalogChoices : "";
   const freeGuide = "../free-models/" + preference;
   if (windowsPython) {
     const examples = get("offline-examples");
@@ -971,7 +984,8 @@
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
     }
     if (safe) {
-      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "") + "#inspect"));
+      const usage = item.type === "llm" && tokens && !upcoming && requestCounts ? "&" + requestCounts : "";
+      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + usage + (preferences ? "&" + preferences : "") + "#inspect"));
       if (item.name === "exa/search" && item.type === "api" && !upcoming) {
         row.append(element("a", t("Preview input JSON", "预览输入 JSON"),
           "../?model=exa%2Fsearch" + (preferences ? "&" + preferences : "") + "#preview"));
@@ -989,7 +1003,7 @@
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";
         row.append(element("a", t("Estimate text cost", "估算文本费用"),
-          "../text-cost/?model=" + encodeURIComponent(item.name) + "&input=1000&output=200" + (preferences ? "&" + preferences : "") + fragment));
+          "../text-cost/?model=" + encodeURIComponent(item.name) + "&" + (requestCounts || "input=1000&output=200") + (preferences ? "&" + preferences : "") + fragment));
       }
       if (validRecord) {
         const help = element("p", "");
@@ -2271,13 +2285,8 @@
     if (url.searchParams.has("filter") || (fragment.has("filter") && !fragment.get("filter")) ||
         fragment.get("compare") || [...fragment.keys()].some(key =>
       !["compare", "filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return false;
-    const counts = new URLSearchParams();
-    for (const key of ["input", "output"]) {
-      const count = url.searchParams.get(key);
-      if (url.searchParams.getAll(key).length !== 1 || !/^[0-9]{1,9}$/.test(count) ||
-          Number(count) < (key === "input" ? 1 : 0) || Number(count) > 100000000) return false;
-      counts.set(key, count);
-    }
+    const counts = estimateCounts(url.searchParams);
+    if (!counts) return false;
     const filter = fragment.get("filter") || "";
     const stamp = fragment.get("catalog");
     if (!/^[A-Za-z0-9._:/-]{0,160}$/.test(filter) ||
@@ -2285,7 +2294,11 @@
     const fields = new URLSearchParams();
     if (filter) fields.set("filter", filter);
     if (stamp) fields.set("catalog", stamp);
-    return "../text-cost/?" + counts + (preferences ? "&" + preferences : "") +
+    const selected = url.searchParams.get("model");
+    if (url.searchParams.getAll("model").length > 1 ||
+        (selected && (!safeId(selected) || !selected.toLowerCase().includes(filter.toLowerCase())))) return false;
+    const highlight = selected ? "model=" + encodeURIComponent(selected) + "&" : "";
+    return "../text-cost/?" + highlight + counts + (preferences ? "&" + preferences : "") +
       "#compare" + (fields.toString() ? "&" + fields : "");
   }
 
