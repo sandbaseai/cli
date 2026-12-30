@@ -95,6 +95,25 @@
   const clients = params.getAll("client");
   const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
   let currentId = model;
+  // Only support a fixed local destination. Never forward an edited ID.
+  const fromQuota = params.getAll("return").length === 1 && params.get("return") === "quota";
+  function quotaReturn() {
+    return fromQuota && currentId === model;
+  }
+  function returnAction(link, arrow = "") {
+    if (quotaReturn()) {
+      const url = new URL("api-quota/", location.href);
+      if (model) url.searchParams.set("model", model);
+      if (client.value) url.searchParams.set("client", client.value);
+      if (windows) url.searchParams.set("shell", "cmd");
+      if (python === "py -3") url.searchParams.set("python", "py");
+      link.href = url.href;
+      link.textContent = t("Return to API quota", "返回查询 API 额度") + arrow;
+    } else {
+      link.href = "#inspect";
+      link.textContent = t("Return to pricing and inputs", "返回查看价格与参数") + arrow;
+    }
+  }
   // Search examples own their model and filters. Forward only setup choices.
   function syncSearchLinks() {
     for (const link of document.querySelectorAll("a[data-search-context]")) {
@@ -432,11 +451,11 @@
       link.className = "client-help";
       steps.append(link);
     }
-    if (currentId) {
+    if (currentId || quotaReturn()) {
       const back = document.createElement("p");
       const link = document.createElement("a");
-      link.href = "#inspect";
-      link.textContent = t("Return to pricing and inputs", "返回查看价格与参数");
+      link.className = "setup-return";
+      returnAction(link);
       back.append(link);
       steps.append(back);
     }
@@ -524,7 +543,7 @@
       const changedLink = model && (id === model) !== (currentId === model);
       const changedAvailability = valid !== !!currentId;
       currentId = id;
-      if (installReturn) installReturn.hidden = !valid;
+      if (installReturn) installReturn.hidden = !valid && !quotaReturn();
       const previewLink = document.querySelector("#exa-preview");
       if (previewLink) previewLink.hidden = id !== "exa/search" && id !== "sandbase_exa_search";
       if (changedLink) syncSetupLinks();
@@ -693,6 +712,12 @@
     }
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
+    if (fromQuota) {
+      const install = document.querySelector("#install-return");
+      if (install) returnAction(install, " →");
+      const connected = document.querySelector("#steps .setup-return");
+      if (connected) returnAction(connected);
+    }
     const preview = url.hash === "#preview";
     // The example always previews Exa. Never publish an edited ID or query.
     if (preview || previewActive) {
@@ -772,6 +797,7 @@
     }
     for (const { link, base } of languageLinks) {
       const next = new URL(base);
+      if (quotaReturn() && !preview) next.searchParams.set("return", "quota");
       if (client.value) next.searchParams.set("client", client.value);
       if (preview) next.searchParams.set("model", "exa/search");
       else if (keepModel) {

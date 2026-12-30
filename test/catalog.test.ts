@@ -265,6 +265,7 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     assert.ok(html.includes('assets/install.css'));
     assert.ok(html.includes('id="install-return" href="#inspect" hidden'));
     assert.ok(html.includes('class="install-next" href="#connect"'));
+    assert.ok(html.indexOf('class="install-next"') < html.indexOf('id="install-return"'));
     assert.ok(html.includes('<details class="compat" id="install-help">'));
     const panel = html.split('id="connect" tabindex="-1">')[1]?.split('id="client-picker"')[0];
     assert.ok(panel?.includes('href="#install"'));
@@ -2966,6 +2967,7 @@ test("data API quota guides distinguish eligibility from remaining calls without
       "npx -y @sandbaseai/cli@latest balance --json",
     ]);
     assert.ok(guide.includes('id="catalog-entry" data-model-link data-fixed-model'));
+    assert.ok(guide.includes('data-model-link href="../?return=quota#install"'));
     assert.ok(guide.includes('<main class="quota-guide">'));
     assert.equal(guide.match(/<label class="quota-shell" hidden>.*?<\/label>\s*<pre data-copy=/g)?.length, 2);
     const checks = guide.split('<nav class="quota-checks"')[1]!.split("</nav>")[0]!;
