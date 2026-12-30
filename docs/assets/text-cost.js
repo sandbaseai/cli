@@ -415,6 +415,16 @@
     const row = models[id];
     const prompt = tokens("input");
     const output = tokens("output");
+    const catalog = get("catalog-prices");
+    if (catalog?.href) {
+      const target = new URL(catalog.href);
+      target.search = setupQuery("?");
+      if (get("input").validity.valid && get("output").validity.valid) {
+        target.searchParams.set("input", prompt);
+        target.searchParams.set("output", output);
+      }
+      catalog.href = target.href;
+    }
     const link = new URL(get("language").href);
     link.search = "";
     link.hash = calculatorHash(compare.open, originalStamp);
@@ -484,7 +494,7 @@
     const { threshold, inputRate, outputRate, a, b } = quote(row, prompt, output);
     selected.textContent = id;
     selected.href = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "") +
-      "catalog/" + setupQuery("?") + "#filters=q=" + encodeURIComponent(id);
+      "catalog/?input=" + prompt + "&output=" + output + setupQuery("&") + "#filters=q=" + encodeURIComponent(id);
     selected.hidden = false;
     const unknownLimit = get("unknown-limit");
     if (unknownLimit) unknownLimit.hidden = Boolean(row.context);
