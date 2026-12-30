@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clientCatalog, stableCatalog } from "../src/catalog.js";
+import { catalogRunner, clientCatalog, readableCatalog, stableCatalog } from "../src/catalog.js";
 import { clients } from "../src/types.js";
 
 test("catalog is the stable unique 27-client authority with 19/5/2/1 delivery classes", () => {
@@ -3137,4 +3137,23 @@ test("opening a client command keeps its runner without saving the query", async
   input.value = "sandbase connect --client chatgpt";
   open();
   assert.equal(prefs.size, 0);
+});
+
+test("npm exec catalog hints work without a global CLI", () => {
+  const previous = process.env.npm_command;
+  try {
+    process.env.npm_command = "exec";
+    assert.equal(catalogRunner("exec", "win32"), "npx.cmd -y @sandbaseai/cli@latest");
+    assert.equal(catalogRunner("exec", "linux"), "npx -y @sandbaseai/cli@latest");
+    assert.ok(readableCatalog().includes(catalogRunner() + " catalog --client codex"));
+    for (const action of ["connect", "doctor"]) {
+      assert.ok(readableCatalog("codex").includes(catalogRunner() + " " + action + " --client codex"));
+    }
+    assert.ok(!readableCatalog("chatgpt").includes("doctor"));
+    process.env.npm_command = "run-script";
+    assert.ok(readableCatalog("codex").includes("  sandbase connect --client codex"));
+  } finally {
+    if (previous === undefined) delete process.env.npm_command;
+    else process.env.npm_command = previous;
+  }
 });

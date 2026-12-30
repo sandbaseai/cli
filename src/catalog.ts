@@ -41,7 +41,13 @@ const instructions = {
   remote_workspace: "Configure MCP in a supported workspace",
 };
 
+export function catalogRunner(npmCommand = process.env.npm_command, platform = process.platform): string {
+  if (npmCommand !== "exec") return "sandbase";
+  return (platform === "win32" ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest";
+}
+
 export function readableCatalog(id?: CatalogClient): string {
+  const runner = catalogRunner();
   if (id) {
     const entry = clientCatalog.find(item => item.id === id)!;
     const lines = [
@@ -49,10 +55,10 @@ export function readableCatalog(id?: CatalogClient): string {
       instructions[entry.delivery] + ".",
       "",
       "To start setup:",
-      "  sandbase connect --client " + id,
+      "  " + runner + " connect --client " + id,
     ];
     if (entry.delivery === "adapter") {
-      lines.push("To check the connection after setup:", "  sandbase doctor --client " + id);
+      lines.push("To check the connection after setup:", "  " + runner + " doctor --client " + id);
     }
     lines.push("", "https://sandbaseai.github.io/cli/?client=" + id + "#connect");
     return lines.join("\n") + "\n";
@@ -64,7 +70,7 @@ export function readableCatalog(id?: CatalogClient): string {
       if (entry.delivery === delivery) lines.push("  " + entry.id.padEnd(17) + entry.label);
     }
   }
-  lines.push("", "Preview setup for one ID: sandbase catalog --client codex",
+  lines.push("", "Preview setup for one ID: " + runner + " catalog --client codex",
     "Client guides: https://sandbaseai.github.io/cli/guides/",
     "Models and APIs: https://sandbaseai.github.io/cli/catalog/");
   return lines.join("\n") + "\n";
