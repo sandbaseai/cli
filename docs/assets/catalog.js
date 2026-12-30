@@ -860,6 +860,7 @@
   }
 
   const recover = get("recover");
+  let resultNotice = "";
   let emptyNotice = "";
   function resetRecovery() {
     if (recover) recover.hidden = true;
@@ -914,6 +915,7 @@
       : backup ? t("Site snapshot", "站点快照") : t("Upstream index", "上游索引");
     const stamp = index.generated_at.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d):\d\d(?:\.\d+)?Z$/, "$1 $2 UTC");
     get("notice").textContent += " · " + sourceLabel + " " + stamp;
+    resultNotice = get("notice").textContent;
   }
 
   // Parse only the documented search form. Never interpret shell expressions.
@@ -2324,7 +2326,10 @@
     detachFilters();
     resetRecovery();
     updateShare();
-    if (shown) {
+    // Zero matches also produces a result. Preserve unrelated download and file errors.
+    if (shown || (resultNotice && resultNotice === get("notice").textContent)) {
+      resultNotice = "";
+      if (get("request-model")) get("request-model").hidden = true;
       matches = [];
       shown = 0;
       get("results").replaceChildren();

@@ -1100,6 +1100,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children.length, 0, "editing a search must remove previous prices");
   assert.equal((nodes.get("more") as { hidden: boolean }).hidden, true);
   assert.match((nodes.get("notice") as Element).textContent, /重新搜索/);
+  const requestModel = { hidden: true };
+  nodes.set("request-model", requestModel);
+  for (const term of ["免费画图", "unknown-model-123xyz"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 0);
+    assert.equal(requestModel.hidden, term === "免费画图");
+    query.value = "绘图";
+    lookup.oninput({ target: query });
+    assert.equal(requestModel.hidden, true);
+    assert.match((nodes.get("notice") as Element).textContent, /重新搜索/);
+  }
   items.push({ ...eligible, name: "demo/vector", type: "embedding", tags: [] },
     { ...eligible, name: "demo/audio-embeddings", type: "audio", tags: ["embedding"] });
   for (const term of ["文本向量", "向量模型", "语义搜索", "text embeddings", "semantic search", "demo embedding models"]) {
