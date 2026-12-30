@@ -39,6 +39,17 @@
     return values.length === 1 && /^[0-9]{1,9}$/.test(values[0]) &&
       Number(values[0]) >= (field === "input" ? 1 : 0) && Number(values[0]) <= 100000000;
   }
+  function digits(raw) {
+    const text = raw.trim().replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
+    const grouped = /^[1-9][0-9]{0,2}([,， \u00a0\u202f])[0-9]{3}(?:\1[0-9]{3})*$/.test(text);
+    return grouped ? text.replace(/[^0-9]/g, "") : text;
+  }
+  function tokens(key) {
+    const field = get(key);
+    if (field.type !== "text") return field.valueAsNumber;
+    const count = digits(field.value);
+    return validCount([count], key) ? Number(count) : NaN;
+  }
   const missingCounts = [];
   if (hasCounts) {
     for (const field of ["input", "output"]) {
@@ -119,7 +130,7 @@
     target.scrollIntoView({ block: "center" });
   };
   function renderComparison() {
-    const key = JSON.stringify([filter.value, get("input").valueAsNumber, get("output").valueAsNumber]);
+    const key = JSON.stringify([filter.value, tokens("input"), tokens("output")]);
     if (key !== lastQuery) {
       expanded = 10;
       lastQuery = key;
@@ -144,8 +155,8 @@
       note.textContent = t("Enter valid token counts above.", "请先填写有效的 token 数。");
       return;
     }
-    const prompt = get("input").valueAsNumber;
-    const output = get("output").valueAsNumber;
+    const prompt = tokens("input");
+    const output = tokens("output");
     const counts = zh ? "输入 " + prompt.toLocaleString("zh-CN") + " · 输出 " + output.toLocaleString("zh-CN") + " token"
       : prompt.toLocaleString("en-US") + " input · " + output.toLocaleString("en-US") + " output tokens";
     get("request-size").textContent = counts + (filter.value.trim() ? " · " + filter.value.trim() : "");
@@ -274,7 +285,7 @@
       url.searchParams.set("model", model.value);
       url.hash = calculatorHash(false, generated_at);
     }
-    for (const field of ["input", "output"]) url.searchParams.set(field, get(field).valueAsNumber);
+    for (const field of ["input", "output"]) url.searchParams.set(field, tokens(field));
     return url.href;
   }
   const clients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
@@ -342,6 +353,13 @@
   function update(deferAddress = false) {
     if (model.value || filter.value.trim()) refilter = false;
     const warning = get("link-warning");
+    for (const key of ["input", "output"]) {
+      const field = get(key);
+      if (field.type !== "text") continue;
+      const valid = Number.isFinite(tokens(key));
+      field.setCustomValidity(valid ? "" : get("count-warning").textContent);
+      field.setAttribute("aria-invalid", String(!valid));
+    }
     const countWarning = get("count-warning");
     if (countWarning) countWarning.hidden = get("input").validity.valid && get("output").validity.valid;
     const fields = missingCounts.filter(field => !get(field).validity.valid)
@@ -360,8 +378,8 @@
     }
     const id = model.value;
     const row = models[id];
-    const prompt = get("input").valueAsNumber;
-    const output = get("output").valueAsNumber;
+    const prompt = tokens("input");
+    const output = tokens("output");
     const link = new URL(get("language").href);
     link.search = "";
     link.hash = calculatorHash(compare.open, originalStamp);
@@ -369,7 +387,7 @@
     // The URL reader accepts decimal digits only, even for valid HTML numbers like 1e3.
     for (const field of ["input", "output"]) {
       const count = get(field);
-      link.searchParams.set(field, count.validity.valid ? String(count.valueAsNumber) : "");
+      link.searchParams.set(field, count.validity.valid ? String(tokens(field)) : "");
     }
     link.search += setupQuery("&");
     get("language").href = link.href;
@@ -478,19 +496,17 @@
   for (const key of ["input", "output"]) {
     const field = get(key);
     field.addEventListener("input", () => update());
-    // Number inputs can silently turn "32k" into 32 or merge two copied counts.
-    function insertCount(event, raw) {
+    // Validate the entire edit so pasting over part of a count preserves its other digits.
+    field.onpaste = event => {
+      const raw = event.clipboardData?.getData("text/plain");
       if (!raw || !event.cancelable || /^[0-9]+$/.test(raw)) return;
       event.preventDefault();
-      const text = raw.trim().replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
-      const grouped = /^[1-9][0-9]{0,2}([,， \u00a0\u202f])[0-9]{3}(?:\1[0-9]{3})*$/.test(text);
-      const count = grouped ? text.replace(/[^0-9]/g, "") : text;
-      field.value = validCount([count], key) ? count : "";
+      const count = digits(raw);
+      const next = field.value.slice(0, field.selectionStart) + count + field.value.slice(field.selectionEnd);
+      const caret = field.selectionStart + count.length;
+      field.value = /^[0-9]+$/.test(count) && validCount([digits(next)], key) ? next : "";
+      if (field.value) field.setSelectionRange(caret, caret);
       update();
-    }
-    field.onpaste = event => insertCount(event, event.clipboardData?.getData("text/plain"));
-    field.onbeforeinput = event => {
-      if (!event.isComposing && event.data?.length > 1) insertCount(event, event.data);
     };
   }
   function applyFilter(editing = false, pastedId) {
