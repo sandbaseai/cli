@@ -32,7 +32,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 .command-wrap button[data-feedback="copied"]::after { content: none; }
 /* Keep help links and disclosures on the same baseline in both locales. */
 #install .help-row { margin-top: 12px; color: var(--muted); font-size: .94rem; }
-#install :is(.help-row > a:not([hidden]), #resume summary, .compat summary) {
+#install :is(.help-row > a:not([hidden]), #windows-help:not([hidden]), #resume summary, .compat summary) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,10 +50,14 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   cursor: pointer;
 }
 #install :is(#resume, .compat) summary::-webkit-details-marker { display: none; }
-#install :is(.help-row > a, #resume summary, .compat summary):is(:hover, :focus-visible) {
+#install :is(.help-row > a, #windows-help, #resume summary, .compat summary):is(:hover, :focus-visible) {
   color: var(--accent);
   background: var(--surface-2);
 }
+#install #install-return + .install-next { color: var(--accent); }
+#install #install-return:not([hidden]) + .install-next { display: none; }
+#install #install-help[open] > summary { background: var(--surface-2); }
+#install #install-help > #windows-help, #install #install-help > details > summary { padding-left: 20px; }
 #windows-help::after { content: "→"; }
 #install :is(#resume, .compat) summary::after {
   content: "";
@@ -65,7 +69,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
 }
-#install :is(#resume, .compat)[open] summary::after { transform: translateY(2px) rotate(225deg); }
+#install :is(#resume, .compat)[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 #install .intro a { white-space: nowrap; }
 .example summary { cursor: pointer; font-weight: 500; }
 #resume[open] summary, .example[open] summary { margin-bottom: 20px; }
