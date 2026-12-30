@@ -76,11 +76,12 @@
   }
   const source = "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json";
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
-  const imageLookups = new Set([
-    "bing/reverse-image", "google/lens", "alibaba-com/image-search", "channel3/image-search",
-    "1688/search/by-image", "1688/search/cross-border-by-image", "channel3-catalog/products-search-by-image",
-    "google/reverse-image", "pinterest/image-search", "yandex/reverse-image",
+  const imageSources = new Set(["bing/reverse-image", "google/lens", "google/reverse-image", "yandex/reverse-image"]);
+  const productImages = new Set([
+    "alibaba-com/image-search", "channel3/image-search", "1688/search/by-image",
+    "1688/search/cross-border-by-image", "channel3-catalog/products-search-by-image",
   ]);
+  const imageLookups = new Set([...imageSources, ...productImages, "pinterest/image-search"]);
   const capabilities = {
     "reasoning model": "reasoning", "reasoning models": "reasoning",
     "vision model": "vision", "vision models": "vision",
@@ -170,6 +171,13 @@
     "微信公众号": "wechat-mp/", "公众号": "wechat-mp/",
     "微信搜索": "wechat-search/", "微信搜一搜": "wechat-search/",
     "微信视频号详情": "wechat-channels/v2/video-detail", "视频号详情": "wechat-channels/v2/video-detail",
+    "图片溯源": "image-source-search", "图片来源": "image-source-search", "查找图片来源": "image-source-search",
+    "find image source": "image-source-search", "image source search": "image-source-search",
+    "以图搜商品": "product-image-search", "拍照找同款": "product-image-search", "以图找同款": "product-image-search",
+    "search products by image": "product-image-search", "product image search": "product-image-search",
+    "以图找图": "reverse-image-search", "反向图像搜索": "reverse-image-search",
+    "找相似图片": "reverse-image-search", "find similar images": "reverse-image-search",
+    "search with image": "reverse-image-search", "bing识图": "bing/reverse-image",
     "以图搜图": "reverse-image-search",
     "反向搜图": "reverse-image-search",
     "反向图片搜索": "reverse-image-search",
@@ -1345,7 +1353,7 @@
     let words = [];
     for (let i = 0; i < keywords.length;) {
       let word = keywords[i], consumed = 1;
-      for (const size of [3, 2]) {
+      for (const size of [4, 3, 2]) {
         if (i + size > keywords.length) continue;
         const parts = keywords.slice(i, i + size);
         if (Object.hasOwn(aliases, parts.join(" "))) word = parts.join(" ");
@@ -1475,6 +1483,14 @@
       if (tags.includes("segmentation")) tags.push("image-segmentation");
       if (name.endsWith("/outpaint")) tags.push("image-outpaint");
       if (terms.some(term => taggedTasks.has(term) && !tags.includes(term))) continue;
+      if (terms.includes("image-source-search")) {
+        if (!imageSources.has(name)) continue;
+        tags.push("image-source-search");
+      }
+      if (terms.includes("product-image-search")) {
+        if (!productImages.has(name)) continue;
+        tags.push("product-image-search");
+      }
       if (imageLookups.has(name)) tags.push("reverse-image-search");
       if (terms.includes("reverse-image-search") && !tags.includes("reverse-image-search")) continue;
       const text = [name, title, item.vendor, summaryOnly ? "" : item.description, ...tags].join(" ").toLowerCase();

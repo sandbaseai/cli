@@ -1125,6 +1125,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children.length, 1);
     assert.equal(results.children[0]?.children[0]?.textContent, "bing/reverse-image");
   }
+  items.push({ ...eligible, name: "1688/search/by-image", tags: [], vendor: "image-source-search" });
+  for (const term of ["图片溯源", "find image source", "Bing 识图", "以图找同款", "search products by image"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    const expected = ["以图找同款", "search products by image"].includes(term) ? "1688/search/by-image" : "bing/reverse-image";
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), [expected], term);
+  }
+  items.pop();
   query.value = "免费画图";
   lookup.oninput({ target: query });
   assert.equal(results.children.length, 0, "editing a search must remove previous prices");
