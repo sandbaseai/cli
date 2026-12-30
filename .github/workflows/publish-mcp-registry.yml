@@ -103,11 +103,16 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          response="$(curl -fsSL 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli')"
-          jq -e --arg version "$VERSION" \
-            '.servers | any(
+          url="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sandbaseai%2Fcli/versions/$VERSION"
+          for attempt in {1..8}; do
+            if curl -fsSL --max-time 15 "$url" | jq -e --arg version "$VERSION" '
               .server.name == "io.github.sandbaseai/cli"
               and .server.version == $version
               and ((.server.remotes // []) | any(.url == "https://api.sandbase.ai/v1/mcp" or .url == "https://sandbase.ai/v1/mcp"))
-            )' \
-            <<< "$response"
+            '; then
+              exit 0
+            fi
+            if (( attempt < 8 )); then sleep 10; fi
+          done
+          echo "::error::Could not verify MCP Registry entry for $VERSION"
+          exit 1
