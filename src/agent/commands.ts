@@ -288,6 +288,12 @@ const discoveryAliases = new Map<string, string>([
 
 const quotaCatalog = "https://sandbaseai.github.io/cli/catalog/#filters=q=free+API";
 
+function discoveryAlias(q: string): string | undefined {
+  if (/^exa *(?:search|(?:网页|网络|联网)?搜索) *(?:apis?|接口)?$/i.test(q)) return "exa/search";
+  if (/^(?:网页|网络|联网)搜索 *(?:apis?|接口)$/i.test(q)) return "web search";
+  return discoveryAliases.get(q);
+}
+
 async function discover({ q, limit, values, quotaOnly, api }: ReturnType<typeof parseDiscovery> & { api: SandBaseMCPClient }, out: Output): Promise<number> {
   const filters = { ...(values.type ? { type: values.type } : {}), ...(values.vendor ? { vendor: values.vendor } : {}), limit };
   const lookup = (query: string) => api.tool("sandbase_discover", { ...(query ? { q: query } : {}), ...filters });
@@ -295,7 +301,7 @@ async function discover({ q, limit, values, quotaOnly, api }: ReturnType<typeof 
   let { data } = quotaOnly
     ? await api.tool("sandbase_discover", { ...filters, type: "api", limit: 100 })
     : await lookup(q);
-  const alias = discoveryAliases.get(q);
+  const alias = discoveryAlias(q);
   if (alias && data.count === 0 && (data.data === null || (Array.isArray(data.data) && !data.data.length))
       && !hintLines(data.warnings).length && !data.error) {
     const retry = await lookup(alias);
@@ -382,7 +388,7 @@ function discoveryHint(q: string, type?: string, quotaOnly = false): string {
     ? "免登录查看支持共享额度的接口 " + quotaCatalog.replace("/cli/", "/cli/zh/")
     : "Browse quota-eligible APIs without signing in at " + quotaCatalog;
   const base = zh ? "免登录查看型号及价格快照 https://sandbaseai.github.io/cli/zh/catalog/" : catalogHint;
-  const normalized = (discoveryAliases.get(q) ?? q).toLowerCase().replace(/ +/g, "-");
+  const normalized = (discoveryAlias(q) ?? q).toLowerCase().replace(/ +/g, "-");
   const tag = ["audio-to-text", "speech-recognition", "audio-transcription", "transcribe-recording", "recording-transcription"].includes(normalized)
     ? "speech-to-text" : [...catalogTaskTypes.keys()].find(name => name === normalized);
   const task = catalogTasks.find(name => name.toLowerCase() === q.toLowerCase());

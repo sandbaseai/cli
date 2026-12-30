@@ -777,3 +777,14 @@ test("pending runs keep the unsaved output path and client in the next step", as
   assert.doesNotMatch(result.out, /Saved output/);
   await assert.rejects(readFile(file), /ENOENT/);
 });
+
+test("web search API phrases fall back only on empty discovery", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  for (const [q, alias] of [["网页搜索接口", "web search"], ["联网搜索 API", "web search"],
+    ["Exa 搜索", "exa/search"], ["Exa Search API", "exa/search"]] as const) {
+    const { fetch, calls } = fakeFetch(() => toolResult({ count: 0, data: [] }));
+    await cli("search", [q, "-t", "api"], env, fetch);
+    assert.deepEqual(calls.map(c => (c.params?.arguments as { q: string }).q), [q, alias]);
+  }
+});
