@@ -3130,6 +3130,16 @@ test("opening a client command keeps its runner without saving the query", async
     document, URL, window: { addEventListener() {} },
     sessionStorage: { setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) }
   });
+  for (const term of ["ChatGPT MCP", "ＭＣＰ for ChatGPT", "ChatGPT MCP 接入指南", "ChatGPT setup"]) {
+    input.value = term;
+    filter();
+    assert.equal(openGuide.hidden, false, term);
+  }
+  for (const term of ["MCP", "ChatGPT --extra", "sandbase connect --client chatgpt MCP"]) {
+    input.value = term;
+    filter();
+    assert.equal(openGuide.hidden, true, term);
+  }
   input.value = "npx.cmd -y @sandbaseai/cli@latest connect --client chatgpt";
   filter();
   assert.equal(openGuide.hidden, false);

@@ -9,6 +9,16 @@
   const more = document.getElementById("more");
   const moreTitle = more.textContent;
   const normalize = value => value.normalize("NFKC").toLowerCase().replace(/[\s_-]+/g, "");
+  const aliases = new Map([
+    ["openaicodex", "codex"], ["codexcli", "codex"], ["cursoride", "cursor"],
+    ["claudecowork", "cowork"], ["通义千问代码", "qwen-code"], ["千问代码", "qwen-code"]
+  ]);
+  function clientQuery(value) {
+    const raw = normalize(value);
+    const name = raw.replace(/^mcpfor/, "").replace(/(?:接入指南|接入|配置|setup)$/, "")
+      .replace(/mcp$/, "").replace(/桌面版?$/, "desktop").replace(/命令行版?$/, "cli");
+    return name || raw;
+  }
   // Keep the static links, including any setup choices applied by setup.js.
   const rows = [...guides.children, ...document.querySelectorAll(".clients a")].map(row => {
     const link = row.querySelector("a") || row;
@@ -49,10 +59,11 @@
     }
     inferredWindows.clear();
     const command = pastedCommand();
-    const query = normalize(input.value);
+    const query = clientQuery(input.value);
+    const exact = command?.[2] || aliases.get(query);
     let count = 0;
     for (const { row, name, id, normalizedId } of rows) {
-      row.hidden = command ? id !== command[2] : !(name.includes(query) || normalizedId.includes(query));
+      row.hidden = exact ? id !== exact : !(name.includes(query) || normalizedId.includes(query));
       if (row.closest("[data-diagnostics]")) {
         row.hash = command?.[1] === "doctor" && !row.hidden ? "#verify" : "#connect";
       }
