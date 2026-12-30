@@ -1726,7 +1726,12 @@
     emptyNotice = "";
     resetRecovery();
     if (!matches.length) {
-      const suggested = !quotaApi && !excluded && suggestId(parsed, type, onlyFree);
+      // Prefer the exact ID over a spelling suggestion when only the type is wrong.
+      const hiddenId = type && !excluded && query.includes("/") &&
+        index.models.find(item => item.name.toLowerCase() === query && !matchesType(type, item.type));
+      const target = hiddenId && Array.from(get("type").options || []).find(option => option.value === hiddenId.type);
+      const wrongType = target && rankModels([hiddenId], parsed, "", onlyFree)[0].length;
+      const suggested = !wrongType && !quotaApi && !excluded && suggestId(parsed, type, onlyFree);
       if (choices.length > 1) {
         offerRecovery(t("Several platform names match. Choose the exact spelling.", "有多个平台名称匹配，请选择准确的名称。"));
         for (const name of choices) {
@@ -1754,6 +1759,17 @@
             get("query").value = t("free API", "免费 API");
             get("type").value = get("price-sort").value = "";
           });
+      } else if (wrongType) {
+        const resetPrice = !comparePrices([hiddenId]).length;
+        const label = target.textContent || target.value;
+        offerRecovery(resetPrice
+          ? t("This ID has a different type and no price in the selected unit.", "此 ID 属于其他类型，且没有所选单位的价格。")
+          : t("This ID exists outside the selected type.", "已找到此 ID，但它不属于当前所选类型。"),
+          resetPrice ? t("Clear price sorting and switch to ", "取消价格排序并切换到") + label
+            : t("Switch to ", "切换到") + label, () => {
+              get("type").value = target.value;
+              if (resetPrice) get("price-sort").value = "";
+            });
       } else if (suggested) {
         const resetPrice = !comparePrices([suggested]).length;
         const action = resetPrice
