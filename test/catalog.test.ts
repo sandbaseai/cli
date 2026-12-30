@@ -1414,18 +1414,28 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   Object.assign(eligible, { price: { free_quota: true, usd_per_call: 0 } });
   Object.assign(selectedType, { options: [{ value: "" }, { value: "llm" }, { value: "api", textContent: "数据 API" }] });
   items.push({ ...eligible, vendor: "Douyin", name: "douyin/video-comments" });
-  query.value = 'platform:"Douyin"';
-  selectedType.value = "api";
+  for (const term of ['platform:"Douyin"', "抖音", "douyin"]) {
+    query.value = term;
+    selectedType.value = "api";
+    freeFilter.checked = true;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, false);
+    assert.match((nodes.get("recover") as Element).textContent, /Douyin.*共享额度/);
+    await recovery.onclick({ preventDefault() {} });
+    assert.equal(query.value, 'platform:"Douyin" 免费 API');
+    assert.equal(freeFilter.checked, false);
+    assert.equal(selectedType.value, "api");
+    assert.equal(priorSort.value, "");
+    assert.ok(results.children.some(row => row.children[0]?.textContent === "douyin/video-comments"));
+  }
+  query.value = "";
   freeFilter.checked = true;
   await lookup.onsubmit({ preventDefault() {} });
-  assert.equal(recovery.hidden, false);
-  assert.match((nodes.get("recover") as Element).textContent, /Douyin.*共享额度/);
+  assert.match((nodes.get("recover") as Element).textContent, /所有平台/);
   await recovery.onclick({ preventDefault() {} });
-  assert.equal(query.value, 'platform:"Douyin" 免费 API');
+  assert.equal(query.value, "免费 API");
   assert.equal(freeFilter.checked, false);
   assert.equal(selectedType.value, "api");
-  assert.equal(priorSort.value, "");
-  assert.ok(results.children.some(row => row.children[0]?.textContent === "douyin/video-comments"));
   for (const term of ["Douyin free API", "抖音免费接口评论"]) {
     query.value = term;
     freeFilter.checked = term.startsWith("Douyin");
@@ -2185,7 +2195,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal((nodes.get("refresh") as { hidden: boolean }).hidden, false);
   assert.equal((nodes.get("refresh") as Element).textContent, "刷新");
 
-  for (const mode of ["same", "changed", "probe-error", "asset-error", "mixed-deployment"]) {
+  for (const mode of ["same", "changed", "probe-error", "asset-error", "mixed-deployment", "api-free"]) {
     const paths: string[] = [];
     const dataset = { generatedAt: snapshot.generated_at, revision: mode === "mixed-deployment" ? "other" : snapshot.revision };
     nodes.set("samples", { dataset, querySelectorAll: () => [] });
@@ -2203,8 +2213,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
         return new Response(new Uint8Array(url.endsWith("summary.json.gz") ? compressed : descriptions));
       }
     });
+    // A cold API search needs the API index even when :free is checked.
+    selectedType.value = mode === "api-free" ? "api" : "";
+    freeFilter.checked = mode === "api-free";
     query.value = "exa/search";
     await lookup.onsubmit({ preventDefault() {} });
+    if (mode === "api-free") {
+      assert.ok(paths.includes("search-v2-summary.json.gz"));
+      freeFilter.checked = false;
+      selectedType.value = "";
+      continue;
+    }
     assert.equal(paths[0], "free.json");
     assert.equal(paths.includes("index.json"), mode !== "same", mode);
     assert.equal(results.children[0]?.children[0]?.textContent, "exa/search");

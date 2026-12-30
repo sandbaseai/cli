@@ -1266,6 +1266,18 @@
     return [...names].filter(label => label?.toLowerCase() === target).sort();
   }
 
+  // Only a whole platform name or an empty API search can be redirected
+  // without losing task terms. Leave ambiguous names and partial IDs alone.
+  function quotaScope(input) {
+    const text = input.trim();
+    if (!text) return "";
+    const name = /^platform:"([^"]+)"$/i.exec(text)?.[1] || text;
+    const vendors = platformMatches(name);
+    if (vendors.length === 1 && !vendors[0].includes('"') &&
+        index.models.some(item => item.vendor === vendors[0] && item.type === "api")) return vendors[0];
+    return null;
+  }
+
   function parseQuery(input) {
     // Platform pages group by exact display name, including case and spaces.
     const text = inspectionQuery(input).trim();
@@ -1735,6 +1747,7 @@
       const hiddenTools = type && !excluded && toolName.test(query)
         ? rankModels(index.models, parsed, "", onlyFree)[0] : [];
       const suggested = !hiddenTools.length && !wrongType && !quotaApi && !excluded && suggestId(parsed, type, onlyFree);
+      const platform = onlyFree && type === "api" && !quotaApi ? quotaScope(get("query").value) : null;
       if (choices.length > 1) {
         offerRecovery(t("Several platform names match. Choose the exact spelling.", "有多个平台名称匹配，请选择准确的名称。"));
         for (const name of choices) {
@@ -1768,12 +1781,10 @@
             if (type && type !== "api") get("type").value = "api";
             if (get("price-sort").value !== "call") get("price-sort").value = "";
           });
-      } else if (onlyFree && type === "api" && choices.length === 1 &&
-          /^platform:"[^"]+"$/i.test(get("query").value.trim()) &&
+      } else if (platform !== null &&
           index.models.some(item => item.type === "api" && item.price?.free_quota === true)) {
-        const platform = parsed.platform;
-        const scoped = index.models.some(item => item.vendor === platform && item.type === "api" && item.price?.free_quota === true);
-        const message = scoped
+        const scoped = platform && index.models.some(item => item.vendor === platform && item.type === "api" && item.price?.free_quota === true);
+        const message = !platform || scoped
           ? t("Data API allowances and :free models are separate. Extra calls may be billed.",
             "数据 API 共享额度与 :free 模型分开计算，超额可能收费。")
           : t("This catalog lists no quota-eligible APIs for " + platform + ". The :free suffix applies to models.",
@@ -1984,6 +1995,11 @@
 
   function wantsFree() {
     return get("free").checked || parseQuery(get("query").value).free;
+  }
+
+  function useFreeSnapshot() {
+    // The :free-only snapshot cannot resolve data API quota eligibility.
+    return get("type").value !== "api" && wantsFree();
   }
 
   function freeData(data) {
@@ -2445,7 +2461,7 @@
     syncFilters();
     const parsed = parseQuery(get("query").value);
     const scope = embeddedScope(parsed);
-    if ((index?.scope === "free" && !wantsFree()) ||
+    if ((index?.scope === "free" && !useFreeSnapshot()) ||
         (["llm", "quota"].includes(index?.scope) && index.scope !== scope)) {
       pending?.abort();
       pending = null;
@@ -2500,10 +2516,10 @@
     }
     if (!refresh && !index) preview();
     try {
-      let result = await loadIndex(request.signal, !refresh && wantsFree(), refresh);
+      let result = await loadIndex(request.signal, !refresh && useFreeSnapshot(), refresh);
       if (pending !== request) return;
       // A different shortcut may be selected while the free subset is loading.
-      if (result.data.scope === "free" && !wantsFree()) result = await loadIndex(request.signal);
+      if (result.data.scope === "free" && !useFreeSnapshot()) result = await loadIndex(request.signal);
       if (pending !== request) return;
       request.abort();
       // Keep expanded commands and keyboard focus if the visible snapshot
