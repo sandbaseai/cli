@@ -4,6 +4,8 @@ on:
     paths:
       - 'docs/**/api-key/index.html'
       - 'docs/**/windows/index.html'
+      - 'docs/assets/client-directory.js'
+      - 'docs/assets/setup.js'
       - 'scripts/test-windows-install.ps1'
       - 'scripts/test-windows-guide.ps1'
       - '.github/workflows/windows-guide.yml'
