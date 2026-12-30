@@ -27,8 +27,8 @@
 <meta name="twitter:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta name="twitter:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
-<link rel="stylesheet" href="../../assets/quota.css?v=4874e81deab4">
-<script defer src="../../assets/setup.js?v=7194bbab22a4"></script>
+<link rel="stylesheet" href="../../assets/quota.css?v=4ae2183314f7">
+<script defer src="../../assets/setup.js?v=a48384fac29e"></script>
 </head>
 <body>
 <header><a data-model-link href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../api-quota/">English</a></header>
@@ -45,8 +45,11 @@
 <p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">浏览快照中适用免费额度的数据 API</a> · <a href="#examples">按平台浏览</a></p>
 <p>npm 镜像返回 E404？请查看 <a data-model-link href="../#resume">macOS 或 Linux 安装方法</a>或 <a data-model-link href="../windows/#registry">Windows 安装方法</a>。</p>
 <h2 id="eligibility">这个 API 适用免费额度吗？</h2>
-<p><span id="quota-example">以 App Store Search 为例。你可以替换为其他接口的 ID，见 </span><a data-model-link data-fixed-model href="../catalog/#filters=type=api">数据 API 目录</a>。</p>
-<p hidden id="catalog-return"><a id="catalog-entry" data-model-link data-fixed-model href="../catalog/">查看目录快照</a></p>
+<p id="quota-example">以 App Store Search 为例。你可以替换为其他接口的 ID，见 <a data-model-link data-fixed-model href="../catalog/#filters=type=api">数据 API 目录</a>。</p>
+<nav hidden id="catalog-return" aria-label="接口选择">
+<a id="catalog-entry" data-model-link data-fixed-model href="../catalog/">查看此接口</a>
+<a data-model-link data-fixed-model href="../catalog/#filters=type=api">更换接口</a>
+</nav>
 <label class="quota-shell" hidden><input type="checkbox" autocomplete="off">Windows PowerShell (.cmd)</label>
 <pre data-copy="复制接口查价命令"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
 <p>查看 <code>pricing.free_quota</code>。<code>daily_limit</code> 是组织内适用接口共用的每日上限，剩余次数需另查。如果没有这个字段，请先核实价格，不要假定本次调用免费。</p>

@@ -27,8 +27,8 @@
 <meta name="twitter:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
-<link rel="stylesheet" href="../assets/quota.css?v=4874e81deab4">
-<script defer src="../assets/setup.js?v=7194bbab22a4"></script>
+<link rel="stylesheet" href="../assets/quota.css?v=4ae2183314f7">
+<script defer src="../assets/setup.js?v=a48384fac29e"></script>
 </head>
 <body>
 <header><a data-model-link href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/api-quota/">中文</a></header>
@@ -45,8 +45,11 @@
 <p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">Browse data APIs with a free allowance in the snapshot</a> · <a href="#examples">Browse by platform</a></p>
 <p>If your npm mirror returns E404, see the installation steps for <a data-model-link href="../#resume">macOS or Linux</a> or <a data-model-link href="../windows/#registry">Windows</a>.</p>
 <h2 id="eligibility">Does this API qualify?</h2>
-<p><span id="quota-example">Use App Store Search as an example. Replace its ID with one from the </span><a data-model-link data-fixed-model href="../catalog/#filters=type=api">data API catalog</a>.</p>
-<p hidden id="catalog-return"><a id="catalog-entry" data-model-link data-fixed-model href="../catalog/">View catalog snapshot</a></p>
+<p id="quota-example">Use App Store Search as an example. Replace its ID with one from the <a data-model-link data-fixed-model href="../catalog/#filters=type=api">data API catalog</a>.</p>
+<nav hidden id="catalog-return" aria-label="API selection">
+<a id="catalog-entry" data-model-link data-fixed-model href="../catalog/">View this API</a>
+<a data-model-link data-fixed-model href="../catalog/#filters=type=api">Choose another API</a>
+</nav>
 <label class="quota-shell" hidden><input type="checkbox" autocomplete="off">Windows PowerShell (.cmd)</label>
 <pre data-copy="Copy inspection command"><code id="quota-command">npx -y @sandbaseai/cli@latest inspect app-store/search --json</code></pre>
 <p>Look for <code>pricing.free_quota</code>. <code>daily_limit</code> is shared across eligible APIs in your organization. It does not tell you how many calls are left. If the field is missing, do not assume a free call. Check the listed price before continuing.</p>
