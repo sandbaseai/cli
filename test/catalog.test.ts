@@ -1652,6 +1652,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   query.value = "demo/page";
   await lookup.onsubmit({ preventDefault() {} });
   const more = nodes.get("more") as { onclick(): void; hidden: boolean };
+  const skip = nodes.get("skip-results") as { onclick(): void; hidden: boolean };
+  assert.equal(skip.hidden, false);
+  skip.onclick();
+  assert.equal(focused, more);
   for (const first of [15, 30]) {
     assert.equal(results.children.length, first);
     more.onclick();

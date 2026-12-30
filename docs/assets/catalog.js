@@ -2212,8 +2212,11 @@
   function syncFilters() {
     const active = activeFilters().map(({ label }) => label);
     const edit = get("edit");
-    if (edit) edit.textContent = active.length && !get("query").value.trim()
+    const bottom = get("edit-end");
+    const action = active.length && !get("query").value.trim()
       ? t("Edit filters", "修改筛选") : t("Edit search", "修改搜索");
+    if (edit) edit.textContent = action;
+    if (bottom) bottom.textContent = action;
     const label = get("filter-label");
     if (!label) return;
     label.textContent = active.length ? [t("Filters", "筛选"), ...active].join(" · ")
@@ -2666,6 +2669,11 @@
   };
   get("lookup").onsubmit = event => submit(event);
   get("refresh").onclick = event => submit(event, Boolean(index));
+  const skipResults = get("skip-results");
+  if (skipResults) {
+    skipResults.hidden = false;
+    skipResults.onclick = () => get("more").focus();
+  }
   get("more").onclick = () => {
     const first = shown;
     renderUntil(first + 15);
@@ -2690,7 +2698,7 @@
     for (const link of document.querySelectorAll('a[href="#query"]')) {
       link.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const filter = link.id === "edit" && !get("query").value.trim() && activeFilters()[0];
+        const filter = (link.id === "edit" || link.id === "edit-end") && !get("query").value.trim() && activeFilters()[0];
         if (filter) {
           event.preventDefault();
           get("filters").open = true;

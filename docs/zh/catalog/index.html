@@ -362,8 +362,22 @@ h1 + p { margin-bottom: 4px; }
 :is(#results, #preview) .input-field > button:is(:hover,:focus-visible) { border-color: var(--accent); }
 .input-field .field-note { color: var(--muted); font-size: .875rem; }
 .input-field summary { min-height: 44px; }
+
+.result-end { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.result-end #more { margin: 0; }
+#edit-end { display: inline-flex; align-items: center; min-height: 44px; }
+#results:empty + .result-end, #skip-results:has(~ .result-end #more[hidden]) { display: none; }
+#skip-results:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 </style>
-<script defer src="../../assets/catalog.js?v=447d6355610c"></script>
+<script defer src="../../assets/catalog.js?v=3236a2792102"></script>
 </head>
 <body>
 <header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="en" href="../../catalog/">English</a></header>
@@ -456,8 +470,12 @@ h1 + p { margin-bottom: 4px; }
 </div>
 <div id="preview" hidden></div>
 <p id="request-model" hidden><a rel="noreferrer" href="https://github.com/sandbaseai/sandbase/issues/new?template=capability-request.yml">缺少模型或 API？在 GitHub 提交需求</a> · 公开表单，不会自动填入搜索词。</p>
+<button type="button" id="skip-results" hidden>跳至“显示更多”</button>
 <ul id="results"></ul>
+<div class="result-end">
 <button id="more" hidden>显示更多</button>
+<a id="edit-end" href="#query">修改搜索</a>
+</div>
 </div>
 <!-- snapshot examples -->
 <details id="samples" data-generated-at="2026-12-30T12:32:20Z" data-date="2026-12-30" data-revision="962ac2eb153de3816a9ea1683841b4a4905e51087abcb54288bf518336073c67"><summary>按任务查看参数示例 · 2026-12-30</summary>
