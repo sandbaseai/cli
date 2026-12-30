@@ -572,6 +572,8 @@
     const input = element("input", "");
     input.type = "search";
     input.autocomplete = "off";
+    input.autocapitalize = "none";
+    input.setAttribute("autocorrect", "off");
     input.spellcheck = false;
     input.ariaLabel = label.textContent + " · " + name;
     const count = element("span", "");
@@ -2640,6 +2642,16 @@
     fallback.hidden = true;
   }
   if (sharing && typeof location !== "undefined") {
+    // Focusing the query must not replace a shared filter fragment before an edit.
+    for (const link of document.querySelectorAll('a[href="#query"]')) {
+      link.addEventListener("click", event => {
+        if (!linkedFilters || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const query = get("query");
+        query.focus({ preventScroll: true });
+        query.scrollIntoView({ block: "start" });
+      });
+    }
     sharing.hidden = false;
     sharing.ontoggle = updateShare;
     function restoreFilters() {
