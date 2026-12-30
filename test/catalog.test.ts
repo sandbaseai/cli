@@ -2923,12 +2923,14 @@ test("the SDK handoff offers shell checks that reject malformed keys before curl
 test("offline support extracts only trace fields and clears stale file reads", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
-  const paste = { value: "", oninput() {} };
+  let focused = false;
+  const paste = { value: "", oninput() {}, focus() { focused = true; } };
+  const clearResult = { onclick() {} };
   const input = { files: [] as { size: number; text(): Promise<string> }[], onchange: async () => {} };
   const code = { textContent: "" };
   const result = { hidden: true, querySelector: (s: string) => s === "code" ? code : { dataset: { copy: "Copy" } } };
   const nodes: Record<string, unknown> = {
-    "trace-reader": { open: false }, "trace-paste": paste, "trace-file": input, "trace-result": result, "trace-message": {}
+    "trace-reader": { open: false }, "trace-clear": clearResult, "trace-paste": paste, "trace-file": input, "trace-result": result, "trace-message": {}
   };
   let leave = () => {};
   runInNewContext(await readFile("docs/assets/free-trace.js", "utf8"), {
@@ -2945,6 +2947,10 @@ test("offline support extracts only trace fields and clears stale file reads", a
   };
   await choose(report);
   assert.deepEqual(JSON.parse(code.textContent), { utc, request_id: report.request_id });
+  clearResult.onclick();
+  assert.ok(focused);
+  assert.ok(result.hidden);
+  assert.equal(code.textContent, "");
   const error = { code: "INSUFFICIENT_BALANCE", message: "private", free_model_trace: { utc, request_id: report.request_id, raw: "private" } };
   paste.value = JSON.stringify({ error }, null, 2);
   paste.oninput();

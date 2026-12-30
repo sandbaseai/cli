@@ -33,10 +33,12 @@
 .launcher + pre { margin-top: 0; }
 #trace-paste { display: block; width: 100%; min-height: 48px; margin: .5rem 0 1rem; padding: .75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--control); font: inherit; resize: vertical; }
 #trace-file { display: block; max-width: 100%; min-height: 44px; margin-top: .5rem; }
-#trace-result pre { overflow-wrap: anywhere; }
+#trace-result:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+#trace-result pre { grid-column: 1 / -1; overflow-wrap: anywhere; }
+#trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
 <script defer src="../assets/setup.js?v=02f238345c70"></script>
-<script defer src="../assets/free-trace.js?v=ca40ee04ed90"></script>
+<script defer src="../assets/free-trace.js?v=75e18248fcc6"></script>
 </head>
 <body>
 <header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/free-models/">中文</a></header>
@@ -109,9 +111,9 @@ fmt.Println(string(trace))</code></pre>
 <label for="trace-file">Or choose a JSON file</label>
 <input id="trace-file" type="file" accept=".json,application/json" autocomplete="off">
 <p id="trace-message" role="status"></p>
-<div id="trace-result" hidden><pre data-copy="Copy support details"><code></code></pre></div>
+<div id="trace-result" hidden><pre data-copy="Copy support details"><code></code></pre><button type="button" id="trace-clear">Clear result</button></div>
 </details>
-<p>Still have the diagnostic in your terminal? Run this command from the <a href="#offline">latest repository root</a> first. At the prompt, paste the single JSON line from the original script and press Enter. No second request is needed.</p>
+<p>Still have the diagnostic in your terminal? Run this command from the <a href="#offline">latest repository root</a> first. At the prompt, paste the full diagnostic JSON and press Enter. Multiline JSON is supported. No second request is needed.</p>
 <pre data-copy="Copy command to paste a diagnostic"><code>python3 examples/python/check_free_chat.py --support-report -</code></pre>
 <p>Review the last line and share only <code>utc</code> and <code>request_id</code>. If the ID is missing, share the time alone.</p>
 <details><summary>Already saved report.json? Extract details offline from the file</summary>
