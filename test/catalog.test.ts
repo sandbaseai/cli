@@ -2334,7 +2334,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
         models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
       "estimate-model": { href: "", textContent: "", hidden: true },
       "adjust-count": { hidden: true, textContent: "" }, error: { textContent: "" },
-      share: field(0), filter: { value: "", addEventListener() {} }, input: field(100), output: field(50), language: { href: "https://example.org/" },
+      tier: { textContent: "" }, share: field(0), filter: { value: "", addEventListener() {} }, input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, inspect: { href: "" }, estimate: { textContent: "" }, details: { hidden: false }
     };
     const warning = { hidden: true, textContent: "" };
@@ -2349,6 +2349,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.match(warning.textContent, /2026-12-26T01:00:00Z/);
     assert.equal(new URLSearchParams(new URL(nodes.language.href).hash.slice(1)).get("catalog"), "2026-12-26T01:00:00Z");
     assert.equal(nodes.estimate.textContent, "$0.0005");
+    assert.match(nodes.tier.textContent, /99 .*\$0\.000199\n100 .*\$0\.0005/);
     assert.equal(nodes.inspect.href, "../?model=a%2Fb&input=" + nodes.input.valueAsNumber + "&output=50#inspect");
     assert.deepEqual(nodes["estimate-model"], {
       href: "https://sandbaseai.github.io/cli/" + lang + "catalog/#filters=q=a%2Fb", textContent: "a/b", hidden: false
@@ -2356,6 +2357,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
     nodes.input.valueAsNumber = 99;
     run();
     assert.equal(nodes.estimate.textContent, "$0.000199");
+    assert.match(nodes.tier.textContent, /99 .*\$0\.000199\n100 .*\$0\.0005/);
     nodes.input.valueAsNumber = 151;
     run();
     assert.match(nodes.error.textContent, / 1 token/);

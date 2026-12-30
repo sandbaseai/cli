@@ -441,6 +441,16 @@
     }
     get("tier").textContent = threshold > 0
       ? t("Tier starts at ", "当前价格档位从 ") + format(threshold) + t(" input tokens", " 输入 token 起算") : "";
+    // Compare whole requests at the nearest tier reachable with the same output.
+    const boundary = row.tiers.map(tier => tier[0])
+      .filter(start => start > 1 && start <= 100000000 && row.context && start + output <= row.context)
+      .sort((a, b) => Math.abs(a - prompt) - Math.abs(b - prompt))[0];
+    if (boundary) {
+      const at = count => format(count) + t(" input", " 输入") + " = " + usd(quote(row, count, output).total);
+      const comparison = t("Totals with " + format(output) + " output tokens",
+        "跨档总价对比（输出 " + format(output) + " token）") + "\n" + at(boundary - 1) + "\n" + at(boundary);
+      get("tier").textContent += (threshold ? "\n" : "") + comparison;
+    }
     get("inspect").href = "../?model=" + encodeURIComponent(id) + "&input=" + prompt + "&output=" + output + setupQuery("&") + "#inspect";
     get("examples").href = "https://github.com/sandbaseai/sandbase/blob/main/" + row.doc + "#call-it";
     get("python").textContent = offlineCommand(false);
