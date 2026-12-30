@@ -63,7 +63,20 @@
   transform: rotate(45deg);
   margin: 0 .875rem 0 .625rem;
 }
-.client-guide h1 + nav { margin-top: 1.25rem; }
+.client-guide h1 + nav {
+  margin-top: 1.25rem;
+  gap: 0 1rem;
+  padding-block: .25rem;
+  font-size: .9375rem;
+}
+@media (max-width: 30rem) {
+  .client-guide h1 + nav {
+    column-gap: .5rem;
+    font-size: .875rem;
+  }
+  .client-guide h1 + nav a { justify-content: center; }
+  .client-guide:lang(zh) h1 + nav { justify-content: space-between; }
+}
 
 .client-guide .guide-runner:not([hidden]) {
   display: flex;
