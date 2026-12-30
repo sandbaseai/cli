@@ -33,10 +33,12 @@
 .launcher + pre { margin-top: 0; }
 #trace-paste { display: block; width: 100%; min-height: 48px; margin: .5rem 0 1rem; padding: .75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--control); font: inherit; resize: vertical; }
 #trace-file { display: block; max-width: 100%; min-height: 44px; margin-top: .5rem; }
-#trace-result pre { overflow-wrap: anywhere; }
+#trace-result:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+#trace-result pre { grid-column: 1 / -1; overflow-wrap: anywhere; }
+#trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
 <script defer src="../../assets/setup.js?v=02f238345c70"></script>
-<script defer src="../../assets/free-trace.js?v=ca40ee04ed90"></script>
+<script defer src="../../assets/free-trace.js?v=75e18248fcc6"></script>
 </head>
 <body>
 <header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../free-models/">English</a></header>
@@ -109,9 +111,9 @@ fmt.Println(string(trace))</code></pre>
 <label for="trace-file">或选择 JSON 文件</label>
 <input id="trace-file" type="file" accept=".json,application/json" autocomplete="off">
 <p id="trace-message" role="status"></p>
-<div id="trace-result" hidden><pre data-copy="复制反馈信息"><code></code></pre></div>
+<div id="trace-result" hidden><pre data-copy="复制反馈信息"><code></code></pre><button type="button" id="trace-clear">清除结果</button></div>
 </details>
-<p>原诊断结果还在终端里？在<a href="#offline">最新版仓库根目录</a>先运行下方命令，看到提示后粘贴原脚本输出的单行 JSON，按回车。无需再次请求。</p>
+<p>原诊断结果还在终端里？在<a href="#offline">最新版仓库根目录</a>先运行下方命令，看到提示后粘贴完整的诊断 JSON，按回车。支持多行输入，无需再次请求。</p>
 <pre data-copy="复制粘贴诊断结果的命令"><code>python3 examples/python/check_free_chat.py --support-report -</code></pre>
 <p>核对后只分享最后一行中的 <code>utc</code> 和 <code>request_id</code>。没有请求 ID 时只提供时间即可。</p>
 <details><summary>已保存为 report.json？从文件离线提取</summary>

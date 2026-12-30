@@ -40,13 +40,19 @@
     result.hidden = true;
   }
 
+  document.getElementById("trace-clear").onclick = () => {
+    clear();
+    message.textContent = zh ? "已清除页面上的反馈信息。" : "Support details cleared from this page.";
+    paste.focus();
+  };
+
   function show(text) {
     const trace = extract(text);
     output.textContent = JSON.stringify(trace);
     message.textContent = trace.request_id
       ? (zh ? "分享前请核对时间和请求 ID。" : "Review the time and request ID before sharing.")
       : (zh ? "未找到有效的请求 ID，只需提供时间。" : "No valid request ID found. Share only the time.");
-    result.querySelector("button").textContent = result.querySelector("pre").dataset.copy;
+    result.querySelector("pre + button").textContent = result.querySelector("pre").dataset.copy;
     result.hidden = false;
   }
 
