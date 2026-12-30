@@ -815,7 +815,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   const results = new Element();
   const query = new Element();
-  const lookup = {} as { onsubmit: (event: { preventDefault(): void; submitter?: { value: string } }) => Promise<void> };
+  const lookup = {} as { oninput(event: object): void; onsubmit: (event: { preventDefault(): void; submitter?: { value: string } }) => Promise<void> };
   const nodes = new Map<string, object>([["lookup", lookup], ["query", query], ["results", results]]);
   const script = await readFile("docs/assets/catalog.js", "utf8");
   const copied: string[] = [];
@@ -1095,6 +1095,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children.length, 1);
     assert.equal(results.children[0]?.children[0]?.textContent, "bing/reverse-image");
   }
+  query.value = "免费画图";
+  lookup.oninput({ target: query });
+  assert.equal(results.children.length, 0, "editing a search must remove previous prices");
+  assert.equal((nodes.get("more") as { hidden: boolean }).hidden, true);
+  assert.match((nodes.get("notice") as Element).textContent, /重新搜索/);
   items.push({ ...eligible, name: "demo/vector", type: "embedding", tags: [] },
     { ...eligible, name: "demo/audio-embeddings", type: "audio", tags: ["embedding"] });
   for (const term of ["文本向量", "向量模型", "语义搜索", "text embeddings", "semantic search", "demo embedding models"]) {
