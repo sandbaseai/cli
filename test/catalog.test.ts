@@ -697,10 +697,11 @@ test("Windows recovery keeps one client and model across language switches", asy
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const value of ["codex", "rovo", "claude-code", "a&client=b", "a%20b", "bad/arg"]) {
-    const location = new URL("https://example.org/windows/?model=a/b:free&private=ignored&client=" + value + "#path");
+    const origin = value === "codex" ? "return=quota" : "return=quota&return=other";
+    const location = new URL("https://example.org/windows/?model=a/b:free&private=ignored&" + origin + "&client=" + value + "#path");
     const back = { href: "https://example.org/?shell=cmd#connect" };
     const key = new URL("https://example.org/api-key/?shell=cmd#powershell");
-    const language = new URL("https://example.org/zh/windows/");
+    const language = Object.assign(new URL("https://example.org/zh/windows/"), { lang: "zh-CN" });
     const document = {
       documentElement: { lang: "en" },
       querySelector: (s: string) => s === "#windows-return" ? back : s === "header a[lang]" ? language : null,
@@ -711,6 +712,9 @@ test("Windows recovery keeps one client and model across language switches", asy
     assert.equal(language.hash, "#path");
     assert.equal(key.searchParams.get("shell"), "cmd");
     assert.equal(new URL(back.href).hash, "#connect");
+    assert.equal(new URL(back.href).searchParams.get("return"), value === "codex" ? "quota" : null);
+    assert.equal(language.searchParams.get("return"), value === "codex" ? "quota" : null);
+    assert.equal(key.searchParams.has("return"), false);
     for (const link of [new URL(back.href), language, key]) {
       assert.equal(link.searchParams.get("client"), ["codex", "rovo", "claude-code"].includes(value) ? value : null);
       assert.equal(link.searchParams.get("model"), "a/b:free");

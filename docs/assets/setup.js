@@ -144,6 +144,9 @@
       if (keyGuide && exampleLanguage !== "python" && /\/(?:api-key|sdk-offline)\/$/.test(url.pathname)) {
         url.searchParams.set("lang", exampleLanguage);
       }
+      if (windowsReturn && fromQuota && (link === windowsReturn || link.lang || url.pathname === new URL("../", location.href).pathname)) {
+        url.searchParams.set("return", "quota");
+      }
       if ((keyGuide || freeLookup || windowsReturn || quota) && selected) url.searchParams.set("client", selected);
       if (python === "py -3") url.searchParams.set("python", "py");
       else if (client) url.searchParams.delete("python");
@@ -787,6 +790,7 @@
       const help = document.querySelector(selector);
       if (!help) continue;
       const url = new URL(path, location.href);
+      if (quotaReturn() && path.startsWith("windows/")) url.searchParams.set("return", "quota");
       if (windows && (selector === "#key-help" || selector === "#quota-help")) url.searchParams.set("shell", "cmd");
       if (python === "py -3") url.searchParams.set("python", "py");
       if (client.value) url.searchParams.set("client", client.value);
