@@ -87,6 +87,13 @@ test("both setup pages offer the catalog's exact client IDs and delivery methods
     const html = await readFile(path, "utf8");
     const options = [...html.matchAll(/<option value="([^"]+)" data-delivery="([^"]+)">([^<]+)<\/option>/g)];
     assert.deepEqual(options.map(match => match.slice(1)), clientCatalog.map(c => [c.id, c.delivery, c.label]));
+    const count = clientCatalog.length + (path.includes("/zh/") ? " 个 AI 客户端" : " AI clients");
+    assert.ok(html.match(/<meta name="description" content="([^"]+)"/)?.[1]?.includes(count));
+    const groups = [...html.matchAll(/<optgroup label="([^"]+)">([\s\S]*?)<\/optgroup>/g)];
+    const methods = [...new Set(clientCatalog.map(c => c.delivery))];
+    assert.equal(new Set(groups.map(group => group[1])).size, methods.length);
+    assert.deepEqual(groups.map(group => [...group[2]!.matchAll(/data-delivery="([^"]+)"/g)].map(m => m[1])),
+      methods.map(method => clientCatalog.filter(c => c.delivery === method).map(c => c.delivery)));
     const fallback = html.split('<details id="client-fallback">')[1]?.split("</ul>")[0] ?? "";
     for (const action of ["connect", "doctor"]) {
       const expected = clientCatalog.filter(c => action === "connect" || c.delivery === "adapter");
