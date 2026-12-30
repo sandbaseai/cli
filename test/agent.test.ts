@@ -750,3 +750,30 @@ test("runs get accepts a single positional or flagged ID for a read-only lookup"
   assert.equal(calls.length, 4);
   for (const call of calls) assert.equal((call.params as { name: string }).name, "sandbase_run_get");
 });
+
+test("an interrupted first lookup keeps the requested target and output options", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const { fetch } = fakeFetch(() => connectTimeout());
+  const file = join(env.HOME!, "a result.json");
+  const result = await cli("runs", ["get", "r1", "--client", "codex", "--service", "svc_test", "-w", "--timeout", "12", "-o", file, "-j"], env, fetch);
+  const lost = JSON.parse(result.out);
+  assert.equal(lost.run_id, "r1");
+  assert.equal(lost.error.code, "NETWORK");
+  assert.ok(lost.error.hint.includes(`sandbase runs get -r r1 --service svc_test -w --timeout 12 -o '${file}' --client codex -j`));
+  assert.doesNotMatch(lost.error.hint, /already started/);
+  const once = await cli("runs", ["get", "r1"], env, fetch);
+  assert.match(once.err, /Retry the lookup with .sandbase runs get -r r1`/);
+  await assert.rejects(readFile(file), /ENOENT/);
+});
+
+test("pending runs keep the unsaved output path and client in the next step", async () => {
+  const env = await home();
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const { fetch } = fakeFetch(() => toolResult({ status: "running" }));
+  const file = join(env.HOME!, "my result.json");
+  const result = await cli("runs", ["get", "r2", "--client", "codex", "-o", file], env, fetch);
+  assert.ok(result.out.includes(`sandbase runs get -r r2 -w -o '${file}' --client codex`));
+  assert.doesNotMatch(result.out, /Saved output/);
+  await assert.rejects(readFile(file), /ENOENT/);
+});
