@@ -29,8 +29,9 @@ jq -e 'any(.clients[]; .id == "minimax-code") and any(.clients[]; .id == "rovo" 
 echo "Checking offline client previews from the published package"
 npx -y @sandbaseai/cli@latest catalog > supported.txt
 npx -y @sandbaseai/cli@latest catalog --client codex > preview.txt
-grep -Fxq '  sandbase connect --client codex' preview.txt
-grep -Fxq '  sandbase doctor --client codex' preview.txt
+grep -Fxq 'Preview setup for one ID: npx -y @sandbaseai/cli@latest catalog --client codex' supported.txt
+grep -Fxq '  npx -y @sandbaseai/cli@latest connect --client codex' preview.txt
+grep -Fxq '  npx -y @sandbaseai/cli@latest doctor --client codex' preview.txt
 node --input-type=module <<'NODE'
 import { readFileSync } from "node:fs";
 const rows = readFileSync("supported.txt", "utf8").split("\n").map(line => line.trim().replace(/\s+/g, " "));
