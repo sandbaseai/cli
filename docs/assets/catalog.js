@@ -1080,7 +1080,7 @@
     // Match the Exa page title and Chinese task names without touching IDs or free-quota phrases.
     const task = tokens.slice(0, tokens.at(-1)?.startsWith("vendor:") ? -1 : undefined);
     const phraseKey = task.join(" ");
-    if (/^exa *(?:search|(?:网页|网络|联网)?搜索) *(?:apis?|接口)?$/.test(phraseKey)) {
+    if (/^exa *(?:search *(?:apis?|接口)|(?:网页|网络|联网)?搜索 *(?:apis?|接口)?)$/.test(phraseKey)) {
       tokens.splice(0, task.length, "exa/search");
     } else if (/^(?:网页|网络|联网)搜索 *(?:apis?|接口)$/.test(phraseKey)) {
       tokens.splice(0, task.length, "网页搜索");
@@ -1089,6 +1089,9 @@
     if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
     if (vendorSlug) tokens.pop();
+    // Match generated GitHub headings before interpreting words such as "free" as filters.
+    const heading = /^(?:# )?(.+ api: (?:availability|pricing, parameters and code examples))$/.exec(tokens.join(" "))?.[1];
+    if (heading) tokens.length = 0;
     // Keep the task when "search" separates the allowance and API nouns.
     const phrase = tokens.join(" ");
     const allowance = /^free (data|search|web search) apis?$/.exec(phrase) ||
@@ -1208,7 +1211,7 @@
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi || tasks.length) types.push("api");
-    return { words, terms, tasks, free, platform: selectedPlatform, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
+    return { heading, words, terms, tasks, free, platform: selectedPlatform, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -1230,7 +1233,7 @@
     "product-reviews": ["/reviews", "/product-reviews"]
   };
 
-  function rankModels(models, { words, terms, tasks, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree, summaryOnly = false) {
+  function rankModels(models, { heading, words, terms, tasks, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree, summaryOnly = false) {
     const shopping = terms.filter(term => Object.hasOwn(shoppingTasks, term));
     const prefixes = words.filter(word => Object.hasOwn(families, word)).map(word => families[word]);
     const phrase = terms.join(" ");
@@ -1258,6 +1261,12 @@
       if (prefixes.some(prefix => !item.name.toLowerCase().startsWith(prefix))) continue;
       if (requiredTags.length && (isUpcoming(item) || requiredTags.some(tag => !item.tags.includes(tag)))) continue;
       const title = (item.display_name || "").toLowerCase();
+      if (heading) {
+        const label = title.trim().replace(/\s+/g, " ");
+        const suffix = isUpcoming(item) ? ": availability" : ": pricing, parameters and code examples";
+        if (label + (label.endsWith(" api") ? "" : " api") + suffix === heading) groups[0].push(item);
+        continue;
+      }
       const name = item.name.toLowerCase();
       if (tasks.length) {
         // A metric in the description does not establish the purpose of an endpoint.
