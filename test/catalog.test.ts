@@ -831,6 +831,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     navigator: { clipboard: { writeText: async (value: string) => { copied.push(value); } } },
     document: {
       documentElement: { lang: "zh" },
+      querySelectorAll: () => [],
       createElement: () => new Element(),
       getElementById(id: string) {
         if (!nodes.has(id)) nodes.set(id, new Element());
@@ -2368,7 +2369,9 @@ test("catalog shares only explicit filters and restores validated fragments", as
   const sharing = { open: false, hidden: true, ontoggle: () => {} };
   const warning = { hidden: true, focus() {} };
   const language = { href: "../zh/catalog/" };
-  const query = { value: "网页搜索 + exa" };
+  let editing = false;
+  let edit = (_event: object) => {};
+  const query = { value: "网页搜索 + exa", focus() { editing = true; }, scrollIntoView() {} };
   const type = { value: "api", options: [{value: ""}, {value: "api"}] };
   const free = { checked: false };
   const sort = { value: "call" };
@@ -2404,7 +2407,10 @@ test("catalog shares only explicit filters and restores validated fragments", as
       if (name === "hashchange") restore = fn;
       if (name === "pageshow") pageshow = () => fn({ persisted: false });
     } },
-    document: { documentElement: {lang: "en"}, querySelectorAll: () => [], createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
+    document: { documentElement: {lang: "en"},
+      querySelectorAll: (selector: string) => selector === 'a[href="#query"]'
+        ? [{ addEventListener(_name: string, fn: typeof edit) { edit = fn; } }] : [],
+      createElement: () => new ShareNode(), getElementById: (id: string) => nodes[id] ??= {} }
   });
   assert.equal(submissions, 0);
   assert.equal(links.length, 0);
@@ -2451,6 +2457,10 @@ test("catalog shares only explicit filters and restores validated fragments", as
   location.hash = "#filters=q=exa&type=api&limit=3";
   restore();
   assert.equal(warning.hidden, true);
+  let prevented = false;
+  edit({ preventDefault() { prevented = true; } });
+  assert.ok(prevented && editing);
+  assert.equal(location.hash, "#filters=q=exa&type=api&limit=3");
   assert.equal(language.href, alternate + "#filters=q=exa&type=api&limit=3");
   assert.ok(links[0]!.textContent.endsWith("type=api&limit=3"));
   assert.ok(links[6]!.textContent.includes("type=api&limit=3"));
