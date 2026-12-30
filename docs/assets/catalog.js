@@ -52,7 +52,7 @@
   const preference = preferences ? "?" + preferences : "";
   const exampleLanguage = ["js", "go"].includes(choice("lang")) ? choice("lang") : "";
   const exampleChoices = [preferences, exampleLanguage && "lang=" + exampleLanguage].filter(Boolean).join("&");
-  let pastedExample;
+  let pastedExample, pastedField;
   function exampleLink(name) {
     const settings = pastedExample?.id === name ? pastedExample.settings : exampleChoices;
     return "../sdk-offline/?model=" + encodeURIComponent(name) + (settings ? "&" + settings : "") + "#examples";
@@ -545,7 +545,7 @@
     "omio/search": ["376217", "376946", t("Omio place ID", "Omio 地点 ID")]
   };
 
-  function fieldFilter(keys, lines, name) {
+  function fieldFilter(keys, lines, name, initial) {
     const label = element("label", t("Filter these fields by name", "按字段名筛选下列参数"));
     label.className = "field-filter";
     const input = element("input", "");
@@ -557,6 +557,13 @@
     count.setAttribute("role", "status");
     const normalize = text => text.toLowerCase().replace(/[\s_-]+/g, "");
     const names = keys.map(normalize);
+    const command = element("code", "");
+    command.className = "offline-command";
+    const copy = copyButton(t("Copy filtered Python command", "复制筛选后的 Python 命令"), command, name);
+    const offline = element("details", "");
+    offline.hidden = true;
+    offline.append(element("summary", t("Inspect matches offline", "离线查看匹配字段")),
+      offlineHint(t("Run from the SDK repository root.", "在 SDK 仓库根目录运行。")), command, copy);
     input.oninput = () => {
       const query = normalize(input.value);
       let matches = 0;
@@ -564,12 +571,21 @@
         line.hidden = !names[i].includes(query);
         if (!line.hidden) matches++;
       });
+      // Never copy raw search input into a shell command.
+      offline.hidden = !matches || !safeId(name) || !/^[a-z0-9]+$/.test(query);
+      copy.resetFeedback();
+      command.textContent = offline.hidden ? "" :
+        launcher + " examples/python/import_catalog.py --show " + name + " --field " + query + " --json";
       count.textContent = !query ? "" : matches
         ? t(matches + " of " + keys.length + " fields", "匹配 " + matches + " / " + keys.length + " 项")
         : t("No matching fields. Clear the filter or try a shorter name.", "没有匹配的字段。清空筛选或输入更短的名称。");
     };
+    if (initial) {
+      input.value = initial;
+      input.oninput();
+    }
     label.append(input, count);
-    return label;
+    return [label, offline];
   }
 
   function inputDetails(panel, item) {
@@ -719,7 +735,11 @@
           extra.open = !rows.length;
           extra.append(element("summary", t("Other fields, including conditional inputs", "其他参数（含条件必填项）") + " (" + others.length + ")"));
           const lines = others.map(renderField);
-          if (others.length >= 12) extra.append(fieldFilter(others, lines, item.name));
+          if (others.length >= 12) {
+            const initial = pastedField?.id === item.name ? pastedField.query : "";
+            if (initial) extra.open = true;
+            extra.append(...fieldFilter(others, lines, item.name, initial));
+          }
           extra.append(...lines);
           rows.push(extra);
         }
@@ -1085,6 +1105,12 @@
     if (args && safeId(args[1])) return { id: args[1], windows: prefix[1] === "py -3", language: args[2] };
   }
 
+  function offlineInspection(value) {
+    if (!offlinePrefix.test(value)) return;
+    const match = /^--show (\S+)(?: --field ([a-zA-Z0-9_][a-zA-Z0-9_-]*))?(?: --json)?$/.exec(value.replace(offlinePrefix, ""));
+    if (match && (safeId(match[1]) || toolName.test(match[1]))) return { id: match[1], query: match[2] };
+  }
+
   function inspectionQuery(input) {
     const value = input.trim();
     if (checkPrefix.test(value)) return exampleCheck(value)?.id || value;
@@ -1093,10 +1119,7 @@
       const inner = value.slice(1, -1);
       if (safeId(inner) || toolName.test(inner)) return inner;
     }
-    if (offlinePrefix.test(value)) {
-      const match = /^--show ([^\s]+)(?: --json)?$/.exec(value.replace(offlinePrefix, ""));
-      return match && (safeId(match[1]) || toolName.test(match[1])) ? match[1] : value;
-    }
+    if (offlinePrefix.test(value)) return offlineInspection(value)?.id || value;
     const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(value);
     // A client selects credentials in the CLI, never a different catalog ID.
     const args = inspect?.[1].replace(/[ \t]--client(?:=|[ \t]+)[a-z0-9][a-z0-9-]{0,47}(?=[ \t]|$)/, "").trimEnd();
@@ -2200,6 +2223,7 @@
       return;
     }
     const inspected = inspectionQuery(value);
+    if (!refresh) pastedField = event.submitter?.value ? undefined : offlineInspection(value);
     const offlineSearch = offlinePrefix.test(value)
       && /^--search "([^"\s]+)"(?: --json)?$/.exec(value.replace(offlinePrefix, ""));
     const link = catalogLink.exec(offlineSearch ? offlineSearch[1] : value);
@@ -2494,7 +2518,7 @@
   get("lookup").oninput = event => {
     if (event?.target === get("query")) {
       sharedLimit = "";
-      pastedExample = undefined;
+      pastedExample = pastedField = undefined;
     }
     filtersChanged();
   };
