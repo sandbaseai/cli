@@ -1407,7 +1407,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   priorSort.value = "input";
   nodes.set("price-sort", priorSort);
   Object.assign(eligible, { price: { free_quota: true, usd_per_call: 0 } });
+  Object.assign(selectedType, { options: [{ value: "" }, { value: "llm" }, { value: "api", textContent: "数据 API" }] });
   for (const unit of ["input", "call"]) {
+    selectedType.value = "video";
+    priorSort.value = unit;
+    query.value = "exa/search";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, false);
+    assert.match((nodes.get("recover") as Element).textContent, /切换到数据 API/);
+    assert.equal(selectedType.value, "video");
+    await recovery.onclick({ preventDefault() {} });
+    assert.equal(selectedType.value, "api");
+    assert.equal(query.value, "exa/search");
+    assert.equal(priorSort.value, unit === "input" ? "" : "call");
+    assert.equal(results.children[0]?.children[0]?.textContent, query.value);
+    selectedType.value = "";
     priorSort.value = unit;
     query.value = "exa/serch vendor:exa";
     await lookup.onsubmit({ preventDefault() {} });
