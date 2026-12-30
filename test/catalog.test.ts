@@ -1235,7 +1235,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.doesNotMatch((nodes.get("notice") as Element).textContent, /private/);
 
   const recovery = nodes.get("recover") as { hidden: boolean; onclick(event: object): Promise<void> };
-  for (const typo of ["sandbase_exa_seach", "sandbase_exa_saerch", "exa/serch", "exa/searrch", "exa/seorch", "exa/saerch", "eax/search", "EXXA/search"]) {
+  for (const typo of ["sandbase_exa_seach", "sandbase_exa_saerch", "exa/serch", "exa/serh", "exa/searrch", "exa/seorch", "exa/saerch", "eax/search", "EXXA/search"]) {
     query.value = typo;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 0);
@@ -1243,7 +1243,23 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await recovery.onclick({ preventDefault() {} });
     assert.equal(query.value, "exa/search");
   }
+  items.push({ ...eligible, name: "exa/draw12x" });
+  query.value = "exa/drawx";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(recovery.hidden, true, "do not fill in version numbers");
+  items.pop();
   items.push({ ...eligible, name: "exa/sealch" });
+  for (const typo of ["exa/seah", "exaa/serh", "exa/srh", "sandbase_exa_serh"]) {
+    query.value = typo;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, true, typo);
+  }
+  items.push({ ...eligible, name: "exa/seazh" });
+  query.value = "exa/seah";
+  await lookup.onsubmit({ preventDefault() {} });
+  await recovery.onclick({ preventDefault() {} });
+  assert.equal(query.value, "exa/seazh", "prefer a single edit over two omitted letters");
+  items.pop();
   for (const value of ["sandbase_exa_seach", "sandbase_exb_search"]) {
     query.value = value;
     await lookup.onsubmit({ preventDefault() {} });
