@@ -1508,6 +1508,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       url: {type: "string", description: "Generic webpage."},
       generate_audio: {type: "boolean", default: false, description: "Toggle audio."},
       resolution: {default: "720p", enum: ["720p", "1080p"]},
+      max_price: {}, min_price: {}, price_unit: {}, sort_order: {}, max_items: {},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
@@ -1527,7 +1528,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await load.onclick();
   finishFirst(Response.json({ name: "stale" }));
   await first;
-  assert.equal(status.textContent, "必填字段 5 项 · 其他字段 7 项");
+  assert.equal(status.textContent, "必填字段 5 项 · 其他字段 12 项");
   assert.equal(load.textContent, "收起参数");
   assert.equal(Reflect.get(load, "ariaLabel"), "收起参数 · demo/batch");
   const beforeToggle = fieldRequests.length;
@@ -1554,15 +1555,27 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(fieldText(content.children[4]!), /视频要求（原文）：MP4 or MOV/);
   const optional = content.children[5]!;
   assert.match(optional.children[0]!.textContent, /其他参数/);
-  assert.match(fieldText(optional.children[1]!), /duration.*0\.5.*2–10/);
+  const filter = optional.children[1]!.children[0]! as unknown as { value: string; oninput(): void };
+  const otherFields = optional.children.slice(2);
+  const visibleFields = () => otherFields.filter(row => !Reflect.get(row, "hidden")).map(row => row.children[0]!.textContent);
+  filter.value = "MAX-Price";
+  filter.oninput();
+  assert.deepEqual(visibleFields(), ["max_price"]);
+  filter.value = "unmatched";
+  filter.oninput();
+  assert.equal(visibleFields().length, 0);
+  filter.value = "";
+  filter.oninput();
+  assert.equal(visibleFields().length, 12);
+  assert.match(fieldText(otherFields[0]!), /duration.*0\.5.*2–10/);
 
-  assert.match(fieldText(optional.children[2]!), /人物照片网址.*Person photo/);
-  assert.match(fieldText(optional.children[3]!), /服装照片网址.*Garment photo/);
-  assert.match(fieldText(optional.children[4]!), /3D 模型文件.*Only GLB/);
-  assert.doesNotMatch(fieldText(optional.children[5]!), /图片直链|Generic webpage/);
-  assert.match(fieldText(optional.children[1]!), /默认值 5.*允许值.*10.*Seconds/);
-  assert.match(fieldText(optional.children[6]!), /生成音频.*默认值 false.*Toggle audio/);
-  assert.match(fieldText(optional.children[7]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
+  assert.match(fieldText(otherFields[1]!), /人物照片网址.*Person photo/);
+  assert.match(fieldText(otherFields[2]!), /服装照片网址.*Garment photo/);
+  assert.match(fieldText(otherFields[3]!), /3D 模型文件.*Only GLB/);
+  assert.doesNotMatch(fieldText(otherFields[4]!), /图片直链|Generic webpage/);
+  assert.match(fieldText(otherFields[0]!), /默认值 5.*允许值.*10.*Seconds/);
+  assert.match(fieldText(otherFields[5]!), /生成音频.*默认值 false.*Toggle audio/);
+  assert.match(fieldText(otherFields[6]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
   const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: pages }) });
   query.value = "demo/page";

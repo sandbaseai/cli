@@ -224,6 +224,10 @@ h1 + p { margin-bottom: 4px; }
 .resource-links.cost-link { margin-block: 0 8px; }
 .cost-link a { color: var(--accent); border-top: 0; padding-inline: 0; }
 
+.field-filter { display: block; font-size: .9375rem; font-weight: 500; }
+.field-filter input[type=search] { font-size: 1rem; margin-bottom: .25rem; }
+.field-filter span { color: var(--muted); font-size: .875rem; }
+.input-field[hidden] { display: none; }
 .input-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

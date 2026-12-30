@@ -545,6 +545,33 @@
     "omio/search": ["376217", "376946", t("Omio place ID", "Omio 地点 ID")]
   };
 
+  function fieldFilter(keys, lines, name) {
+    const label = element("label", t("Filter these fields by name", "按字段名筛选下列参数"));
+    label.className = "field-filter";
+    const input = element("input", "");
+    input.type = "search";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.ariaLabel = label.textContent + " · " + name;
+    const count = element("span", "");
+    count.setAttribute("role", "status");
+    const normalize = text => text.toLowerCase().replace(/[\s_-]+/g, "");
+    const names = keys.map(normalize);
+    input.oninput = () => {
+      const query = normalize(input.value);
+      let matches = 0;
+      lines.forEach((line, i) => {
+        line.hidden = !names[i].includes(query);
+        if (!line.hidden) matches++;
+      });
+      count.textContent = !query ? "" : matches
+        ? t(matches + " of " + keys.length + " fields", "匹配 " + matches + " / " + keys.length + " 项")
+        : t("No matching fields. Clear the filter or try a shorter name.", "没有匹配的字段。清空筛选或输入更短的名称。");
+    };
+    label.append(input, count);
+    return label;
+  }
+
   function inputDetails(panel, item) {
     const label = t("Load input types and limits", "加载参数类型和限制");
     const button = element("button", "");
@@ -690,8 +717,10 @@
         if (others.length) {
           const extra = element("details", "");
           extra.open = !rows.length;
-          extra.append(element("summary", t("Other fields, including conditional inputs", "其他参数（含条件必填项）") + " (" + others.length + ")"),
-            ...others.map(renderField));
+          extra.append(element("summary", t("Other fields, including conditional inputs", "其他参数（含条件必填项）") + " (" + others.length + ")"));
+          const lines = others.map(renderField);
+          if (others.length >= 12) extra.append(fieldFilter(others, lines, item.name));
+          extra.append(...lines);
           rows.push(extra);
         }
         if (!rows.length) rows.push(element("p", t("No fields listed. Check the full schema before calling.", "未列出参数，调用前请查看完整说明。")));
