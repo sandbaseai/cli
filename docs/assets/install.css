@@ -72,8 +72,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   color: var(--accent);
   background: var(--surface-2);
 }
-#install #install-return + .install-next { color: var(--accent); }
-#install #install-return:not([hidden]) + .install-next { display: none; }
+#install .help-row > .install-next:not([hidden]) { color: var(--accent); }
 #install #install-help[open] > summary { background: var(--surface-2); }
 #install #install-help > #windows-help, #install #install-help > details > summary { padding-left: 20px; }
 #windows-help::after { content: "→"; }
