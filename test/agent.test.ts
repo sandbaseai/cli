@@ -788,3 +788,29 @@ test("web search API phrases fall back only on empty discovery", async () => {
     assert.deepEqual(calls.map(c => (c.params?.arguments as { q: string }).q), [q, alias]);
   }
 });
+
+test("guest discovery links retain only public task and vendor presets", async () => {
+  const env = await home();
+  const { fetch, calls } = fakeFetch(() => toolResult({ count: 0, data: [] }));
+  for (const [args, query, type] of [
+    [["Exa 搜索", "-t", "api"], "exa/search", "api"],
+    [["Exa Search API"], "exa/search", null],
+    [["网页搜索接口", "--vendor", "EXA", "-t", "api"], "web-search vendor:exa", "api"],
+    [["--vendor", "exa"], "vendor:exa", null],
+    [["免费接口", "--vendor", "youtube"], "free API vendor:youtube", null],
+    [["private query", "--vendor", "openai"], "vendor:openai", null],
+    [["web search", "--vendor", "exa&private"], "web-search", null],
+  ] as const) {
+    const result = await cli("search", [...args, "-j"], env, fetch);
+    const hint = JSON.parse(result.out).error.hint;
+    const filters = new URLSearchParams(hint.split("#filters=")[1]);
+    assert.equal(filters.get("q"), query);
+    assert.equal(filters.get("type"), type);
+    assert.doesNotMatch(result.out, /private/);
+    if (args.join(" ").includes("private")) assert.match(hint, /omitted/);
+  }
+  assert.equal(calls.length, 0);
+  await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
+  const none = await cli("search", ["web search", "--vendor", "exa"], env, fetch);
+  assert.match(none.out, /#filters=q=web-search\+vendor%3Aexa/);
+});
