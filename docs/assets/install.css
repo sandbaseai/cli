@@ -177,6 +177,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #install .inspection a:hover,.help-row a:hover { color: var(--accent); }
 #model-check { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
 #model-editor { grid-column: 1/-1; padding: 0; min-width: 0; }
+#install p code { background: var(--surface-2); color: var(--text); padding-inline: 4px; overflow-wrap: anywhere; }
 #model-check .archive-root { white-space: nowrap; }
 .model-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
 #model-editor textarea { display: block; resize: vertical; field-sizing: content; overflow-wrap: anywhere; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px; border: 1px solid var(--text); border-radius: 0; color: var(--text); background: var(--bg); font: 1rem/1.5 ui-monospace,monospace; }
@@ -207,12 +208,15 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #model-check .command-wrap, .command-wrap:has(> .install-commands) { container-type: inline-size; }
 #install #model-check .command { font-size: .90625rem; line-height: 1.52; }
 
+/* Indent continuations visually without changing the shell command. */
+#install #model-check .command { padding-inline-start: calc(24px + 2ch); text-indent: -2ch; }
+
 #model-check article > p:last-child { font-size: .94rem; }
 .example { margin-top: 16px; padding-block: 20px; border-block: 1px solid var(--line); }
 .example summary { font-size: 1.125rem; }
 #install .resources h2 { margin-bottom: 24px; }
 .resource-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 32px; }
-.resource-list a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 8px; border-top: 1px solid var(--line); text-decoration: none; }
+.resource-list a { text-wrap: balance; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 8px; border-top: 1px solid var(--line); text-decoration: none; }
 .resource-list a:hover { color: var(--accent); }
 @media (max-width: 820px) {
   #install .intro { display: grid; gap: 12px; align-items: start; }
@@ -268,7 +272,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   }
 }
 @container (max-width: 480px) {
-  #install #model-check .command-wrap .command { padding: 16px; }
+  #install #model-check .command-wrap .command { padding: 16px 16px 16px calc(16px + 2ch); }
   #install :is(.install-commands, #model-check .command) + button {
     position: static;
     width: 100%;
