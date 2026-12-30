@@ -40,6 +40,21 @@ h3 { margin: 1.6rem 0 .25rem; }
   border: 1px solid var(--control);
   border-radius: 0;
 }
+#client-query::-webkit-search-cancel-button { appearance: none; }
 #client-query::placeholder { color: var(--muted); }
 #client-clear { margin: 0; padding-inline: 1rem; }
 #client-count { display: block; margin-top: .5rem; color: var(--muted); }
+#client-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin: .5rem 0;
+  text-align: left;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--canvas);
+}
+#client-open::after { content: "→"; }
+#client-open:hover { background: var(--ink); border-color: var(--ink); }

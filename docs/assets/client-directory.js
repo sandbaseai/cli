@@ -3,6 +3,7 @@
   const search = document.getElementById("client-search");
   const input = document.getElementById("client-query");
   const status = document.getElementById("client-count");
+  const openGuide = document.getElementById("client-open");
   const guides = document.querySelector(".walkthroughs");
   const groups = [...document.querySelectorAll(".clients")];
   const more = document.getElementById("more");
@@ -77,12 +78,15 @@
     more.textContent = query ? (zh ? "接入命令" : "Setup commands") : moreTitle;
     more.nextElementSibling.hidden = noGroups || (Boolean(query) &&
       !rows.some(({ row, id }) => id === "iflow-cli" && !row.hidden));
-    if (command && count === 1) {
-      const match = rows.find(({ row }) => !row.hidden);
-      status.textContent = verifyLink(match.row)
-        ? (zh ? "按回车查看连接验证步骤" : "Press Enter for verification steps")
-        : (zh ? "按回车查看接入步骤" : "Press Enter for setup steps");
-      return;
+    openGuide.hidden = count !== 1;
+    if (count === 1) {
+      const { row, link } = rows.find(({ row }) => !row.hidden);
+      const name = link.textContent.trim();
+      const verify = verifyLink(row);
+      openGuide.textContent = verify
+        ? (zh ? "查看 " + name + " 验证步骤" : "View " + name + " verification steps")
+        : (zh ? "查看 " + name + " 接入步骤" : "Set up " + name);
+
     }
     status.textContent = !query ? "" : count
       ? (zh ? "找到 " + count + " 个客户端" : count + (count === 1 ? " client found" : " clients found"))
@@ -95,15 +99,17 @@
   }
   document.getElementById("client-clear").onclick = clear;
   input.addEventListener("input", filter);
+  function openMatch() {
+    const matches = rows.filter(({ row }) => !row.hidden);
+    if (matches.length !== 1) return;
+    const { row, link } = matches[0];
+    (verifyLink(row) || link).click();
+  }
+  openGuide.onclick = openMatch;
   input.addEventListener("keydown", event => {
     if (event.isComposing) return;
     if (event.key === "Escape") clear();
-    if (event.key === "Enter") {
-      const matches = rows.filter(({ row }) => !row.hidden);
-      if (matches.length !== 1) return;
-      const { row, link } = matches[0];
-      (verifyLink(row) || link).click();
-    }
+    if (event.key === "Enter") openMatch();
   });
   window.addEventListener("pageshow", filter);
   filter();
