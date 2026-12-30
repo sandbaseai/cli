@@ -891,7 +891,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(results.children[0]?.children.some(child => "onclick" in child), false);
   for (const [name, tag] of [["demo/other", "mentions text-to-image"], ["demo/draw", "text-to-image"],
     ["demo/audio", "text-to-speech"], ["demo/transcribe", "speech-to-text"], ["exa/search", "web-search"]] as const) {
-    items.push({ name, vendor: "Demo", type: name === "demo/draw" ? "image" : "api", tags: [tag], record: "catalog/models/demo/item.json" });
+    items.push({ name, ...(name === "exa/search" ? { display_name: "Exa Search" } : {}), vendor: "Demo", type: name === "demo/draw" ? "image" : "api", tags: [tag], record: "catalog/models/demo/item.json" });
   }
   items.push({ ...items[0]!, name: "demo/image-to-prompt", type: "api", tags: ["image-to-prompt"] },
     { ...items[0]!, name: "demo/movie", type: "video", tags: ["image-to-video", "text-to-video"] },
@@ -1111,6 +1111,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       .map(term => [term, "demo/transcribe"] as const),
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
+    ["# Exa Search API: pricing, parameters and code examples", "exa/search"],
     ["Exa Search API", "exa/search"], ["Exa 搜索", "exa/search"], ["Exa联网搜索接口", "exa/search"],
     ["网页搜索接口", "exa/search"], ["网络搜索 API", "exa/search"], ["联网搜索API", "exa/search"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
