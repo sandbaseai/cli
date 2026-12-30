@@ -338,15 +338,19 @@ header #language{min-width:48px;justify-content:center}
   back.onclick = () => {
     returning = true;
     compare.open = true;
+    // Reprice before the browser paints the reopened list. The toggle event is queued.
+    update();
   };
   compare.ontoggle = () => {
-    update();
-    if (returning && compare.open) {
-      const target = get("ranking").querySelector('[aria-current="true"]') || compare.querySelector("summary");
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ block: "center" });
+    if (!returning || !compare.open) {
       returning = false;
+      update();
+      return;
     }
+    returning = false;
+    const target = get("ranking").querySelector('[aria-current="true"]') || compare.querySelector("summary");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center" });
   };
   function renderComparison() {
     const key = JSON.stringify([filter.value, get("input").valueAsNumber, get("output").valueAsNumber]);
@@ -455,6 +459,15 @@ header #language{min-width:48px;justify-content:center}
         const warnings = [];
         if (!row.context) warnings.push(t("Context unknown", "上下文上限未知"));
         if (row.id.endsWith(":free")) warnings.push(t("Verify free eligibility", "请核实免费资格"));
+        const next = models[row.id].tiers.find(([start]) => start > prompt && start <= 100000000 &&
+          row.context && start + output <= row.context);
+        const format = count => count.toLocaleString(zh ? "zh-CN" : "en-US");
+        if (row.threshold) warnings.push(t("Tier from ", "当前档起点 ") + format(row.threshold) + t(" input tokens", " 输入 token"));
+        if (next) {
+          const total = usd(quote(models[row.id], next[0], output).total);
+          warnings.push(t("Next tier at " + format(next[0]) + " input tokens: " + total + " total",
+            "下一档输入 " + format(next[0]) + " token，整次 " + total));
+        }
         if (warnings.length) {
           const note = document.createElement("small");
           note.textContent = warnings.join(" · ");
