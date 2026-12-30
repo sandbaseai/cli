@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Donnez des super-pouvoirs à votre agent IA. Une commande. 5 200+ modèles IA et APIs.</strong>
+    <strong>Donnez des super-pouvoirs à votre agent IA. Une commande. 8 500+ modèles IA et APIs.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | Français | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -21,7 +21,7 @@
 
 ---
 
-SandBase CLI relie votre agent à plus de 5 200 modèles d’IA et API via [MCP](https://modelcontextprotocol.io).
+SandBase CLI relie votre agent à plus de 8 500 modèles d’IA et API via [MCP](https://modelcontextprotocol.io).
 
 Comparez les [modèles qui analysent les images et appellent des outils](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5) sans installation ni clé API. Le catalogue en anglais les classe par tarif de base des jetons d’entrée. Ouvrez **Code examples** pour consulter les exemples.
 
@@ -141,7 +141,7 @@ sandbase catalog --json               # Lister les clients
 
 | Outil | Usage |
 |-------|-------|
-| `sandbase_discover` | Rechercher parmi 5 200+ modèles et APIs |
+| `sandbase_discover` | Rechercher parmi 8 500+ modèles et APIs |
 | `sandbase_inspect` | Obtenir le schéma, les prix et le modèle d'exécution |
 | `sandbase_run` | Exécuter un modèle ou une API |
 | `sandbase_run_get` | Vérifier le statut des tâches asynchrones |

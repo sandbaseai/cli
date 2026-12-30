@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>AIエージェントに超能力を。1コマンドで5,200以上のAIモデルとAPI。</strong>
+    <strong>AIエージェントに超能力を。1コマンドで8,500以上のAIモデルとAPI。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | 日本語 | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -21,7 +21,7 @@
 
 ---
 
-SandBase CLI は [MCP](https://modelcontextprotocol.io) を介して、エージェントを 5,200 以上の AI モデルと API に接続します。
+SandBase CLI は [MCP](https://modelcontextprotocol.io) を介して、エージェントを 8,500 以上の AI モデルと API に接続します。
 
 インストールや API キーなしで、[画像理解とツール呼び出しに対応したモデル](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5)を比較できます。英語のカタログでは入力トークンの基本単価が安い順に表示されます。**Code examples** から実装例を確認できます。
 
@@ -141,7 +141,7 @@ sandbase connect --client minimax-code
 ```
 ┌─────────────────┐         ┌───────────────┐         ┌────────────────────┐
 │  あなたのAgent  │  MCP    │ ローカルBridge │  HTTPS  │    SandBase API     │
-│  (Cursorなど)   │────────▶│ (オンデマンド) │────────▶│ 5,200+ モデル/API  │
+│  (Cursorなど)   │────────▶│ (オンデマンド) │────────▶│ 8,500+ モデル/API  │
 │                 │◀────────│               │◀────────│                    │
 └─────────────────┘         └───────────────┘         └────────────────────┘
 ```
@@ -176,7 +176,7 @@ sandbase catalog --json               # 対応クライアント一覧
 
 | ツール | 用途 |
 |--------|------|
-| `sandbase_discover` | 5,200以上の利用可能なモデルとAPIを検索 |
+| `sandbase_discover` | 8,500以上の利用可能なモデルとAPIを検索 |
 | `sandbase_inspect` | 入力スキーマ、料金、実行テンプレートを取得 |
 | `sandbase_run` | モデルまたはAPIエンドポイントを実行 |
 | `sandbase_run_get` | 非同期タスクのステータス/結果をポーリング |

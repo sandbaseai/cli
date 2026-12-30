@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Gib deinem KI-Agenten Superkräfte. Ein Befehl. 5.200+ KI-Modelle und APIs.</strong>
+    <strong>Gib deinem KI-Agenten Superkräfte. Ein Befehl. 8.500+ KI-Modelle und APIs.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | Deutsch | <a href="./README.pt-BR.md">Português</a>
@@ -21,7 +21,7 @@
 
 ---
 
-SandBase CLI verbindet deinen Agenten über [MCP](https://modelcontextprotocol.io) mit über 5.200 KI-Modellen und APIs.
+SandBase CLI verbindet deinen Agenten über [MCP](https://modelcontextprotocol.io) mit über 8.500 KI-Modellen und APIs.
 
 Vergleiche [Modelle mit Bildverständnis und Tool-Aufrufen](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5) ohne Installation oder API-Schlüssel. Der englische Katalog sortiert nach dem Basispreis für Eingabetokens. Unter **Code examples** findest du die Aufrufbeispiele.
 
@@ -141,7 +141,7 @@ sandbase catalog --json               # Unterstützte Clients auflisten
 
 | Tool | Zweck |
 |------|-------|
-| `sandbase_discover` | 5.200+ Modelle und APIs durchsuchen |
+| `sandbase_discover` | 8.500+ Modelle und APIs durchsuchen |
 | `sandbase_inspect` | Schema, Preise und Vorlage abrufen |
 | `sandbase_run` | Modell oder API ausführen |
 | `sandbase_run_get` | Status asynchroner Aufgaben abfragen |
