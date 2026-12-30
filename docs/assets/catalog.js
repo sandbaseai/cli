@@ -1768,6 +1768,23 @@
             if (type && type !== "api") get("type").value = "api";
             if (get("price-sort").value !== "call") get("price-sort").value = "";
           });
+      } else if (onlyFree && type === "api" && choices.length === 1 &&
+          /^platform:"[^"]+"$/i.test(get("query").value.trim()) &&
+          index.models.some(item => item.type === "api" && item.price?.free_quota === true)) {
+        const platform = parsed.platform;
+        const scoped = index.models.some(item => item.vendor === platform && item.type === "api" && item.price?.free_quota === true);
+        const message = scoped
+          ? t("Data API allowances and :free models are separate. Extra calls may be billed.",
+            "数据 API 共享额度与 :free 模型分开计算，超额可能收费。")
+          : t("This catalog lists no quota-eligible APIs for " + platform + ". The :free suffix applies to models.",
+            "当前目录中 " + platform + " 没有标记适用共享额度的 API。:free 后缀用于模型。");
+        offerRecovery(message, scoped
+          ? t("Show quota-eligible APIs for " + platform, "查看 " + platform + " 适用共享额度的 API")
+          : t("Show quota-eligible APIs across all platforms", "查看所有平台适用共享额度的 API"), () => {
+            get("free").checked = false;
+            get("query").value = (scoped ? 'platform:"' + platform + '" ' : "") + t("free API", "免费 API");
+            if (get("price-sort").value !== "call") get("price-sort").value = "";
+          });
       } else if (hiddenTools.length) {
         const resetPrice = comparePrices(hiddenTools).length !== hiddenTools.length;
         offerRecovery(t("The selected type hides matches for this MCP tool name.",
