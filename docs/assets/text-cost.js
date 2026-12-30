@@ -79,6 +79,9 @@
   const compare = get("compare");
   const filter = get("filter");
   const compareShare = get("compare-share");
+  const shareChoice = get("share-choice");
+  const includeModel = get("include-model");
+  if (includeModel) includeModel.onchange = () => update();
   get("edit-request").onclick = () => {
     filter.focus({ preventScroll: true });
     filter.scrollIntoView({ block: "start" });
@@ -146,6 +149,7 @@
     list.replaceChildren();
     get("request-size").textContent = "";
     more.hidden = true;
+    if (shareChoice) shareChoice.hidden = true;
     compareShare.disabled = true;
     compareShare.hidden = true;
     get("comparison-help").hidden = true;
@@ -207,6 +211,14 @@
         };
       }
       return;
+    }
+    // Only offer an explicit choice present in the current, eligible ranking.
+    if (shareChoice && includeModel) {
+      const eligible = selectedRank && selection === model.value ? selection : "";
+      if (includeModel.value !== eligible) includeModel.checked = false;
+      includeModel.value = eligible;
+      shareChoice.hidden = !eligible;
+      get("share-model-id").textContent = eligible;
     }
     compareShare.disabled = false;
     compareShare.hidden = false;
@@ -294,8 +306,12 @@
   get("copy-estimate-python").onclick = () => copyLink(false, estimateStatus, estimateManual, true);
   function shareUrl(comparing) {
     const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
-    if (comparing) url.hash = calculatorHash(true, generated_at);
-    else {
+    if (comparing) {
+      if (includeModel?.checked && !shareChoice.hidden && includeModel.value === model.value) {
+        url.searchParams.set("model", model.value);
+      }
+      url.hash = calculatorHash(true, generated_at);
+    } else {
       url.searchParams.set("model", model.value);
       url.hash = calculatorHash(false, generated_at);
     }
