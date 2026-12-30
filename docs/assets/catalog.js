@@ -2674,13 +2674,24 @@
     skipResults.hidden = false;
     skipResults.onclick = () => get("more").focus();
   }
+  const skipBatch = element("button");
+  skipBatch.type = "button";
+  skipBatch.className = "skip-batch";
+  skipBatch.onclick = () => (get("more").hidden ? get("edit-end") : get("more")).focus();
   get("more").onclick = () => {
     const first = shown;
     renderUntil(first + 15);
     // The button moves below the new rows, or disappears on the last page.
     // Start reading at the ID without adding another tab stop to every row.
-    const id = get("results").children[first]?.children[0];
+    const row = get("results").children[first];
+    const id = row?.children[0];
     if (!id) return;
+    // Move one shortcut with the reading position, including the final batch.
+    const editLabel = get("edit-end").textContent;
+    skipBatch.textContent = get("more").hidden
+      ? t("Skip to " + editLabel, "跳至“" + editLabel + "”")
+      : skipResults.textContent;
+    row.insertBefore(skipBatch, row.children[1]);
     id.tabIndex = -1;
     id.focus({ preventScroll: true });
     id.scrollIntoView({ block: "nearest" });

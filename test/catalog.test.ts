@@ -1652,7 +1652,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   query.value = "demo/page";
   await lookup.onsubmit({ preventDefault() {} });
   const more = nodes.get("more") as { onclick(): void; hidden: boolean };
-  const skip = nodes.get("skip-results") as { onclick(): void; hidden: boolean };
+  const skip = nodes.get("skip-results") as Element & { onclick(): void; hidden: boolean };
+  skip.textContent = "跳至“显示更多”";
   assert.equal(skip.hidden, false);
   skip.onclick();
   assert.equal(focused, more);
@@ -1663,6 +1664,10 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(focused, next);
     assert.equal(next.visible, true);
     assert.equal(more.hidden, first === 30);
+    const shortcut = results.children[first]!.children[1]! as Element & { onclick(): void };
+    assert.match(shortcut.textContent, first === 30 ? /修改搜索/ : /显示更多/);
+    shortcut.onclick();
+    assert.equal(focused, first === 30 ? nodes.get("edit-end") : more);
   }
 
   const priced = [

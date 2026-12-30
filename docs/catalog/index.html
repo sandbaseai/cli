@@ -367,7 +367,12 @@ h1 + p { margin-bottom: 4px; }
 .result-end #more { margin: 0; }
 #edit-end { display: inline-flex; align-items: center; min-height: 44px; }
 #results:empty + .result-end, #skip-results:has(~ .result-end #more[hidden]) { display: none; }
-#skip-results:not(:focus) {
+#results > li > .skip-batch {
+  position: absolute;
+  z-index: 1;
+  max-width: 80%;
+}
+#skip-results:not(:focus), #results > li > .skip-batch:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -377,7 +382,7 @@ h1 + p { margin-bottom: 4px; }
   clip-path: inset(50%);
 }
 </style>
-<script defer src="../assets/catalog.js?v=3236a2792102"></script>
+<script defer src="../assets/catalog.js?v=7bed9c767d0a"></script>
 </head>
 <body>
 <header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="zh-CN" href="../zh/catalog/">中文</a></header>

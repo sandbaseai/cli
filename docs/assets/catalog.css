@@ -271,7 +271,12 @@ h1 + p { margin-bottom: 4px; }
 .result-end #more { margin: 0; }
 #edit-end { display: inline-flex; align-items: center; min-height: 44px; }
 #results:empty + .result-end, #skip-results:has(~ .result-end #more[hidden]) { display: none; }
-#skip-results:not(:focus) {
+#results > li > .skip-batch {
+  position: absolute;
+  z-index: 1;
+  max-width: 80%;
+}
+#skip-results:not(:focus), #results > li > .skip-batch:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;
