@@ -2468,7 +2468,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   edit({ preventDefault() { prevented = true; } });
   assert.ok(prevented && editing);
   let focusedType = false;
-  Object.assign(type, { focus() { focusedType = true; } });
+  Object.assign(type, { focus() { focusedType = true; }, scrollIntoView() {} });
   const filters = { open: false };
   nodes.filters = filters;
   query.value = "";
@@ -2483,6 +2483,16 @@ test("catalog shares only explicit filters and restores validated fragments", as
   location.hash = "#filters=free=1";
   restore();
   assert.equal(language.href, alternate + "#filters=free=1");
+  const focused: string[] = [];
+  Object.assign(free, { focus() { focused.push("free"); }, scrollIntoView() {} });
+  Object.assign(sort, { focus() { focused.push("sort"); }, scrollIntoView() {} });
+  edit({ preventDefault() {} });
+  free.checked = false;
+  sort.value = "call";
+  edit({ preventDefault() {} });
+  assert.deepEqual(focused, ["free", "sort"]);
+  sort.value = "";
+  free.checked = true;
   let cleared = false;
   Object.assign(nodes.lookup!, {reset() { query.value = type.value = sort.value = ""; free.checked = false; }});
   Object.assign(nodes.results!, {replaceChildren() { cleared = true; }});

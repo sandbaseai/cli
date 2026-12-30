@@ -1071,10 +1071,9 @@
     const request = get("request-model");
     if (request) request.hidden = Boolean(matches.length || index.scope || usingLocalFile() || emptyNotice ||
       get("type").value || get("price-sort")?.value || wantsFree() || !get("query").value.trim());
-    const type = get("type");
-    const category = type.value && (type.selectedOptions?.[0]?.textContent || type.value);
+    const filters = activeFilters().map(({ label }) => label);
     get("notice").textContent = matches.length
-      ? (category ? category + " · " : "") + t("Showing ", "已显示 ") + shown + " / " + matches.length
+      ? [...filters, t("Showing ", "已显示 ") + shown + " / " + matches.length].join(" · ")
       : emptyNotice || t("No matches. Try fewer words or clear the filters.", "没有匹配项。请减少关键词或清除筛选。");
     if (index.scope === "summary") {
       if (!matches.length && !emptyNotice) get("notice").textContent = t("No matches in names or tags.", "名称和标签中暂无匹配。");
@@ -2167,19 +2166,22 @@
     notice.scrollIntoView({ block: "start" });
   }
 
-  function editingCategory() {
-    return !get("query").value.trim() && Boolean(get("type").value);
+  function activeFilters() {
+    const active = [get("type"), get("price-sort")]
+      .filter(control => control?.value)
+      .map(control => ({ control, label: control.selectedOptions?.[0]?.textContent || control.value }));
+    const free = get("free");
+    if (free.checked) active.push({ control: free, label: ":free" });
+    return active;
   }
 
   function syncFilters() {
+    const active = activeFilters().map(({ label }) => label);
     const edit = get("edit");
-    if (edit) edit.textContent = editingCategory() ? t("Edit filters", "修改筛选") : t("Edit search", "修改搜索");
+    if (edit) edit.textContent = active.length && !get("query").value.trim()
+      ? t("Edit filters", "修改筛选") : t("Edit search", "修改搜索");
     const label = get("filter-label");
     if (!label) return;
-    const active = [get("type"), get("price-sort")]
-      .filter(select => select.value)
-      .map(select => select.selectedOptions?.[0]?.textContent || select.value);
-    if (get("free").checked) active.push(":free");
     label.textContent = active.length ? [t("Filters", "筛选"), ...active].join(" · ")
       : t("Type, price order and free models", "类型、价格排序与免费筛选");
     get("clear-filters").hidden = !active.length;
@@ -2654,11 +2656,13 @@
     for (const link of document.querySelectorAll('a[href="#query"]')) {
       link.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        if (link.id === "edit" && editingCategory()) {
+        const filter = link.id === "edit" && !get("query").value.trim() && activeFilters()[0];
+        if (filter) {
           event.preventDefault();
           get("filters").open = true;
-          get("type").focus({ preventScroll: true });
+          filter.control.focus({ preventScroll: true });
           get("query").scrollIntoView({ block: "start" });
+          filter.control.scrollIntoView({ block: "nearest" });
           return;
         }
         if (!linkedFilters) return;
