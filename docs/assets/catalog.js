@@ -538,6 +538,13 @@
     mask_start_seconds: "起始秒数", mask_end_seconds: "结束秒数"
   };
 
+  const travelRoutes = {
+    "google-flights/search": ["CDG", "AUS", t("Airport or location code", "机场或地点代码")],
+    "naver/flights": ["ICN", "NRT", t("IATA airport or city code", "IATA 机场或城市代码")],
+    "skyscanner/flights": ["95673577", "95565041", t("Skyscanner place ID", "Skyscanner 地点 ID")],
+    "omio/search": ["376217", "376946", t("Omio place ID", "Omio 地点 ID")]
+  };
+
   function inputDetails(panel, item) {
     const label = t("Load input types and limits", "加载参数类型和限制");
     const button = element("button", "");
@@ -590,7 +597,7 @@
             JSON.stringify(schema.required) !== JSON.stringify(item.required_inputs ?? [])) throw new Error();
         const renderField = key => {
           const field = schema.properties[key];
-          let text = key + " · " + inputType(field);
+          let text = inputType(field);
           const nested = field.type === "array" ? field.items?.required : field.required;
           if (Array.isArray(nested) && nested.length) {
             text += (field.type === "array" ? t(" · Each item requires ", " · 每项必填 ") :
@@ -638,7 +645,22 @@
             else if (zh && key === "garment_image_url") parts.push("服装照片网址");
             description = label + field.description.trim();
           }
-          line.append(element("strong", text));
+          if (Object.hasOwn(travelRoutes, item.name)) {
+            const [from, to, kind] = travelRoutes[item.name];
+            if (key === "departure_id" || key === "arrival_id") {
+              parts.push(kind + t(", e.g. ", "，例如 ") + (key === "departure_id" ? from : to));
+            } else if (key === "outbound_date") {
+              parts.push(t("Future date (YYYY-MM-DD)", "未来日期（YYYY-MM-DD）"));
+              if (schema.properties.type && schema.properties.return_date) {
+                description = t('For one way, set type to "2". The default round trip requires return_date.',
+                  '单程请设 type 为 "2"。默认往返，需填写 return_date。');
+              }
+            }
+          }
+          const fieldName = element("strong", key);
+          const copy = copyButton(t("Copy", "复制"), fieldName, key + " · " + item.name);
+          copy.title = t("Copy field name", "复制字段名");
+          line.append(fieldName, element("span", text));
           if (parts.length) line.append(element("span", parts.join(" · ")));
           const choices = field.enum || field.items?.enum;
           if (Array.isArray(choices) && choices.length) {
@@ -660,6 +682,7 @@
             if (mediaOption || source) note.lang = "en";
             line.append(note);
           }
+          line.append(copy);
           return line;
         };
         const rows = schema.required.map(renderField);
