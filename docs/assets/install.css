@@ -332,8 +332,9 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 }
 
 #model-check article > p:has(+ label:not([hidden])) { margin-bottom: 0; }
-#connect-choice { margin-top: 8px; }
-:is(#connect-choice,#python-choice,#npx-choice):not([hidden]) {
+.connect-options { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; margin-top: 8px; }
+#install .connect-options > label:not([hidden]) { margin-bottom: 0; }
+:is(#connect-choice,#python-choice,#npx-choice,.shell-choice):not([hidden]) {
   margin-bottom: 16px;
   display: flex;
   align-items: center;
@@ -344,10 +345,10 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   cursor: pointer;
   color: var(--text);
 }
-#connect-npx, #python-windows, #inspect-npx { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.shell-choice input, #connect-npx, #python-windows, #inspect-npx { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 
-:is(#connect-choice,#python-choice,#npx-choice):has(input:checked) { color: var(--accent); }
-:is(#connect-choice,#python-choice,#npx-choice):hover { text-decoration: underline; text-underline-offset: .2em; }
+:is(#connect-choice,#python-choice,#npx-choice,.shell-choice):has(input:checked) { color: var(--accent); }
+:is(#connect-choice,#python-choice,#npx-choice,.shell-choice):hover { text-decoration: underline; text-underline-offset: .2em; }
 
 #resume .recovery-method {
   margin: 0;

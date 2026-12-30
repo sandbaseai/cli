@@ -56,13 +56,21 @@
   // Accept one public catalog ID, never arbitrary shell arguments.
   const params = new URLSearchParams(location.search);
   const ids = params.getAll("model");
-  const windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
-  const executable = windows ? "sandbase.cmd" : "sandbase";
-  if (windows) {
-    for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .search-guide pre[data-copy] code, .client-guide main code, #install .install-start > .install-content > pre code, #compat pre code")) {
-      code.textContent = code.textContent.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ");
+  let windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
+  const originals = new Map();
+  function renderLaunchers() {
+    for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .search-guide pre[data-copy] code, .client-guide main code, .install-commands code, #compat pre code")) {
+      if (!originals.has(code)) originals.set(code, code.textContent);
+      const text = originals.get(code);
+      code.textContent = windows ? text.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ") : text;
+      const button = code.closest?.("pre")?.nextElementSibling;
+      if (button?.dataset?.feedback) {
+        delete button.dataset.feedback;
+        button.nextElementSibling.textContent = "";
+      }
     }
   }
+  if (windows) renderLaunchers();
   const validId = value => value.length <= 160 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(value)
     && !value.split("/").some(part => part === "." || part === "..");
   const freeLookup = document.querySelector("#free-lookup");
@@ -95,6 +103,7 @@
       if (id) url.searchParams.set("client", id);
       else url.searchParams.delete("client");
       if (windows) url.searchParams.set("shell", "cmd");
+      else if (client) url.searchParams.delete("shell");
       if (python === "py -3") url.searchParams.set("python", "py");
       else url.searchParams.delete("python");
       link.href = url.href;
@@ -120,6 +129,7 @@
       if (python === "py -3") url.searchParams.set("python", "py");
       else if (client) url.searchParams.delete("python");
       if (windows) url.searchParams.set("shell", "cmd");
+      else if (client) url.searchParams.delete("shell");
       link.href = url.href;
     }
   }
@@ -337,7 +347,9 @@
   }
 
   const npx = document.querySelector("#inspect-npx");
-  const runner = () => npx?.checked ? temporary : executable;
+  const runner = () => npx?.checked
+    ? (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest"
+    : (windows ? "sandbase.cmd" : "sandbase");
   const connectRunner = document.querySelector("#connect-npx");
   let renderedClient;
   function update() {
@@ -553,6 +565,24 @@
         document.querySelector("#connect-choice").hidden = false;
       }
       document.querySelector("#npx-choice").hidden = false;
+    }
+    const shellChoices = document.querySelectorAll(".shell-choice input");
+    for (const toggle of shellChoices) {
+      toggle.checked = windows;
+      toggle.parentElement.hidden = false;
+      toggle.onchange = () => {
+        windows = toggle.checked;
+        for (const other of shellChoices) other.checked = windows;
+        const url = new URL(location.href);
+        if (windows) url.searchParams.set("shell", "cmd");
+        else url.searchParams.delete("shell");
+        if (/^https?:$/.test(url.protocol)) history.replaceState(history.state, "", url);
+        renderLaunchers();
+        syncSetupLinks();
+        update();
+        renderId();
+        syncLanguageLinks();
+      };
     }
     const launcher = document.querySelector("#python-windows");
     if (launcher) {
