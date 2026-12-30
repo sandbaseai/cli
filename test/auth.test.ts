@@ -42,3 +42,40 @@ test("auto authorization sends no local target metadata", async () => {
   assert.equal(body.client, "auto"); assert.equal(body.target_clients, undefined);
   assert.ok(!JSON.stringify(body).includes("HOME"));
 });
+
+test("sign-in recovery distinguishes polling from a lost token response", async () => {
+  for (const outcome of ["start", "poll", "expired", "denied", "approved", "abort"]) {
+    const controller = new AbortController();
+    let cancelled = 0, exchanged = 0;
+    const api = new AuthorizationApi("https://example.invalid", async (input, init) => {
+      if (init?.method === "DELETE") {
+        cancelled++;
+        return new Response(null, { status: 204 });
+      }
+      const url = String(input);
+      if (url.endsWith("/authorizations") && outcome !== "start") {
+        return Response.json({ authorization_id: "fixture", verification_uri_complete: "https://example.invalid/private", interval: 1 });
+      }
+      if (url.endsWith("/status") && outcome !== "poll") {
+        if (outcome === "abort") controller.abort();
+        return Response.json({ status: outcome === "abort" ? "approved" : outcome, interval: 1 });
+      }
+      if (url.endsWith("/token")) exchanged++;
+      throw new TypeError("fetch failed");
+    });
+    const client = outcome === "start" ? "auto" : "minimax-code";
+    await assert.rejects(authorize(api, client, {
+      signal: controller.signal, open: async () => {}, sleep: async () => {}, log: () => {},
+    }), (error: Error) => {
+      if (outcome === "abort") assert.match(error.message, /Authorization cancelled/);
+      else if (outcome === "approved") assert.equal(error.message, "fetch failed");
+      else {
+        assert.match(error.message, client === "auto" ? / connect$/ : / connect --client minimax-code$/);
+        assert.doesNotMatch(error.message, /private|fetch failed/);
+      }
+      return true;
+    });
+    assert.equal(cancelled, outcome === "start" ? 0 : 1);
+    assert.equal(exchanged, outcome === "approved" ? 1 : 0);
+  }
+});
