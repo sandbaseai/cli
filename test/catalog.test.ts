@@ -1950,6 +1950,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     runInNewContext(script, { ...context, fetch: async () => Response.json({
       generated_at: "now", scope: "free", count: 2, models: items.slice(0, 2)
     }) });
+    query.value = "video";
+    const pendingVideo = lookup.onsubmit({ preventDefault() {} });
+    const freeSearch = lookup.onsubmit({ preventDefault() {}, submitter: { value: "免费聊天" } });
+    assert.match((nodes.get("notice") as Element).textContent, /站点快照/);
+    assert.equal((nodes.get("submit") as Element & { disabled: boolean }).disabled, false);
+    await Promise.all([pendingVideo, freeSearch]);
     query.value = "免费模型";
     await lookup.onsubmit({ preventDefault() {} });
     assert.match((nodes.get("notice") as Element).textContent, /站点快照/);
