@@ -1696,7 +1696,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const extra = JSON.parse(gunzipSync(descriptions).toString());
   const inputs = JSON.parse(gunzipSync(await readFile("docs/assets/search-inputs.json.gz")).toString());
   const count = (Math.floor(snapshot.models.length / 100) * 100).toLocaleString("en-US");
-  for (const file of ["README.md", "README.zh-CN.md", "docs/index.html", "docs/zh/index.html",
+  const exact = snapshot.models.length.toLocaleString("en-US");
+  for (const file of ["docs/index.html", "docs/zh/index.html"]) {
+    const html = await readFile(file, "utf8");
+    const fields = html.match(/<title>.*?<\/title>|<meta (?:name|property)="(?:og:|twitter:)?description"[^>]*>|<span data-catalog-count>[^<]*|\{"@context":.*?"@type":"SoftwareApplication".*?\}/g);
+    assert.equal(fields?.length, 7, file);
+    for (const field of fields!) assert.ok(field.includes(exact) && !field.includes(exact + "+"), field);
+  }
+  for (const file of ["README.md", "README.zh-CN.md",
     "docs/llms.txt", "server.json", "package.json", "skills/sandbase/skill.json"]) {
     assert.ok((await readFile(file, "utf8")).includes(count), file);
   }

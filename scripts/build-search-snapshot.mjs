@@ -198,18 +198,24 @@ for (const file of [
 ]) {
   const url = fileURLToPath(new URL(file, root));
   const text = outputs.get(url) ?? await readFile(url, "utf8");
-  const separator = file === "README.fr.md" ? " " : /^README\.(de|pt-BR)\./.test(file) ? "." : ",";
-  const before = previous.replaceAll(",", separator);
-  if (!text.includes(before)) throw new Error("Missing catalog count in " + file);
-  let output = text.replaceAll(before, current.replaceAll(",", separator));
+  let output = text;
   if (file.endsWith("/index.html")) {
-    // Visible counts follow the bundled snapshot. Package metadata keeps a rounded lower bound.
+    // Keep exact counts in search metadata, social descriptions and visible copy.
+    const total = count.toLocaleString("en-US");
+    const metadata = /[0-9][0-9,]*(?= AI models and APIs| 个模型和 API)/g;
     const counts = /<span data-catalog-count>[\d,]+/g;
-    if (output.match(counts)?.length !== 2) throw new Error("Missing visible catalog counts in " + file);
-    output = output.replace(counts, () => '<span data-catalog-count>' + count.toLocaleString("en-US"));
+    if (text.match(counts)?.length !== 2 || text.match(metadata)?.length !== 5) {
+      throw new Error("Missing catalog counts in " + file);
+    }
+    output = text.replace(metadata, total).replace(counts, '<span data-catalog-count>' + total);
     const marker = /<script type="application\/json" id="api-routes">.*?<\/script>/;
     if (!marker.test(output)) throw new Error("Missing API routes in " + file);
     output = output.replace(marker, () => '<script type="application/json" id="api-routes">' + routes + '</script>');
+  } else {
+    const separator = file === "README.fr.md" ? " " : /^README\.(de|pt-BR)\./.test(file) ? "." : ",";
+    const before = previous.replaceAll(",", separator);
+    if (!text.includes(before)) throw new Error("Missing catalog count in " + file);
+    output = text.replaceAll(before, current.replaceAll(",", separator));
   }
   outputs.set(url, output);
 }
