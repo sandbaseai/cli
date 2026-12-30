@@ -38,7 +38,15 @@
     return row.hash === "#verify" ? row : row.querySelector('a[href$="#verify"]');
   }
 
+  // Remove only shell hints added by this filter, preserving Windows setup links.
+  const inferredWindows = new Set();
   function filter() {
+    for (const link of inferredWindows) {
+      const url = new URL(link.href);
+      url.searchParams.delete("shell");
+      link.href = url.href;
+    }
+    inferredWindows.clear();
     const command = pastedCommand();
     const query = normalize(input.value);
     let count = 0;
@@ -46,6 +54,15 @@
       row.hidden = command ? id !== command[2] : !(name.includes(query) || normalizedId.includes(query));
       if (row.closest("[data-diagnostics]")) {
         row.hash = command?.[1] === "doctor" && !row.hidden ? "#verify" : "#connect";
+      }
+      if (!row.hidden && command && /^(?:npx|sandbase)\.cmd\s/.test(command[0])) {
+        for (const link of row.matches("a") ? [row] : row.querySelectorAll("a")) {
+          const url = new URL(link.href);
+          if (url.searchParams.has("shell")) continue;
+          url.searchParams.set("shell", "cmd");
+          link.href = url.href;
+          inferredWindows.add(link);
+        }
       }
       if (!row.hidden) count++;
     }
