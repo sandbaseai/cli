@@ -330,7 +330,7 @@ async function discover({ q, limit, values, quotaOnly, api }: ReturnType<typeof 
   if (!items.length) {
     out.print(q ? `No tools matched "${q}". Try fewer words or remove filters.` : "No tools matched these filters. Try a task such as web search.");
     printHints(out, data.hints, data.warnings);
-    out.print(discoveryHint(q, values.type));
+    out.print(discoveryHint(q, values.type, false, values.vendor));
     return 0;
   }
   const rows = items.map(item => [String(item.tool_name ?? item.name ?? item.id ?? ""), String(item.category ?? item.type ?? ""), String(item.vendor ?? item.vendor_slug ?? ""), isUpcoming(item) ? "Coming soon" : formatPrice(item.pricing), truncate(String(item.description ?? ""), 60)]);
@@ -369,7 +369,12 @@ function schemaRows(schema: unknown): { rows: string[][]; example: Record<string
 
 const catalogHint = "Browse IDs and snapshot prices without signing in at https://sandbaseai.github.io/cli/catalog/";
 
-// Only link to preset catalog tasks. Never interpolate user text or vendor filters.
+// Build guest links from public presets only. Never interpolate raw search or vendor strings.
+const catalogVendors = ["exa", "bing", "google", "baidu", "brave", "wechat-mp", "wechat-channels",
+  "alibaba", "openai", "deepseek",
+  "app-store", "bilibili", "bing-maps", "douyin", "duckduckgo", "fred", "google-play", "instagram",
+  "kuaishou", "lemon8", "pipixia", "polymarket", "reddit", "semrush", "telegram", "threads", "tiktok",
+  "toutiao", "twitter", "weibo", "xigua", "yelp", "youtube", "zhihu", "zillow"];
 const catalogTasks = [
   "必应以图搜图", "谷歌识图", "公众号文章搜索", "视频号账号搜索", "视频号评论",
   "Bing reverse image search", "Google Lens", "WeChat MP article search",
@@ -382,11 +387,16 @@ const catalogTaskTypes = new Map([
   ["speech-to-text", "audio"], ["text-to-speech", "audio"],
 ]);
 
-function discoveryHint(q: string, type?: string, quotaOnly = false): string {
+function discoveryHint(q: string, type?: string, quotaOnly = false, vendor?: string): string {
   const zh = /\p{Script=Han}/u.test(q);
-  if (quotaOnly) return zh
-    ? "免登录查看支持共享额度的接口 " + quotaCatalog.replace("/cli/", "/cli/zh/")
-    : "Browse quota-eligible APIs without signing in at " + quotaCatalog;
+  const preset = catalogVendors.find(name => name === vendor?.trim().toLowerCase());
+  const omitted = vendor && !preset
+    ? (zh ? "链接未包含厂商筛选。" : "Vendor filter omitted from this link. ") : "";
+  if (quotaOnly) {
+    const url = quotaCatalog + (preset ? "+vendor%3A" + preset : "");
+    return omitted + (zh ? "免登录查看支持共享额度的接口 " + url.replace("/cli/", "/cli/zh/")
+      : "Browse quota-eligible APIs without signing in at " + url);
+  }
   const base = zh ? "免登录查看型号及价格快照 https://sandbaseai.github.io/cli/zh/catalog/" : catalogHint;
   const normalized = (discoveryAlias(q) ?? q).toLowerCase().replace(/ +/g, "-");
   const tag = ["audio-to-text", "speech-recognition", "audio-transcription", "transcribe-recording", "recording-transcription"].includes(normalized)
@@ -395,8 +405,12 @@ function discoveryHint(q: string, type?: string, quotaOnly = false): string {
   const filters = new URLSearchParams();
   if (task && (!type || type === "api")) filters.set("q", task);
   if (tag && (!type || type === catalogTaskTypes.get(tag))) filters.set("q", tag);
+  if (normalized === "exa/search" && (!type || type === "api")) filters.set("q", "exa/search");
+  const missingQuery = q && !filters.has("q");
+  if (preset) filters.set("q", [filters.get("q"), "vendor:" + preset].filter(Boolean).join(" "));
   if (type && ["llm", "api", "embedding", "image", "audio", "video"].includes(type)) filters.set("type", type);
-  return filters.toString() ? base + "#filters=" + filters : base;
+  const notice = missingQuery ? (zh ? "链接未包含搜索词。" : "Search text omitted from this link. ") : "";
+  return omitted + notice + (filters.toString() ? base + "#filters=" + filters : base);
 }
 
 const discoverUsage = `Usage: sandbase discover [QUERY] [-q <text>] [-t <type>] [--vendor <slug>] [-l <limit>] [-j] [--client <client>]
@@ -705,7 +719,7 @@ export async function runAgentCommand(command: AgentCommand, argv: string[], dep
   let hint = catalogHint;
   try {
     const filters = command === "discover" ? parseDiscovery(argv) : undefined;
-    if (filters) hint = discoveryHint(filters.q, filters.values.type, filters.quotaOnly);
+    if (filters) hint = discoveryHint(filters.q, filters.values.type, filters.quotaOnly, filters.values.vendor);
     const discovery = filters ? { ...filters, api: await client(filters.values, env, deps.fetchImpl) } : undefined;
     const target = command === "inspect" ? parseInspection(argv) : undefined;
     // Only the public examples in --help may appear in a guest link.
