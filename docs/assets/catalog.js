@@ -2493,7 +2493,11 @@
     syncFilters();
     const parsed = parseQuery(get("query").value);
     const scope = embeddedScope(parsed);
-    if ((index?.scope === "free" && !useFreeSnapshot()) ||
+    // A new shortcut can be answered locally even if the previous network
+    // search has not returned its first rows. Leave local file reads alone.
+    const canSwitch = pending && !index && !refresh && scope &&
+      get("samples")?.dataset?.generatedAt && embeddedModels(scope).length;
+    if (canSwitch || (index?.scope === "free" && !useFreeSnapshot()) ||
         (["llm", "quota"].includes(index?.scope) && index.scope !== scope)) {
       pending?.abort();
       pending = null;

@@ -1883,6 +1883,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     nodes.set("llm-index", embeddedLlm);
     nodes.set("samples", { dataset: { generatedAt: snapshot.generated_at }, querySelectorAll: () => [] });
     runInNewContext(script, context);
+    query.value = "video";
+    const priorDownload = lookup.onsubmit({ preventDefault() {} });
+    assert.equal((nodes.get("submit") as Element & { disabled: boolean }).disabled, true);
+    await lookup.onsubmit({ preventDefault() {}, submitter: { value: "free API" } });
+    const firstEligible: Element = results.children[0]!;
+    assert.ok(firstEligible.children.some(node => node.href?.startsWith("../api-quota/?model=")));
+    assert.equal((nodes.get("submit") as Element & { disabled: boolean }).disabled, false);
+    await priorDownload;
+    assert.equal(results.children[0], firstEligible);
     const beforeSearch = requests.length;
     for (const term of ["vision models tool calling", "视觉 工具调用"]) {
       query.value = term;
