@@ -109,6 +109,8 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 #edit-request:hover{text-decoration:underline}
 @media(max-width:36rem){.request-size{font-size:.875rem;padding:4px 8px;column-gap:6px}}
 #compare p{margin:.65rem 0}
+#share-choice label{cursor:pointer;margin:0 0 .5rem}
+#share-model-id{display:block;overflow-wrap:anywhere;color:var(--ink);font-size:.875rem}
 #compare-share{margin:0}
 #recover-comparison{margin:0 0 1rem}
 #compare-status:empty{display:none}
@@ -190,6 +192,7 @@ header #language{min-width:48px;justify-content:center}
 <p id="coverage" role="status"></p>
 <button id="recover-comparison" type="button" hidden></button>
 <p id="comparison-help" class="share-note">Links include the filter, token counts and snapshot date. Prices recalculate on opening.</p>
+<div id="share-choice" hidden><label class="launcher"><input id="include-model" type="checkbox" autocomplete="off"><span>Highlight this model in the comparison link<code id="share-model-id"></code></span></label></div>
 <button id="compare-share" type="button" disabled>Copy comparison link</button>
 <p id="compare-status" role="status"></p>
 <input type="text" id="compare-manual" aria-label="Copy comparison link" readonly hidden>
@@ -324,6 +327,9 @@ header #language{min-width:48px;justify-content:center}
   const compare = get("compare");
   const filter = get("filter");
   const compareShare = get("compare-share");
+  const shareChoice = get("share-choice");
+  const includeModel = get("include-model");
+  if (includeModel) includeModel.onchange = () => update();
   get("edit-request").onclick = () => {
     filter.focus({ preventScroll: true });
     filter.scrollIntoView({ block: "start" });
@@ -391,6 +397,7 @@ header #language{min-width:48px;justify-content:center}
     list.replaceChildren();
     get("request-size").textContent = "";
     more.hidden = true;
+    if (shareChoice) shareChoice.hidden = true;
     compareShare.disabled = true;
     compareShare.hidden = true;
     get("comparison-help").hidden = true;
@@ -452,6 +459,14 @@ header #language{min-width:48px;justify-content:center}
         };
       }
       return;
+    }
+    // Only offer an explicit choice present in the current, eligible ranking.
+    if (shareChoice && includeModel) {
+      const eligible = selectedRank && selection === model.value ? selection : "";
+      if (includeModel.value !== eligible) includeModel.checked = false;
+      includeModel.value = eligible;
+      shareChoice.hidden = !eligible;
+      get("share-model-id").textContent = eligible;
     }
     compareShare.disabled = false;
     compareShare.hidden = false;
@@ -539,8 +554,12 @@ header #language{min-width:48px;justify-content:center}
   get("copy-estimate-python").onclick = () => copyLink(false, estimateStatus, estimateManual, true);
   function shareUrl(comparing) {
     const url = new URL(zh ? "zh/text-cost/" : "text-cost/", "https://sandbaseai.github.io/cli/");
-    if (comparing) url.hash = calculatorHash(true, generated_at);
-    else {
+    if (comparing) {
+      if (includeModel?.checked && !shareChoice.hidden && includeModel.value === model.value) {
+        url.searchParams.set("model", model.value);
+      }
+      url.hash = calculatorHash(true, generated_at);
+    } else {
       url.searchParams.set("model", model.value);
       url.hash = calculatorHash(false, generated_at);
     }
