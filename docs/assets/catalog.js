@@ -2408,6 +2408,12 @@
       "#compare" + (fields.toString() ? "&" + fields : "");
   }
 
+  function offerRetry() {
+    if (get("preview").hidden) preview();
+    get("refresh").textContent = t("Retry search", "重新搜索");
+    get("refresh").hidden = false;
+  }
+
   async function submit(event, refresh = false) {
     event.preventDefault();
     get("filter-error").hidden = true;
@@ -2533,12 +2539,15 @@
         get("submit").disabled = false;
         if (index) search(true);
         else {
-          if (get("preview").hidden) preview();
+          offerRetry();
           get("notice").textContent = t("Download stopped. Search again or open a local index.", "已停止下载。可重新搜索或打开本地索引。");
         }
+        // The stop button is now hidden. Keep keyboard users in the result controls.
+        (get("refresh").hidden ? get("notice") : get("refresh")).focus();
       };
     }
-    if (!refresh && !index) preview();
+    // Retrying the same download should not collapse open preview commands.
+    if (!refresh && !index && (event.currentTarget !== get("refresh") || get("preview").hidden)) preview();
     try {
       let result = await loadIndex(request.signal, !refresh && useFreeSnapshot(), refresh);
       if (pending !== request) return;
@@ -2581,9 +2590,7 @@
         return;
       }
       index = null;
-      if (get("preview").hidden) preview();
-      get("refresh").textContent = t("Retry search", "重新搜索");
-      get("refresh").hidden = false;
+      offerRetry();
       get("notice").textContent = t("Could not load the catalog. Retry or use the offline instructions below.", "目录加载失败，请重试或使用下方离线命令。");
     } finally {
       if (cancel && (!pending || pending === request)) cancel.hidden = true;

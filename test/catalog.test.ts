@@ -2396,6 +2396,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   stop.onclick();
   await loadingIndex;
   assert.ok(active.aborted && stop.hidden);
+  assert.equal((nodes.get("refresh") as Element & { hidden: boolean }).hidden, false);
+  assert.equal((nodes.get("refresh") as Element).textContent, "重新搜索");
+  assert.equal(focused, nodes.get("refresh"));
   assert.equal(idle.size, 0);
   assert.match((nodes.get("notice") as Element).textContent, /已停止下载/);
 
