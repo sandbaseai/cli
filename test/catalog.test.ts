@@ -905,6 +905,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["demo/audio", "text-to-speech"], ["demo/transcribe", "speech-to-text"], ["exa/search", "web-search"]] as const) {
     items.push({ name, ...(name === "exa/search" ? { display_name: "Exa Search" } : {}), vendor: "Demo", type: name === "demo/draw" ? "image" : "api", tags: [tag], record: "catalog/models/demo/item.json" });
   }
+  for (const [phrase, tag] of [["空气质量 接口", "air-quality"], ["天气预报API", "weather-forecast"],
+    ["地震", "earthquake"], ["汇率查询", "exchange-rate"], ["月相 API", "moon-phase"],
+    ["日出日落", "sun-moon-day"], ["货币换算", "convert-currency"]] as const) {
+    items.push({ ...items[0]!, type: "api", name: "demo/" + tag },
+      { ...items[0]!, type: "image", name: "image/" + tag });
+    query.value = phrase;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["demo/" + tag], phrase);
+    items.splice(-2);
+  }
   items.push({ ...items[0]!, name: "demo/image-to-prompt", type: "api", tags: ["image-to-prompt"] },
     { ...items[0]!, name: "demo/movie", type: "video", tags: ["image-to-video", "text-to-video"] },
     { ...items[0]!, name: "demo/voice", type: "audio", tags: ["mentions image-to-video", "speech-to-text"] });

@@ -112,7 +112,17 @@
     "万相": "alibaba/wan/", "通义万相": "alibaba/wan/",
     "千问": "alibaba/qwen", "通义千问": "alibaba/qwen"
   };
+  const dataQueries = {
+    "月相": "moon-phase", "月相查询": "moon-phase",
+    "日出日落": "sun-moon-day", "日出时间": "sun-moon-day",
+    "日落时间": "sun-moon-day", "地震": "earthquake",
+    "地震查询": "earthquake", "空气质量": "air-quality",
+    "空气质量指数": "air-quality", "天气预报": "weather-forecast",
+    "汇率": "exchange-rate", "汇率查询": "exchange-rate",
+    "货币换算": "convert-currency",
+  };
   const aliases = {
+    ...dataQueries,
     ...families,
     ...mediaCategories,
     ...Object.fromEntries(Object.keys(upscaleTypes).map(task => [task, "upscaling"])),
@@ -233,6 +243,7 @@
     "video editing": "video-edit",
     "music generation": "text-to-music" };
   const taskTypes = {
+    ...Object.fromEntries(Object.keys(dataQueries).map(task => [task, "api"])),
     ...mediaCategories,
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...upscaleTypes,
@@ -1098,10 +1109,13 @@
     // Match the Exa page title and Chinese task names without touching IDs or free-quota phrases.
     const task = tokens.slice(0, tokens.at(-1)?.startsWith("vendor:") ? -1 : undefined);
     const phraseKey = task.join(" ");
+    const dataTask = phraseKey.replace(/ *(?:apis?|接口)$/, "");
     if (/^exa *(?:search *(?:apis?|接口)|(?:网页|网络|联网)?搜索 *(?:apis?|接口)?)$/.test(phraseKey)) {
       tokens.splice(0, task.length, "exa/search");
     } else if (/^(?:网页|网络|联网)搜索 *(?:apis?|接口)$/.test(phraseKey)) {
       tokens.splice(0, task.length, "网页搜索");
+    } else if (Object.hasOwn(dataQueries, dataTask)) {
+      tokens.splice(0, task.length, dataTask);
     }
     const amazon = /^(?:亚马逊|amazon)(商品搜索|商品详情|商品评论|商品评价|评论|评价)$/.exec(tokens.join(""));
     if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
