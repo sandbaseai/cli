@@ -150,11 +150,27 @@ async function assertWritableOutput(path: string | undefined): Promise<void> {
   catch { throw new SandBaseError("USAGE", `Cannot write the output file ${path}: its directory does not exist or is not writable.`, "Pick a writable path for -o; nothing was run."); }
 }
 
-/** After a run was accepted, every failure must still tell the agent how to resume it instead of re-running (and paying) again. */
-function withRunContext(error: unknown, view: RunView): SandBaseError {
-  const resume = `sandbase runs get -r ${view.run_id}${view.service_id ? ` --service ${view.service_id}` : ""} -w`;
-  if (error instanceof SandBaseError) return new SandBaseError(error.code, error.message, `${error.hint ? `${error.hint} ` : ""}The run ${view.run_id} was already started; resume with \`${resume}\` instead of running it again.`, error.status, view.run_id);
-  return new SandBaseError("TOOL_ERROR", error instanceof Error ? error.message : "Unknown failure", `The run ${view.run_id} was already started; resume with \`${resume}\`.`, undefined, view.run_id);
+interface ResumeOptions { output?: string; client?: string; timeout?: string; json?: boolean; wait?: boolean }
+
+function resumeCommand(view: RunView, options: ResumeOptions, wait: boolean): string {
+  const arg = (value: string) => /^[a-zA-Z0-9_./:@-]+$/.test(value) ? value : shellQuote(value);
+  return [
+    "sandbase runs get -r", arg(view.run_id!),
+    ...(view.service_id ? ["--service", arg(view.service_id)] : []),
+    ...(wait ? ["-w"] : []),
+    ...(wait && options.timeout ? ["--timeout", arg(options.timeout)] : []),
+    ...(options.output ? ["-o", arg(options.output)] : []),
+    ...(options.client ? ["--client", arg(options.client)] : []),
+    ...(options.json ? ["-j"] : []),
+  ].join(" ");
+}
+
+function withRunContext(error: unknown, view: RunView, options: ResumeOptions, initialLookup = false): SandBaseError {
+  const resume = resumeCommand(view, options, initialLookup ? !!options.wait : true);
+  const hint = initialLookup ? `Retry the lookup with \`${resume}\`.` :
+    `The run ${view.run_id} was already started; resume with \`${resume}\` instead of running it again.`;
+  if (error instanceof SandBaseError) return new SandBaseError(error.code, error.message, `${error.hint ? `${error.hint} ` : ""}${hint}`, error.status, view.run_id, error.freeModelTrace);
+  return new SandBaseError("TOOL_ERROR", error instanceof Error ? error.message : "Unknown failure", hint, undefined, view.run_id);
 }
 
 /** One status read: sandbase_run_get for status/cost, then MCP tasks/result for the output of finished model runs. */
@@ -194,7 +210,8 @@ async function pollRun(client: SandBaseMCPClient, initial: RunView, timeoutSecon
   }
 }
 
-function printRun(out: Output, view: RunView, outputFile?: string): void {
+function printRun(out: Output, view: RunView, options: ResumeOptions): void {
+  const outputFile = options.output;
   const phase = phaseOf(view.status);
   const lines = [`Run: ${view.run_id ?? "(synchronous)"}${view.tool ? `  tool=${view.tool}` : ""}`, `Status: ${view.status}${view.timed_out ? " (still running when --timeout elapsed)" : ""}`];
   if (view.cost !== undefined && view.cost !== null && view.cost !== "") lines.push(`Cost: $${trimNumber(view.cost)}`);
@@ -205,15 +222,16 @@ function printRun(out: Output, view: RunView, outputFile?: string): void {
     const files = generatedFiles(view.output);
     if (files.length) lines.push("Files:", ...files.map(url => `  ${url}`));
     if (outputFile) lines.push(`Saved output to ${outputFile}`);
-    else { const text = typeof view.output === "string" ? view.output : JSON.stringify(view.output, null, 2); lines.push("Output:", text.length > 6000 ? `${text.slice(0, 6000)}\n…(truncated ${text.length - 6000} chars; rerun \`sandbase runs get -r ${view.run_id ?? "<run_id>"} -o result.json\` to save everything)` : text); }
+    else { const text = typeof view.output === "string" ? view.output : JSON.stringify(view.output, null, 2); lines.push("Output:", text.length > 6000 ? `${text.slice(0, 6000)}\n…(truncated ${text.length - 6000} chars; rerun \`${view.run_id ? resumeCommand(view, { ...options, output: "result.json" }, false) : "sandbase runs get -r <run_id> -o result.json"}\` to save everything)` : text); }
   }
-  if (phase === "running" && view.run_id) lines.push(`Next: sandbase runs get -r ${view.run_id}${view.service_id ? ` --service ${view.service_id}` : ""} -w${outputFile ? ` -o ${outputFile}` : ""}   (poll every 5-10s; runs take 1-300s)`);
-  if (phase === "succeeded" && !hasOutput(view) && view.run_id) lines.push(`Output is not available yet. Retry: sandbase runs get -r ${view.run_id}${view.service_id ? ` --service ${view.service_id}` : ""}${outputFile ? ` -o ${outputFile}` : ""}`);
+  if (phase === "running" && view.run_id) lines.push(`Next: ${resumeCommand(view, options, true)}   (poll every 5-10s; runs take 1-300s)`);
+  if (phase === "succeeded" && !hasOutput(view) && view.run_id) lines.push(`Output is not available yet. Retry: ${resumeCommand(view, options, false)}`);
   out.print(lines.join("\n"));
   printHints(out, view.hints);
 }
 
-async function finishRun(out: Output, view: RunView, outputFile: string | undefined): Promise<number> {
+async function finishRun(out: Output, view: RunView, options: ResumeOptions): Promise<number> {
+  const outputFile = options.output;
   const phase = phaseOf(view.status);
   const saved = !!outputFile && phase === "succeeded" && hasOutput(view);
   if (saved) await writeResult(outputFile!, view.output);
@@ -222,7 +240,7 @@ async function finishRun(out: Output, view: RunView, outputFile: string | undefi
     const value: Record<string, unknown> = { ...view };
     if (saved) { delete value.output; value.output_file = outputFile; }
     out.data(value);
-  } else printRun(out, view, saved ? outputFile : undefined);
+  } else printRun(out, view, options);
   return phase === "failed" ? 1 : 0;
 }
 
@@ -476,23 +494,23 @@ async function run(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: Re
     view = runViewFromRun(data, name);
   } catch (error) {
     // A run that started and then failed is a result (exit 1), not a transport error.
-    if (error instanceof SandBaseError && error.code === "RUN_FAILED") return finishRun(out, { ...(error.runId ? { run_id: error.runId } : {}), tool: name, status: "failed", error: error.message, ...(error.hint ? { hints: [error.hint] } : {}) }, values.output);
+    if (error instanceof SandBaseError && error.code === "RUN_FAILED") return finishRun(out, { ...(error.runId ? { run_id: error.runId } : {}), tool: name, status: "failed", error: error.message, ...(error.hint ? { hints: [error.hint] } : {}) }, values);
     throw error;
   }
   if (name.startsWith("svc_") && !view.service_id) view.service_id = name;
   if (typeof args.idempotency_key === "string" && view.service_id) view.idempotency_key = args.idempotency_key;
-  if (!view.run_id) return finishRun(out, view, values.output);
+  if (!view.run_id) return finishRun(out, view, values);
   try {
     if (values.wait && phaseOf(view.status) === "running") {
       // stderr, also in -j mode: an agent whose shell times out still sees the run id to resume.
-      out.progress(`Run ${view.run_id} started; waiting for the result (up to ${timeout}s). If interrupted, resume with: sandbase runs get -r ${view.run_id}${view.service_id ? ` --service ${view.service_id}` : ""} -w${values.output ? ` -o ${values.output}` : ""}`);
+      out.progress(`Run ${view.run_id} started; waiting for the result (up to ${timeout}s). If interrupted, resume with: ${resumeCommand(view, values, true)}`);
       view = await pollRun(api, view, timeout, deps);
     }
     else if (phaseOf(view.status) !== "running" && view.cost === undefined && !view.service_id) {
       try { const { data: detail } = await api.tool("sandbase_run_get", { run_id: view.run_id }); if (detail.cost !== undefined) view.cost = detail.cost; } catch { /* cost is informational */ }
     }
-    return await finishRun(out, view, values.output);
-  } catch (error) { throw withRunContext(error, view); }
+    return await finishRun(out, view, values);
+  } catch (error) { throw withRunContext(error, view, values); }
 }
 
 const runsUsage = `sandbase runs list [-l 10] [--model <model>] [--service <svc_id>] [-j]
@@ -526,11 +544,15 @@ async function runs(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: R
     const timeout = positiveSeconds(values.timeout, 300);
     await assertWritableOutput(values.output);
     const api = await client(values, env, fetchImpl);
-    let view = await readRun(api, runId, values.service);
+    let view: RunView;
+    try { view = await readRun(api, runId, values.service); }
+    catch (error) {
+      throw withRunContext(error, { run_id: runId, ...(values.service ? { service_id: values.service } : {}), status: "unknown" }, values, true);
+    }
     try {
       if (values.wait) view = await pollRun(api, view, timeout, deps);
-      return await finishRun(out, view, values.output);
-    } catch (error) { throw withRunContext(error, view); }
+      return await finishRun(out, view, values);
+    } catch (error) { throw withRunContext(error, view, values); }
   }
   if (sub === "list") {
     const { values, positionals } = parse(rest, { limit: { type: "string", short: "l" }, model: { type: "string" }, service: { type: "string" } }, runsUsage);
