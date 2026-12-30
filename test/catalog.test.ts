@@ -1112,7 +1112,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   }
   items.push({ ...eligible, name: "bing/reverse-image", tags: [] },
     { ...eligible, name: "douyin/search/image-search", vendor: "visual search", tags: [] });
-  for (const term of ["以图搜图", "反向图片搜索", "reverse image search", "visual search"]) {
+  for (const term of ["以图搜图", "反向图片搜索", "reverse image search", "visual search", "Search by image"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1);
@@ -1168,6 +1168,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["# Exa Search API: pricing, parameters and code examples", "exa/search"],
     ["Exa Search API", "exa/search"], ["Exa 搜索", "exa/search"], ["Exa联网搜索接口", "exa/search"],
     ["网页搜索接口", "exa/search"], ["网络搜索 API", "exa/search"], ["联网搜索API", "exa/search"],
+    ["Web search", "exa/search"], ["Web search API", "exa/search"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
     ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],

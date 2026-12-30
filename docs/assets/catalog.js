@@ -76,7 +76,11 @@
   }
   const source = "https://raw.githubusercontent.com/sandbaseai/sandbase/main/catalog/index.json";
   const repo = "https://github.com/sandbaseai/sandbase/blob/main/";
-  const imageLookups = new Set(["bing/reverse-image", "google/lens", "alibaba-com/image-search", "channel3/image-search"]);
+  const imageLookups = new Set([
+    "bing/reverse-image", "google/lens", "alibaba-com/image-search", "channel3/image-search",
+    "1688/search/by-image", "1688/search/cross-border-by-image", "channel3-catalog/products-search-by-image",
+    "google/reverse-image", "pinterest/image-search", "yandex/reverse-image",
+  ]);
   const capabilities = {
     "reasoning model": "reasoning", "reasoning models": "reasoning",
     "vision model": "vision", "vision models": "vision",
@@ -171,7 +175,7 @@
     "反向图片搜索": "reverse-image-search",
     "识图搜索": "reverse-image-search",
     "reverse image search": "reverse-image-search",
-    "visual search": "reverse-image-search",
+    "visual search": "reverse-image-search", "search by image": "reverse-image-search",
     网页搜索: "web-search", 网络搜索: "web-search",
     搜网页: "web-search", 搜索网页: "web-search", 联网搜索: "web-search", 聊天: "chat", 对话: "chat",
     画图: "text-to-image", 绘图: "text-to-image", 生图: "text-to-image",
@@ -794,7 +798,18 @@
         "POST /v1/embeddings · model 填模型 ID，input 填文本。第一条向量在 data[0].embedding。")));
     }
     if (!usingLocalFile() && imageLookups.has(item.name)) {
+      const wholesale = t("For external images, convert for the chosen 1688 search first. Pass the returned URL or reference in imgUrl.",
+        "外部图片需先按所选 1688 搜索类型转换，再将返回的网址或引用填入 imgUrl。");
       const hints = {
+        "1688/search/by-image": wholesale,
+        "1688/search/cross-border-by-image": wholesale,
+        "channel3-catalog/products-search-by-image": t("Supply either a public image_url or base64_image.",
+          "用 image_url 传公开图片网址，或用 base64_image 传图片内容，二选一。"),
+        "google/reverse-image": t("Set image_url to a public image URL.", "image_url 填公开的图片直链。"),
+        "pinterest/image-search": t("Use a direct image_url without redirects or hotlink protection.",
+          "image_url 填图片直链。重定向或防盗链可能导致结果为空。"),
+        "yandex/reverse-image": t("Set url to a public JPG, PNG or WebP image URL.",
+          "url 填公开的 JPG、PNG 或 WebP 图片直链。"),
         "alibaba-com/image-search": t("Send exactly one field. Use image_url for a public JPG or PNG up to 5 MB, or url for an Alibaba.com product link.",
           "两个参数只能选一个。image_url 填公开的 JPG 或 PNG 图片网址（最大 5 MB），url 填 Alibaba.com 商品链接。"),
         "channel3/image-search": t("Use a public product image URL in image_url on every page, including requests with page_token.",
@@ -1118,7 +1133,7 @@
     const dataTask = phraseKey.replace(/ *(?:apis?|接口)$/, "");
     if (/^exa *(?:search *(?:apis?|接口)|(?:网页|网络|联网)?搜索 *(?:apis?|接口)?)$/.test(phraseKey)) {
       tokens.splice(0, task.length, "exa/search");
-    } else if (/^(?:网页|网络|联网)搜索 *(?:apis?|接口)$/.test(phraseKey)) {
+    } else if (/^(?:web search(?: apis?)?|(?:网页|网络|联网)搜索 *(?:apis?|接口))$/.test(phraseKey)) {
       tokens.splice(0, task.length, "网页搜索");
     } else if (Object.hasOwn(dataQueries, dataTask)) {
       tokens.splice(0, task.length, dataTask);
