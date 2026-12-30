@@ -3106,12 +3106,15 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
 test("opening a client command keeps its runner without saving the query", async () => {
   const { runInNewContext } = await import("node:vm");
   const { readFile } = await import("node:fs/promises");
-  const input = { value: "", addEventListener() {} };
+  let filter = () => {};
+  const input = { value: "", addEventListener(name: string, fn: () => void) {
+    if (name === "input") filter = fn;
+  } };
   const prefs = new Map<string, string>();
   let open = () => {};
   const row = {
     href: "https://sandbaseai.github.io/cli/?client=chatgpt#connect", textContent: "ChatGPT",
-    querySelector() {}, closest() {},
+    querySelector() {}, closest() {}, matches() { return true; },
     addEventListener(_: string, fn: (event: object) => void) {
       open = () => fn({ target: { closest: () => row } });
     }
@@ -3127,14 +3130,26 @@ test("opening a client command keeps its runner without saving the query", async
     sessionStorage: { setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) }
   });
   input.value = "npx.cmd -y @sandbaseai/cli@latest connect --client chatgpt";
+  filter();
+  const windowsUrl = new URL(row.href);
+  assert.equal(windowsUrl.searchParams.get("shell"), "cmd");
+  assert.equal(windowsUrl.searchParams.get("client"), "chatgpt");
+  assert.equal(windowsUrl.hash, "#connect");
   assert.equal(prefs.size, 0);
   open();
   for (const query of ["ChatGPT", "sandbase connect --client cursor", "sandbase connect --client chatgpt --extra"]) {
     input.value = query;
+    filter();
+    assert.equal(new URL(row.href).searchParams.has("shell"), false);
     open();
     assert.deepEqual([...prefs], [["sandbase.inspect.npx", "1"]]);
   }
+  row.href = windowsUrl.href;
+  input.value = "sandbase.cmd connect --client chatgpt";
+  filter();
   input.value = "sandbase connect --client chatgpt";
+  filter();
+  assert.equal(row.href, windowsUrl.href);
   open();
   assert.equal(prefs.size, 0);
 });
