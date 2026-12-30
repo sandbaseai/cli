@@ -344,7 +344,14 @@
     renderedClient = client.value;
     steps.replaceChildren();
     const option = client.selectedOptions[0];
-    if (!option?.value) return;
+    if (!option?.value) {
+      if (!client.value && new URLSearchParams(location.search).has("client")) {
+        const note = document.createElement("p");
+        note.textContent = t("This link has an unknown or repeated client. Choose an app to continue.", "链接中的客户端无效或重复，请重新选择应用。");
+        steps.append(note);
+      }
+      return;
+    }
     const id = option.value;
     const hints = {
       adapter: t("Complete any browser sign-in, then restart the client.", "按提示完成浏览器登录，再重启客户端。"),
@@ -718,7 +725,15 @@
       const example = document.querySelector(".example");
       if (example) example.open = true;
     }
-    if (renderedClient !== client.value) update();
+    if (!client.value || renderedClient !== client.value) update();
+    if (location.hash === "#verify" && !document.querySelector("#verify")) {
+      const url = new URL(location.href);
+      url.hash = "#connect";
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        history.replaceState(history.state, "", url);
+      }
+      document.querySelector("#connect")?.scrollIntoView({ block: "start" });
+    }
     syncLanguageLinks();
   }
 

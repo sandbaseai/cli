@@ -420,6 +420,8 @@ test("homepage derives inspection commands from public links without copying oth
     addEventListener(_: string, fn: typeof editQuery) { editQuery = fn; } };
   const queryReset = { disabled: true, onclick() {} };
   const queryJson = new Block();
+  let notice = "";
+  let scrolled = false;
   const queryFormat = { value: "sdk", onchange() {} };
   const nodes: Record<string, unknown> = {
     "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
@@ -427,7 +429,8 @@ test("homepage derives inspection commands from public links without copying oth
     "#api-routes": { textContent: JSON.stringify({ namespaces: ["exa"], ids: [] }) },
     "#quota-help": new URL("https://sandbaseai.github.io/cli/api-quota/"),
     "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
-    "#steps": { replaceChildren() {} }, "#install pre": new Block(), "#model-editor": {},
+    "#connect": { scrollIntoView() { scrolled = true; } },
+    "#steps": { replaceChildren() { notice = ""; }, append(node: Block) { notice = node.textContent; } }, "#install pre": new Block(), "#model-editor": {},
     "#query-format": queryFormat, "#query-input": queryInput, "#query-reset": queryReset, "#query-json": queryJson,
     "#query-error": new Block(), "#query-editor": new Block(),
     "#inspect-quota": quotaShortcut, "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
@@ -494,9 +497,15 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(live.textContent, "sandbase inspect exa/search");
   const picker = nodes["#client"] as { value: string };
   assert.equal(picker.value, "");
+  assert.match(notice, /unknown or repeated/);
+  location.hash = "#verify";
+  restore();
+  assert.equal(scrolled, true);
+  assert.equal(location.hash, "#connect");
   location.searchParams.set("client", "codex");
   restore();
   assert.equal(picker.value, "codex");
+  assert.equal(notice, "");
   upgrade.open = true;
   toggle();
   assert.equal(location.hash, "#upgrade");
