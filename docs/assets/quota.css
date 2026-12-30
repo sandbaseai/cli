@@ -1,3 +1,16 @@
+.quota-checks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  border-block: 1px solid var(--line);
+}
+.quota-checks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9375rem;
+}
+
 .quota-platforms {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));

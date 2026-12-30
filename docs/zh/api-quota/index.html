@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta name="twitter:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
-<link rel="stylesheet" href="../../assets/quota.css?v=32ea86648c29">
+<link rel="stylesheet" href="../../assets/quota.css?v=98daca94137b">
 <script defer src="../../assets/setup.js?v=082eded818a9"></script>
 </head>
 <body>
@@ -35,8 +35,12 @@
 <main class="quota-guide">
 <p class="label">SandBase CLI</p>
 <h1>查询数据 API 免费次数和重置时间</h1>
-<p id="quota-status" hidden><strong></strong> <small></small><span></span><a href="#eligibility">核对当前资格</a></p>
+<p id="quota-status" hidden><strong></strong> <small></small><span></span></p>
 <p>SandBase 每个组织每天有 100 次免费调用机会，适用的数据 API 共用这份额度。调用前先查接口资格，再查组织剩余次数。下面两条命令都不会执行数据 API。</p>
+<nav class="quota-checks" aria-label="额度查询">
+<a href="#eligibility">核对接口资格</a>
+<a href="#remaining">查看剩余次数</a>
+</nav>
 <p><a data-model-link href="../#install">先配置 CLI 并登录（Node.js 20 或更高版本）</a></p>
 <p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">浏览快照中适用免费额度的数据 API</a> · <a href="#examples">按平台浏览</a></p>
 <p>npm 镜像返回 E404？请查看 <a data-model-link href="../#resume">macOS 或 Linux 安装方法</a>或 <a data-model-link href="../windows/#registry">Windows 安装方法</a>。</p>
