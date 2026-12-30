@@ -203,6 +203,10 @@ for (const file of [
   if (!text.includes(before)) throw new Error("Missing catalog count in " + file);
   let output = text.replaceAll(before, current.replaceAll(",", separator));
   if (file.endsWith("/index.html")) {
+    // Visible counts follow the bundled snapshot. Package metadata keeps a rounded lower bound.
+    const counts = /<span data-catalog-count>[\d,]+/g;
+    if (output.match(counts)?.length !== 2) throw new Error("Missing visible catalog counts in " + file);
+    output = output.replace(counts, () => '<span data-catalog-count>' + count.toLocaleString("en-US"));
     const marker = /<script type="application\/json" id="api-routes">.*?<\/script>/;
     if (!marker.test(output)) throw new Error("Missing API routes in " + file);
     output = output.replace(marker, () => '<script type="application/json" id="api-routes">' + routes + '</script>');
