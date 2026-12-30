@@ -557,6 +557,14 @@
     count.setAttribute("role", "status");
     const normalize = text => text.toLowerCase().replace(/[\s_-]+/g, "");
     const names = keys.map(normalize);
+    const correction = element("button", "");
+    correction.type = "button";
+    correction.hidden = true;
+    correction.onclick = () => {
+      input.value = correction.value;
+      input.oninput();
+      input.focus();
+    };
     const command = element("code", "");
     command.className = "offline-command";
     const copy = copyButton(t("Copy filtered Python command", "复制筛选后的 Python 命令"), command, name);
@@ -571,6 +579,11 @@
         line.hidden = !names[i].includes(query);
         if (!line.hidden) matches++;
       });
+      const close = !matches && query.length >= 4
+        ? keys.filter((key, i) => nearId(query, names[i]) && /^[a-z][a-z0-9_-]*$/i.test(key)) : [];
+      correction.hidden = close.length !== 1;
+      correction.value = correction.hidden ? "" : close[0];
+      correction.textContent = correction.hidden ? "" : t("Use " + close[0], "改用 " + close[0]);
       // Never copy raw search input into a shell command.
       offline.hidden = !matches || !safeId(name) || !/^[a-z0-9]+$/.test(query);
       copy.resetFeedback();
@@ -578,6 +591,7 @@
         launcher + " examples/python/import_catalog.py --show " + name + " --field " + query + " --json";
       count.textContent = !query ? "" : matches
         ? t(matches + " of " + keys.length + " fields", "匹配 " + matches + " / " + keys.length + " 项")
+        : !correction.hidden ? t("Did you mean " + close[0] + "?", "你要找的是 " + close[0] + " 吗？")
         : t("No matching fields. Clear the filter or try a shorter name.", "没有匹配的字段。清空筛选或输入更短的名称。");
     };
     if (initial) {
@@ -585,7 +599,7 @@
       input.oninput();
     }
     label.append(input, count);
-    return [label, offline];
+    return [label, offline, correction];
   }
 
   function inputDetails(panel, item) {
