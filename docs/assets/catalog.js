@@ -581,6 +581,8 @@
     offline.append(element("summary", t("Inspect matches offline", "离线查看匹配字段")),
       offlineHint(t("Run from the SDK repository root.", "在 SDK 仓库根目录运行。")), command, copy);
     input.oninput = () => {
+      // The sticky filter may be far below the start of a long field list.
+      const pinned = label.getBoundingClientRect?.().top === 0 && label.isConnected;
       const query = normalize(input.value);
       let matches = 0;
       lines.forEach((line, i) => {
@@ -601,6 +603,7 @@
         ? t(matches + " of " + keys.length + " fields", "匹配 " + matches + " / " + keys.length + " 项")
         : !correction.hidden ? t("Did you mean " + close[0] + "?", "你要找的是 " + close[0] + " 吗？")
         : t("No matching fields. Clear the filter or try a shorter name.", "没有匹配的字段。清空筛选或输入更短的名称。");
+      if (pinned) label.parentElement.querySelector("summary").scrollIntoView({ block: "start" });
     };
     if (initial) {
       input.value = initial;

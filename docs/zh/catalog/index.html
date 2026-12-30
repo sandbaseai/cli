@@ -320,6 +320,18 @@ h1 + p { margin-bottom: 4px; }
 .field-filter { display: block; font-size: .9375rem; font-weight: 500; }
 .field-filter input[type=search] { font-size: 1rem; margin-bottom: .25rem; }
 .field-filter span { color: var(--muted); font-size: .875rem; }
+@media (min-height: 32rem) {
+  .field-filter {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: .5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .field-filter ~ .input-field :is(button, summary),
+  .field-filter ~ details :is(button, summary, a) { scroll-margin-top: 9rem; }
+}
 .input-field[hidden] { display: none; }
 .input-field {
   display: grid;
@@ -348,7 +360,7 @@ h1 + p { margin-bottom: 4px; }
 .input-field .field-note { color: var(--muted); font-size: .875rem; }
 .input-field summary { min-height: 44px; }
 </style>
-<script defer src="../../assets/catalog.js?v=f07d1ad083e0"></script>
+<script defer src="../../assets/catalog.js?v=dc8f653117f9"></script>
 </head>
 <body>
 <header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="en" href="../../catalog/">English</a></header>
