@@ -138,7 +138,6 @@
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
       entry.hash = "filters=" + new URLSearchParams({ q: model });
-      entry.textContent += " · " + model;
       document.querySelector("#catalog-return").hidden = false;
     }
     if (quota) {
@@ -159,10 +158,7 @@
       const command = "npx -y @sandbaseai/cli@latest inspect " + model + " --json";
       originals.set(quota, command);
       quota.textContent = windows ? command.replace(/^npx /, "npx.cmd ") : command;
-      document.querySelector("#quota-example").textContent = t(
-        "Check " + model + " or choose a different ID from the ",
-        "当前查询 " + model + "。如需更换，请前往"
-      );
+      document.querySelector("#quota-example").hidden = true;
     }
     const prompt = document.querySelector("#inspection-prompt");
     if (prompt) {

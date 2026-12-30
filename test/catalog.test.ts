@@ -727,7 +727,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const entry = { hash: "", textContent: "Catalog" };
       const panel = { hidden: true };
       const quota = { textContent: "original" };
-      const example = { textContent: "original" };
+      const example = { hidden: false };
       const prompt = { textContent: "original" };
       const back = { hidden: true };
       const links = [{ href: "https://example.org/?client=codex#inspect" }, { href: "https://github.com/sandbaseai/cli" }];
@@ -742,10 +742,10 @@ test("localized guide inspection keeps one model ID on local links only", async 
       runInNewContext(script, { document, URL, URLSearchParams, location: new URL("https://example.org/" + search) });
       const valid = search.startsWith("?model=deepseek");
       assert.equal(quota.textContent, valid ? (search.includes("shell=cmd") ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" : "original");
-      assert.equal(example.textContent.includes("deepseek/chat:free"), valid);
+      assert.equal(example.hidden, valid);
       assert.equal(panel.hidden, !valid);
       assert.equal(entry.hash, valid ? "filters=q=deepseek%2Fchat%3Afree" : "");
-      assert.equal(entry.textContent.includes("deepseek/chat:free"), valid);
+      assert.equal(entry.textContent, "Catalog");
       assert.equal(back.hidden, !valid);
       assert.equal(prompt.textContent.includes("deepseek/chat:free"), valid);
       const local = new URL(links[0]!.href);
