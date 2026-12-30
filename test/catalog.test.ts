@@ -2436,11 +2436,19 @@ test("request comparison sorts by the active tier and excludes over-limit models
   const ids = () => ranking.children.map(item => item.children[0]!.textContent);
   assert.deepEqual(ids(), ["a/b", "c/d"]);
   assert.equal(nodes["request-size"].textContent, "99 input · 0 output tokens");
+  assert.equal(ranking.children[0]!.children[2]?.textContent, "Next tier at 100 input tokens: $0.0005 total");
+  assert.equal(ranking.children[1]!.children.length, 2);
+  nodes.output.valueAsNumber = 2;
+  update();
+  assert.equal(ranking.children[0]!.children.length, 2);
+  nodes.output.valueAsNumber = 0;
+  update();
   assert.equal(ranking.querySelector()?.textContent, "a/b");
   ranking.children[0]!.children[0]!.onclick();
   assert.equal(nodes.compare.open, false);
   assert.equal(nodes["return-ranking"].hidden, false);
   nodes["return-ranking"].onclick();
+  assert.equal(nodes["return-ranking"].hidden, true);
   nodes.compare.ontoggle();
   assert.equal(focused, "a/b");
   assert.equal(nodes["return-ranking"].hidden, true);
@@ -2449,6 +2457,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
   assert.deepEqual(ids(), ["c/d", "a/b"]);
   assert.equal(ranking.querySelector()?.textContent, "a/b");
   assert.equal(ranking.children[1]!.children[0]!.ariaCurrent, "true");
+  assert.equal(ranking.children[1]!.children[2]?.textContent, "Tier from 100 input tokens");
   nodes.compare.open = false;
   update();
   assert.equal(nodes["return-ranking"].hidden, false);
