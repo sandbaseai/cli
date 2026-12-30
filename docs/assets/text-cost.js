@@ -342,6 +342,8 @@
   function update(deferAddress = false) {
     if (model.value || filter.value.trim()) refilter = false;
     const warning = get("link-warning");
+    const countWarning = get("count-warning");
+    if (countWarning) countWarning.hidden = get("input").validity.valid && get("output").validity.valid;
     const fields = missingCounts.filter(field => !get(field).validity.valid)
       .map(field => field === "input" ? t("input tokens", "输入 token 数") : t("output tokens", "输出 token 数"));
     if ((ambiguousModel || (missingModel && !compare.open)) && !model.value) fields.push(t("model ID", "模型 ID"));
@@ -473,7 +475,24 @@
     selection = model.value;
     update();
   });
-  for (const field of [get("input"), get("output")]) field.addEventListener("input", () => update());
+  for (const key of ["input", "output"]) {
+    const field = get(key);
+    field.addEventListener("input", () => update());
+    // Number inputs can silently turn "32k" into 32 or merge two copied counts.
+    function insertCount(event, raw) {
+      if (!raw || !event.cancelable || /^[0-9]+$/.test(raw)) return;
+      event.preventDefault();
+      const text = raw.trim().replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
+      const grouped = /^[1-9][0-9]{0,2}([,， \u00a0\u202f])[0-9]{3}(?:\1[0-9]{3})*$/.test(text);
+      const count = grouped ? text.replace(/[^0-9]/g, "") : text;
+      field.value = validCount([count], key) ? count : "";
+      update();
+    }
+    field.onpaste = event => insertCount(event, event.clipboardData?.getData("text/plain"));
+    field.onbeforeinput = event => {
+      if (!event.isComposing && event.data?.length > 1) insertCount(event, event.data);
+    };
+  }
   function applyFilter(editing = false, pastedId) {
     refilter = false;
     const query = filter.value.trim().toLowerCase();
