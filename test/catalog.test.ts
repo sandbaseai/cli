@@ -3106,6 +3106,7 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
 test("opening a client command keeps its runner without saving the query", async () => {
   const { runInNewContext } = await import("node:vm");
   const { readFile } = await import("node:fs/promises");
+  const openGuide = { hidden: false, textContent: "" };
   let filter = () => {};
   const input = { value: "", addEventListener(name: string, fn: () => void) {
     if (name === "input") filter = fn;
@@ -3121,7 +3122,7 @@ test("opening a client command keeps its runner without saving the query", async
   };
   const document = {
     documentElement: { lang: "en" },
-    getElementById: (id: string) => id === "client-query" ? input : { nextElementSibling: {} },
+    getElementById: (id: string) => id === "client-query" ? input : id === "client-open" ? openGuide : { nextElementSibling: {} },
     querySelector: () => ({ children: [], querySelector() {}, nextElementSibling: {} }),
     querySelectorAll: (s: string) => s === ".clients a" ? [row] : []
   };
@@ -3131,6 +3132,8 @@ test("opening a client command keeps its runner without saving the query", async
   });
   input.value = "npx.cmd -y @sandbaseai/cli@latest connect --client chatgpt";
   filter();
+  assert.equal(openGuide.hidden, false);
+  assert.equal(openGuide.textContent, "Set up ChatGPT");
   const windowsUrl = new URL(row.href);
   assert.equal(windowsUrl.searchParams.get("shell"), "cmd");
   assert.equal(windowsUrl.searchParams.get("client"), "chatgpt");
@@ -3140,6 +3143,7 @@ test("opening a client command keeps its runner without saving the query", async
   for (const query of ["ChatGPT", "sandbase connect --client cursor", "sandbase connect --client chatgpt --extra"]) {
     input.value = query;
     filter();
+    assert.equal(openGuide.hidden, query !== "ChatGPT");
     assert.equal(new URL(row.href).searchParams.has("shell"), false);
     open();
     assert.deepEqual([...prefs], [["sandbase.inspect.npx", "1"]]);
