@@ -917,6 +917,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   items.splice(-2);
   for (const [phrase, tag] of [["空气质量 接口", "air-quality"], ["天气预报API", "weather-forecast"],
     ["地震", "earthquake"], ["汇率查询", "exchange-rate"], ["月相 API", "moon-phase"],
+    ["航班动态 API", "flight-status"], ["机票查询", "google-flights/search"], ["谷歌翻译", "google/translate"],
+    ["地址转经纬度", "geocode"], ["经纬度转地址", "reverse-geocode"], ["邮编查询", "lookup-postal-code"],
     ["日出日落", "sun-moon-day"], ["货币换算", "convert-currency"]] as const) {
     items.push({ ...items[0]!, type: "api", name: "demo/" + tag },
       { ...items[0]!, type: "image", name: "image/" + tag });
