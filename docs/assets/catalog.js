@@ -1583,7 +1583,13 @@
 
   // Descriptions cannot affect these exhaustive tag or vendor filters.
   function embeddedScope(parsed) {
-    if (parsed.platform || parsed.free || get("free").checked) return null;
+    if (parsed.free || get("free").checked) return null;
+    if (parsed.platform) {
+      // Exact quota links need no descriptions. Resolve unknown platforms
+      // against the full index so vendors without a quota remain discoverable.
+      return parsed.quotaApi && !parsed.query &&
+        embeddedModels("quota").some(row => row.vendor === parsed.platform) ? "quota" : null;
+    }
     if (parsed.quotaApi) {
       if (!parsed.query || embeddedModels("quota").some(row => row.vendor.toLowerCase() === parsed.query)) return "quota";
       return null;

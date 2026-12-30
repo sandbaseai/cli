@@ -1900,6 +1900,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       assert.ok(results.children.length > 0, term);
       if (term === "App Store free API") assert.equal(results.children[0]?.children[0]?.textContent, "app-store/search");
     }
+    const eligibleRows: { name: string; vendor: string }[] = JSON.parse(quotas);
+    for (const vendor of counts.keys()) {
+      query.value = 'platform:"' + vendor + '" free API';
+      await lookup.onsubmit({ preventDefault() {} });
+      assert.equal(requests.length, beforeSearch, vendor);
+      const expected = new Set(eligibleRows.filter(row => row.vendor === vendor).map(row => row.name));
+      assert.equal(results.children.length, Math.min(15, expected.size), vendor);
+      assert.ok(results.children.every(row => expected.has(row.children[0]!.textContent)), vendor);
+    }
     query.value = "DeepSeek vision models";
     await lookup.onsubmit({ preventDefault() {} });
     assert.ok(requests.length > beforeSearch);
