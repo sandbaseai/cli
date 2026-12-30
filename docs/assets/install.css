@@ -306,7 +306,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 .client-commands :is(.command,.copy-status) { grid-column: 1 / -1; }
 #install .client-commands .command-wrap .command {
   padding: 14px var(--command-inset);
-  font-size: .90625rem;
+  font-size: clamp(.7875rem, 3.5vw, .90625rem);
   line-height: 1.52;
   text-wrap: balance;
   word-break: keep-all;
