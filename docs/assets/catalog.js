@@ -1611,6 +1611,12 @@
       const groups = rankModels(embeddedModels(), parsed, type, onlyFree);
       for (const item of groups[0].length ? groups[0] : groups.flat()) nodes.set(item.name, item);
     }
+    // An exact API can be previewed immediately, but the full index may
+    // contain other versions and description matches for the same query.
+    if (!onlyFree && (!type || type === "api") && safeId(id)) {
+      const exact = embeddedModels("quota").find(row => row.name === id);
+      if (exact) nodes.set(id, exact);
+    }
     if (onlyFree && !nodes.size) return;
     for (const row of onlyFree || parsed.requiredTags.length || nodes.has(id) ? [] : samples.querySelectorAll("[data-tag]")) {
       if (!matchesType(type, row.dataset.type) || types.some(kind => kind !== row.dataset.type)) continue;
