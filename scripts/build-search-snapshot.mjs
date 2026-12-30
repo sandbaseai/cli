@@ -59,6 +59,11 @@ for (const { name, required_inputs, record } of rows) {
   // Preserve media guidance even when a field is conditional.
   function keepMediaDescription(key, field) {
     const description = schema.properties[key].description;
+    const source = ["model_url", "imgUrl", "base64_image", "voice_url", "upload_audio_id",
+      "mask", "img_pos", "mask_start_seconds", "mask_end_seconds"].includes(key) ||
+      (key === "url" && ["google/lens", "yandex/reverse-image"].includes(name)) ||
+      (key === "input_url" && name === "sandbase/audio-to-midi");
+    if (source && typeof description === "string") field.description = description;
     if (mediaOptions.has(key)) {
       const value = schema.properties[key].default;
       if (Number.isFinite(value) || typeof value === "string" || typeof value === "boolean") field.default = value;
