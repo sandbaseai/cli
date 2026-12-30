@@ -905,6 +905,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["demo/audio", "text-to-speech"], ["demo/transcribe", "speech-to-text"], ["exa/search", "web-search"]] as const) {
     items.push({ name, ...(name === "exa/search" ? { display_name: "Exa Search" } : {}), vendor: "Demo", type: name === "demo/draw" ? "image" : "api", tags: [tag], record: "catalog/models/demo/item.json" });
   }
+  const weatherItems = [{ ...items[0]!, name: "other/archive", type: "api", tags: ["weather"], description: "Weather forecast archive" },
+    { ...items[0]!, name: "demo/forecast", type: "api", vendor: "Demo", display_name: "Demo Weather Forecast" }];
+  items.push(...weatherItems);
+  for (const phrase of ["天气预报", "weather forecast"]) {
+    query.value = phrase;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["demo/forecast", "other/archive"]);
+  }
+  items.splice(-2);
   for (const [phrase, tag] of [["空气质量 接口", "air-quality"], ["天气预报API", "weather-forecast"],
     ["地震", "earthquake"], ["汇率查询", "exchange-rate"], ["月相 API", "moon-phase"],
     ["日出日落", "sun-moon-day"], ["货币换算", "convert-currency"]] as const) {
