@@ -1504,6 +1504,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10, default: 5, description: "Seconds.", enum: [3, 4, 5, 6, 7, 8, 9, 10]},
       human_image_url: {type: "string", description: "Person photo."},
       garment_image_url: {type: "string", description: "Garment photo."},
+      model_url: {type: "string", description: "Only GLB."},
+      url: {type: "string", description: "Generic webpage."},
       generate_audio: {type: "boolean", default: false, description: "Toggle audio."},
       resolution: {default: "720p", enum: ["720p", "1080p"]},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
@@ -1525,7 +1527,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await load.onclick();
   finishFirst(Response.json({ name: "stale" }));
   await first;
-  assert.equal(status.textContent, "必填字段 5 项 · 其他字段 5 项");
+  assert.equal(status.textContent, "必填字段 5 项 · 其他字段 7 项");
   assert.equal(load.textContent, "收起参数");
   assert.equal(Reflect.get(load, "ariaLabel"), "收起参数 · demo/batch");
   const beforeToggle = fieldRequests.length;
@@ -1551,9 +1553,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
 
   assert.match(fieldText(optional.children[2]!), /人物照片网址.*Person photo/);
   assert.match(fieldText(optional.children[3]!), /服装照片网址.*Garment photo/);
+  assert.match(fieldText(optional.children[4]!), /3D 模型文件.*Only GLB/);
+  assert.doesNotMatch(fieldText(optional.children[5]!), /图片直链|Generic webpage/);
   assert.match(fieldText(optional.children[1]!), /默认值 5.*允许值.*10.*Seconds/);
-  assert.match(fieldText(optional.children[4]!), /生成音频.*默认值 false.*Toggle audio/);
-  assert.match(fieldText(optional.children[5]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
+  assert.match(fieldText(optional.children[6]!), /生成音频.*默认值 false.*Toggle audio/);
+  assert.match(fieldText(optional.children[7]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
   const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: pages }) });
   query.value = "demo/page";
@@ -1643,6 +1647,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok((await readFile(file, "utf8")).includes(count), file);
   }
   assert.equal(inputs.revision, snapshot.revision);
+  for (const [id, key] of [["meshy/rigging", "model_url"], ["1688/search/by-image", "imgUrl"],
+    ["channel3-catalog/products-search-by-image", "base64_image"], ["google/lens", "url"]] as const) {
+    const [required, fields, others] = inputs.constraints[id];
+    const field = fields[required.indexOf(key)] ?? Object.fromEntries(others)[key];
+    assert.ok(field.description?.trim(), id);
+  }
   assert.equal(inputs.generated_at, snapshot.generated_at);
   const quotaExample = snapshot.models.find((row: { name: string }) => row.name === "app-store/search");
   assert.equal(quotaExample?.price.free_quota, true, "Choose a quota example with a published allowance");

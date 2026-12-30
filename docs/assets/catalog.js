@@ -473,7 +473,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=8", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=9", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -530,6 +530,12 @@
     image_number: "图片数量",
     dynamic_range: "动态范围",
     num_images: "图片数量"
+  };
+
+  const mediaFields = {
+    model_url: "3D 模型文件", imgUrl: "图片网址或引用", base64_image: "Base64 图片",
+    voice_url: "声音样本", upload_audio_id: "已上传的音频 ID", mask: "蒙版", img_pos: "图片位置",
+    mask_start_seconds: "起始秒数", mask_end_seconds: "结束秒数"
   };
 
   function inputDetails(panel, item) {
@@ -598,6 +604,13 @@
           line.className = "input-field";
           const parts = [...inputLimits(field)];
           let description = "";
+          const source = Object.hasOwn(mediaFields, key) ? mediaFields[key]
+            : key === "url" && ["google/lens", "yandex/reverse-image"].includes(item.name) ? "图片直链"
+            : key === "input_url" && item.name === "sandbase/audio-to-midi" ? "音频直链" : "";
+          if (source && typeof field.description === "string") {
+            if (zh) text += " · " + source;
+            description = field.description.trim();
+          }
           const mediaOption = Object.hasOwn(mediaOptions, key);
           if (mediaOption) {
             if (zh) text += " · " + mediaOptions[key];
@@ -644,7 +657,7 @@
           if (description) {
             const note = element("span", description);
             note.className = "field-note";
-            if (mediaOption) note.lang = "en";
+            if (mediaOption || source) note.lang = "en";
             line.append(note);
           }
           return line;
