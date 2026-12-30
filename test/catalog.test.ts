@@ -256,7 +256,9 @@ test("both landing pages keep the requested model separate from the Exa walkthro
     const html = await readFile(path, "utf8");
     assert.ok(html.includes('assets/install.css'));
     assert.ok(html.includes('id="install-return" href="#inspect" hidden'));
-    const panel = html.split('id="connect">')[1]?.split('id="client-picker"')[0];
+    assert.ok(html.includes('class="install-next" href="#connect"'));
+    assert.ok(html.includes('<details class="compat" id="install-help">'));
+    const panel = html.split('id="connect" tabindex="-1">')[1]?.split('id="client-picker"')[0];
     assert.ok(panel?.includes('href="#install"'));
     assert.ok(html.indexOf('class="help-row"') > html.indexOf('id="install"'));
     assert.ok(html.indexOf('class="guide-links"') > html.indexOf('id="steps"'));
@@ -441,7 +443,8 @@ test("homepage derives inspection commands from public links without copying oth
   let toggle = () => {};
   const upgrade = { id: "upgrade", open: false, addEventListener(_: string, fn: typeof toggle) { toggle = fn; } };
   const recovery = { open: false, addEventListener(_: string, fn: typeof changeMethod) { changeMethod = fn; } };
-  Object.assign(nodes, { "#resume": recovery, '#resume input[value="1"]': archive, '#resume input[value="0"]': registry });
+  const help = { open: false, addEventListener() {} };
+  Object.assign(nodes, { "#install-help": help, "#resume": recovery, '#resume input[value="1"]': archive, '#resume input[value="0"]': registry });
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
   let restore = () => {};
   const prefs = new Map([["sandbase.inspect.npx", "1"]]);
@@ -505,7 +508,7 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(location.hash, "#verify-archive");
   archive.checked = false;
   restore();
-  assert.ok(recovery.open && archive.checked);
+  assert.ok(help.open && recovery.open && archive.checked);
   assert.equal(location.searchParams.get("client"), "codex");
   archive.checked = false;
   changeMethod({ target: registry });

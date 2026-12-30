@@ -587,10 +587,12 @@
     preview();
   }
   client.disabled = false;
+  const installHelp = document.querySelector("#install-help");
+  const helpTargets = new Set(["#resume", "#verify-archive", "#upgrade", "#compat", "#windows-help"]);
   const recovery = document.querySelector("#resume");
   const archive = document.querySelector('#resume input[value="1"]');
   const registry = document.querySelector('#resume input[value="0"]');
-  const sections = new Set(["#verify-archive", "#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#verify", "#resume", "#inspect", "#preview", "#tools"]);
+  const sections = new Set(["#install-help", "#windows-help", "#verify-archive", "#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#verify", "#resume", "#inspect", "#preview", "#tools"]);
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
@@ -705,6 +707,7 @@
     const ids = new URLSearchParams(location.search).getAll("client");
     const id = ids.length === 1 ? ids[0] : "";
     client.value = [...client.options].some(option => option.value === id) ? id : "";
+    if (installHelp && (location.hash === "#install-help" || helpTargets.has(location.hash))) installHelp.open = true;
     if (recovery && (location.hash === "#resume" || location.hash === "#verify-archive")) {
       recovery.open = true;
       const choice = location.hash === "#verify-archive" ? archive : registry;
@@ -718,6 +721,15 @@
     if (renderedClient !== client.value) update();
     syncLanguageLinks();
   }
+
+  installHelp?.addEventListener("toggle", () => {
+    if (installHelp.open && helpTargets.has(location.hash)) return;
+    if (!installHelp.open && !helpTargets.has(location.hash) && location.hash !== "#install-help") return;
+    const url = new URL(location.href);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return;
+    url.hash = installHelp.open ? "#install-help" : "#install";
+    syncLanguageLinks(url);
+  });
 
   // Native disclosure clicks do not set a fragment. Keep language links and
   // reloads on the active panel without scrolling or adding history entries.
