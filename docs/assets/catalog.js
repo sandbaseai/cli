@@ -1755,12 +1755,18 @@
           const text = get("query").value.trim();
           get("query").value = Object.hasOwn(platformAliases, text.toLowerCase()) ? "" : text.replace(/^platform:"[^"]+"/i, "").trim();
         });
-      } else if (quotaApi && onlyFree) {
-        offerRecovery(t("Data API allowances and :free models are separate.", "数据 API 额度与 :free 模型分开计算。"),
-          t("Show quota-eligible APIs", "查看适用额度的 API"), () => {
+      } else if (quotaApi && (onlyFree || (type && type !== "api"))) {
+        const message = onlyFree
+          ? t("Data API allowances and :free models are separate.", "数据 API 额度与 :free 模型分开计算。")
+          : t("The selected type excludes data APIs.", "当前类型筛选排除了数据 API。");
+        offerRecovery(message, free
+          ? t("Show all quota-eligible APIs", "查看全部适用额度的 API")
+          : t("Search quota-eligible APIs", "在适用额度的 API 中搜索"), () => {
             get("free").checked = false;
-            get("query").value = t("free API", "免费 API");
-            get("type").value = get("price-sort").value = "";
+            // Keep vendor and task terms unless the query itself requests :free models.
+            if (free) get("query").value = t("free API", "免费 API");
+            if (type && type !== "api") get("type").value = "api";
+            if (get("price-sort").value !== "call") get("price-sort").value = "";
           });
       } else if (hiddenTools.length) {
         const resetPrice = comparePrices(hiddenTools).length !== hiddenTools.length;

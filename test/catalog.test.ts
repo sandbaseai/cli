@@ -1408,6 +1408,22 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   nodes.set("price-sort", priorSort);
   Object.assign(eligible, { price: { free_quota: true, usd_per_call: 0 } });
   Object.assign(selectedType, { options: [{ value: "" }, { value: "llm" }, { value: "api", textContent: "数据 API" }] });
+  items.push({ ...eligible, vendor: "Douyin", name: "douyin/video-comments" });
+  for (const term of ["Douyin free API", "抖音免费接口评论"]) {
+    query.value = term;
+    freeFilter.checked = term.startsWith("Douyin");
+    selectedType.value = freeFilter.checked ? "api" : "video";
+    priorSort.value = freeFilter.checked ? "call" : "input";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(recovery.hidden, false);
+    await recovery.onclick({ preventDefault() {} });
+    assert.equal(query.value, term);
+    assert.equal(selectedType.value, "api");
+    assert.equal(freeFilter.checked, false);
+    assert.equal(priorSort.value, term.startsWith("Douyin") ? "call" : "");
+    assert.ok(results.children.some(row => row.children[0]?.textContent === "douyin/video-comments"));
+  }
+  items.pop();
   for (const unit of ["input", "call"]) {
     selectedType.value = "video";
     priorSort.value = unit;
