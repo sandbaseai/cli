@@ -155,6 +155,7 @@
     get("comparison-help").hidden = true;
     const recover = get("recover-comparison");
     recover.hidden = true;
+    recover.onclick = null;
     get("offline-comparison").hidden = true;
     get("compare-python").textContent = "";
     if (!get("input").validity.valid || !get("output").validity.valid) {
@@ -227,6 +228,10 @@
     get("compare-python").textContent = offlineCommand(true);
     note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
       t(" over the context limit", " 个超过上下文上限");
+    if (rows.every(row => !row.context)) {
+      note.textContent += t(" · All remaining context limits are unknown. Verify capacity before use.",
+        " · 剩余模型的上下文上限均未知，请先确认能否处理本次用量。");
+    }
     let shown = 0;
     function appendPage() {
       for (const row of rows.slice(shown, expanded)) {
@@ -464,6 +469,15 @@
         field.focus();
         field.select();
       };
+      // Keep the selected model's recovery action above a long list of alternatives.
+      if (compare.open && selection === id && !compareShare.disabled) {
+        const coverage = get("coverage");
+        const recover = get("recover-comparison");
+        coverage.textContent += t(" · " + id + " is excluded. ", " · " + id + " 未列入比价。") + error;
+        recover.textContent = adjust.textContent;
+        recover.onclick = adjust.onclick;
+        recover.hidden = false;
+      }
     }
     get("error").textContent = error;
     if (error) return;
@@ -472,6 +486,8 @@
     selected.href = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "") +
       "catalog/" + setupQuery("?") + "#filters=q=" + encodeURIComponent(id);
     selected.hidden = false;
+    const unknownLimit = get("unknown-limit");
+    if (unknownLimit) unknownLimit.hidden = Boolean(row.context);
     get("eligibility").hidden = !id.endsWith(":free");
     const paired = id.endsWith(":free") ? id.slice(0, -5) : "";
     const paid = paired && Object.hasOwn(models, paired) && models[paired];
