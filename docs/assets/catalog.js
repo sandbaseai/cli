@@ -2681,6 +2681,16 @@
   get("more").onclick = () => {
     const first = shown;
     renderUntil(first + 15);
+    // Preserve paging only on an already validated language link. Never
+    // serialize form values or change the limit used for offline commands.
+    if (linkedFilters && language && !usingLocalFile()) {
+      const raw = language.href.split("#filters=")[1];
+      const parsed = raw && readFilters(raw);
+      if (parsed) {
+        parsed.filters.set("limit", String(Math.min(shown, 100)));
+        language.href = alternate + "#filters=" + parsed.filters;
+      }
+    }
     // The button moves below the new rows, or disappears on the last page.
     // Start reading at the ID without adding another tab stop to every row.
     const row = get("results").children[first];
