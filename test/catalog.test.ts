@@ -1414,6 +1414,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   Object.assign(eligible, { price: { free_quota: true, usd_per_call: 0 } });
   Object.assign(selectedType, { options: [{ value: "" }, { value: "llm" }, { value: "api", textContent: "数据 API" }] });
   items.push({ ...eligible, vendor: "Douyin", name: "douyin/video-comments" });
+  query.value = 'platform:"Douyin"';
+  selectedType.value = "api";
+  freeFilter.checked = true;
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(recovery.hidden, false);
+  assert.match((nodes.get("recover") as Element).textContent, /Douyin.*共享额度/);
+  await recovery.onclick({ preventDefault() {} });
+  assert.equal(query.value, 'platform:"Douyin" 免费 API');
+  assert.equal(freeFilter.checked, false);
+  assert.equal(selectedType.value, "api");
+  assert.equal(priorSort.value, "");
+  assert.ok(results.children.some(row => row.children[0]?.textContent === "douyin/video-comments"));
   for (const term of ["Douyin free API", "抖音免费接口评论"]) {
     query.value = term;
     freeFilter.checked = term.startsWith("Douyin");
