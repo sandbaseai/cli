@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { connect, doctor, setup, unregister } from "./commands.js";
 import { clientList } from "./clients.js";
 import { bridgeClients, isBridgeClient, isClient, type BridgeClient, type ConnectClient } from "./types.js";
-import { clientCatalog, readableCatalog, stableCatalog } from "./catalog.js";
+import { catalogRunner, clientCatalog, readableCatalog, stableCatalog } from "./catalog.js";
 import { agentCommands, agentUsage, isAgentCommand, runAgentCommand } from "./agent/commands.js";
 import { cliVersion } from "./agent/update.js";
 
@@ -137,7 +137,7 @@ function suggestClient(value?: string, exactOnly = false): void {
     id.startsWith(input + "-") || isCloseCommand(input, id));
   if (matches.length) {
     console.error("Preview matching clients offline:");
-    for (const { id } of matches) console.error("  sandbase catalog --client " + id);
+    for (const { id } of matches) console.error("  " + catalogRunner() + " catalog --client " + id);
   }
 }
 
