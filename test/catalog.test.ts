@@ -1912,6 +1912,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     query.value = "DeepSeek vision models";
     await lookup.onsubmit({ preventDefault() {} });
     assert.ok(requests.length > beforeSearch);
+    runInNewContext(script, context);
+    query.value = eligibleRows[0]!.name;
+    const loadingApi = lookup.onsubmit({ preventDefault() {} });
+    const apiPreview = nodes.get("preview") as Element;
+    assert.equal(apiPreview.children[1]!.children.length, 1);
+    const apiRow = apiPreview.children[1]!.children[0]!;
+    assert.equal(apiRow.children[0]!.textContent, query.value);
+    assert.ok(apiRow.children.some(node => node.href?.startsWith("../api-quota/?model=")));
+    await loadingApi;
     nodes.delete("llm-index");
     nodes.delete("quota-index");
     nodes.delete("samples");
