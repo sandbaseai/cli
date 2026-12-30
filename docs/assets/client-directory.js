@@ -44,8 +44,29 @@
     });
   }
 
-  function verifyLink(row) {
-    if (pastedCommand()?.[1] !== "doctor") return null;
+  // Match a public setup URL to a local row. Never navigate to the pasted URL.
+  function selection() {
+    const command = pastedCommand();
+    if (command) return { id: command[2], verify: command[1] === "doctor", windows: /\.cmd\s/.test(command[0]) };
+    const value = input.value.trim();
+    if (!/^https:\/\//i.test(value) || /\s/.test(value)) return;
+    let url;
+    try { url = new URL(value); } catch { return; }
+    if (url.origin !== "https://sandbaseai.github.io" || url.username || url.password) return;
+    const path = /^\/cli\/(?:zh\/)?(?:guides\/([a-z0-9-]+)\/?)?$/.exec(url.pathname);
+    if (!path) return;
+    const ids = url.searchParams.getAll("client");
+    if (ids.length !== (path[1] ? 0 : 1)) return;
+    const id = path[1] || ids[0];
+    if (!rows.some(item => item.id === id && (!path[1] || guides.contains(item.row)))) return;
+    const shells = url.searchParams.getAll("shell");
+    return { id, verify: url.hash === "#verify", missing: url.hash === "#missing-tools",
+      windows: shells.length === 1 && shells[0] === "cmd" };
+  }
+
+  function sectionLink(row, match) {
+    if (match?.missing) return row.querySelector('a[href$="#missing-tools"]');
+    if (!match?.verify) return null;
     return row.hash === "#verify" ? row : row.querySelector('a[href$="#verify"]');
   }
 
@@ -58,16 +79,16 @@
       link.href = url.href;
     }
     inferredWindows.clear();
-    const command = pastedCommand();
+    const match = selection();
     const query = clientQuery(input.value);
-    const exact = command?.[2] || aliases.get(query);
+    const exact = match?.id || aliases.get(query);
     let count = 0;
     for (const { row, name, id, normalizedId } of rows) {
       row.hidden = exact ? id !== exact : !(name.includes(query) || normalizedId.includes(query));
       if (row.closest("[data-diagnostics]")) {
-        row.hash = command?.[1] === "doctor" && !row.hidden ? "#verify" : "#connect";
+        row.hash = match?.verify && !row.hidden ? "#verify" : "#connect";
       }
-      if (!row.hidden && command && /^(?:npx|sandbase)\.cmd\s/.test(command[0])) {
+      if (!row.hidden && match?.windows) {
         for (const link of row.matches("a") ? [row] : row.querySelectorAll("a")) {
           const url = new URL(link.href);
           if (url.searchParams.has("shell")) continue;
@@ -93,8 +114,10 @@
     if (count === 1) {
       const { row, link } = rows.find(({ row }) => !row.hidden);
       const name = link.textContent.trim();
-      const verify = verifyLink(row);
-      openGuide.textContent = verify
+      const section = sectionLink(row, match);
+      openGuide.textContent = section && match.missing
+        ? (zh ? "排查 " + name + " 工具缺失" : "Find missing tools in " + name)
+        : section
         ? (zh ? "查看 " + name + " 验证步骤" : "View " + name + " verification steps")
         : (zh ? "查看 " + name + " 接入步骤" : "Set up " + name);
 
@@ -114,7 +137,7 @@
     const matches = rows.filter(({ row }) => !row.hidden);
     if (matches.length !== 1) return;
     const { row, link } = matches[0];
-    (verifyLink(row) || link).click();
+    (sectionLink(row, selection()) || link).click();
   }
   openGuide.onclick = openMatch;
   input.addEventListener("keydown", event => {
