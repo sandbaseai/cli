@@ -141,6 +141,8 @@
     const list = get("ranking");
     const note = get("coverage");
     const more = get("more");
+    const jumps = get("rank-jumps");
+    if (jumps) jumps.hidden = true;
     list.replaceChildren();
     get("request-size").textContent = "";
     more.hidden = true;
@@ -175,10 +177,8 @@
     }
     rows.sort((a, b) => a.total === b.total ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
       : a.total < b.total ? -1 : 1);
-    if (selection) {
-      const index = rows.findIndex(row => row.id === selection);
-      if (index >= 0) expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
-    }
+    const selectedRank = selection ? rows.findIndex(row => row.id === selection) + 1 : 0;
+    if (selectedRank) expanded = Math.max(expanded, 10 * Math.ceil(selectedRank / 10));
     if (!rows.length) {
       recover.hidden = false;
       if (skipped) {
@@ -254,6 +254,20 @@
         shown++;
       }
       more.hidden = shown === rows.length;
+      if (jumps) jumps.hidden = shown <= 10;
+    }
+    if (jumps) {
+      const jumpTo = index => {
+        const target = list.children[index]?.querySelector("button");
+        if (!target) return;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center" });
+      };
+      get("rank-first").onclick = () => jumpTo(0);
+      const current = get("rank-selected");
+      current.hidden = selectedRank <= 1;
+      current.textContent = t("Selected · #" + selectedRank, "已选 · 第 " + selectedRank + " 项");
+      current.onclick = () => jumpTo(selectedRank - 1);
     }
     more.onclick = () => {
       const next = shown;
