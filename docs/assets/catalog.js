@@ -1077,6 +1077,14 @@
     // A bare Chinese platform name selects that platform. Keep multi-word tasks intact.
     const alias = Object.hasOwn(platformAliases, text.toLowerCase());
     const tokens = alias ? [] : text.slice(platform?.[0].length || 0).toLowerCase().split(/\s+/).filter(Boolean);
+    // Match the Exa page title and Chinese task names without touching IDs or free-quota phrases.
+    const task = tokens.slice(0, tokens.at(-1)?.startsWith("vendor:") ? -1 : undefined);
+    const phraseKey = task.join(" ");
+    if (/^exa *(?:search|(?:网页|网络|联网)?搜索) *(?:apis?|接口)?$/.test(phraseKey)) {
+      tokens.splice(0, task.length, "exa/search");
+    } else if (/^(?:网页|网络|联网)搜索 *(?:apis?|接口)$/.test(phraseKey)) {
+      tokens.splice(0, task.length, "网页搜索");
+    }
     const amazon = /^(?:亚马逊|amazon)(商品搜索|商品详情|商品评论|商品评价|评论|评价)$/.exec(tokens.join(""));
     if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];

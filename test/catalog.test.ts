@@ -1111,6 +1111,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       .map(term => [term, "demo/transcribe"] as const),
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
+    ["Exa Search API", "exa/search"], ["Exa 搜索", "exa/search"], ["Exa联网搜索接口", "exa/search"],
+    ["网页搜索接口", "exa/search"], ["网络搜索 API", "exa/search"], ["联网搜索API", "exa/search"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
     ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
