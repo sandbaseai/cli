@@ -1122,6 +1122,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ...["audio to text", "audio-to-text", "speech recognition", "语音转写", "语音转录", "音频转文本"]
       .map(term => [term, "demo/transcribe"] as const),
     ["speech to text", "demo/transcribe"], ["text to speech", "demo/audio"],
+    ["画图", "demo/draw"], ["绘图", "demo/draw"], ["生图", "demo/draw"], ["AI绘画", "demo/draw"], ["AI画图", "demo/draw"],
+    ["AI生图", "demo/draw"], ["AI绘图", "demo/draw"], ["绘画", "demo/draw"], ["作图", "demo/draw"], ["AI 绘画", "demo/draw"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
     ["# Exa Search API: pricing, parameters and code examples", "exa/search"],
     ["Exa Search API", "exa/search"], ["Exa 搜索", "exa/search"], ["Exa联网搜索接口", "exa/search"],
