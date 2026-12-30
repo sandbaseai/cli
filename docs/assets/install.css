@@ -1,6 +1,24 @@
 #install { --section-gap: clamp(28px, 3vw, 44px); padding-bottom: 0; }
 #install .intro { display: flex; gap: 2rem; justify-content: space-between; align-items: end; margin: 0 0 24px; }
 #install h2 { font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.25rem); line-height: 1.15; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+#install .intro h2 { display: flex; align-items: center; gap: .4em; }
+#install .intro h2::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: var(--accent);
+  mask: var(--setup-icon) center / contain no-repeat;
+}
+#install .install-start > .intro {
+  --setup-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 2h14v12H1z M2 5v8h12V5z M4 7h1v1h1v1h1v1H6v1H5v1H4v-1h1v-1h1V9H5V8H4z M8 11h4v1H8z'/%3E%3C/svg%3E");
+}
+#install .client-panel > .intro {
+  --setup-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M5 1h2v4h2V1h2v4h2v2h-1v4h-2v1H9v3H7v-3H6v-1H4V7H3V5h2z M6 7v2h1v1h2V9h1V7z'/%3E%3C/svg%3E");
+}
+#install .inspection > .intro {
+  --setup-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M4 1h6v1h2v2h1v6h-1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v1H4v-1H2v-2H1V4h1V2h2z M4 3v1H3v6h1v1h6v-1h1V4h-1V3z'/%3E%3C/svg%3E");
+}
 #install .intro p { max-width: 36rem; margin: 0; font-size: 1.0625rem; line-height: 1.625rem; letter-spacing: .01em; }
 #install :is(.client-panel,.inspection,.resources) { margin-top: var(--section-gap); padding-top: var(--section-gap); border-top: 1px solid var(--line); scroll-margin-top: 24px; }
 #install .command { padding: 20px 24px; font: .875rem/1.75 ui-monospace,monospace; }
@@ -310,7 +328,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 }
 
 #model-check article > p:has(+ label:not([hidden])) { margin-bottom: 0; }
-#connect-choice { margin-top: 12px; }
+#connect-choice { margin-top: 8px; }
 :is(#connect-choice,#python-choice,#npx-choice):not([hidden]) {
   margin-bottom: 16px;
   display: flex;
@@ -323,6 +341,9 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
   color: var(--text);
 }
 #connect-npx, #python-windows, #inspect-npx { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+:is(#connect-choice,#python-choice,#npx-choice):has(input:checked) { color: var(--accent); }
+:is(#connect-choice,#python-choice,#npx-choice):hover { text-decoration: underline; text-underline-offset: .2em; }
 
 #resume .recovery-method {
   margin: 0;
