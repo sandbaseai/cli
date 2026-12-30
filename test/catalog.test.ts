@@ -240,6 +240,7 @@ test("input previews include a usable fallback and offline inspection command", 
     for (const id of ["codex", "cursor", "claude-code", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
       const guide = await readFile("docs/" + lang + "guides/" + id + "/index.html", "utf8");
       assert.ok(guide.includes("?client=" + id + "#preview"));
+      assert.ok(guide.split("<footer>")[1]?.includes("?client=" + id + "#connect"));
       if (id === "gemini-cli") {
         for (const probe of ["gemini --version", "gemini mcp list", "gemini mcp add --help", "gemini mcp remove --help"]) {
           assert.ok(guide.includes(probe));
