@@ -1507,7 +1507,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await lookup.onsubmit({ preventDefault() {} });
   assert.match((nodes.get("notice") as Element).textContent, /实际费用可能高于最高示例价/);
   const labels = results.children.map(row => row.children[2]?.textContent);
-  assert.deepEqual(labels, ["llm · Demo · 示例价格 $0.1", "llm · Demo · 示例价格 $0.2–$0.8", "llm · Demo · 参考价格 $0.04（实际费用随用量变化）"]);
+  assert.deepEqual(labels, ["llm · Demo · 示例价格 $0.1", "llm · Demo · 示例价格 $0.2–$0.8", "llm · Demo · 参考价格 $0.04（实际费用可能不同）"]);
+
+  for (const [model, method] of [["formula", "按公式计费"], ["usage_based", "按用量计费"]] as const) {
+    const api = { ...items[0], name: "demo/metered", type: "api", price: { model, usd_reference: 0.0009 } };
+    runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: [api] }) });
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children[0]?.children[3]?.children.map(node => node.textContent), [method, "参考价 $0.0009"]);
+  }
 
   const sort = new Element();
   nodes.set("price-sort", sort);

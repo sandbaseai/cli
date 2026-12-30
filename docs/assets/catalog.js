@@ -702,6 +702,7 @@
     const price = item.price || {};
     const tokens = tokenRates(item);
     let label = item.type + " · " + item.vendor;
+    let reference;
     if (Number.isFinite(price.usd_per_call)) label += " · $" + price.usd_per_call + t(" per call", " / 次");
     if (Number.isFinite(tokens?.input) && Number.isFinite(tokens?.output)) {
       label += t(" · USD per million tokens, input / output ", " · 每百万 token 美元价，输入 / 输出 ") + tokens.input + " / " + tokens.output;
@@ -716,8 +717,17 @@
         "$" + price.usd_from + "–$" + price.usd_to;
       label += t(" · Example pricing: ", " · 示例价格 ") + range;
     } else if (Number.isFinite(price.usd_reference)) {
-      label += t(" · Reference price: $", " · 参考价格 $") + price.usd_reference +
-        t(" (varies with usage)", "（实际费用随用量变化）");
+      const method = price.model === "formula" ? t("Formula pricing", "按公式计费")
+        : price.model === "usage_based" ? t("Usage-based pricing", "按用量计费") : "";
+      if (method) {
+        reference = element("div", "");
+        reference.className = "reference-price";
+        reference.append(element("span", method),
+          element("strong", t("Estimate $", "参考价 $") + price.usd_reference));
+      } else {
+        label += t(" · Reference price: $", " · 参考价格 $") + price.usd_reference +
+          t(" (actual cost may vary)", "（实际费用可能不同）");
+      }
     }
     const id = element("code", item.name);
     const safe = safeId(item.name);
@@ -729,6 +739,7 @@
     const tiers = textTiers(item);
     if (tiers) label += t(" (base tier)", "（基础档）");
     row.append(element("div", label));
+    if (reference) row.append(reference);
     if (upcoming) row.append(element("strong", t("Coming soon · Not callable in this snapshot",
       "即将上线 · 此快照中尚不可调用")));
     if (item.type === "llm") {
@@ -789,7 +800,9 @@
     if (validRecord) {
       if (safe) {
         const example = item.record.replace(/^catalog\//, "docs/").replace(/\.json$/, upcoming ? ".md" : ".md#call-it");
-        row.append(element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example));
+        const guide = element("a", upcoming ? t("Availability", "上线状态") : t("Code examples", "调用示例"), repo + example);
+        guide.className = "result-guide";
+        row.append(guide);
         if (!upcoming && !usingLocalFile()) {
           row.append(element("a", t("Check example offline", "离线检查示例"), exampleLink(item.name)));
         }

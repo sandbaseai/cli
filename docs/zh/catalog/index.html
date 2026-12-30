@@ -186,8 +186,23 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
 :is(#results, #preview ul) > li > :is(div,strong,details) { flex: 0 0 100%; margin: 0; }
 :is(#results, #preview ul) > li > div { color: var(--muted); }
 :is(#results, #preview ul) > li > div:first-of-type { font-variant-numeric: tabular-nums; color: var(--ink); }
+.reference-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  padding: .5rem .75rem;
+  background: var(--alt);
+  font-size: .875rem;
+}
+@media (max-width: 24rem) {
+  :lang(en).reference-price { flex-direction: column; }
+}
+.reference-price strong { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 :is(#results, #preview ul) > li > a {
   display: inline-flex;
+  align-self: stretch;
   align-items: center;
   justify-content: center;
   min-height: 44px;
@@ -198,7 +213,17 @@ form button:hover,#more:hover { background: #d9ff43; color: #18181b; border-colo
   font: 500 .875rem/1.35 system-ui,sans-serif;
   text-decoration: none;
 }
-:is(#results, #preview ul) > li > a:hover { color: var(--surface); background: var(--ink); }
+:is(#results, #preview ul) > li > a:hover { color: #fff; background: #5e3fff; border-color: #5e3fff; }
+:is(#results, #preview ul) > li > a.result-guide {
+  color: var(--canvas);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+:is(#results, #preview ul) > li > a.result-guide:hover {
+  color: #0e0b1a;
+  background: #d9ff43;
+  border-color: #d9ff43;
+}
 :is(#results, #preview ul) > li > details { border-top: 1px solid var(--line); }
 :is(#results, #preview ul) > li > details > summary { min-height: 44px; }
 @media (max-width: 36rem) {
@@ -305,7 +330,7 @@ h1 + p { margin-bottom: 4px; }
 .input-field .field-note { color: var(--muted); font-size: .875rem; }
 .input-field summary { min-height: 44px; }
 </style>
-<script defer src="../../assets/catalog.js?v=cb01e79f57be"></script>
+<script defer src="../../assets/catalog.js?v=12398ced6a65"></script>
 </head>
 <body>
 <header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="en" href="../../catalog/">English</a></header>
