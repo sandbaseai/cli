@@ -129,7 +129,7 @@
       if (python === "py -3") url.searchParams.set("python", "py");
       else if (client) url.searchParams.delete("python");
       if (windows) url.searchParams.set("shell", "cmd");
-      else if (client) url.searchParams.delete("shell");
+      else if (client || quota) url.searchParams.delete("shell");
       link.href = url.href;
     }
   }
@@ -156,7 +156,9 @@
         status.querySelector("span").textContent = message;
         status.hidden = false;
       }
-      quota.textContent = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect " + model + " --json";
+      const command = "npx -y @sandbaseai/cli@latest inspect " + model + " --json";
+      originals.set(quota, command);
+      quota.textContent = windows ? command.replace(/^npx /, "npx.cmd ") : command;
       document.querySelector("#quota-example").textContent = t(
         "Check " + model + " or choose a different ID from the ",
         "当前查询 " + model + "。如需更换，请前往"
@@ -170,6 +172,31 @@
       );
       document.querySelector("#return-to-price").hidden = false;
     }
+  }
+
+  if (quota) {
+    const toggles = document.querySelectorAll(".quota-shell input");
+    function syncQuotaShell() {
+      const url = new URL(location.href);
+      if (windows) url.searchParams.set("shell", "cmd");
+      else url.searchParams.delete("shell");
+      if (/^https?:$/.test(url.protocol) && url.href !== location.href) history.replaceState(history.state, "", url);
+    }
+    for (const toggle of toggles) {
+      toggle.parentElement.hidden = false;
+      toggle.checked = windows;
+      toggle.onchange = () => {
+        windows = toggle.checked;
+        for (const other of toggles) other.checked = windows;
+        renderLaunchers();
+        for (const block of document.querySelectorAll(".quota-guide pre[data-copy]")) {
+          block.nextElementSibling.textContent = block.dataset.copy;
+        }
+        syncQuotaShell();
+        syncSetupLinks();
+      };
+    }
+    if (toggles.length) window.addEventListener("popstate", syncQuotaShell);
   }
 
   const alternate = !client && document.querySelector("header a[lang]");

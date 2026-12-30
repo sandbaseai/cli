@@ -45,3 +45,15 @@
 }
 #quota-status small { color: var(--muted); white-space: nowrap; }
 #quota-status span { display: block; margin: .35rem 0; }
+
+.quota-shell:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+.quota-shell input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.quota-shell:has(:checked) { color: var(--accent); }
+.quota-shell + pre { margin-top: .25rem; }
