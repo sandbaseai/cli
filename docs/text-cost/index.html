@@ -112,6 +112,14 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 #compare-share{margin:0}
 #recover-comparison{margin:0 0 1rem}
 #compare-status:empty{display:none}
+#rank-jumps:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);z-index:1}
+#rank-jumps button{background:transparent;color:var(--accent);font-size:.875rem;min-height:44px;margin:0;padding:.375rem .625rem;border:0}
+#rank-jumps button:hover{text-decoration:underline}
+#rank-jumps:not([hidden])+#ranking{margin-top:0;border-top:0}
+@media(min-height:32rem){
+  #rank-jumps{position:sticky;top:0}
+  #rank-jumps:not([hidden])+#ranking button{scroll-margin-top:4rem}
+}
 #ranking{padding:0;list-style:none;counter-reset:rank;background:var(--surface);border:1px solid var(--line)}
 #ranking:empty{display:none}
 #ranking li{counter-increment:rank;position:relative;display:grid;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;padding:6px 12px;column-gap:8px}
@@ -126,7 +134,7 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 #ranking small{grid-column:2/-1;color:var(--muted);padding-bottom:4px}
 @media(max-width:36rem){
   .label{margin-top:1.5rem}
-  #ranking li{grid-template-columns:1.5rem minmax(0,1fr);padding:8px}
+  #ranking li{grid-template-columns:2rem minmax(0,1fr);padding:8px}
   #ranking strong{grid-column:2}
   #ranking button{font-size:.875rem}
 }
@@ -194,6 +202,7 @@ header #language{min-width:48px;justify-content:center}
 <p id="command-status" role="status"></p>
 <input type="text" id="command-manual" aria-label="Copy Python command" readonly hidden>
 </details>
+<div id="rank-jumps" hidden><button type="button" id="rank-first">Lowest estimate</button><button type="button" id="rank-selected" hidden></button></div>
 <ol id="ranking"></ol>
 <button id="more" type="button" hidden>Show more models</button>
 </details>
@@ -377,6 +386,8 @@ header #language{min-width:48px;justify-content:center}
     const list = get("ranking");
     const note = get("coverage");
     const more = get("more");
+    const jumps = get("rank-jumps");
+    if (jumps) jumps.hidden = true;
     list.replaceChildren();
     get("request-size").textContent = "";
     more.hidden = true;
@@ -411,10 +422,8 @@ header #language{min-width:48px;justify-content:center}
     }
     rows.sort((a, b) => a.total === b.total ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
       : a.total < b.total ? -1 : 1);
-    if (selection) {
-      const index = rows.findIndex(row => row.id === selection);
-      if (index >= 0) expanded = Math.max(expanded, 10 * Math.ceil((index + 1) / 10));
-    }
+    const selectedRank = selection ? rows.findIndex(row => row.id === selection) + 1 : 0;
+    if (selectedRank) expanded = Math.max(expanded, 10 * Math.ceil(selectedRank / 10));
     if (!rows.length) {
       recover.hidden = false;
       if (skipped) {
@@ -490,6 +499,20 @@ header #language{min-width:48px;justify-content:center}
         shown++;
       }
       more.hidden = shown === rows.length;
+      if (jumps) jumps.hidden = shown <= 10;
+    }
+    if (jumps) {
+      const jumpTo = index => {
+        const target = list.children[index]?.querySelector("button");
+        if (!target) return;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center" });
+      };
+      get("rank-first").onclick = () => jumpTo(0);
+      const current = get("rank-selected");
+      current.hidden = selectedRank <= 1;
+      current.textContent = t("Selected · #" + selectedRank, "已选 · 第 " + selectedRank + " 项");
+      current.onclick = () => jumpTo(selectedRank - 1);
     }
     more.onclick = () => {
       const next = shown;
