@@ -23,7 +23,7 @@ try {
       const heading = text.split(" | ")[0];
       // Keep Chinese phrases and client names together when wrapping.
       const breaks = {
-        "zh/": "SandBase CLI 中文\n一个 MCP 桥接器，连接\n5,200+ 模型和 API",
+        "zh/": text.replace(" | ", "\n").replace("连接 ", "连接\n"),
         "zh/windows/": "Windows 安装 SandBase CLI\n解决 PowerShell 脚本和权限错误",
         "zh/sdk-offline/": "离线测试 Python、\nJavaScript 和 Go SDK",
         "zh/catalog/": "按任务或 ID 搜索\nAI 模型和 API",

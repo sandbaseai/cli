@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>AI 에이전트에 초능력을. 한 줄 명령어로 5,200개 이상의 AI 모델과 API.</strong>
+    <strong>AI 에이전트에 초능력을. 한 줄 명령어로 8,500개 이상의 AI 모델과 API.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | 한국어 | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -21,7 +21,7 @@
 
 ---
 
-SandBase CLI는 [MCP](https://modelcontextprotocol.io)를 통해 에이전트를 5,200개 이상의 AI 모델과 API에 연결합니다.
+SandBase CLI는 [MCP](https://modelcontextprotocol.io)를 통해 에이전트를 8,500개 이상의 AI 모델과 API에 연결합니다.
 
 설치나 API 키 없이 [이미지 이해와 도구 호출을 모두 지원하는 모델](https://sandbaseai.github.io/cli/catalog/#filters=q=vision+models+tool+calling&sort=input&limit=5)을 비교하세요. 영어 카탈로그에서 입력 토큰 기본 단가가 낮은 순으로 볼 수 있습니다. **Code examples**를 선택하면 호출 예제가 열립니다.
 
@@ -143,7 +143,7 @@ sandbase catalog --json               # 지원 클라이언트 목록
 
 | 도구 | 용도 |
 |------|------|
-| `sandbase_discover` | 5,200+ AI 모델 및 API 검색 |
+| `sandbase_discover` | 8,500+ AI 모델 및 API 검색 |
 | `sandbase_inspect` | 입력 스키마, 가격, 실행 템플릿 확인 |
 | `sandbase_run` | 모델 또는 API 실행 |
 | `sandbase_run_get` | 비동기 작업 상태/결과 조회 |
