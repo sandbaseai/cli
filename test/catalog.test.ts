@@ -2317,7 +2317,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     generated_at: "test", models: collisions
   }) }) });
   query.value = "sandbase_demo_a_b";
+  selectedType.value = "video";
   await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, 0);
+  assert.equal(recovery.hidden, false);
+  assert.equal(selectedType.value, "video");
+  await recovery.onclick({ preventDefault() {} });
+  assert.equal(query.value, "sandbase_demo_a_b");
+  assert.equal(selectedType.value, "");
   assert.equal(results.children.length, 2);
   for (const result of results.children) {
     assert.ok(!result.children.at(-1)!.children.some(child => child.textContent === "sandbase_demo_a_b"));

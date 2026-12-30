@@ -1731,7 +1731,10 @@
         index.models.find(item => item.name.toLowerCase() === query && !matchesType(type, item.type));
       const target = hiddenId && Array.from(get("type").options || []).find(option => option.value === hiddenId.type);
       const wrongType = target && rankModels([hiddenId], parsed, "", onlyFree)[0].length;
-      const suggested = !wrongType && !quotaApi && !excluded && suggestId(parsed, type, onlyFree);
+      // Tool names can map to multiple IDs. Retry only without the type constraint.
+      const hiddenTools = type && !excluded && toolName.test(query)
+        ? rankModels(index.models, parsed, "", onlyFree)[0] : [];
+      const suggested = !hiddenTools.length && !wrongType && !quotaApi && !excluded && suggestId(parsed, type, onlyFree);
       if (choices.length > 1) {
         offerRecovery(t("Several platform names match. Choose the exact spelling.", "有多个平台名称匹配，请选择准确的名称。"));
         for (const name of choices) {
@@ -1759,6 +1762,15 @@
             get("query").value = t("free API", "免费 API");
             get("type").value = get("price-sort").value = "";
           });
+      } else if (hiddenTools.length) {
+        const resetPrice = comparePrices(hiddenTools).length !== hiddenTools.length;
+        offerRecovery(t("The selected type hides matches for this MCP tool name.",
+          "其他类型中找到了这个 MCP 工具名。"),
+          resetPrice ? t("Clear type and price sorting", "清除类型和价格排序")
+            : t("Search all types", "搜索所有类型"), () => {
+              get("type").value = "";
+              if (resetPrice) get("price-sort").value = "";
+            });
       } else if (wrongType) {
         const resetPrice = !comparePrices([hiddenId]).length;
         const label = target.textContent || target.value;
