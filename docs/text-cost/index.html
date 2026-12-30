@@ -112,6 +112,7 @@ section{padding:1rem 1.3rem;background:var(--surface);border-radius:0;margin:1.4
 #share-choice label{cursor:pointer;margin:0 0 .5rem}
 #share-model-id{display:block;overflow-wrap:anywhere;color:var(--ink);font-size:.875rem}
 #compare-share{margin:0}
+#coverage{overflow-wrap:anywhere}
 #recover-comparison{margin:0 0 1rem}
 #compare-status:empty{display:none}
 #rank-jumps:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);z-index:1}
@@ -215,6 +216,7 @@ header #language{min-width:48px;justify-content:center}
 <span id="estimate"></span><p id="error"></p>
 <button id="adjust-count" type="button" hidden></button>
 <div id="details" hidden>
+<p id="unknown-limit" class="share-note" hidden>Context limit unknown. Check that the model supports these token counts before sending the request.</p>
 <button id="return-ranking" type="button" hidden>Find this model in the comparison</button>
 <dl id="breakdown">
 <div><dt><span id="input-count"></span><small id="input-rate"></small></dt><dd id="input-cost"></dd></div>
@@ -403,6 +405,7 @@ header #language{min-width:48px;justify-content:center}
     get("comparison-help").hidden = true;
     const recover = get("recover-comparison");
     recover.hidden = true;
+    recover.onclick = null;
     get("offline-comparison").hidden = true;
     get("compare-python").textContent = "";
     if (!get("input").validity.valid || !get("output").validity.valid) {
@@ -475,6 +478,10 @@ header #language{min-width:48px;justify-content:center}
     get("compare-python").textContent = offlineCommand(true);
     note.textContent = rows.length + t(" estimates · ", " 个估算结果 · ") + skipped +
       t(" over the context limit", " 个超过上下文上限");
+    if (rows.every(row => !row.context)) {
+      note.textContent += t(" · All remaining context limits are unknown. Verify capacity before use.",
+        " · 剩余模型的上下文上限均未知，请先确认能否处理本次用量。");
+    }
     let shown = 0;
     function appendPage() {
       for (const row of rows.slice(shown, expanded)) {
@@ -712,6 +719,15 @@ header #language{min-width:48px;justify-content:center}
         field.focus();
         field.select();
       };
+      // Keep the selected model's recovery action above a long list of alternatives.
+      if (compare.open && selection === id && !compareShare.disabled) {
+        const coverage = get("coverage");
+        const recover = get("recover-comparison");
+        coverage.textContent += t(" · " + id + " is excluded. ", " · " + id + " 未列入比价。") + error;
+        recover.textContent = adjust.textContent;
+        recover.onclick = adjust.onclick;
+        recover.hidden = false;
+      }
     }
     get("error").textContent = error;
     if (error) return;
@@ -720,6 +736,8 @@ header #language{min-width:48px;justify-content:center}
     selected.href = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "") +
       "catalog/" + setupQuery("?") + "#filters=q=" + encodeURIComponent(id);
     selected.hidden = false;
+    const unknownLimit = get("unknown-limit");
+    if (unknownLimit) unknownLimit.hidden = Boolean(row.context);
     get("eligibility").hidden = !id.endsWith(":free");
     const paired = id.endsWith(":free") ? id.slice(0, -5) : "";
     const paid = paired && Object.hasOwn(models, paired) && models[paired];
