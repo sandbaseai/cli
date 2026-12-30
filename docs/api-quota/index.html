@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
-<link rel="stylesheet" href="../assets/quota.css?v=32ea86648c29">
+<link rel="stylesheet" href="../assets/quota.css?v=98daca94137b">
 <script defer src="../assets/setup.js?v=082eded818a9"></script>
 </head>
 <body>
@@ -35,8 +35,12 @@
 <main class="quota-guide">
 <p class="label">SandBase CLI</p>
 <h1>Check free data API calls and reset time</h1>
-<p id="quota-status" hidden><strong></strong> <small></small><span></span><a href="#eligibility">Verify eligibility</a></p>
+<p id="quota-status" hidden><strong></strong> <small></small><span></span></p>
 <p>SandBase offers 100 free calls a day per organization across eligible data APIs. Before a request, check both the API and the shared counter. Neither command below runs a data API.</p>
+<nav class="quota-checks" aria-label="Quota checks">
+<a href="#eligibility">API eligibility</a>
+<a href="#remaining">Remaining calls</a>
+</nav>
 <p><a data-model-link href="../#install">Set up the CLI and sign in with Node.js 20 or newer</a></p>
 <p><a data-model-link data-fixed-model href="../catalog/#filters=q=free+API">Browse data APIs with a free allowance in the snapshot</a> · <a href="#examples">Browse by platform</a></p>
 <p>If your npm mirror returns E404, see the installation steps for <a data-model-link href="../#resume">macOS or Linux</a> or <a data-model-link href="../windows/#registry">Windows</a>.</p>

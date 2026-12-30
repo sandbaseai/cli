@@ -2967,6 +2967,8 @@ test("data API quota guides distinguish eligibility from remaining calls without
     ]);
     assert.ok(guide.includes('id="catalog-entry" data-model-link data-fixed-model'));
     assert.ok(guide.includes('<main class="quota-guide">'));
+    const checks = guide.split('<nav class="quota-checks"')[1]!.split("</nav>")[0]!;
+    assert.deepEqual([...checks.matchAll(/href="#([^"]+)"/g)].map(match => match[1]), ["eligibility", "remaining"]);
     for (const anchor of ["eligibility", "remaining", "exhausted", "examples", "chat"]) {
       assert.ok(guide.includes('<h2 id="' + anchor + '">'));
     }
