@@ -1270,6 +1270,8 @@
     const prefixes = words.filter(word => Object.hasOwn(families, word)).map(word => families[word]);
     const phrase = terms.join(" ");
     const tag = terms.join("-");
+    const dataLabel = Object.values(dataQueries).includes(tag) ? tag.replaceAll("-", " ") : "";
+    const primary = [dataLabel, dataLabel + "s", dataLabel + " search", "latest " + dataLabel + "s"];
     const byTool = toolName.test(query);
     const matchExa = words.includes("exa");
     // A platform name like Threads can also appear in another vendor's description.
@@ -1356,7 +1358,15 @@
         text.includes(term.replaceAll("-", " ")));
       const direct = terms.some(term => tags.includes(term));
       if (query === item.vendor?.toLowerCase() || query === name.replaceAll("/", " ").replaceAll("-", " ")) groups[0].push(item);
-      else if (tags.includes(tag) || (all && direct)) groups[1].push(item);
+      else if (dataLabel && item.type === "api" && (all || text.includes(query) || text.includes(phrase))) {
+        // A provider name or a mention in the description is weaker than an endpoint title.
+        const prefix = item.vendor?.toLowerCase() + " ";
+        const label = (title.startsWith(prefix) ? title.slice(prefix.length) : title).replaceAll("-", " ");
+        const endpoint = name.split("/").at(-1).replaceAll("-", " ");
+        if (primary.includes(label) || primary.includes(endpoint)) groups[1].push(item);
+        else if (label.includes(dataLabel) || endpoint.includes(dataLabel)) groups[2].push(item);
+        else groups[3].push(item);
+      } else if (tags.includes(tag) || (all && direct)) groups[1].push(item);
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
       else if (all) groups[3].push(item);
     }
