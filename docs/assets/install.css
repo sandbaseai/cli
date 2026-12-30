@@ -211,8 +211,8 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #install #model-check .command { padding-inline-start: calc(24px + 2ch); text-indent: -2ch; }
 
 #model-check article > p:last-child { font-size: .94rem; }
-.example { margin-top: 16px; padding-block: 20px; border-block: 1px solid var(--line); }
-.example summary { font-size: 1.125rem; }
+.example { margin-top: 16px; padding-block: 10px; border-block: 1px solid var(--line); }
+.example summary { font-size: 1.125rem; min-height: 44px; padding-block: 10px; }
 #install .resources h2 { margin-bottom: 24px; }
 .resource-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 32px; }
 .resource-list a { text-wrap: balance; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 8px; border-top: 1px solid var(--line); text-decoration: none; }

@@ -26,7 +26,10 @@
 * { box-sizing: border-box; }
 body { max-width: 48rem; margin: auto; padding: 0 6% 4rem; box-sizing: content-box; color: var(--ink); background: var(--canvas); font: 1rem/1.55 system-ui,sans-serif; overflow-wrap: anywhere; }
 header,footer { padding: 1rem 0; font-size: .95rem; }
-header { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: .75rem; border-bottom: 1px solid var(--line); }
+header a, footer > a { display: inline-flex; align-items: center; min-height: 44px; }
+header a[lang] { justify-content: center; min-width: 44px; }
+:where(summary) { min-height: 44px; padding-block: .6rem; cursor: pointer; }
+header { padding-block: .5rem; display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: .75rem; border-bottom: 1px solid var(--line); }
 header a:first-child { display: flex; align-items: center; gap: .55rem; font: 550 clamp(1rem,4.5vw,1.4rem)/1.2 system-ui,sans-serif; letter-spacing: -.018em; color: var(--ink); text-decoration: none; }
 header a[lang] { color: var(--muted); }
 footer { margin-top: 3rem; border-top: 1px solid var(--line); }
