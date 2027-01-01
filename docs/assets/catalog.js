@@ -75,7 +75,7 @@
   const requestCounts = estimateCounts(options);
   const catalogChoices = [exampleChoices, requestCounts].filter(Boolean).join("&");
   const catalogPreference = catalogChoices ? "?" + catalogChoices : "";
-  const freeGuide = "../free-models/" + preference;
+  const freeGuide = "../free-models/" + (exampleChoices ? "?" + exampleChoices : "");
   if (windowsPython) {
     const examples = get("offline-examples");
     if (examples) examples.textContent = examples.textContent.replace(/^python3 /gm, "py -3 ");
@@ -87,7 +87,7 @@
     for (const link of document.querySelectorAll('a[href^="../"]:not([lang])')) {
       const params = new URLSearchParams(link.search);
       for (const [key, value] of choices) params.set(key, value);
-      if (exampleLanguage && (/\/(?:sdk-offline|search|api-key|text-cost|api-quota)\/$/.test(link.pathname) || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
+      if (exampleLanguage && (/\/(?:sdk-offline|search|api-key|text-cost|api-quota|free-models)\/$/.test(link.pathname) || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
       link.search = params.toString();
     }
   }
@@ -1026,7 +1026,7 @@
           t(" · Public issue. Omit credentials and full headers.", " · 反馈内容公开，请勿填写密钥或完整请求头。"));
         if (item.name.endsWith(":free") && !upcoming) {
           const troubleshooting = "../free-models/?model=" + encodeURIComponent(item.name)
-            + (preferences ? "&" + preferences : "") + "#http-402";
+            + (exampleChoices ? "&" + exampleChoices : "") + "#http-402";
           const issue = new URL("https://github.com/sandbaseai/sandbase/issues/new");
           issue.searchParams.set("template", "free-model.yml");
           issue.searchParams.set("model", item.name);
@@ -1228,7 +1228,7 @@
         return safeId(id) ? id : value;
       } catch { return value; }
     }
-    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost|sdk-offline)\/)?\?[^\s\\]+$/.test(value)) return value;
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost|sdk-offline|free-models)\/)?\?[^\s\\]+$/.test(value)) return value;
     const { pathname, hash, searchParams: params } = new URL(value);
     const allowed = ["model", "shell", "python", "client", "lang"];
     if (pathname.endsWith("/text-cost/")) {
@@ -1238,6 +1238,9 @@
       allowed.push("input", "output");
     } else if (pathname.endsWith("/sdk-offline/")) {
       if (hash && hash !== "#examples") return value;
+    } else if (pathname.endsWith("/free-models/")) {
+      if (!params.get("model")?.endsWith(":free") ||
+          !["", "#http-401", "#http-402", "#http-429", "#http-503", "#reply"].includes(hash)) return value;
     } else if (pathname.endsWith("/api-quota/")) {
       if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#examples", "#chat"].includes(hash)) return value;
     } else if (hash === "#preview") {
