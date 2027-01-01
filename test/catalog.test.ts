@@ -585,6 +585,10 @@ test("homepage derives inspection commands from public links without copying oth
   let restore = () => {};
   const source = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
   nodes["#inspect-source"] = source;
+  const availability = { hidden: true };
+  const related = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
+  nodes["#model-availability"] = availability;
+  nodes["#related-listings"] = related;
   const requests: string[] = [];
   const prefs = new Map([["sandbase.inspect.npx", "1"]]);
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
@@ -594,7 +598,7 @@ test("homepage derives inspection commands from public links without copying oth
       return Response.json({ models: [
         { name: "exa/search", type: "api" }, { name: "demo/chat:free", type: "llm" }, { name: "demo/search", type: "api" },
         { name: "demo/a-b", type: "api" }, { name: "demo/a_b", type: "api", status: "coming_soon" },
-        { name: "demo/planned", status: "coming_soon" }, { name: "demo/later", tags: ["coming-soon"] }
+        { name: "demo/planned", type: "api", status: "coming_soon" }, { name: "demo/later", tags: ["coming-soon"] }
       ] });
     },
     document: { currentScript: { src: "https://example.org/assets/setup.js?v=1" },
@@ -796,6 +800,9 @@ test("homepage derives inspection commands from public links without copying oth
     field.value = id;
     input();
     assert.equal(source.href, "");
+    assert.equal(availability.hidden, !["demo/planned", "demo/later"].includes(id));
+    if (id === "demo/planned") assert.equal(new URL(related.href).hash, "#filters=q=demo%2F&type=api");
+    else assert.equal(related.href, "");
     assert.equal(offlineHelp.hash, "");
     assert.equal(offlineHelp.searchParams.has("model"), false);
     assert.equal(keyHelp.searchParams.has("model"), false);

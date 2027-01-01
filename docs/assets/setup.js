@@ -139,6 +139,17 @@
     return { records, upcoming };
   }
 
+  function relatedFilters(id, type, records) {
+    if (!type) return "";
+    const prefix = id.split("/")[0] + "/";
+    for (const [name, kind] of records) {
+      if (kind === type && name.startsWith(prefix)) {
+        return "filters=" + new URLSearchParams({ q: prefix, type });
+      }
+    }
+    return "";
+  }
+
   const windowsReturn = document.querySelector("#windows-return");
   let currentId = model;
   const exampleUrl = id => "https://github.com/sandbaseai/sandbase/blob/main/docs/models/" +
@@ -411,11 +422,11 @@
             if (requested && restoreFocus) source.focus();
             return;
           }
-          const prefix = id.split("/")[0] + "/";
-          const type = upcoming.get(id);
-          if (type && [...records].some(([name, kind]) => kind === type && name.startsWith(prefix))) {
+          const filters = relatedFilters(id, upcoming.get(id), records);
+          if (filters) {
+            const prefix = id.split("/")[0] + "/";
             const related = new URL(catalog.href);
-            related.hash = "filters=" + new URLSearchParams({ q: prefix, type });
+            related.hash = filters;
             catalog.href = related.href;
             catalog.textContent = t("Browse other " + prefix + " examples", "查看 " + prefix + " 下的其他示例");
           }
@@ -772,7 +783,7 @@
   }
 
   let pastedCounts, pastedExample;
-  let examples;
+  let examples, pendingListings;
   let toolOwners;
   function publicId() {
     if (!examples || !currentId || currentId.includes("/")) return currentId;
@@ -807,6 +818,7 @@
       loadExamples(scriptUrl).then(snapshot => {
         if (!snapshot) return;
         examples = snapshot.records;
+        pendingListings = snapshot.upcoming;
         syncSource();
         if (currentId && !currentId.includes("/")) syncLanguageLinks();
         else syncInspectionHelp();
@@ -1017,6 +1029,20 @@
     const id = publicId();
     const original = model && id === model;
     const known = original || examples?.get(id);
+    const availability = document.querySelector("#model-availability");
+    const related = document.querySelector("#related-listings");
+    if (availability && related) {
+      availability.hidden = !pendingListings?.has(id);
+      const filters = relatedFilters(id, pendingListings?.get(id), examples);
+      related.hidden = !filters;
+      if (filters) {
+        const target = new URL("catalog/", location.href);
+        target.search = choices.toString();
+        if (exampleLanguage !== "python") target.searchParams.set("lang", exampleLanguage);
+        target.hash = filters;
+        related.href = target.href;
+      } else related.removeAttribute("href");
+    }
     for (const [selector, path] of [["#key-help", "api-key/#format"], ["#offline-help", "sdk-offline/"]]) {
       const help = document.querySelector(selector);
       if (!help) continue;
