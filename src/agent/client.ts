@@ -214,8 +214,13 @@ export class SandBaseMCPClient {
       if (!trace || !(error instanceof SandBaseError)) throw error;
       if (error.code === "UPSTREAM" && (error.status === undefined || error.status >= 500)) {
         const message = error.status ? `Service unavailable (HTTP ${error.status}).` : "Upstream service error.";
+        // Build the suggested lookup from the credential actually used, never raw CLI input.
+        const owner = clients.find(id => this.endpoint.source === "client:" + id);
+        const scope = owner ? " --client " + owner : "";
+        const identified = error.runId && !/^run_id$/i.test(error.runId) && /^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$/.test(error.runId);
+        const lookup = identified ? "get -r " + error.runId : "list";
         const next = name === "sandbase_run"
-          ? "Check run history with `sandbase runs list` before submitting again. The request may have started a run."
+          ? "Check run history with `sandbase runs " + lookup + scope + "` before submitting again. The request may have started a run."
           : "Inspection did not submit a run. Try inspecting the same ID later.";
         const details = " For support, share UTC " + trace.utc +
           (trace.requestId ? ", request ID " + trace.requestId : " (request ID unavailable)") + ".";
