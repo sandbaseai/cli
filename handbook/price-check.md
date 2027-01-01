@@ -4,19 +4,21 @@
 
 Just checking the required fields? Open the [Exa Search catalog snapshot](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch) without installing or signing in. Snapshot prices can change.
 
-For live prices and your organization's quota, [install the CLI](https://sandbaseai.github.io/cli/#install). If you're already signed in, skip to the commands. Otherwise, choose one option.
+Use Node.js 20 or later. The first npx command may download the CLI. If PowerShell blocks scripts, use `npx.cmd`. If you [installed the CLI globally](https://sandbaseai.github.io/cli/#install), replace `npx -y @sandbaseai/cli@latest` with `sandbase`.
+
+If you’re signed in, skip to the commands. Otherwise, choose one option.
 
 - **Terminal only** — Set `SANDBASE_API_KEY` in [Bash or Zsh](https://sandbaseai.github.io/cli/api-key/?model=exa%2Fsearch#shell) or [PowerShell](https://sandbaseai.github.io/cli/api-key/?model=exa%2Fsearch#powershell). No MCP client is required.
-- **Using an AI assistant** — [Connect one client through the browser](first-client.md). A nonempty environment key takes precedence over that sign-in.
+- **Using an AI assistant** — [Connect one client through the browser](first-client.md).
 
-The commands below check the catalog, API details and quota without running a web search.
+To use a specific client’s sign-in, append `--client codex` to each CLI command, replacing `codex` with your client ID. A nonempty `SANDBASE_API_KEY` still takes precedence. These checks do not run a web search.
 
 ## Find a stable ID
 
 ```sh
-sandbase search "web search" --vendor exa -t api -l 3
-sandbase inspect exa/search --json
-sandbase balance --json
+npx -y @sandbaseai/cli@latest search "web search" --vendor exa -t api -l 3
+npx -y @sandbaseai/cli@latest inspect exa/search --json
+npx -y @sandbaseai/cli@latest balance --json
 ```
 
 Skip discovery if you know the full ID. Inspection describes one API. Balance reports the current organization’s allowance. Save the exact ID for future use because search rankings can change.
@@ -35,7 +37,7 @@ At a hypothetical rate of USD 0.01 per call, 200 calls would cost USD 2 at list 
 After signing in, check the current pricing and inputs without uploading a recording.
 
 ```sh
-sandbase inspect cohere/transcribe --json
+npx -y @sandbaseai/cli@latest inspect cohere/transcribe --json
 ```
 
 In this catalog snapshot, `cohere/transcribe` rounds audio duration up to whole seconds at USD 0.25 per hour. With a known duration of 30 minutes, the estimate is `1800 × 0.25 ÷ 3600 = USD 0.125`. Multiplying the USD 0.004167 reference price by the file count would ignore duration.
@@ -59,7 +61,16 @@ python3 examples/python/estimate_text.py --compare qwen --input 1000 --output 20
 
 The first Python command shows the price per request and catalog timestamp. The second ranks matches by cost per request. If the web estimate differs, compare timestamps, exact model IDs and token counts. If the request exceeds the context limit, shorten the input, reserve fewer output tokens or choose a model with a larger context window.
 
-This example assumes uncached text. Images, separate reasoning charges and account discounts can affect the bill. Check current rates with `sandbase inspect alibaba/qwen3.7-flash` before calling the model.
+This example assumes uncached text. Images, separate reasoning charges and account discounts can affect the bill. Check current rates with `npx -y @sandbaseai/cli@latest inspect alibaba/qwen3.7-flash` before calling the model.
+
+## Resume an interrupted model request
+
+Check recent runs before resubmitting. Replace `RUN_ID` in the second command with the matching ID to wait for the existing result.
+
+```sh
+npx -y @sandbaseai/cli@latest runs list
+npx -y @sandbaseai/cli@latest runs get RUN_ID -w
+```
 
 ## Diagnose a failed request
 

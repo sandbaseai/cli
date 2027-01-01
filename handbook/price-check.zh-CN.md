@@ -4,19 +4,21 @@
 
 只想查看参数？打开 [Exa Search 目录快照](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)，无需安装或登录。快照中的价格仅供参考。
 
-查看实时价格和当前组织的免费额度时，先[安装 CLI](https://sandbaseai.github.io/cli/zh/#install)。已登录的用户可以直接运行下方命令。首次使用时任选一种授权方式。
+以下命令需要 Node.js 20 或更高版本。首次运行 npx 可能下载 CLI，无需全局安装。PowerShell 如果拦截脚本，请用 `npx.cmd`。已[全局安装 CLI](https://sandbaseai.github.io/cli/zh/#install) 时，可以将 `npx -y @sandbaseai/cli@latest` 换成 `sandbase`。
+
+已登录可直接查价。首次使用时任选一种授权方式。
 
 - **只用终端**　设置 `SANDBASE_API_KEY`（[Bash 或 Zsh](https://sandbaseai.github.io/cli/zh/api-key/?model=exa%2Fsearch#shell) · [PowerShell](https://sandbaseai.github.io/cli/zh/api-key/?model=exa%2Fsearch#powershell)），无需配置 MCP 客户端。
-- **同时接入 AI 助手**　[选择一个客户端并通过浏览器授权](first-client.zh-CN.md)。如果终端中已设置非空的环境密钥，CLI 会优先使用它。
+- **同时接入 AI 助手**　[选择一个客户端并通过浏览器授权](first-client.zh-CN.md)。
 
-下方命令仅查询目录、接口信息和额度，不会执行网页搜索。
+多账号用户可在下方 CLI 命令末尾加上 `--client codex`，将 `codex` 换成已授权的客户端 ID。非空的 `SANDBASE_API_KEY` 仍然优先。查价不会执行网页搜索。
 
 ## 从搜索词找到可复用的 ID
 
 ```sh
-sandbase search "web search" --vendor exa -t api -l 3
-sandbase inspect exa/search --json
-sandbase balance --json
+npx -y @sandbaseai/cli@latest search "web search" --vendor exa -t api -l 3
+npx -y @sandbaseai/cli@latest inspect exa/search --json
+npx -y @sandbaseai/cli@latest balance --json
 ```
 
 第一条列出候选项。已知完整 ID 时可以跳过。第二条查看接口，第三条查看当前组织额度。搜索关键词可变，保存到配置中的应是完整 ID。
@@ -35,7 +37,7 @@ sandbase balance --json
 登录后，运行下面的命令查看当前价格和输入要求。无需上传录音。
 
 ```sh
-sandbase inspect cohere/transcribe --json
+npx -y @sandbaseai/cli@latest inspect cohere/transcribe --json
 ```
 
 以 `cohere/transcribe` 的目录快照为例，音频时长向上取整到秒，每小时 0.25 美元。能读取时长时，30 分钟的估算为 `1800 × 0.25 ÷ 3600 = 0.125` 美元。目录中的 0.004167 美元是参考价，不能直接乘以录音文件数。
@@ -59,7 +61,16 @@ python3 examples/python/estimate_text.py --compare qwen --input 1000 --output 20
 
 第一条 Python 命令显示单次价格和目录时间，第二条按单次费用排序。若与网页结果不同，先核对目录时间、完整模型 ID 和用量。若提示超过上下文上限，缩短单次输入、减少预留输出或换用更长上下文的模型。
 
-示例按未缓存文本计价。图片、额外推理费用和账户折扣可能影响账单。调用前用 `sandbase inspect alibaba/qwen3.7-flash` 核对实时价格。
+示例按未缓存文本计价。图片、额外推理费用和账户折扣可能影响账单。调用前用 `npx -y @sandbaseai/cli@latest inspect alibaba/qwen3.7-flash` 核对实时价格。
+
+## 任务中断后如何查看结果？
+
+先查看最近的任务，避免重复提交。将第二条命令中的 `RUN_ID` 换成目标任务的 ID，继续等待结果。
+
+```sh
+npx -y @sandbaseai/cli@latest runs list
+npx -y @sandbaseai/cli@latest runs get RUN_ID -w
+```
 
 ## 出错后先停在哪一步
 
