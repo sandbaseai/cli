@@ -3276,7 +3276,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
     "command-status": { textContent: "" },
     "command-manual": { hidden: true, value: "", select() {} },
     "compare-python": { textContent: "" }, "copy-python": { onclick: async () => {} },
-    "request-size": { textContent: "" }, coverage: { textContent: "" }, "recover-comparison": { hidden: true },
+    "request-size": { textContent: "" }, coverage: { textContent: "" }, "recover-comparison": { hidden: true, textContent: "" },
     "return-ranking": { hidden: true, onclick() {} }, result: { focus() {} },
     compare: { open: false, ontoggle() {} }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
     output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
@@ -3358,6 +3358,18 @@ test("request comparison sorts by the active tier and excludes over-limit models
   update();
   assert.equal(ranking.querySelector(), undefined);
   assert.match(nodes.coverage.textContent, /101 tokens.*at least 4 tokens/);
+  assert.equal(nodes["recover-comparison"].textContent, "Set input to 101 tokens");
+  input.valueAsNumber = 100;
+  nodes.output.valueAsNumber = 2;
+  update();
+  assert.match(nodes.coverage.textContent, /at least 1 token\./);
+  assert.equal(nodes["recover-comparison"].textContent, "Set output to 1 token");
+  input.valueAsNumber = 105;
+  nodes.output.valueAsNumber = 105;
+  update();
+  assert.equal(nodes["recover-comparison"].textContent, "Edit both token counts");
+  nodes.output.valueAsNumber = 0;
+  update();
   assert.equal(nodes["recover-comparison"].hidden, false);
   assert.ok(compareShare.disabled);
   Object.assign(nodes.model, { value: "" });

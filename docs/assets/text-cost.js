@@ -140,6 +140,24 @@
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: "center" });
   };
+  function offerAdjustment(button, limit, prompt, output) {
+    const keepInput = prompt < limit;
+    const count = limit - (keepInput ? prompt : output);
+    const field = get(keepInput ? "output" : "input");
+    button.hidden = false;
+    button.textContent = count > 0
+      ? t((keepInput ? "Set output to " : "Set input to ") + format(count) + (count === 1 ? " token" : " tokens"),
+          (keepInput ? "将输出调整为 " : "将输入调整为 ") + format(count) + " token")
+      : t("Edit both token counts", "修改输入和输出 token 数");
+    button.onclick = () => {
+      if (count > 0) {
+        field.value = String(count);
+        update();
+      }
+      field.focus();
+      field.select();
+    };
+  }
   function renderComparison() {
     const key = JSON.stringify([filter.value, tokens("input"), tokens("output")]);
     if (key !== lastQuery) {
@@ -198,15 +216,10 @@
         const excess = prompt + output - largest;
         note.textContent = t(
           "All matches exceed their limits. The largest context is " + largest.toLocaleString("en-US") +
-            " tokens. Reduce combined input and output by at least " + excess.toLocaleString("en-US") + " tokens.",
+            " tokens. Reduce combined input and output by at least " + excess.toLocaleString("en-US") + (excess === 1 ? " token." : " tokens."),
           "所有匹配模型均超限。最大上下文为 " + largest.toLocaleString("zh-CN") +
             " token，输入和输出合计至少需减少 " + excess.toLocaleString("zh-CN") + " token。");
-        recover.textContent = t("Edit token counts", "修改 token 数");
-        recover.onclick = () => {
-          const field = get(output >= largest ? "output" : "input");
-          field.focus();
-          field.scrollIntoView({ block: "center" });
-        };
+        offerAdjustment(recover, largest, prompt, output);
       } else {
         note.textContent = t("No text prices match this filter. Try a shorter model ID.", "没有匹配的文本报价，请缩短模型 ID 或清除筛选。");
         if (refilter) note.textContent = t(
@@ -515,19 +528,7 @@
       error = t("Context limit: ", "上下文上限为 ") + row.context +
         t(" tokens. Reduce input and output combined by at least ", " token。输入和输出合计至少减少 ") +
         excess + t(excess === 1 ? " token." : " tokens.", " token。");
-      adjust.textContent = remaining > 0
-        ? t("Set output to ", "将输出调整为 ") + remaining + t(remaining === 1 ? " token" : " tokens", " token")
-        : t("Edit input tokens", "修改输入 token 数");
-      adjust.hidden = false;
-      adjust.onclick = () => {
-        const field = get(remaining > 0 ? "output" : "input");
-        if (remaining > 0) {
-          field.value = String(remaining);
-          update();
-        }
-        field.focus();
-        field.select();
-      };
+      offerAdjustment(adjust, row.context, prompt, output);
       // Keep the selected model's recovery action above a long list of alternatives.
       if (compare.open && selection === id && !compareShare.disabled) {
         const coverage = get("coverage");
