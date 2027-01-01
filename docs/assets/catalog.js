@@ -1370,6 +1370,14 @@
     }
     // Match task phrases typed directly or appended to a platform directory link.
     let selectedPlatform = alias ? text : platform?.[1];
+    // Match import_catalog.py without conflating video URLs with audio uploads.
+    const video = /^(?:(抖音|douyin|快手|kuaishou|小红书|xiaohongshu|哔哩哔哩|b站|bilibili|油管|youtube|tiktok|vimeo) *)?(视频转文字|视频转写|视频字幕|视频提取字幕|提取视频字幕|提取字幕|字幕|video to text|extract (?:video )?subtitles|video subtitles?|video captions?|video transcripts?)(?: *(?:apis?|接口))?$/.exec(phrase);
+    const videoTask = video && (!video[1] || !(selectedPlatform || vendorSlug));
+    if (videoTask) {
+      const prefix = video[1];
+      if (prefix) selectedPlatform = prefix === "小红书" ? "xiaohongshu" : platforms[prefix] || prefix;
+      tokens.length = 0;
+    }
     if (!quotaApi && !selectedPlatform && !vendorSlug) {
       const compact = tokens.join("");
       for (const [key, vendor] of Object.entries(platforms)) {
@@ -1453,8 +1461,8 @@
     for (const term of terms) if (Object.hasOwn(outputTypes, term)) types.push(outputTypes[term]);
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
     if (freeLlm || requiredTags.length) types.push("llm");
-    if (quotaApi || tasks.length) types.push("api");
-    return { heading, words, terms, tasks, free, platform: selectedPlatform, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
+    if (quotaApi || tasks.length || videoTask) types.push("api");
+    return { heading, words, terms, tasks, videoTask, free, platform: selectedPlatform, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
   }
 
   let pendingId;
@@ -1476,7 +1484,7 @@
     "product-reviews": ["/reviews", "/product-reviews"]
   };
 
-  function rankModels(models, { heading, words, terms, tasks, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree, summaryOnly = false) {
+  function rankModels(models, { heading, words, terms, tasks, videoTask, query, platform, vendorSlug, types, requiredTags, quotaApi }, type, onlyFree, summaryOnly = false) {
     const shopping = terms.filter(term => Object.hasOwn(shoppingTasks, term));
     const prefixes = words.filter(word => Object.hasOwn(families, word)).map(word => families[word]);
     const phrase = terms.join(" ");
@@ -1513,6 +1521,8 @@
         continue;
       }
       const name = item.name.toLowerCase();
+      if (videoTask && (name.endsWith("-result") ||
+          !/video (?:transcript|caption|subtitle)/.test((name.split("/").at(-1) + " " + title).replaceAll("-", " ")))) continue;
       if (tasks.length) {
         // A metric in the description does not establish the purpose of an endpoint.
         const endpoint = name.split("/").at(-1);
