@@ -95,6 +95,9 @@ pre[data-copy] + button:is(:hover,:focus-visible) { color: #d9ff43; }
   pre[data-copy] + button { padding-inline: .875rem; }
 }
 h1 .phrase { display: inline-block; max-width: 100%; }
+
+.skip { position: fixed; inset: 8px auto auto 12px; z-index: 100; padding: 8px 12px; background: var(--surface); border: 2px solid var(--accent); }
+.skip:not(:focus) { transform: translateY(-150%); }
 .resource-links { display: grid; margin: 1rem 0; column-gap: 1rem; }
 .resource-links strong { margin-bottom: .5rem; }
 .resource-links a {
@@ -383,9 +386,10 @@ h1 + p { margin-bottom: 4px; }
   clip-path: inset(50%);
 }
 </style>
-<script defer src="../../assets/catalog.js?v=896a606effb8"></script>
+<script defer src="../../assets/catalog.js?v=24a7adce1e59"></script>
 </head>
 <body>
+<a class="skip" id="skip-directory" href="#main">跳到目录</a>
 <header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="en" href="../../catalog/">English</a></header>
 <script>
   // The deferred catalog script validates setup choices before translating the link.
@@ -404,7 +408,7 @@ h1 + p { margin-bottom: 4px; }
     }, { once: true });
   }
 </script>
-<main>
+<main id="main" tabindex="-1">
 <p class="label">SandBase Catalog</p>
 <h1>搜索 AI 模型和 API</h1>
 <p>按任务或 ID 查找模型、比较价格快照、查看必填参数，无需密钥。</p>

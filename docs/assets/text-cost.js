@@ -3,6 +3,13 @@
   const zh = document.documentElement.lang.startsWith("zh");
   const t = (en, cn) => zh ? cn : en;
   const { generated_at, models } = JSON.parse(get("text-prices").textContent);
+  // Keep the comparison fragment intact when jumping to the model filter.
+  const skip = get("skip-filter");
+  if (skip) skip.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    get("filter").focus();
+  };
   const model = get("model");
   const params = new URLSearchParams(location.search);
   const ambiguousModel = params.getAll("model").length > 1;

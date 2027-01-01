@@ -95,6 +95,9 @@ pre[data-copy] + button:is(:hover,:focus-visible) { color: #d9ff43; }
   pre[data-copy] + button { padding-inline: .875rem; }
 }
 h1 .phrase { display: inline-block; max-width: 100%; }
+
+.skip { position: fixed; inset: 8px auto auto 12px; z-index: 100; padding: 8px 12px; background: var(--surface); border: 2px solid var(--accent); }
+.skip:not(:focus) { transform: translateY(-150%); }
 .resource-links { display: grid; margin: 1rem 0; column-gap: 1rem; }
 .resource-links strong { margin-bottom: .5rem; }
 .resource-links a {
@@ -383,9 +386,10 @@ h1 + p { margin-bottom: 4px; }
   clip-path: inset(50%);
 }
 </style>
-<script defer src="../assets/catalog.js?v=896a606effb8"></script>
+<script defer src="../assets/catalog.js?v=24a7adce1e59"></script>
 </head>
 <body>
+<a class="skip" id="skip-directory" href="#main">Skip to catalog</a>
 <header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a id="language" lang="zh-CN" href="../zh/catalog/">中文</a></header>
 <script>
   // The deferred catalog script validates setup choices before translating the link.
@@ -404,7 +408,7 @@ h1 + p { margin-bottom: 4px; }
     }, { once: true });
   }
 </script>
-<main>
+<main id="main" tabindex="-1">
 <p class="label">SandBase Catalog</p>
 <h1>Search AI models and APIs by task or ID</h1>
 <p>Search the SandBase catalog without a key. Compare snapshot prices, find free chat models and inspect API parameters before running a request.</p>
