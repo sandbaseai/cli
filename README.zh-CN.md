@@ -31,6 +31,8 @@
 
 [单客户端接入](https://github.com/sandbaseai/cli/blob/main/handbook/first-client.zh-CN.md) · [查价与排障](https://github.com/sandbaseai/cli/blob/main/handbook/price-check.zh-CN.md) · [媒体模型选型](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.zh-CN.md) · [语义检索](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.zh-CN.md)
 
+**免费试用** · 使用 [DeepSeek 免费模型](https://sandbaseai.github.io/cli/zh/free-models/) 时，请保留模型 ID 末尾的 `:free`。使用数据 API 前，可[查看哪些接口共享组织的免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)。
+
 <details>
 <summary>无需安装的目录示例</summary>
 
