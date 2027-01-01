@@ -3715,6 +3715,7 @@ test("offline example choices survive reload and changing records does not carry
   function openGuide(snapshot?: object[]) {
     const source = { hidden: false, href: "", removeAttribute() { this.href = ""; } };
     const warning = { hidden: true, textContent: "" };
+    const status = { textContent: "" };
     const manual = { hidden: false };
     const panel = { hidden: false, querySelector: () => code };
     const requests: string[] = [];
@@ -3726,7 +3727,7 @@ test("offline example choices survive reload and changing records does not carry
     const result = new URL("https://example.org/catalog/#sdk");
     const nodes = new Map<string, object>([
       ["#example-home", home], ["#example-result", result],
-      ["#example-source", source], ["#example-error", warning], ["#example-manual", manual],
+      ["#example-status", status], ["#example-source", source], ["#example-error", warning], ["#example-manual", manual],
       ["#example-check", panel], ["#example-id", {}],
       ["#example-options", {}], ["#example-powershell", {}], ["#example-language", language],
       ["#example-windows", windows], ["#example-catalog", catalog],
@@ -3743,7 +3744,7 @@ test("offline example choices survive reload and changing records does not carry
       document: { currentScript: { src: "https://example.org/assets/setup.js" }, documentElement: { lang: "en" }, getElementById: () => null,
         querySelector: (s: string) => nodes.get(s), querySelectorAll: () => [] }
     });
-    return { language, windows, code, catalog, home, result, source, warning, panel, manual, requests };
+    return { language, windows, code, catalog, home, result, source, status, warning, panel, manual, requests };
   }
   const guide = openGuide();
   guide.language.value = "go";
@@ -3774,7 +3775,14 @@ test("offline example choices survive reload and changing records does not carry
   }
   const active = openGuide([{ name: "demo/test", type: "api" }]);
   const offline = openGuide();
+  const empty = openGuide([]);
+  assert.match(active.status.textContent, /Checking/);
   await new Promise(resolve => setImmediate(resolve));
+  assert.equal(active.status.textContent, "");
+  for (const guide of [offline, empty]) {
+    assert.match(guide.status.textContent, /locally/);
+    assert.match(guide.code.textContent, /demo\/test --language go/);
+  }
   assert.ok(!active.source.hidden && !active.panel.hidden && active.warning.hidden);
   assert.ok(active.source.href.endsWith("/demo/test.md#call-it"));
   assert.ok(offline.source.hidden && !offline.panel.hidden && offline.warning.hidden);
