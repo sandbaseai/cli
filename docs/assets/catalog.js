@@ -58,6 +58,9 @@
     return reference && (reference.id === item.name ||
       (toolName.test(reference.id) && reference.id === uniqueTool(item)));
   }
+  function lookupLauncher(item) {
+    return matchesReference(pastedField, item) ? pastedField.launcher : launcher;
+  }
   function exampleLink(item) {
     const name = item.name;
     const matches = matchesReference(pastedExample, item);
@@ -395,6 +398,7 @@
   }
 
   function commands(item, showInputs) {
+    const launcher = lookupLauncher(item);
     const name = item.name;
     const panel = element("details", "");
     const heading = element("summary", showInputs ? t("Input types and inspection commands", "参数类型与查价命令") :
@@ -577,7 +581,9 @@
     "omio/search": ["376217", "376946", t("Omio place ID", "Omio 地点 ID")]
   };
 
-  function fieldFilter(keys, lines, name, initial, required) {
+  function fieldFilter(keys, lines, item, initial, required) {
+    const name = item.name;
+    const launcher = lookupLauncher(item);
     const label = element("label", t("Find fields by name", "按名称查找字段"));
     label.className = "field-filter";
     const input = element("input", "");
@@ -816,12 +822,12 @@
           const lines = others.map(renderField);
           if (initial || others.length >= 12) {
             if (initial) extra.open = true;
-            extra.append(...fieldFilter(others, lines, item.name, initial, schema.required));
+            extra.append(...fieldFilter(others, lines, item, initial, schema.required));
           }
           extra.append(...lines);
           rows.push(extra);
         } else if (initial && rows.length) {
-          rows.push(...fieldFilter([], [], item.name, initial, schema.required));
+          rows.push(...fieldFilter([], [], item, initial, schema.required));
         }
         if (!rows.length) rows.push(element("p", t("No fields listed. Check the full schema before calling.", "未列出参数，调用前请查看完整说明。")));
         if (date) rows.push(element("p", t("Snapshot · ", "参数快照 · ") + date));
@@ -1209,7 +1215,7 @@
   function offlineInspection(value) {
     if (!offlinePrefix.test(value)) return;
     const match = /^--show (\S+)(?: --field ([a-zA-Z0-9_][a-zA-Z0-9_-]*))?(?: --json)?$/.exec(value.replace(offlinePrefix, ""));
-    if (match && (safeId(match[1]) || toolName.test(match[1]))) return { id: match[1], query: match[2] };
+    if (match && (safeId(match[1]) || toolName.test(match[1]))) return { id: match[1], query: match[2], launcher: value.startsWith("py -3 ") ? "py -3" : "python3" };
   }
 
   function inspectionQuery(input) {
