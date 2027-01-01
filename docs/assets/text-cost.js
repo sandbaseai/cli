@@ -758,7 +758,10 @@
   };
   filter.addEventListener("input", () => {
     // Resolve only exact snapshot IDs. A partial store path must not select a nearby model.
-    const pasted = filter.value.trim();
+    let pasted = filter.value.trim();
+    if (/^(?:docs\/models\/[^\s?#\\]+\.md|catalog\/models\/[^\s?#\\]+\.json)$/.test(pasted)) {
+      pasted = "https://github.com/sandbaseai/sandbase/blob/main/" + pasted;
+    }
     const store = /^https:\/\/www\.sandbase\.ai\/(models?|apis)\/([^\s?#\\]+?)\/?(?:#[^\s]*)?$/.exec(pasted);
     const doc = /^https:\/\/(?:github\.com\/sandbaseai\/sandbase\/blob\/|raw\.githubusercontent\.com\/sandbaseai\/sandbase\/(?:refs\/heads\/)?)(?:main|[0-9a-fA-F]{40})\/(?:docs\/models\/([^\s?#\\]+)\.md|catalog\/models\/([^\s?#\\]+)\.json)(?:\?plain=1)?(?:#[^\s]*)?$/.exec(pasted);
     if (store || doc) {

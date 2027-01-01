@@ -1196,7 +1196,10 @@
   }
 
   function inspectionQuery(input) {
-    const value = input.trim();
+    let value = input.trim();
+    if (/^(?:docs\/models\/[^\s?#\\]+\.md|catalog\/models\/[^\s?#\\]+\.json)$/.test(value)) {
+      value = "https://github.com/sandbaseai/sandbase/blob/main/" + value;
+    }
     if (checkPrefix.test(value)) return exampleCheck(value)?.id || value;
     const link = /^\[(`?)([A-Za-z0-9._:/-]{1,160})\1\]\((?:\.\.\/|docs\/)?models\/([^()\s]+)\.md\)$/.exec(value);
     if (link) {
