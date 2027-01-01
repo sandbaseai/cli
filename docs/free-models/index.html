@@ -33,7 +33,7 @@
 .launcher input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .launcher + pre { margin-top: 0; }
 </style>
-<script defer src="../assets/setup.js?v=17b277aa158e"></script>
+<script defer src="../assets/setup.js?v=31220c4214bc"></script>
 <script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 <link rel="stylesheet" href="../assets/trace.css?v=a00a13d831f7">
 </head>
@@ -85,6 +85,7 @@
 <p id="free-chat">With a zero balance, a workspace can pass the credit check for an eligible <code>:free</code> chat model when the service verifies zero cost. The suffix alone does not guarantee access. <a href="#http-429">Rate limits</a> still apply.</p>
 <p>Compare the full model ID in your request with the current price listing. Keep the <code>:free</code> suffix. Removing it can select a paid model. A 402 alone does not tell you why the request failed.</p>
 <p>You can report the issue without topping up. Share only the UTC timestamp and request ID, if available. Keep keys, full headers and raw responses private.</p>
+<p hidden id="free-guide-action"><a id="free-guide-return" data-model-link href="../guides/"></a></p>
 <details id="trace-reader" hidden><summary>Extract support details in your browser</summary>
 <p id="trace-help">Use SDK time and request ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace or upstream_trace. Processing stays on this device. Pasted text clears immediately. Never include keys or headers.</p>
 <details><summary>Extract time and request ID from an SDK error</summary>

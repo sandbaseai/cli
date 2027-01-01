@@ -286,6 +286,7 @@ test("localized guides preserve the selected client and language during recovery
       assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));
       assert.ok(page.includes('data-model-link href="../../api-key/?client=' + id + '#http-401"'));
       assert.ok(page.includes('id="free-help" data-model-link href="../../free-models/?client=' + id + '#http-402"'));
+      for (const section of ["sign-in", "verify"]) assert.ok(page.includes('id="' + section + '"'));
       assert.ok(page.includes('data-model-link href="../../api-quota/?client=' + id + '#http-503"'));
       assert.ok(home.includes('href="' + path + '"'));
       assert.ok(page.includes('href="../../?client=' + id + '#resume"'));
@@ -933,14 +934,15 @@ test("API key setup returns to the public inspection without forwarding unrelate
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const query of ["client=codex", "client=codex&client=cursor"]) {
     const location = new URL("https://example.org/api-key/?model=a/b:free&lang=go&python=py&shell=cmd&extra=ignored&" + query + "#curl");
+    const login = new URL("../#install", location);
     const back = new URL("../#inspect", location);
     const language = new URL("../zh/api-key/", location);
     const offline = new URL("../sdk-offline/#examples", location);
     const external = new URL("https://www.sandbase.ai/console/keys");
     const document = {
       documentElement: { lang: "en" },
-      querySelector: (s: string) => s === "header a[lang]" ? language : s === "#key-guide",
-      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, offline, external] : [],
+      querySelector: (s: string) => s === "header a[lang]" ? language : s === "#auth-guide-return" ? login : s === "#key-guide",
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, offline, login, external] : [],
       getElementById: () => ({ matches: () => true })
     };
     runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
@@ -951,7 +953,9 @@ test("API key setup returns to the public inspection without forwarding unrelate
     assert.equal(offline.searchParams.get("lang"), "go");
     assert.equal(language.searchParams.get("lang"), "go");
     assert.equal(back.searchParams.get("lang"), "go");
-    for (const link of [back, language, offline]) {
+    assert.equal(login.pathname + login.hash, query === "client=codex" ? "/guides/codex/#sign-in" : "/#install");
+    assert.equal(login.searchParams.get("lang"), "go");
+    for (const link of [back, language, offline, login]) {
       assert.equal(link.searchParams.get("model"), "a/b:free");
       assert.equal(link.searchParams.get("client"), query === "client=codex" ? "codex" : null);
       assert.equal(link.searchParams.get("shell"), "cmd");
