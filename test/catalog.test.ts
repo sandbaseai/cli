@@ -1944,6 +1944,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       const id = line.match(/<code>([^<]+)<\/code>/)?.[1];
       const row = snapshot.models.find((item: { name: string }) => item.name === id);
       assert.ok(row && !row.name.endsWith(":free"));
+      assert.ok(line.includes(`aria-label="${line.includes("用 CLI 查价") ? "用 CLI 查价" : "Inspect with CLI"} · ${id}"`));
       assert.notEqual(row.status, "coming_soon");
       assert.ok(!row.tags.includes("coming-soon"));
       const info = line.match(/data-info="([^"]+)"/)?.[1];

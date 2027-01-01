@@ -180,7 +180,8 @@ for (const path of ["catalog", "zh/catalog"]) {
         if (encoded.length <= 1024 && optional.length <= 2048) fields = ` data-fields="${encoded}" data-optional="${optional}"`;
       }
       const info = encodeURIComponent(JSON.stringify({ vendor, price, required_inputs }));
-      lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}"${fields}>${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}">${zh ? "用 CLI 查价" : "Inspect with CLI"}</a></p>`);
+      const inspectLabel = zh ? "用 CLI 查价" : "Inspect with CLI";
+      lines.push(`<p data-tag="${tag}" data-type="${type}" data-info="${info}"${fields}>${zh ? cn : en} · <a href="${schema}"><code>${name}</code></a> · <a href="${inspect}" aria-label="${inspectLabel} · ${name}">${inspectLabel}</a></p>`);
     }
   }
   lines.push("</details>", '<script type="application/json" id="llm-index">' + llmJson + '</script>');
