@@ -584,6 +584,10 @@ test("homepage derives inspection commands from public links without copying oth
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex&lang=go&extra=private");
   let restore = () => {};
   const source = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
+  const retry = { disabled: false, onclick() {} };
+  const unavailable = { hidden: true };
+  nodes["#inspect-retry"] = retry;
+  nodes["#inspect-unavailable"] = unavailable;
   nodes["#inspect-source"] = source;
   const availability = { hidden: true };
   const related = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
@@ -595,6 +599,7 @@ test("homepage derives inspection commands from public links without copying oth
     sessionStorage: { getItem: prefs.get.bind(prefs), setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) },
     navigator: {}, TextDecoder, fetch: async (url: URL) => {
       requests.push(url.href);
+      if (requests.length === 1) throw new Error("offline");
       return Response.json({ models: [
         { name: "exa/search", type: "api" }, { name: "demo/chat:free", type: "llm" }, { name: "demo/search", type: "api" },
         { name: "demo/a-b", type: "api" }, { name: "demo/a_b", type: "api", status: "coming_soon" },
@@ -611,6 +616,13 @@ test("homepage derives inspection commands from public links without copying oth
   });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(requests, ["https://example.org/assets/search-v2-summary.json.gz"]);
+  assert.equal(unavailable.hidden, false);
+  retry.onclick();
+  retry.onclick();
+  assert.ok(retry.disabled);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(unavailable.hidden && !retry.disabled);
+  assert.equal(requests[1], requests[0]);
   assert.equal(source.href, "https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it");
   assert.equal(source.hidden, false);
   assert.equal(publicNpm.parentElement.hidden, false);
@@ -739,7 +751,7 @@ test("homepage derives inspection commands from public links without copying oth
     input();
     assert.equal(source.hidden, true);
     assert.equal(source.href, "");
-    assert.equal(requests.length, 1);
+    assert.equal(requests.length, 2);
     assert.equal(catalog.hash, "filters=q=demo%2Fa%3Afree");
     assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), true);
     assert.equal(guide.searchParams.has("model"), false);
@@ -810,7 +822,7 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(quotaShortcut.href, "");
     assert.equal(source.hidden, true);
   }
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 2);
   for (const suffix of ["", "-1214"]) {
     const id = "deepseek/deepseek-v4.1-flash" + suffix;
     for (const free of [true, false]) {

@@ -806,23 +806,32 @@
     const browse = catalog.textContent;
     const source = document.querySelector("#inspect-source");
     const scriptUrl = document.currentScript?.src;
-    let requested = false;
-    function syncSource() {
+    const unavailable = document.querySelector("#inspect-unavailable");
+    const retry = document.querySelector("#inspect-retry");
+    let started = false;
+    let failed = false;
+    if (retry) retry.onclick = () => syncSource(true);
+    async function syncSource(manual = false) {
       if (!source) return;
       const id = publicId();
       source.hidden = !examples?.get(id);
       if (source.hidden) source.removeAttribute("href");
       else source.href = exampleUrl(id);
-      if (requested || !currentId) return;
-      requested = true;
-      loadExamples(scriptUrl).then(snapshot => {
-        if (!snapshot) return;
-        examples = snapshot.records;
-        pendingListings = snapshot.upcoming;
-        syncSource();
-        if (currentId && !currentId.includes("/")) syncLanguageLinks();
-        else syncInspectionHelp();
-      }).catch(() => { /* Inspection still works offline without the optional link. */ });
+      if (unavailable) unavailable.hidden = !currentId || !failed;
+      if (!currentId || (started && !(manual && failed))) return;
+      started = true;
+      failed = false;
+      if (retry) retry.disabled = true;
+      const snapshot = await loadExamples(scriptUrl, manual).catch(() => null);
+      if (retry) retry.disabled = false;
+      failed = !snapshot;
+      if (unavailable) unavailable.hidden = !currentId || !failed;
+      if (!snapshot) return;
+      examples = snapshot.records;
+      pendingListings = snapshot.upcoming;
+      syncSource();
+      if (currentId && !currentId.includes("/")) syncLanguageLinks();
+      else syncInspectionHelp();
     }
     const installReturn = document.querySelector("#install-return");
     const offline = id => python + " examples/python/import_catalog.py --show " + id + " --json";
