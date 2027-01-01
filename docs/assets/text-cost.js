@@ -2,6 +2,7 @@
   const get = id => document.getElementById(id);
   const zh = document.documentElement.lang.startsWith("zh");
   const t = (en, cn) => zh ? cn : en;
+  const format = count => count.toLocaleString(zh ? "zh-CN" : "en-US");
   const { generated_at, models } = JSON.parse(get("text-prices").textContent);
   // Keep the comparison fragment intact when jumping to the model filter.
   const skip = get("skip-filter");
@@ -262,7 +263,6 @@
         if (row.id.endsWith(":free")) warnings.push(t("Verify free eligibility", "请核实免费资格"));
         const next = models[row.id].tiers.find(([start]) => start > prompt && start <= 100000000 &&
           row.context && start + output <= row.context);
-        const format = count => count.toLocaleString(zh ? "zh-CN" : "en-US");
         if (row.threshold) warnings.push(t("Tier from ", "当前档起点 ") + format(row.threshold) + t(" input tokens", " 输入 token"));
         if (next) {
           const total = usd(quote(models[row.id], next[0], output).total);
@@ -402,15 +402,38 @@
     try { history.replaceState(history.state, "", url); }
     catch { /* Restricted embeds can still calculate and copy explicit links. */ }
   }
+  // Remember only valid numbers for this page session, never raw clipboard text.
+  const lastCounts = new Map();
+  const restoreCounts = get("restore-counts");
   function update(deferAddress = false) {
     if (model.value || filter.value.trim()) refilter = false;
     const warning = get("link-warning");
+    const recoverable = [];
     for (const key of ["input", "output"]) {
       const field = get(key);
       if (field.type !== "text") continue;
-      const valid = Number.isFinite(tokens(key));
+      const value = tokens(key);
+      const valid = Number.isFinite(value);
+      if (valid) lastCounts.set(key, value);
+      else if (lastCounts.has(key)) recoverable.push(key);
       field.setCustomValidity(valid ? "" : get("count-warning").textContent);
       field.setAttribute("aria-invalid", String(!valid));
+    }
+    if (restoreCounts) {
+      restoreCounts.hidden = !recoverable.length;
+      restoreCounts.onclick = null;
+      if (recoverable.length) {
+        const counts = recoverable.map(key => {
+          const label = key === "input" ? t("input", "输入") : t("output", "输出");
+          return label + " " + format(lastCounts.get(key));
+        });
+        restoreCounts.textContent = t("Restore ", "恢复") + counts.join(t(", ", "、"));
+        restoreCounts.onclick = () => {
+          for (const key of recoverable) get(key).value = String(lastCounts.get(key));
+          update();
+          get(recoverable[0]).focus();
+        };
+      }
     }
     const countWarning = get("count-warning");
     if (countWarning) countWarning.hidden = get("input").validity.valid && get("output").validity.valid;
@@ -532,7 +555,6 @@
       eligibility.href = guide.href;
     }
     get("estimate").textContent = usd(a + b);
-    const format = count => count.toLocaleString(zh ? "zh-CN" : "en-US");
     for (const [key, label, count, rate, amount] of [
       ["input", t("Input", "输入"), prompt, inputRate, a],
       ["output", t("Output", "输出"), output, outputRate, b],
