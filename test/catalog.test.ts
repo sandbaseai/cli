@@ -3650,3 +3650,16 @@ test("npm exec catalog hints work without a global CLI", () => {
     else process.env.npm_command = previous;
   }
 });
+
+test("agent installer keeps setup and rollback separate from installation", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const guide = await readFile("llms-install.md", "utf8");
+  const blocks = [...guide.matchAll(/```sh\n([\s\S]*?)\n```/g)].map(match => match[1]!);
+  assert.equal(blocks.filter(block => /^(brew|npm) install /m.test(block)).length, 2);
+  for (const action of ["connect", "doctor", "unregister"]) {
+    const commands = blocks.filter(block => block.includes("sandbase " + action + " "));
+    assert.deepEqual(commands, ["sandbase " + action + " --client codex"]);
+  }
+  assert.ok(clientCatalog.some(client => client.id === "codex"));
+  for (const block of blocks) assert.doesNotMatch(block, /<client-id>/);
+});

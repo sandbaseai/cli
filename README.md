@@ -148,7 +148,7 @@ Visit the [official SandBase CLI project page](https://sandbaseai.github.io/cli/
 For a security-focused walkthrough of client detection, MCP tools, and rollback,
 read the [25-client SandBase CLI setup guide](https://blog.sandbase.ai/sandbase-cli-mcp-bridge-25-ai-clients/).
 AI agents and automated installers can use the concise
-[`llms-install.md`](./llms-install.md) instructions.
+[`llms-install.md`](https://github.com/sandbaseai/cli/blob/main/llms-install.md) instructions.
 
 ## SandBase Open-Source Stack
 
