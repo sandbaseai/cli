@@ -3783,12 +3783,14 @@ test("offline example choices survive reload and changing records does not carry
 
   address = "https://example.org/sdk-offline/?model=demo%2Ftest&lang=go";
   for (const row of [{ name: "demo/test", status: "coming_soon" }, { name: "demo/test", tags: ["coming-soon"] }, { name: "other/id" }]) {
-    const stale = openGuide([row]);
+    const stale = openGuide([{ ...row, type: "llm" }, { name: "demo/other", type: "llm" }]);
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(stale.requests, ["https://example.org/assets/search-v2-summary.json.gz"]);
     assert.ok(stale.source.hidden && stale.panel.hidden && stale.manual.hidden && !stale.warning.hidden);
     assert.match(stale.warning.textContent, row.name === "demo/test" ? /Coming soon/ : /not found/);
     assert.equal(stale.result.href, stale.catalog.href);
+    assert.equal(stale.catalog.hash, row.name === "demo/test" ? "#filters=q=demo%2F&type=llm" : "");
+    assert.equal(stale.catalog.searchParams.get("lang"), "go");
   }
   const active = openGuide([{ name: "demo/test", type: "api" }]);
   const offline = openGuide();
