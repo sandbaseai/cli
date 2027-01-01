@@ -77,7 +77,9 @@
 <p id="free-options">按原请求中的型号核对价格 · <a href="#flash">Flash</a> · <a href="#flash-1214">Flash-1214</a></p>
 <p hidden id="free-lookup"><code></code><br>
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">免登录查看目录快照</a> · <a data-model-link href="../#inspect">登录后用 CLI 查实时价格</a><br>快照无法确认工作区资格。</p>
-<p>对照请求中的完整型号，确认末尾有 <code>:free</code>，再核对当前价格与工作区资格。单凭 402 无法确定原因。反馈问题无需先充值，只向支持团队提供 UTC 时间和请求 ID。不要公开密钥、完整请求头或原始响应。</p>
+<p>零余额工作区使用符合条件的 <code>:free</code> 聊天模型时，服务确认费用为零后，可通过余额检查。仅凭后缀无法判断是否可用，仍有<a href="#http-429">请求频率限制</a>。</p>
+<p>请用请求中的完整型号核对当前价格，保留 <code>:free</code> 后缀。去掉后缀可能会切换到付费模型。单凭 402 无法确定失败原因。</p>
+<p>反馈问题无需先充值。只提供 UTC 时间和请求 ID（如有），不要公开密钥、完整请求头或原始响应。</p>
 <details id="trace-reader" hidden><summary>在浏览器中提取反馈信息</summary>
 <p id="trace-help">使用 SDK 时间和请求 ID 字段、check_free_chat.py 的诊断 JSON 或含 free_model_trace 的 CLI 错误 JSON。内容只在本机处理，粘贴后立即清空原文。请勿包含密钥或请求头。</p>
 <details><summary>从 SDK 错误中提取时间和请求 ID</summary>

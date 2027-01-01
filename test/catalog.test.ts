@@ -228,6 +228,11 @@ test("free model guides expose offline checks in both languages", async () => {
       const section = guide.split('id="http-402">')[1]?.split("<h3")[0];
       assert.ok(section?.includes("check_free_chat.py --support-report " + source + "</code>"));
     }
+    const eligibility = guide.split('id="http-402">')[1]!.split('id="trace-reader"')[0]!;
+    for (const phrase of ['href="#http-429"', "<code>:free</code>", lang ? "零余额" : "zero balance",
+      lang ? "付费模型" : "paid model", lang ? "无需先充值" : "without topping up"]) {
+      assert.ok(eligibility.includes(phrase), phrase);
+    }
     assert.ok(guide.includes("sandbaseai/sandbase/issues/3\""));
     assert.ok(guide.includes("sandbaseai/sandbase/issues/new?template=free-model.yml"));
     assert.ok(guide.includes("<code>utc</code>") && guide.includes("<code>request_id</code>"));

@@ -77,7 +77,9 @@
 <p id="free-options">Check pricing for the version in your request · <a href="#flash">Flash</a> · <a href="#flash-1214">Flash-1214</a></p>
 <p hidden id="free-lookup"><code></code><br>
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">Check the snapshot without signing in</a> · <a data-model-link href="../#inspect">Check live pricing with the CLI after sign-in</a><br>The snapshot cannot confirm workspace eligibility.</p>
-<p>Check that the exact model ID ends in <code>:free</code>, then verify current pricing and workspace eligibility. A 402 alone cannot identify the cause. You can report the issue without topping up. Share only the UTC timestamp and request ID with support. Keep keys, full headers and raw responses private.</p>
+<p>With a zero balance, a workspace can pass the credit check for an eligible <code>:free</code> chat model when the service verifies zero cost. The suffix alone does not guarantee access. <a href="#http-429">Rate limits</a> still apply.</p>
+<p>Compare the full model ID in your request with the current price listing. Keep the <code>:free</code> suffix. Removing it can select a paid model. A 402 alone does not tell you why the request failed.</p>
+<p>You can report the issue without topping up. Share only the UTC timestamp and request ID, if available. Keep keys, full headers and raw responses private.</p>
 <details id="trace-reader" hidden><summary>Extract support details in your browser</summary>
 <p id="trace-help">Use SDK time and request ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace. Processing stays on this device. Pasted text clears immediately. Never include keys or headers.</p>
 <details><summary>Extract time and request ID from an SDK error</summary>
