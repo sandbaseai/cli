@@ -48,8 +48,16 @@ If a mirror returns E404 for a `cli-*.tgz` file, check whether public npm access
 For [Rovo CLI](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta), check that the installed catalog includes `rovo` before running `sandbase connect --client rovo`. SandBase checks `rovo --version` and uses the default personal paths `~/.rovo/mcp.json` (stdio) and `~/.rovo/skills/sandbase/`. It uses `HOME` or the OS home directory and does not follow a custom `mcpConfigPath`.
 
 Select one client from the installed catalog. The examples below use Codex.
-For another client, replace `codex` in every command with its ID. Only run
-this step when the user wants to configure that client.
+For another client, replace `codex` in every command with its ID. Preview the steps
+without signing in or changing client settings (CLI v0.3.30+).
+
+```sh
+sandbase catalog --client codex
+```
+
+On older versions, use `sandbase catalog --json` to check whether the client is listed.
+
+Only run the following command when the user wants to configure that client.
 
 ```sh
 sandbase connect --client codex

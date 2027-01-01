@@ -40,7 +40,15 @@ sandbase --version
 sandbase catalog --json
 ```
 
-After installation with Node.js 20+, connect a single client, for example MiniMax Code:
+With Node.js 20+ and CLI v0.3.30+, preview one client's setup without signing in or changing its configuration.
+
+```sh
+sandbase catalog --client minimax-code
+```
+
+On older versions, use `sandbase catalog --json` to check whether the client is listed.
+
+Only connect when the user wants to configure that client:
 
 ```sh
 sandbase connect --client minimax-code
@@ -88,6 +96,8 @@ Skip upcoming listings when `inspect --json` reports `"status": "coming_soon"`. 
 
 - [English](https://sandbaseai.github.io/cli/api-quota/)
 - [中文](https://sandbaseai.github.io/cli/zh/api-quota/)
+
+- [Data API HTTP 503 recovery](https://sandbaseai.github.io/cli/api-quota/#http-503) · [数据 API 503 排障](https://sandbaseai.github.io/cli/zh/api-quota/#http-503). Check run history before resubmitting. A request ID is for support and cannot replace a run ID.
 
 ## Free model lookup and HTTP 402
 
