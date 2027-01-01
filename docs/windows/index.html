@@ -40,6 +40,7 @@
 <a href="#try">Check version</a>
 <a href="#install">Access denied</a>
 <a href="#registry">npm E404</a>
+<a href="#archive">Verify archive</a>
 <a href="#path">Check PATH</a>
 </nav>
 <h2 id="try">Try the CLI without a global install</h2>
@@ -55,6 +56,23 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="registry">Fix npm mirror E404 errors</h2>
 <p>If the download URL points to a mirror and returns E404, retry the profile installation below. This selects the public npm registry for one command. Keep using your approved registry if required. If the previous install succeeded, skip to <a href="#path">the PATH check</a>.</p>
 <pre data-copy="Copy npm mirror recovery"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" <span><span>--registry=</span>https://registry.npmjs.org</span> @sandbaseai/cli@latest</code></pre>
+<h2 id="archive">Verify and install a GitHub release in PowerShell</h2>
+<p>Download the CLI <code>.tgz</code> and <code>SHA256SUMS</code> from the <a href="https://github.com/sandbaseai/cli/releases/latest">same GitHub release</a> into a new folder. Keep both filenames unchanged and open PowerShell there. The command installs under your profile only if the checksum matches. npm access is still required for dependencies.</p>
+<pre data-copy="Copy verification and installation command"><code>&amp; {
+  $ErrorActionPreference = 'Stop'
+  $line = (Get-Content -LiteralPath .\SHA256SUMS -Raw).Trim()
+  if ($line -cnotmatch '^([a-f0-9]{64})  (sandbaseai-cli-[0-9]+\.[0-9]+\.[0-9]+\.tgz)$') {
+    throw 'Unexpected SHA256SUMS format'
+  }
+  $file = ".\$($Matches[2])"
+  $expected = $Matches[1]
+  if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
+    throw 'SHA-256 mismatch'
+  }
+  npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" $file
+  if ($LASTEXITCODE -ne 0) { throw 'Installation failed' }
+}</code></pre>
+<p>If verification fails, stop and download both files again from the same release.</p>
 <h2 id="path">PowerShell cannot find sandbase</h2>
 <p>After installation succeeds, add the folder to this terminal’s PATH. Repeat this block in each new terminal.</p>
 <pre data-copy="Copy PATH and version check"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"
