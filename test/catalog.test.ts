@@ -1480,6 +1480,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["AI生图", "demo/draw"], ["AI绘图", "demo/draw"], ["绘画", "demo/draw"], ["作图", "demo/draw"], ["AI 绘画", "demo/draw"],
     ["生成图片", "demo/draw"], ["文生图", "demo/draw"], ["文字转语音", "demo/audio"],
     ["# Exa Search API: pricing, parameters and code examples", "exa/search"],
+    ["# Exa Search API (exa/search): pricing, parameters and code examples", "exa/search"],
     ["Exa Search API", "exa/search"], ["Exa 搜索", "exa/search"], ["Exa联网搜索接口", "exa/search"],
     ["网页搜索接口", "exa/search"], ["网络搜索 API", "exa/search"], ["联网搜索API", "exa/search"],
     ["模型 ID：**`exa/search`**。", "exa/search"], ["「ｅｘａ／ｓｅａｒｃｈ」", "exa/search"],

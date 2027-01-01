@@ -1354,7 +1354,7 @@
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
     if (vendorSlug) tokens.pop();
     // Match generated GitHub headings before interpreting words such as "free" as filters.
-    const heading = /^(?:# )?(.+ api: (?:availability|pricing, parameters and code examples))$/.exec(tokens.join(" "))?.[1];
+    const heading = /^(?:# )?(.+ api(?: \([a-z0-9._:\/-]+\))?: (?:availability|pricing, parameters and code examples))$/.exec(tokens.join(" "))?.[1];
     if (heading) tokens.length = 0;
     // Keep the task when "search" separates the allowance and API nouns.
     const phrase = tokens.join(" ");
@@ -1546,7 +1546,8 @@
       if (heading) {
         const label = title.trim().replace(/\s+/g, " ");
         const suffix = isUpcoming(item) ? ": availability" : ": pricing, parameters and code examples";
-        if (label + (label.endsWith(" api") ? "" : " api") + suffix === heading) groups[0].push(item);
+        const base = label + (label.endsWith(" api") ? "" : " api");
+        if (base + suffix === heading || base + " (" + item.name.toLowerCase() + ")" + suffix === heading) groups[0].push(item);
         continue;
       }
       const name = item.name.toLowerCase();
