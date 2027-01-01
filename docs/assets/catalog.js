@@ -1080,6 +1080,20 @@
     const request = get("request-model");
     if (request) request.hidden = Boolean(matches.length || index.scope || usingLocalFile() || emptyNotice ||
       get("type").value || get("price-sort")?.value || wantsFree() || !get("query").value.trim());
+    const missing = get("missing-inspect");
+    if (missing) {
+      missing.replaceChildren();
+      const id = get("query").value.trim();
+      if (request && !request.hidden && safeId(id) && !/^(?:sk-|sb_|[a-z]:\/)/i.test(id)) {
+        const hint = element("p", t(
+          "This ID may be newer than the snapshot. After signing in, check live inputs and pricing without starting a run.",
+          "此 ID 可能尚未收录。登录后可用以下命令查询实时参数和价格，不会执行任务。"));
+        hint.append(runnerChoice(id));
+        const code = element("code", inspectPrefix + id);
+        code.className = "inspect-command";
+        missing.append(hint, code, copyButton(t("Copy CLI command", "复制 CLI 命令"), code, id));
+      }
+    }
     const filters = activeFilters().map(({ label }) => label);
     get("notice").textContent = matches.length
       ? [...filters, t("Showing ", "已显示 ") + shown + " / " + matches.length].join(" · ")

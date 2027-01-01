@@ -1234,6 +1234,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(requestModel.hidden, true);
     assert.match((nodes.get("notice") as Element).textContent, /重新搜索/);
   }
+  const missing = new Element();
+  nodes.set("missing-inspect", missing);
+  query.value = "us-regulations/cfr-structure";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(missing.children[1]?.textContent, "sandbase inspect us-regulations/cfr-structure");
+  for (const term of ["unknown-model-123xyz", "unknown/../private", "unknown/x;echo", "sk-private/secret"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(missing.children.length, 0, term);
+  }
   items.push({ ...eligible, name: "demo/vector", type: "embedding", tags: [] },
     { ...eligible, name: "demo/audio-embeddings", type: "audio", tags: ["embedding"] });
   for (const term of ["文本向量", "向量模型", "语义搜索", "text embeddings", "semantic search", "demo embedding models"]) {
