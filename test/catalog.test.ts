@@ -2067,6 +2067,23 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(fieldText(otherFields[0]!), /默认值 5.*允许值.*10.*Seconds/);
   assert.match(fieldText(otherFields[5]!), /生成音频.*默认值 false.*Toggle audio/);
   assert.match(fieldText(otherFields[6]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
+  for (const requiredOnly of [true, false]) {
+    const name = "demo/short";
+    const required = ["query"];
+    const properties = requiredOnly ? { query: {} } : { query: {}, limit: {} };
+    runInNewContext(script, { ...context, fetch: async (url: string) => Response.json(url.endsWith("/index.json")
+      ? { generated_at: "now", models: [{ ...items[0], name, required_inputs: required, record: "catalog/models/demo/short.json" }] }
+      : { name, input_schema: { required, properties } }) });
+    const key = requiredOnly ? "query" : "limit";
+    query.value = "python3 examples/python/import_catalog.py --show sandbase_demo_short --field " + key + " --json";
+    await lookup.onsubmit({ preventDefault() {} });
+    const panel: Element[] = results.children[0]!.children.at(-1)!.children;
+    await Reflect.get(panel[1]!, "onclick")();
+    const rows: Element[] = panel[2]!.children[1]!.children;
+    const label: Element = requiredOnly ? rows[1]! : rows[1]!.children[1]!;
+    assert.equal(Reflect.get(label.children[0]!, "value"), key);
+    if (!requiredOnly) assert.equal(Reflect.get(rows[1]!, "open"), true);
+  }
   const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: pages }) });
   query.value = "demo/page";
