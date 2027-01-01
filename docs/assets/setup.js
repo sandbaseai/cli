@@ -110,6 +110,22 @@
     offlineRecord.querySelector("code").textContent = model;
     offlineRecord.hidden = false;
   }
+  async function loadExamples(scriptUrl) {
+    if (!scriptUrl || typeof fetch !== "function" || navigator.connection?.saveData) return;
+    // Only fetch the shared asset, never the ID from the address bar.
+    const asset = new URL("search-v2-summary.json.gz", scriptUrl);
+    const response = await fetch(asset, { credentials: "omit", referrerPolicy: "no-referrer", priority: "low" });
+    if (!response.ok) return;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const data = bytes[0] === 0x1f && bytes[1] === 0x8b
+      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
+      : JSON.parse(new TextDecoder().decode(bytes));
+    if (!data.models?.length) return;
+    return new Map(data.models.map(row => [
+      row.name, row.status === "coming_soon" || row.tags?.includes("coming-soon") ? null : row.type
+    ]));
+  }
+
   const windowsReturn = document.querySelector("#windows-return");
   let currentId = model;
   const exampleUrl = id => "https://github.com/sandbaseai/sandbase/blob/main/docs/models/" +
@@ -330,7 +346,25 @@
       language.value = exampleLanguage;
       const source = document.querySelector("#example-source");
       if (source && model) {
-        source.href = exampleUrl(model);
+        source.hidden = true;
+        source.removeAttribute("href");
+        loadExamples(document.currentScript?.src).then(records => {
+          if (!records) return;
+          if (records.get(id)) {
+            source.href = exampleUrl(id);
+            source.hidden = false;
+            return;
+          }
+          const warning = document.querySelector("#example-error");
+          warning.textContent = records.has(id)
+            ? t("Coming soon. Choose an available example in the catalog.", "该模型尚未上线，请在目录中选择已有调用示例的模型。")
+            : t("ID not found in this snapshot. Check the ID or choose another example.", "当前目录快照中找不到这个 ID，请核对 ID 或选择其他示例。");
+          warning.hidden = false;
+          example.hidden = true;
+          document.querySelector("#example-manual").hidden = true;
+          const result = document.querySelector("#example-result");
+          if (result) result.href = catalog.href;
+        }).catch(() => { /* The local checker still works offline. */ });
       }
       powershell.checked = python === "py -3";
       function refreshExample(syncAddress = false) {
@@ -662,24 +696,15 @@
       source.hidden = !examples?.get(id);
       if (source.hidden) source.removeAttribute("href");
       else source.href = exampleUrl(id);
-      // Download only the shared snapshot. Never put user input in the request.
-      if (requested || !currentId || !scriptUrl || typeof fetch !== "function" || navigator.connection?.saveData) return;
+      if (requested || !currentId) return;
       requested = true;
-      const asset = new URL("search-v2-summary.json.gz", scriptUrl);
-      fetch(asset, { credentials: "omit", referrerPolicy: "no-referrer", priority: "low" })
-        .then(async response => {
-          if (!response.ok) return;
-          const bytes = new Uint8Array(await response.arrayBuffer());
-          const data = bytes[0] === 0x1f && bytes[1] === 0x8b
-            ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
-            : JSON.parse(new TextDecoder().decode(bytes));
-          examples = new Map(data.models.map(row => [
-            row.name, row.status === "coming_soon" || row.tags?.includes("coming-soon") ? null : row.type
-          ]));
-          syncSource();
-          if (currentId && !currentId.includes("/")) syncLanguageLinks();
-          else syncInspectionHelp();
-        }).catch(() => { /* Inspection still works offline without the optional link. */ });
+      loadExamples(scriptUrl).then(records => {
+        if (!records) return;
+        examples = records;
+        syncSource();
+        if (currentId && !currentId.includes("/")) syncLanguageLinks();
+        else syncInspectionHelp();
+      }).catch(() => { /* Inspection still works offline without the optional link. */ });
     }
     const installReturn = document.querySelector("#install-return");
     const offline = id => python + " examples/python/import_catalog.py --show " + id + " --json";
