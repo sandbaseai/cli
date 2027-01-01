@@ -77,7 +77,8 @@
 <p>Expect a schema and price. Running the API separately can use credits.</p>
 <h2 id="missing-tools">If tools are missing</h2>
 <p>If you installed Claude Desktop instead, select Claude Desktop in the client picker and follow the desktop import instructions.</p>
-<p>After an upgrade, run <code>sandbase setup --client claude-code</code> with v0.3.17 or newer, then restart Claude Code. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<p>After an upgrade, run <code>sandbase setup --client claude-code</code> with v0.3.17 or newer, then restart Claude Code.</p>
+<p>After an interruption, check <code>sandbase runs list --client claude-code</code> before resubmitting. To resume waiting, replace <code>RUN_ID</code> in <code>sandbase runs get RUN_ID --client claude-code -w</code> with the ID from the list. If set, <code>SANDBASE_API_KEY</code> takes precedence over client credentials.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
 <nav aria-label="Explore models and APIs"><a data-search-context="claude-code" href="../../catalog/">Browse models, APIs and snapshot prices</a>
 <a data-search-context="claude-code" href="../../search/#snapshot">Find required inputs by task</a></nav>

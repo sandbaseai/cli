@@ -79,7 +79,8 @@
 <h2 id="missing-tools">工具没有出现怎么办？</h2>
 <p>看到 <code>Disabled</code> 且 Gemini 提示当前目录不受信任时，请切换到已经信任的项目，再运行 <code>gemini mcp list</code>。无需重新登录或更改陌生目录的信任设置。若显示 <code>Disconnected</code>，请查看列表中的连接错误，再运行 <code>sandbase doctor --client gemini-cli</code>。</p>
 <p>如果提示不支持用户范围，运行 <code>gemini mcp add --help</code> 和 <code>gemini mcp remove --help</code>，确认两者都支持 <code>--scope</code>。如果仅在某个目录失败，检查项目的 <code>.gemini/settings.json</code> 是否已定义同名服务。遇到策略限制时，向管理员确认 <code>mcp.allowed</code> 和 <code>mcp.excluded</code>，请保留现有配置。参阅<a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI 的 MCP 配置说明</a>。</p>
-<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client gemini-cli</code> 刷新配置，再重启 Gemini CLI。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
+<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client gemini-cli</code> 刷新配置，再重启 Gemini CLI。</p>
+<p>任务中断后，先用 <code>sandbase runs list --client gemini-cli</code> 查看最近的记录，避免重复提交。将 <code>sandbase runs get RUN_ID --client gemini-cli -w</code> 中的 <code>RUN_ID</code> 换成实际任务 ID，即可继续等待结果。若已设置 <code>SANDBASE_API_KEY</code>，CLI 会优先使用该密钥。</p>
 <h2 id="explore">免登录查看 API 参数</h2>
 <nav aria-label="查找模型和 API"><a data-search-context="gemini-cli" href="../../catalog/">浏览模型、API 和价格快照</a>
 <a data-search-context="gemini-cli" href="../../search/#snapshot">按任务查找必填参数</a></nav>

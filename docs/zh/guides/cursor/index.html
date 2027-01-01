@@ -78,7 +78,8 @@
 <p>预期得到参数说明和价格。实际执行搜索可能扣费。</p>
 <h2 id="missing-tools">工具没有出现怎么办？</h2>
 <p>如果只有部分项目可用，检查项目级 MCP 配置中是否也有名为 <code>sandbase</code> 的服务。确认生效的配置前请保留原有条目。</p>
-<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client cursor</code> 刷新配置，再重启 Cursor。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
+<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client cursor</code> 刷新配置，再重启 Cursor。</p>
+<p>任务中断后，先用 <code>sandbase runs list --client cursor</code> 查看最近的记录，避免重复提交。将 <code>sandbase runs get RUN_ID --client cursor -w</code> 中的 <code>RUN_ID</code> 换成实际任务 ID，即可继续等待结果。若已设置 <code>SANDBASE_API_KEY</code>，CLI 会优先使用该密钥。</p>
 <h2 id="explore">免登录查看 API 参数</h2>
 <nav aria-label="查找模型和 API"><a data-search-context="cursor" href="../../catalog/">浏览模型、API 和价格快照</a>
 <a data-search-context="cursor" href="../../search/#snapshot">按任务查找必填参数</a></nav>
