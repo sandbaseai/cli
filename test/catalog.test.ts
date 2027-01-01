@@ -3154,7 +3154,7 @@ test("both calculators share rates and apply whole-request input thresholds", as
       "text-prices": { textContent: JSON.stringify({ generated_at: table.generated_at,
         models: { "a/b": { tiers: [[0, 1, 2], [100, 3, 4]], context: 200 } } }) },
       "estimate-model": { href: "", textContent: "", hidden: true },
-      "adjust-count": { hidden: true, textContent: "" }, error: { textContent: "" },
+      "adjust-count": { hidden: true, textContent: "", onclick() {} }, error: { textContent: "" },
       tier: { textContent: "" }, share: field(0), filter: { value: "", addEventListener() {} }, input: field(100), output: field(50), language: { href: "https://example.org/" },
       model: { add() {}, addEventListener() {} }, inspect: { href: "" }, estimate: { textContent: "" }, details: { hidden: false }
     };
@@ -3241,6 +3241,19 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.ok(restore.hidden);
     assert.equal(input.value, "100");
     assert.equal(nodes.estimate.textContent, "$0.00038");
+    const output = Object.assign(nodes.output, {
+      type: "text", value: "", focus() {}, select() {}, setAttribute() {},
+      setCustomValidity(message: string) { nodes.output.validity.valid = !message; }
+    });
+    run("?model=a/b&input=151&output=50");
+    nodes["adjust-count"].onclick();
+    assert.equal(output.value, "49");
+    assert.ok(!restore.hidden && !nodes.details.hidden);
+    assert.match(restore.textContent, /50$/);
+    restore.onclick();
+    assert.equal(output.value, "50");
+    assert.ok(restore.hidden && nodes.details.hidden);
+    assert.equal(nodes.estimate.textContent, "");
   }
 });
 

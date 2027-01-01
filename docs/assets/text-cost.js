@@ -140,10 +140,12 @@
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: "center" });
   };
+  let undoAdjustment;
   function offerAdjustment(button, limit, prompt, output) {
     const keepInput = prompt < limit;
     const count = limit - (keepInput ? prompt : output);
-    const field = get(keepInput ? "output" : "input");
+    const key = keepInput ? "output" : "input";
+    const field = get(key);
     button.hidden = false;
     button.textContent = count > 0
       ? t((keepInput ? "Set output to " : "Set input to ") + format(count) + (count === 1 ? " token" : " tokens"),
@@ -151,6 +153,7 @@
       : t("Edit both token counts", "修改输入和输出 token 数");
     button.onclick = () => {
       if (count > 0) {
+        undoAdjustment = { key, previous: keepInput ? output : prompt };
         field.value = String(count);
         update();
       }
@@ -459,6 +462,17 @@
           update();
           get(recoverable[0]).focus();
         };
+      } else if (undoAdjustment) {
+        const { key, previous } = undoAdjustment;
+        const label = key === "input" ? t("input", "输入") : t("output", "输出");
+        restoreCounts.hidden = false;
+        restoreCounts.textContent = t("Undo adjustment · restore ", "撤销调整 · 恢复") + label + " " + format(previous);
+        restoreCounts.onclick = () => {
+          undoAdjustment = undefined;
+          get(key).value = String(previous);
+          update();
+          get(key).focus();
+        };
       }
     }
     const countWarning = get("count-warning");
@@ -600,12 +614,16 @@
   });
   for (const key of ["input", "output"]) {
     const field = get(key);
-    field.addEventListener("input", () => update());
+    field.addEventListener("input", () => {
+      undoAdjustment = undefined;
+      update();
+    });
     // Validate the entire edit so pasting over part of a count preserves its other digits.
     field.onpaste = event => {
       const raw = event.clipboardData?.getData("text/plain");
       if (!raw || !event.cancelable || /^[0-9]+$/.test(raw)) return;
       event.preventDefault();
+      undoAdjustment = undefined;
       const count = digits(raw);
       const next = field.value.slice(0, field.selectionStart) + count + field.value.slice(field.selectionEnd);
       const caret = field.selectionStart + count.length;
@@ -654,6 +672,10 @@
     }
     syncAddress(new URL(get("language").href));
   };
+  function applyLinkedCounts(fields) {
+    undoAdjustment = undefined;
+    for (const key of ["input", "output"]) get(key).value = fields.get(key);
+  }
   // Never navigate to pasted input.
   filter.onpaste = event => {
     const text = event.clipboardData?.getData("text/plain").trim();
@@ -679,7 +701,7 @@
           "未应用目录链接。请复制文本模型 ID、对应的 MCP 工具名或完整的费用估算链接。");
         return;
       }
-      if (counts) for (const key of ["input", "output"]) get(key).value = params.get(key);
+      if (counts) applyLinkedCounts(params);
       filter.value = id;
       applyFilter(true, id);
       filter.onchange();
@@ -723,7 +745,7 @@
     }
     originalStamp = stamp;
     showSnapshot(stamp);
-    for (const key of ["input", "output"]) get(key).value = query.get(key);
+    applyLinkedCounts(query);
     filter.value = term;
     compare.open = comparing;
     applyFilter(false, id || "");
