@@ -573,6 +573,16 @@ header #language{min-width:48px;justify-content:center}
   compareShare.onclick = () => copyLink(true, comparisonStatus, comparisonManual);
   const commandStatus = get("command-status");
   const commandManual = get("command-manual");
+  const offlineComparison = get("offline-comparison");
+  let commandRevision = 0;
+  offlineComparison.ontoggle = () => {
+    if (offlineComparison.open) return;
+    // Closing this disclosure must not cancel a separate comparison link copy.
+    commandRevision++;
+    commandStatus.textContent = "";
+    commandManual.hidden = true;
+    commandManual.value = "";
+  };
   get("copy-python").onclick = () => copyLink(true, commandStatus, commandManual, true);
   const estimateStatus = get("estimate-command-status");
   const estimateManual = get("estimate-command-manual");
@@ -635,15 +645,18 @@ header #language{min-width:48px;justify-content:center}
   async function copyLink(comparing, status, manual, command = false) {
     if (comparing ? !compare.open || compareShare.disabled : get("details").hidden) return;
     const current = ++revision;
+    const started = commandRevision;
+    const stale = () => current !== revision || (comparing && command &&
+      (!offlineComparison.open || started !== commandRevision));
     resetCopyFeedback();
     const value = command ? offlineCommand(comparing) : shareUrl(comparing);
     try {
       await navigator.clipboard.writeText(value);
-      if (current !== revision) return;
+      if (stale()) return;
       manual.hidden = true;
       status.textContent = command ? t("Command copied.", "命令已复制。") : t("Link copied.", "链接已复制。");
     } catch {
-      if (current !== revision) return;
+      if (stale()) return;
       status.textContent = command ? t("Copy the selected command manually.", "请手动复制选中的命令。")
         : t("Copy the selected link manually.", "请手动复制选中的链接。");
       manual.value = value;
