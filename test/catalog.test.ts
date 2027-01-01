@@ -638,6 +638,8 @@ test("homepage derives inspection commands from public links without copying oth
   changeMethod({ target: registry });
   assert.equal(location.hash, "#resume");
   const quotaHelp = nodes["#quota-help"] as URL;
+  assert.equal(live.textContent, "sandbase inspect exa/search --client codex");
+  assert.equal(exaLive.textContent, 'sandbase discover -q "exa search" -t api -l 3 --client codex\nsandbase inspect exa/search --client codex');
   assert.equal(browse.search, "?client=codex&lang=go");
   assert.equal(browse.hash, "");
   assert.equal(catalog.search, browse.search.slice(1));
@@ -653,6 +655,7 @@ test("homepage derives inspection commands from public links without copying oth
   restore();
   assert.equal(picker.value, "");
   assert.equal(upgradeWindows.searchParams.has("client"), false);
+  assert.equal(live.textContent, "sandbase inspect exa/search");
   const keyHelp = nodes["#key-help"] as URL;
   assert.equal(keyHelp.searchParams.get("model"), "exa/search");
   assert.equal(guide.searchParams.get("model"), "exa/search");
@@ -797,7 +800,7 @@ test("API key setup returns to the public inspection without forwarding unrelate
     assert.equal(offline.hash, "#examples");
     assert.equal(offline.searchParams.get("lang"), "go");
     assert.equal(language.searchParams.get("lang"), "go");
-    assert.equal(back.searchParams.has("lang"), false);
+    assert.equal(back.searchParams.get("lang"), "go");
     for (const link of [back, language, offline]) {
       assert.equal(link.searchParams.get("model"), "a/b:free");
       assert.equal(link.searchParams.get("client"), query === "client=codex" ? "codex" : null);

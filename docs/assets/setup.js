@@ -158,7 +158,7 @@
         if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
         else if (model) url.searchParams.delete("model");
       }
-      if (keyGuide && exampleLanguage !== "python" && /\/(?:api-key|sdk-offline)\/$/.test(url.pathname)) {
+      if (keyGuide && exampleLanguage !== "python" && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)) {
         url.searchParams.set("lang", exampleLanguage);
       }
       if (windowsReturn && fromQuota && (link === windowsReturn || link.lang || url.pathname === new URL("../", location.href).pathname)) {
@@ -445,7 +445,10 @@
     : (windows ? "sandbase.cmd" : "sandbase");
   const connectRunner = document.querySelector("#connect-npx");
   let renderedClient;
+  let refreshInspection;
+  const clientFlag = () => knownClients.has(client.value) ? " --client " + client.value : "";
   function update() {
+    if (renderedClient !== client.value) refreshInspection?.();
     renderedClient = client.value;
     steps.replaceChildren();
     const option = client.selectedOptions[0];
@@ -601,10 +604,10 @@
     const installReturn = document.querySelector("#install-return");
     const offline = id => python + " examples/python/import_catalog.py --show " + id + " --json";
     const commands = [
-      ["#model-command", id => runner() + " inspect " + id, t("Copy inspection command", "复制查价命令")],
+      ["#model-command", id => runner() + " inspect " + id + clientFlag(), t("Copy inspection command", "复制查价命令")],
       ["#offline-command", offline, t("Copy offline command", "复制离线命令")],
       ["#exa-offline", () => offline("sandbase_exa_search"), t("Copy offline Exa command", "复制 Exa 离线命令"), true],
-      ["#inspect-example", () => `${runner()} discover -q "exa search" -t api -l 3\n${runner()} inspect exa/search`,
+      ["#inspect-example", () => `${runner()} discover -q "exa search" -t api -l 3${clientFlag()}\n${runner()} inspect exa/search${clientFlag()}`,
         t("Copy discovery and inspection commands", "复制查找和检查命令"), true]
     ].map(([selector, format, label, fixed]) => {
       const block = document.querySelector(selector);
@@ -629,9 +632,13 @@
       // Keep edits in the fragment, out of the request URL and referrer.
       catalog.hash = valid ? "filters=" + new URLSearchParams({ q: id }) : "";
       catalog.textContent = valid ? t("View this ID in the catalog", "在目录中查看此 ID") : browse;
+      renderCommands();
+    }
+    function renderCommands() {
+      const valid = Boolean(currentId);
       for (const command of commands) {
         const { block, format, button, fixed } = command;
-        const text = format(valid ? id : "MODEL_ID");
+        const text = format(currentId || "MODEL_ID");
         if (fixed && command.previous === text) continue;
         command.previous = text;
         // Keep options intact at line breaks without changing clipboard text.
@@ -707,6 +714,7 @@
       };
       document.querySelector("#python-choice").hidden = false;
     }
+    refreshInspection = renderCommands;
     field.value = model;
     field.addEventListener("input", () => editId(field.value.trim()));
     renderId();
