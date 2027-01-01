@@ -969,14 +969,17 @@ header #language{min-width:48px;justify-content:center}
       return;
     }
     // A partial command ID must never select a nearby text model.
-    // Client selection affects credentials, never the price. Strip at most one flag.
-    const inspectionText = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect /.test(text)
-      ? text.replace(/ --client(?:=| )[a-z0-9][a-z0-9-]{0,47}(?= |$)/, "") : text;
-    const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(inspectionText);
-    const tool = toolId(command?.[1] || text);
-    if (command || tool) {
+    const line = text?.replace(/[ \t][\\^\x60]\r?\n[ \t]*/g, " ");
+    const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([A-Za-z0-9][A-Za-z0-9._:/-]*)(?: --json)?$/.exec(line);
+    const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(line);
+    // A client selects credentials, never a different price. Ignore at most one selector.
+    const args = inspect?.[1].replace(/[ \t]--client(?:=|[ \t]+)[a-z0-9][a-z0-9-]{0,47}(?=[ \t]|$)/, "").trimEnd();
+    const command = args && /^[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([A-Za-z0-9][A-Za-z0-9._:/-]*)\1(?:[ \t]+(?:--json|-j))?$/.exec(args);
+    const reference = offline?.[1] || command?.[2];
+    const tool = toolId(reference || text);
+    if (reference || tool) {
       event.preventDefault();
-      filter.value = tool || command[1];
+      filter.value = tool || reference;
       applyFilter(true, Object.hasOwn(models, filter.value) ? filter.value : "");
       filter.onchange();
       return;
