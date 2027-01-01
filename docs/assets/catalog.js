@@ -1311,9 +1311,16 @@
     return null;
   }
 
+  function searchText(value) {
+    // Match the offline catalog without rewriting URLs, commands or exact platform filters.
+    if (value.includes("://") || /^(?:platform:"|sandbase |npx |python3 |py -3 )/i.test(value)) return value;
+    return value.replace(/[Ａ-Ｚａ-ｚ０-９／：．＿－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replaceAll("\u200b", "").replace(/[Bb]\s+站/g, "b站").trim();
+  }
+
   function parseQuery(input) {
     // Platform pages group by exact display name, including case and spaces.
-    const text = inspectionQuery(input).trim();
+    const text = searchText(inspectionQuery(input).trim());
     const platform = /^platform:"([^"]+)"(?:\s+|$)/i.exec(text);
     // A bare Chinese platform name selects that platform. Keep multi-word tasks intact.
     const alias = Object.hasOwn(platformAliases, text.toLowerCase());
@@ -1655,7 +1662,7 @@
     const { terms, types, quotaApi } = parsed;
     if (parsed.platform || quotaApi || !terms.length || !samples?.dataset) return;
     const nodes = new Map();
-    const id = inspectionQuery(get("query").value);
+    const id = searchText(inspectionQuery(get("query").value));
     const onlyFree = wantsFree();
     if ((!type || type === "llm") && types.every(kind => kind === "llm")) {
       const groups = rankModels(embeddedModels(), parsed, type, onlyFree);
@@ -1681,7 +1688,7 @@
     const examples = comparePrices([...nodes.values()]).slice(0, Math.min(5, Number(sharedLimit || 5)));
     if (!examples.length) {
       // Build read-only commands locally without implying a match or a price.
-      const name = inspectionQuery(get("query").value);
+      const name = searchText(inspectionQuery(get("query").value));
       if (type || get("price-sort")?.value || !safeId(name)) return;
       const title = element("strong", t("Unverified ID · ", "ID 尚未核实 · ") + name);
       const panel = commands({ name }, false);
