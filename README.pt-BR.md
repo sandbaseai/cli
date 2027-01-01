@@ -38,7 +38,18 @@ npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
 
-Guias em inglês para corrigir erros de instalação · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/) · [macOS e Linux](https://sandbaseai.github.io/cli/#resume)
+<details>
+<summary>Windows PowerShell · Ver como configurar o MiniMax Code sem instalação global</summary>
+
+Na primeira execução, a CLI pode ser baixada. O comando apenas mostra as etapas de configuração, sem iniciar sessão nem alterar as configurações.
+
+```powershell
+npx.cmd -y @sandbaseai/cli@latest catalog --client minimax-code
+```
+
+</details>
+
+Guias em inglês para corrigir erros de instalação · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#try) · [macOS e Linux](https://sandbaseai.github.io/cli/#resume)
 
 Ou instale a fórmula oficial do Homebrew no macOS ou Linux:
 

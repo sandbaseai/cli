@@ -25,22 +25,25 @@ if ($PSVersionTable.PSEdition -eq 'Core') {
     $install = $retryInstall
 }
 # Exercise the public package before the per-user installation adds sandbase to PATH.
-foreach ($readme in 'README.md', 'README.zh-CN.md') {
-    $lines = Get-Content $readme -Encoding UTF8
-    if ($lines -cnotcontains 'npx.cmd -y @sandbaseai/cli@latest catalog --client codex') {
-        throw "Missing Windows Codex preview in $readme"
+foreach ($readme in Get-ChildItem -File -Filter 'README*.md') {
+    $client = if ($readme.Name -in 'README.md', 'README.zh-CN.md') { 'codex' } else { 'minimax-code' }
+    $lines = Get-Content $readme.FullName -Encoding UTF8
+    if ($lines -cnotcontains "npx.cmd -y @sandbaseai/cli@latest catalog --client $client") {
+        throw "Missing Windows $client preview in $readme"
     }
 }
-$preview = @(npx.cmd -y @sandbaseai/cli@latest catalog --client codex)
-if ($LASTEXITCODE -ne 0) { throw 'Could not preview Codex with npx.cmd' }
-foreach ($action in @('connect', 'doctor')) {
-    if ($preview -cnotcontains "  npx.cmd -y @sandbaseai/cli@latest $action --client codex") {
-        throw "Missing Windows npx.cmd $action command in the published catalog"
-    }
-    # Use fixed arguments and help mode. Never authorize or edit a client in CI.
-    $usage = @(npx.cmd -y @sandbaseai/cli@latest $action --client codex --help)
-    if ($LASTEXITCODE -ne 0 -or $usage[0] -notlike "Usage: sandbase $action *") {
-        throw "Cannot open npx.cmd $action help"
+foreach ($client in 'codex', 'minimax-code') {
+    $preview = @(npx.cmd -y @sandbaseai/cli@latest catalog --client $client)
+    if ($LASTEXITCODE -ne 0) { throw "Could not preview $client with npx.cmd" }
+    foreach ($action in @('connect', 'doctor')) {
+        if ($preview -cnotcontains "  npx.cmd -y @sandbaseai/cli@latest $action --client $client") {
+            throw "Missing Windows npx.cmd $action command in the published catalog"
+        }
+        # Use fixed arguments and help mode. Never authorize or edit a client in CI.
+        $usage = @(npx.cmd -y @sandbaseai/cli@latest $action --client $client --help)
+        if ($LASTEXITCODE -ne 0 -or $usage[0] -notlike "Usage: sandbase $action *") {
+            throw "Cannot open npx.cmd $action help"
+        }
     }
 }
 foreach ($line in @($node, $tryVersion, $install, $setPath, $version, $catalog)) {
