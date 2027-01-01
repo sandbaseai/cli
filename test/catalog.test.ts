@@ -1275,22 +1275,23 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["other/events-transcript", "Other", "Earnings call"],
     ["xiaohongshu/note-comment", "Xiaohongshu", "Note Comments"],
     ["xiaohongshu/search-note", "Xiaohongshu", "Note Search"],
-    ["xiaohongshu/note-detail", "Xiaohongshu", "Note Details"]
+    ["xiaohongshu/note-detail", "Xiaohongshu", "Note Details"],
+    ["bilibili/video-caption", "Bilibili", "Video Captions"]
   ] as const;
   for (const [name, vendor, display_name] of videos) {
     items.push(Object.assign({}, eligible, { name, vendor, display_name, description: "Video transcript" }));
   }
-  for (const [term, expected] of [["抖音视频转文字", [0]], ["YouTube字幕", [1]], ["视频提取字幕", [0, 1]],
-    ["提取抖音视频字幕", [0]], ["extract YouTube subtitles", [1]],
+  for (const [term, expected] of [["抖音视频转文字", [0]], ["YouTube字幕", [1]], ["视频提取字幕", [0, 1, 7]],
+    ["ＹｏｕＴｕｂｅ 字幕", [1]], ["提取抖音视频字幕", [0]], ["extract YouTube subtitles", [1]],
     ["小红书笔记评论", [4]], ["小红书搜索笔记", [5]], ["小红书 笔记详情", [6]],
-    ["video to text", [0, 1]], ['platform:"YouTube" 字幕', [1]]] as const) {
+    ["提取 B 站字幕", [7]], ["video to text", [0, 1, 7]], ['platform:"YouTube" 字幕', [1]]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(row => row.children[0]?.textContent), expected.map(i => videos[i][0]), term);
   }
   items.splice(-videos.length);
   Object.assign(eligible, { vendor: "Douyin", price: { free_quota: true } });
-  for (const term of ["Free quota APIs", "free API quota", "free quota", "Douyin free API allowance", "免费额度API", "免费配额", "免费 API 额度", "抖音免费配额API",
+  for (const term of ["免费ＡＰＩ", "Free quota APIs", "free API quota", "free quota", "Douyin free API allowance", "免费额度API", "免费配额", "免费 API 额度", "抖音免费配额API",
     "free APIs", "free data APIs", "free search API", "免费搜索接口", "免费 搜索 API", "免费数据接口", "免费 API", "免费接口", "free api exa", "免费API exa/search", "exa free APIs", "抖音 免费 API", "免费API抖音", "抖音免费API", "抖音免费接口", "免费额度抖音"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
@@ -1481,6 +1482,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["# Exa Search API: pricing, parameters and code examples", "exa/search"],
     ["Exa Search API", "exa/search"], ["Exa 搜索", "exa/search"], ["Exa联网搜索接口", "exa/search"],
     ["网页搜索接口", "exa/search"], ["网络搜索 API", "exa/search"], ["联网搜索API", "exa/search"],
+    ["ｅｘａ／ｓｅａｒｃｈ", "exa/search"], ["exa/\u200bsearch", "exa/search"],
     ["Web search", "exa/search"], ["Web search API", "exa/search"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
     ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
