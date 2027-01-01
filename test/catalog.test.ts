@@ -911,6 +911,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.ok(!planned.some(child => child.href?.endsWith("#call-it")));
   assert.ok(!planned.at(-1)!.children.some(child => child.textContent === "sandbase_demo_chat_free"));
   items[1]!.tags.pop();
+  Object.assign(items[1]!, { status: "coming_soon" });
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.ok(results.children[0]!.children.some(child => child.textContent.includes("尚不可调用")));
+  assert.ok(!results.children[0]!.children.some(child => child.href?.endsWith("#call-it")));
+  Reflect.deleteProperty(items[1]!, "status");
   items.push({ ...items[0]!, name: "demo/unsafe;exit" });
   query.value = "unsafe";
   await lookup.onsubmit({ preventDefault() {} });
@@ -1827,6 +1832,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       const id = line.match(/<code>([^<]+)<\/code>/)?.[1];
       const row = snapshot.models.find((item: { name: string }) => item.name === id);
       assert.ok(row && !row.name.endsWith(":free"));
+      assert.notEqual(row.status, "coming_soon");
+      assert.ok(!row.tags.includes("coming-soon"));
       const info = line.match(/data-info="([^"]+)"/)?.[1];
       assert.ok(info);
       assert.deepEqual(JSON.parse(decodeURIComponent(info)), { vendor: row.vendor, price: row.price,
@@ -1850,7 +1857,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     const quotas = html.match(/id="quota-index">(.+?)<\/script>/)?.[1];
     assert.ok(quotas);
     assert.deepEqual(JSON.parse(quotas), snapshot.models
-      .filter((row: { type: string, price: { free_quota?: boolean } }) => row.type === "api" && row.price.free_quota === true)
+      .filter((row: { type: string, status?: string, tags: string[], price: { free_quota?: boolean } }) =>
+        row.type === "api" && row.price.free_quota === true && row.status !== "coming_soon" && !row.tags.includes("coming-soon"))
       .map(({ description, ...item }: Record<string, unknown>) => item));
     const quotaPage = await readFile("docs/" + lang + "api-quota/index.html", "utf8");
     const landing = await readFile("docs/" + lang + "index.html", "utf8");

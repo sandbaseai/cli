@@ -12,7 +12,7 @@ if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(gen
   throw new Error("Expected a complete SandBase catalog snapshot");
 }
 const outputs = await preparePrices(join(dirname(process.argv[2]), "text-prices.json"), generated_at);
-const fields = ["name", "display_name", "type", "vendor", "description", "tags", "price", "required_inputs", "input_rules", "record"];
+const fields = ["name", "display_name", "type", "status", "vendor", "description", "tags", "price", "required_inputs", "input_rules", "record"];
 const rows = models.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
 // Bind the description array to this exact ordered snapshot across deployments.
 const revision = createHash("sha256").update(JSON.stringify(rows)).digest("hex");
@@ -79,12 +79,13 @@ outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),
   gzipSync(JSON.stringify({ ...meta, constraints }), { level: 9 }));
 
 // Embed the free subset so even a stalled connection can show dated results.
+const available = row => row.status !== "coming_soon" && !row.tags?.includes("coming-soon");
 const free = rows.filter(row => row.name.endsWith(":free"));
 const json = JSON.stringify({ scope: "free", generated_at, count: free.length, models: free })
   .replaceAll("<", "\\u003c");
 // Model and keyword lookups can show dated pricing before either network request finishes.
 const llms = summaries.filter(item => item.type === "llm");
-const quotaRows = summaries.filter(item => item.type === "api" && item.price?.free_quota === true);
+const quotaRows = summaries.filter(item => available(item) && item.type === "api" && item.price?.free_quota === true);
 // Keep the landing page small. Mixed namespaces need exact API IDs.
 const namespace = row => row.name.split("/")[0];
 const otherNamespaces = new Set(rows.filter(row => row.type !== "api").map(namespace));
@@ -153,13 +154,13 @@ for (const path of ["catalog", "zh/catalog"]) {
   for (const [tag, en, cn] of tasks) {
     const seen = new Set();
     const selected = rows.filter(row => {
-      if (!row.tags.includes(tag) || seen.has(row.vendor) || row.name.endsWith(":free")) return false;
+      if (!available(row) || !row.tags.includes(tag) || seen.has(row.vendor) || row.name.endsWith(":free")) return false;
       seen.add(row.vendor);
       return true;
     }).slice(0, 2);
-    const exa = rows.find(row => row.name === "exa/search");
+    const exa = rows.find(row => available(row) && row.name === "exa/search");
     if (tag === "web-search" && exa && !selected.includes(exa)) selected.push(exa);
-    const hunyuan = rows.find(row => row.name === "tencent/hunyuan-3d/3.0/image-to-3d");
+    const hunyuan = rows.find(row => available(row) && row.name === "tencent/hunyuan-3d/3.0/image-to-3d");
     if (tag === "image-to-3d" && hunyuan && !selected.includes(hunyuan)) selected.push(hunyuan);
     for (const { name, type, record, vendor, price, required_inputs } of selected) {
       if (!/^[a-zA-Z0-9._:/-]+$/.test(name) || !/^[a-z]+$/.test(type) ||
