@@ -490,6 +490,7 @@
   function update() {
     if (renderedClient !== client.value) refreshInspection?.();
     renderedClient = client.value;
+    const previewOpen = document.querySelector("#client-preview")?.open;
     steps.replaceChildren();
     const option = client.selectedOptions[0];
     if (!option?.value) {
@@ -501,6 +502,22 @@
       return;
     }
     const id = option.value;
+    if (!knownClients.has(id)) return;
+    const preview = document.createElement("details");
+    preview.id = "client-preview";
+    preview.className = "compat";
+    preview.open = Boolean(previewOpen);
+    const summary = document.createElement("summary");
+    summary.textContent = t("Preview setup without signing in", "预览接入步骤（无需登录）");
+    const note = document.createElement("p");
+    note.textContent = t("CLI v0.3.30+ shows the steps without changing client settings.", "CLI v0.3.30 及以上版本可查看接入步骤，不会修改客户端配置。");
+    const readOnly = document.createElement("pre");
+    readOnly.className = "command";
+    readOnly.textContent = runner() + " catalog --client " + id;
+    preview.append(summary, note, readOnly);
+    steps.append(preview);
+    addCopy(readOnly, t("Copy preview command", "复制预览命令"));
+
     const hints = {
       adapter: t("Complete any browser sign-in, then restart the client.", "按提示完成浏览器登录，再重启客户端。"),
       prompt: t("Paste the generated prompt into your client.", "将生成的提示词粘贴到客户端。"),
