@@ -387,7 +387,7 @@ header nav, .nav-links {
   justify-content: flex-end;
 }
 
-#client-preview .preview-npx {
+#inspect-retry, #client-preview .preview-npx {
   min-height: 44px;
   padding: 8px 0;
   border: 0;
@@ -397,4 +397,4 @@ header nav, .nav-links {
   text-align: start;
   cursor: pointer;
 }
-#client-preview .preview-npx:is(:hover, :focus-visible) { text-decoration: underline; }
+#inspect-retry:is(:hover, :focus-visible), #client-preview .preview-npx:is(:hover, :focus-visible) { text-decoration: underline; }
