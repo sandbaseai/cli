@@ -516,6 +516,7 @@ test("homepage derives inspection commands from public links without copying oth
   const launcher = { checked: false, onchange() {} };
   const catalog = { hash: "", search: "", textContent: "Browse catalog" };
   const browse = new URL("https://sandbaseai.github.io/cli/catalog/");
+  const freeShortcut = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
   const quotaShortcut = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   let editQuery = () => {};
@@ -536,7 +537,7 @@ test("homepage derives inspection commands from public links without copying oth
     "#steps": { replaceChildren() { notice = ""; }, append(node: Block) { notice = node.textContent; } }, "#install pre": new Block(), "#model-editor": {},
     "#query-format": queryFormat, "#query-input": queryInput, "#query-reset": queryReset, "#query-json": queryJson,
     "#query-error": new Block(), "#query-editor": new Block(),
-    "#inspect-quota": quotaShortcut, "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
+    "#inspect-free": freeShortcut, "#inspect-quota": quotaShortcut, "#exa-preview": { hidden: true }, "#model-id": field, "#model-error": {}, "#inspect-catalog": catalog, "#model-placeholder": {},
     "#python-windows": launcher, "#python-choice": new Block(),
     "#connect-npx": connectRunner, "#connect-choice": new Block(),
     "#inspect-npx": npx, "#npx-choice": new Block(), "#inspect-install": new Block(), "#inspect-temporary": new Block(),
@@ -566,7 +567,7 @@ test("homepage derives inspection commands from public links without copying oth
     navigator: {}, TextDecoder, fetch: async (url: URL) => {
       requests.push(url.href);
       return Response.json({ models: [
-        { name: "exa/search" }, { name: "demo/chat:free" },
+        { name: "exa/search", type: "api" }, { name: "demo/chat:free", type: "llm" }, { name: "demo/search", type: "api" },
         { name: "demo/planned", status: "coming_soon" }, { name: "demo/later", tags: ["coming-soon"] }
       ] });
     },
@@ -704,13 +705,22 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
+  field.value = "demo/search";
+  input();
+  assert.equal(new URL(quotaShortcut.href).searchParams.get("model"), "demo/search");
+  assert.equal(quotaHelp.searchParams.has("model"), false);
+  assert.equal(location.searchParams.has("model"), false);
   field.value = "demo/chat:free";
   input();
+  assert.equal(quotaShortcut.href, "");
+  assert.equal(new URL(freeShortcut.href).hash, "#http-402");
+  assert.equal(new URL(freeShortcut.href).searchParams.get("model"), "demo/chat:free");
   assert.equal(source.href, "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/chat~3Afree.md#call-it");
   for (const id of ["demo/planned", "demo/later", "demo/private"]) {
     field.value = id;
     input();
     assert.equal(source.href, "");
+    assert.equal(freeShortcut.href, "");
     assert.equal(source.hidden, true);
   }
   assert.equal(requests.length, 1);
