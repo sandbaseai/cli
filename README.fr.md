@@ -130,12 +130,14 @@ Chaque version GitHub publie son propre SHA-256 : vous pouvez donc épingler et 
 
 ## Commandes
 
-```sh
-sandbase connect [--client <name>]    # Autoriser + configurer
-sandbase doctor [--client <name>]     # Vérification
-sandbase unregister [--client <name>] # Supprimer la configuration
-sandbase catalog --json               # Lister les clients
-```
+Exécutez les commandes séparément. Remplacez `codex` par l’identifiant du client dans le catalogue.
+
+| Action | Commande |
+| --- | --- |
+| Lister les clients | `sandbase catalog --json` |
+| Autoriser + configurer | `sandbase connect --client codex` |
+| Vérifier la configuration locale et la connexion à SandBase | `sandbase doctor --client codex` |
+| Retirer l’entrée SandBase uniquement pour se déconnecter | `sandbase unregister --client codex` |
 
 ### Outils MCP (disponibles après connexion)
 
