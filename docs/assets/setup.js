@@ -374,7 +374,7 @@
         button.textContent = label;
       }
       const links = [alternate, document.getElementById("free-catalog")];
-      if (freeLookup) links.push(...document.querySelectorAll('main a[data-model-link], main a[href*="#inspect"]'));
+      if (freeLookup) links.push(...document.querySelectorAll('header a[data-fixed-model], main a[data-model-link], main a[href*="#inspect"]'));
       for (const link of links) {
         if (!link) continue;
         const url = new URL(link.href);

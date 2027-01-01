@@ -37,17 +37,17 @@
 #trace-result pre { grid-column: 1 / -1; overflow-wrap: anywhere; }
 #trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
-<script defer src="../assets/setup.js?v=7ad2cc724c9f"></script>
+<script defer src="../assets/setup.js?v=43998d6adac5"></script>
 <script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
 <body>
-<header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/free-models/">中文</a></header>
+<header><a data-model-link data-fixed-model href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/free-models/">中文</a></header>
 <main data-python-commands>
 <p class="label">Model catalog</p>
 <h1>Find a free DeepSeek model</h1>
 <p>Search and preview without an API key. Already received an error? Check <a href="#http-402">402 eligibility</a> or <a href="#http-401">401 authentication</a>.</p>
 <h2 id="find">1. Find the exact model ID</h2>
-<p><a id="free-catalog" href="../catalog/#filters=q=deepseek&amp;type=llm&amp;free=1">Browse free DeepSeek chat models</a> without installing anything or signing in. Select <strong>Copy ID</strong> to keep the full <code>:free</code> suffix. The snapshot cannot confirm account eligibility.</p>
+<p><a data-model-link data-fixed-model id="free-catalog" href="../catalog/#filters=q=deepseek&amp;type=llm&amp;free=1">Browse free DeepSeek chat models</a> without installing anything or signing in. Select <strong>Copy ID</strong> to keep the full <code>:free</code> suffix. The snapshot cannot confirm account eligibility.</p>
 <h3 id="offline">Set up offline search and request previews</h3>
 <p>Download the <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK and catalog ZIP</a>, extract it and open a terminal in the sandbase-main folder. Use Python 3.9 or newer.</p>
 <p id="launcher-help">On Windows with the Python launcher, replace <code>python3</code> with <code>py -3</code>.</p>
@@ -142,7 +142,7 @@ fmt.Println(string(trace))</code></pre>
 <p>Confirm that the current terminal has an active <code>SANDBASE_API_KEY</code> for the intended workspace. Do not print the key.</p>
 <h3 id="reply">How do I know the check succeeded?</h3>
 <p>The fixed arithmetic question should return <code>42</code>. A stream also needs a final <code>[DONE]</code> marker. Look for <code>verified</code> for this request. On <code>network_error</code>, check connectivity and request history. A timeout cannot tell you whether the server received the request.</p>
-<p><a href="../api-quota/">Check free data API calls and reset time</a></p>
+<p><a data-model-link data-fixed-model href="../api-quota/">Check free data API calls and reset time</a></p>
 <footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.md">Test one live request with Python</a></footer>
 </main>
 </body></html>

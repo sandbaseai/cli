@@ -37,17 +37,17 @@
 #trace-result pre { grid-column: 1 / -1; overflow-wrap: anywhere; }
 #trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
-<script defer src="../../assets/setup.js?v=7ad2cc724c9f"></script>
+<script defer src="../../assets/setup.js?v=43998d6adac5"></script>
 <script defer src="../../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
 <body>
-<header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../free-models/">English</a></header>
+<header><a data-model-link data-fixed-model href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../free-models/">English</a></header>
 <main data-python-commands>
 <p class="label">模型目录</p>
 <h1>查找 DeepSeek 免费模型</h1>
 <p>查找和预览无需密钥。已有报错？查看 <a href="#http-402">402 资格排查</a> 或 <a href="#http-401">401 身份验证</a>。</p>
 <h2 id="find">1. 找到完整模型 ID</h2>
-<p><a id="free-catalog" href="../catalog/#filters=q=deepseek&amp;type=llm&amp;free=1">在浏览器中查看 DeepSeek 免费聊天模型</a>，无需安装或登录。点击「复制 ID」保留完整的 <code>:free</code> 后缀。目录快照无法确认你的账户是否有调用资格。</p>
+<p><a data-model-link data-fixed-model id="free-catalog" href="../catalog/#filters=q=deepseek&amp;type=llm&amp;free=1">在浏览器中查看 DeepSeek 免费聊天模型</a>，无需安装或登录。点击「复制 ID」保留完整的 <code>:free</code> 后缀。目录快照无法确认你的账户是否有调用资格。</p>
 <h3 id="offline">离线查询与预览准备</h3>
 <p>下载 <a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">SandBase SDK 与目录压缩包</a>，解压后在 sandbase-main 文件夹打开终端。需要 Python 3.9 或更新版本。</p>
 <p id="launcher-help">在 Windows 上使用 Python 启动器时，将 <code>python3</code> 换为 <code>py -3</code>。</p>
@@ -142,7 +142,7 @@ fmt.Println(string(trace))</code></pre>
 <p>确认当前终端设置了有效的 <code>SANDBASE_API_KEY</code>，并核对密钥所属工作区。不要打印密钥。</p>
 <h3 id="reply">怎么判断请求成功？</h3>
 <p>固定算术题应返回 <code>42</code>，流式响应还需有 <code>[DONE]</code>。看到 <code>verified</code> 才说明本次验证通过。如果结果为 <code>network_error</code>，先查连接和请求记录。超时不代表服务端未收到请求。</p>
-<p><a href="../api-quota/">查询数据 API 免费次数和重置时间</a></p>
+<p><a data-model-link data-fixed-model href="../api-quota/">查询数据 API 免费次数和重置时间</a></p>
 <footer><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/free-chat.zh-CN.md">用 Python 测试单次真实请求</a></footer>
 </main>
 </body></html>

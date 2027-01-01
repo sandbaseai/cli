@@ -3298,6 +3298,11 @@ test("data API quota guides distinguish eligibility from remaining calls without
       "npx -y @sandbaseai/cli@latest balance --json",
     ]);
     assert.ok(guide.includes('id="catalog-entry" data-model-link data-fixed-model'));
+    assert.ok(guide.includes('data-model-link data-fixed-model href="../free-models/"'));
+    const freePage = await readFile("docs/" + lang + "free-models/index.html", "utf8");
+    for (const target of ['href="../api-quota/"', 'id="free-catalog"', 'href="../"><img']) {
+      assert.ok(freePage.includes("data-model-link data-fixed-model " + target));
+    }
     assert.ok(guide.includes('data-model-link href="../?return=quota#install"'));
     assert.ok(guide.includes('<main class="quota-guide">'));
     assert.equal(guide.match(/<label class="quota-shell" hidden>.*?<\/label>\s*<pre data-copy=/g)?.length, 2);
