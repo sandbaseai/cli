@@ -63,6 +63,10 @@
 <h2 id="exhausted">剩余次数为零怎么办？</h2>
 <p>继续调用可能产生费用。若只想免费使用，请等额度重置后再查。缺少计数信息表示额度未知。请勿公开完整的账户返回内容。</p>
 <p>动手实践 · <a href="https://github.com/sandbaseai/cli/blob/main/handbook/price-check.zh-CN.md">根据单价和剩余额度估算费用</a></p>
+<h2 id="http-503">数据 API 返回 HTTP 503，额度用完了吗？</h2>
+<p>仅凭 HTTP 503 或 <code>upstream_error</code> 无法判断额度。即使用同一把密钥能调用其他接口，某个接口也可能暂时不可用。请查看<a href="#remaining">剩余次数</a>。</p>
+<p>如果是 <code>inspect</code> 失败，稍后可重新查询，它不会提交任务。如果是 <code>run</code> 失败，任务可能已启动。先用同一账户执行 <code>sandbase runs list</code>。已有任务 ID 时，将 <code>RUN_ID</code> 替换为实际值，执行 <code>sandbase runs get -r RUN_ID</code>。状态不明时请勿重复提交。</p>
+<p>如需帮助，请提供接口 ID、UTC 时间和请求 ID。可在浏览器中<a href="../free-models/#trace-reader">从 CLI 错误 JSON 提取诊断信息</a>。请勿公开密钥、请求头或完整响应。</p>
 <h2 id="examples">哪些数据 API 支持免费额度？</h2>
 <p>以下是目录快照中的示例。点击接口名查看代码和必填参数，或按平台筛选。执行前请核实最新资格和剩余次数。</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/browse/free-quota.md">查看适用免费额度的 API 和必填参数</a></p>

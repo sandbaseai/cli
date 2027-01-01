@@ -3528,6 +3528,11 @@ test("data API quota guides distinguish eligibility from remaining calls without
     for (const anchor of ["eligibility", "remaining", "exhausted", "examples", "chat"]) {
       assert.ok(guide.includes('<h2 id="' + anchor + '">'));
     }
+    const recovery = guide.split('<h2 id="http-503">')[1]!.split("<h2")[0]!;
+    for (const text of ["upstream_error", "inspect", "sandbase runs list", "sandbase runs get -r RUN_ID", "UTC", "../free-models/#trace-reader"]) {
+      assert.ok(recovery.includes(text), text);
+    }
+    assert.ok(freePage.includes('id="trace-reader"'));
     for (const key of ["pricing.free_quota", "free_api_quota", "remaining", "daily_limit", "resets_at"]) {
       assert.ok(guide.includes("<code>" + key + "</code>"));
     }

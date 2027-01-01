@@ -358,7 +358,7 @@ Use `-t` to filter by `api`, `llm`, `multimodal`, `embedding` or `service`.
 
 #### How many free data API calls are left today?
 
-[Check API eligibility, remaining calls and reset time](https://sandbaseai.github.io/cli/api-quota/)
+[Check API eligibility, remaining calls and reset time](https://sandbaseai.github.io/cli/api-quota/) · [Troubleshoot data API HTTP 503 errors](https://sandbaseai.github.io/cli/api-quota/#http-503)
 
 Run `sandbase balance` to see remaining calls and reset time (v0.3.24 or later). [Browse APIs with a shared allowance](https://sandbaseai.github.io/cli/catalog/#filters=q=free+API).
 
