@@ -165,12 +165,14 @@ sandbase connect --client minimax-code
 
 ### CLIコマンド
 
-```sh
-sandbase connect [--client <name>]    # 認証 + 設定
-sandbase doctor [--client <name>]     # ヘルスチェック
-sandbase unregister [--client <name>] # 設定削除
-sandbase catalog --json               # 対応クライアント一覧
-```
+必要なコマンドだけを個別に実行してください。`codex` は一覧のクライアント ID に置き換えてください。
+
+| 目的 | コマンド |
+| --- | --- |
+| 対応クライアント一覧 | `sandbase catalog --json` |
+| 認証 + 設定 | `sandbase connect --client codex` |
+| ローカル設定と SandBase への接続を確認 | `sandbase doctor --client codex` |
+| 接続を解除する場合のみ SandBase の設定を削除 | `sandbase unregister --client codex` |
 
 ### MCPツール（接続後にエージェントが使用可能）
 

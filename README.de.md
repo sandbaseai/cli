@@ -130,12 +130,14 @@ Jedes GitHub-Release veröffentlicht seinen eigenen SHA-256, sodass du einen exa
 
 ## Befehle
 
-```sh
-sandbase connect [--client <name>]    # Autorisieren + konfigurieren
-sandbase doctor [--client <name>]     # Gesundheitscheck
-sandbase unregister [--client <name>] # Konfiguration entfernen
-sandbase catalog --json               # Unterstützte Clients auflisten
-```
+Befehle einzeln ausführen. Ersetze `codex` durch die Client-ID aus dem Katalog.
+
+| Aufgabe | Befehl |
+| --- | --- |
+| Unterstützte Clients auflisten | `sandbase catalog --json` |
+| Autorisieren + konfigurieren | `sandbase connect --client codex` |
+| Lokale Konfiguration und Verbindung zu SandBase prüfen | `sandbase doctor --client codex` |
+| Nur zum Trennen den SandBase-Eintrag entfernen | `sandbase unregister --client codex` |
 
 ### MCP-Tools (nach Verbindung verfügbar)
 

@@ -264,19 +264,21 @@ sandbase inspect sandbase_twitter_web_search_timeline
 
 发现和检查不会启动付费任务。确认输入与当前价格后再执行 `sandbase run`。请按安装方式升级：npm 用户重新运行 [npm 安装命令](#安装与连接)；Homebrew 用户运行 `brew update` 后执行 `brew upgrade sandbaseai/tap/sandbaseai-cli`，不要混用两种安装方式。 [升级后仍显示旧版本？](https://sandbaseai.github.io/cli/zh/#upgrade)
 
-升级后运行 `sandbase setup`、`sandbase doctor --client <client-id>`，再重启 AI 客户端或新开会话。需要登录时由你在浏览器中确认；没有本地 AI 客户端时，可使用 [API Key](https://www.sandbase.ai/console/keys) 配置 `SANDBASE_API_KEY`，直接运行终端命令。异步任务保留 run ID，用 `sandbase runs get -r <run_id> -w` 继续查询，避免重复执行。
+升级后运行 `sandbase setup`，再检查客户端连接（以 Codex 为例，运行 `sandbase doctor --client codex`），然后重启 AI 客户端或新开会话。需要登录时由你在浏览器中确认；没有本地 AI 客户端时，可使用 [API Key](https://www.sandbase.ai/console/keys) 配置 `SANDBASE_API_KEY`，直接运行终端命令。异步任务保留 run ID，用 `sandbase runs get -r <run_id> -w` 继续查询，避免重复执行。
 
 ## 命令
 
 ### CLI 命令
 
-```sh
-sandbase connect [--client <name>]    # 授权 + 配置
-sandbase setup                        # 升级后：刷新本地 bridge 与 Skill，并测试连通性
-sandbase doctor [--client <name>]     # 本地检查 + 一次真实的 SandBase 往返请求
-sandbase unregister [--client <name>] # 移除配置
-sandbase catalog --json               # 列出所有支持的客户端
-```
+按需逐条执行。使用其他客户端时，将 `codex` 换成列表中的客户端 ID。
+
+| 用途 | 命令 |
+| --- | --- |
+| 列出所有支持的客户端 | `sandbase catalog --json` |
+| 授权 + 配置 | `sandbase connect --client codex` |
+| 检查本地配置并向 SandBase 发送一次连通性请求 | `sandbase doctor --client codex` |
+| 升级后：刷新本地 bridge 与 Skill，并测试连通性 | `sandbase setup` |
+| 仅在断开连接时移除 SandBase 配置 | `sandbase unregister --client codex` |
 
 ### Agent 命令（Shell 通道，与 MCP 工具能力一致）
 

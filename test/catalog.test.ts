@@ -52,6 +52,12 @@ test("localized README setup links cover the client catalog by delivery method",
   assert.ok(files.includes("README.md") && files.includes("README.zh-CN.md"));
   for (const file of files) {
     const text = await readFile(file, "utf8");
+    assert.ok(!text.includes("[--client <name>]"), file);
+    const referenceRows = [...text.matchAll(/^\| [^|]+ \| `(sandbase (?:catalog --json|(?:connect|doctor|unregister) --client codex))` \|$/gm)];
+    assert.deepEqual(referenceRows.map(match => match[1]), [
+      "sandbase catalog --json", "sandbase connect --client codex",
+      "sandbase doctor --client codex", "sandbase unregister --client codex",
+    ], file);
     const block = text.split("<!-- client-catalog -->")[1]?.split("<!-- /client-catalog -->")[0];
     assert.ok(block, file);
     const lines = block.split("\n").filter(line => line.startsWith("- **"));

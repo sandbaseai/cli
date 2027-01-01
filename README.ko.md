@@ -132,12 +132,14 @@ sandbase connect --client minimax-code
 
 ### CLI 명령어
 
-```sh
-sandbase connect [--client <name>]    # 인증 + 설정
-sandbase doctor [--client <name>]     # 상태 확인
-sandbase unregister [--client <name>] # 설정 제거
-sandbase catalog --json               # 지원 클라이언트 목록
-```
+필요한 명령만 하나씩 실행하세요. `codex`를 목록에 있는 클라이언트 ID로 바꾸세요.
+
+| 작업 | 명령어 |
+| --- | --- |
+| 지원 클라이언트 목록 | `sandbase catalog --json` |
+| 인증 + 설정 | `sandbase connect --client codex` |
+| 로컬 설정 및 SandBase 연결 확인 | `sandbase doctor --client codex` |
+| 연결을 해제할 때만 SandBase 항목 삭제 | `sandbase unregister --client codex` |
 
 ### MCP 도구 (연결 후 에이전트가 사용)
 

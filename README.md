@@ -333,19 +333,21 @@ sandbase inspect sandbase_twitter_web_search_timeline
 
 Discovery and inspection do not start billable work. Review the inputs and current price before using `sandbase run`. Upgrade through the same method you installed with: npm users can repeat the [npm install command](#setup); Homebrew users run `brew update`, then `brew upgrade sandbaseai/tap/sandbaseai-cli`. Avoid mixing both installation methods. [Still seeing an older version after upgrading?](https://sandbaseai.github.io/cli/#upgrade)
 
-After upgrading, run `sandbase setup` and `sandbase doctor --client <client-id>`, then restart your AI client or open a new session. Complete any requested sign-in in your browser. Without a local AI client, obtain an [API key](https://www.sandbase.ai/console/keys), supply it as `SANDBASE_API_KEY`, and use terminal commands directly. Keep the run ID for async work and resume with `sandbase runs get -r <run_id> -w` instead of submitting it again.
+After upgrading, run `sandbase setup` and check your client (for Codex, use `sandbase doctor --client codex`), then restart your AI client or open a new session. Complete any requested sign-in in your browser. Without a local AI client, obtain an [API key](https://www.sandbase.ai/console/keys), supply it as `SANDBASE_API_KEY`, and use terminal commands directly. Keep the run ID for async work and resume with `sandbase runs get -r <run_id> -w` instead of submitting it again.
 
 ## Commands
 
 ### CLI Commands
 
-```sh
-sandbase connect [--client <name>]    # Authorize + configure
-sandbase setup                        # After upgrading: refresh the local bridge + Skill, test connectivity
-sandbase doctor [--client <name>]     # Local checks plus one real round trip to SandBase
-sandbase unregister [--client <name>] # Remove configuration
-sandbase catalog --json               # List all supported clients
-```
+Run one command at a time. Replace `codex` with your client ID from the catalog.
+
+| Task | Command |
+| --- | --- |
+| List all supported clients | `sandbase catalog --json` |
+| Authorize + configure | `sandbase connect --client codex` |
+| Check local settings and connectivity to SandBase | `sandbase doctor --client codex` |
+| After upgrading: refresh the local bridge + Skill, test connectivity | `sandbase setup` |
+| Disconnect only if you want to remove the SandBase entry | `sandbase unregister --client codex` |
 
 ### Agent Commands (shell transport, same capabilities as the MCP tools)
 
