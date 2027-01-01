@@ -37,7 +37,7 @@
 #trace-result pre { grid-column: 1 / -1; overflow-wrap: anywhere; }
 #trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
-<script defer src="../assets/setup.js?v=3353114a77ea"></script>
+<script defer src="../assets/setup.js?v=6b2542b442e6"></script>
 <script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
 <body>
@@ -80,7 +80,7 @@
 <div id="free-image" hidden>
 <p>Image Upscale Air processes one image per request. Your account tier determines the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#limits">per-minute and daily (UTC) limits</a>. If you already have a run ID, <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#result">check its status</a> before submitting again.</p>
 <details><summary>Check an existing image run with the CLI</summary>
-<p>Use the installed CLI with the same account that submitted the job. Replace <code>RUN_ID</code> in <code data-windows-launcher>sandbase runs get -r RUN_ID</code> with the run ID. The <code>request_id</code> in an error is for troubleshooting. If you lost the run ID, list recent runs for this free model.</p>
+<p>Use the installed CLI with the same account that submitted the job. A nonempty <code>SANDBASE_API_KEY</code> overrides client credentials. Replace <code>RUN_ID</code> in <code data-windows-launcher>sandbase runs get -r RUN_ID</code> with the run ID. The <code>request_id</code> in an error is for troubleshooting. If you lost the run ID, list recent runs for this free model.</p>
 <pre data-copy="Copy recent runs command"><code data-windows-launcher>sandbase runs list --model sandbase/upscale-image-air:free</code></pre>
 </details>
 </div>
