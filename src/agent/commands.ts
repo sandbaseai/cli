@@ -49,6 +49,7 @@ class Output {
       error: {
         code: error.code, message: error.message,
         ...(error.hint ? { hint: error.hint } : {}),
+        ...(error.upstreamTrace ? { upstream_trace: error.upstreamTrace } : {}),
         ...(error.freeModelTrace ? { free_model_trace: error.freeModelTrace } : {}),
       },
       ...(error.runId ? { run_id: error.runId } : {}),
@@ -169,7 +170,7 @@ function withRunContext(error: unknown, view: RunView, options: ResumeOptions, i
   const resume = resumeCommand(view, options, initialLookup ? !!options.wait : true);
   const hint = initialLookup ? `Retry the lookup with \`${resume}\`.` :
     `The run ${view.run_id} was already started; resume with \`${resume}\` instead of running it again.`;
-  if (error instanceof SandBaseError) return new SandBaseError(error.code, error.message, `${error.hint ? `${error.hint} ` : ""}${hint}`, error.status, view.run_id, error.freeModelTrace);
+  if (error instanceof SandBaseError) return new SandBaseError(error.code, error.message, `${error.hint ? `${error.hint} ` : ""}${hint}`, error.status, view.run_id, error.freeModelTrace, error.upstreamTrace);
   return new SandBaseError("TOOL_ERROR", error instanceof Error ? error.message : "Unknown failure", hint, undefined, view.run_id);
 }
 

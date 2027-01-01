@@ -17,7 +17,8 @@ export type ErrorCode =
 
 export class SandBaseError extends Error {
   constructor(readonly code: ErrorCode, message: string, readonly hint?: string, readonly status?: number, readonly runId?: string,
-    readonly freeModelTrace?: { utc: string; request_id?: string }) { super(message); this.name = "SandBaseError"; }
+    readonly freeModelTrace?: { utc: string; request_id?: string },
+    readonly upstreamTrace?: { utc: string; request_id?: string }) { super(message); this.name = "SandBaseError"; }
 }
 
 export function webUrl(env = process.env): string { return (env.SANDBASE_WEB_URL || "https://www.sandbase.ai").replace(/\/+$/, ""); }
@@ -202,14 +203,30 @@ export class SandBaseMCPClient {
   }
 
   async tool(name: string, args: Record<string, unknown> = {}): Promise<ToolOutput> {
-    const free = (name === "sandbase_run" || name === "sandbase_inspect")
+    const tracked = name === "sandbase_run" || name === "sandbase_inspect";
+    const free = tracked
       && typeof args.name === "string" && args.name.endsWith(":free");
     // Keep diagnostics local to this call, including when RPCs overlap.
-    const trace: { utc: string; requestId?: string } | undefined = free ? { utc: new Date().toISOString() } : undefined;
+    const trace: { utc: string; requestId?: string } | undefined = tracked ? { utc: new Date().toISOString() } : undefined;
     try {
       return toolOutput(await this.rpc("tools/call", { name, arguments: args }, trace), this.env);
     } catch (error) {
       if (!trace || !(error instanceof SandBaseError)) throw error;
+      if (error.code === "UPSTREAM" && (error.status === undefined || error.status >= 500)) {
+        const message = error.status ? `Service unavailable (HTTP ${error.status}).` : "Upstream service error.";
+        const next = name === "sandbase_run"
+          ? "Check run history with `sandbase runs list` before submitting again. The request may have started a run."
+          : "Inspection did not submit a run. Try inspecting the same ID later.";
+        const details = " For support, share UTC " + trace.utc +
+          (trace.requestId ? ", request ID " + trace.requestId : " (request ID unavailable)") + ".";
+        throw new SandBaseError(error.code, message,
+          next + (free ? " Keep the exact :free ID." : "") + details,
+          error.status, error.runId, undefined, {
+            utc: trace.utc.slice(0, 19) + "+00:00",
+            ...(trace.requestId ? { request_id: trace.requestId } : {}),
+          });
+      }
+      if (!free) throw error;
       // A free model denial alone does not establish that a top-up will help.
       const balance = error.code === "INSUFFICIENT_BALANCE" ||
         (error.code === "TOOL_ERROR" && /insufficient (balance|credit|funds)|payment required/i.test(error.message));
@@ -223,11 +240,6 @@ export class SandBaseMCPClient {
             utc: trace.utc.slice(0, 19) + "+00:00",
             ...(trace.requestId ? { request_id: trace.requestId } : {}),
           });
-      }
-      if (error.status === 503) {
-        throw new SandBaseError(error.code, "Service unavailable (503).",
-          "Check run history before trying later with the same :free ID. This response does not establish balance eligibility.",
-          error.status, error.runId);
       }
       throw error;
     }

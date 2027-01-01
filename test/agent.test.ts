@@ -531,7 +531,7 @@ test("free model denials preserve the exact ID and do not recommend switching to
       assert.equal(calls.length, 1);
       assert.match(result.out, /:free/);
       assert.doesNotMatch(result.out, /top up|console\/billing/i);
-      assert.match(result.out, reply.status === 503 ? /run history/ : /eligibility/);
+      assert.match(result.out, reply.status === 503 ? (command === "run" ? /run history/ : /did not submit/) : /eligibility/);
     }
   }
   const { fetch } = fakeFetch(() => ({ status: 402, body: '{"error":"API key spending limit exceeded"}' }));
@@ -813,4 +813,39 @@ test("guest discovery links retain only public task and vendor presets", async (
   await connected(env, "codex", "http://127.0.0.1:9/v1/mcp");
   const none = await cli("search", ["web search", "--vendor", "exa"], env, fetch);
   assert.match(none.out, /#filters=q=web-search\+vendor%3Aexa/);
+});
+
+test("upstream failures distinguish inspection from submission and expose safe diagnostics", async () => {
+  const env = await home();
+  env.SANDBASE_API_KEY = "abcdef0123456789abcdef0123456789";
+  const valid = "a1234567-1234-1234-1234-123456789abc";
+  for (const command of ["run", "inspect"] as const) {
+    for (const id of [valid, "private-header", env.SANDBASE_API_KEY]) {
+      let calls = 0;
+      const result = await cli(command, ["taobao/search/items", ...(command === "run" ? ["-i", "{}"] : []), "-j"], env, async () => {
+        calls++;
+        return { ok: false, status: 503, text: async () => "private-body",
+          headers: { get: name => name === "x-request-id" ? id : null } };
+      });
+      assert.equal(calls, 1);
+      const { error } = JSON.parse(result.out);
+      assert.equal(error.code, "UPSTREAM");
+      assert.match(error.message, /HTTP 503/);
+      assert.match(error.hint, command === "run" ? /sandbase runs list/ : /did not submit/);
+      assert.equal(error.upstream_trace.request_id, id === valid ? id : undefined);
+      assert.ok(Number.isFinite(Date.parse(error.upstream_trace.utc)));
+      assert.doesNotMatch(result.out + result.err, /private-|abcdef0123456789|free_model_trace/);
+    }
+  }
+  const bad = fakeFetch(() => ({ status: 400, body: '{"message":"invalid parameter"}' }));
+  const invalid = await cli("run", ["taobao/search/items", "-i", "{}", "-j"], env, bad.fetch);
+  assert.match(JSON.parse(invalid.out).error.message, /HTTP 400.*invalid parameter/);
+  assert.doesNotMatch(invalid.out, /upstream_trace|Service unavailable/);
+  const { fetch, calls } = fakeFetch(() => ({ body: { result: { isError: true,
+    structuredContent: { error: { code: "upstream_error", message: "private-body" }, run_id: "run_saved" } } } }));
+  const result = await cli("run", ["1688/search/by-image", "-i", "{}"], env, fetch);
+  assert.equal(calls.length, 1);
+  assert.match(result.err, /run_saved/);
+  assert.match(result.err, /sandbase runs list/);
+  assert.doesNotMatch(result.err, /private-body/);
 });
