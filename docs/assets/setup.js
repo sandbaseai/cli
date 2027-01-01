@@ -672,7 +672,7 @@
       return validReference(query) ? query : "";
     } else if (/^\/cli\/(?:zh\/)?free-models\/$/.test(url.pathname)) {
       const fields = url.searchParams;
-      if (!["", "#http-401", "#http-402", "#http-429", "#http-503", "#reply"].includes(url.hash) ||
+      if (!["", "#http-401", "#http-402", "#http-429", "#http-503", "#trace-reader", "#reply"].includes(url.hash) ||
           !validModelFields(fields)) return "";
       id = fields.get("model");
       if (!id?.endsWith(":free")) return "";
