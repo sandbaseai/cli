@@ -137,10 +137,10 @@ sandbase connect
 sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18)
+[設定後に MiniMax Code の接続を確認する（英語）](https://sandbaseai.github.io/cli/guides/minimax-code/#verify) · [MCP ガイド一覧（英語）](https://sandbaseai.github.io/cli/guides/)
 
 ```sh
-sandbase connect --client minimax-code
+sandbase doctor --client minimax-code
 ```
 
 [アーカイブをダウンロードして SHA-256 を確認する](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)

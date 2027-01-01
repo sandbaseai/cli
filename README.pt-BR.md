@@ -121,10 +121,10 @@ Quer verificar a compatibilidade antes de entrar ou alterar a configuração loc
 sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18)
+[Verificar a conexão do MiniMax Code após a configuração (em inglês)](https://sandbaseai.github.io/cli/guides/minimax-code/#verify) · [Todos os guias de MCP (em inglês)](https://sandbaseai.github.io/cli/guides/)
 
 ```sh
-sandbase connect --client minimax-code
+sandbase doctor --client minimax-code
 ```
 
 [Baixar o pacote e verificar o SHA-256](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)
