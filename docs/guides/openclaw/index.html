@@ -86,7 +86,8 @@ openclaw skills --help</code></pre>
 <h2 id="unregister">What does unregister remove?</h2>
 <p><code>sandbase unregister --client openclaw</code> removes the managed MCP entry and local credential. The verified OpenClaw Skill remains installed because the adapter has no supported Skill removal command.</p>
 <h2 id="restore">Restore after an upgrade</h2>
-<p>After an upgrade, run <code>sandbase setup --client openclaw</code> with v0.3.17 or newer, then restart OpenClaw. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<p>After an upgrade, run <code>sandbase setup --client openclaw</code> with v0.3.17 or newer, then restart OpenClaw.</p>
+<p>After an interruption, check <code>sandbase runs list --client openclaw</code> before resubmitting. To resume waiting, replace <code>RUN_ID</code> in <code>sandbase runs get RUN_ID --client openclaw -w</code> with the ID from the list. If set, <code>SANDBASE_API_KEY</code> takes precedence over client credentials.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
 <nav aria-label="Explore models and APIs"><a data-search-context="openclaw" href="../../catalog/">Browse models, APIs and snapshot prices</a>
 <a data-search-context="openclaw" href="../../search/#snapshot">Find required inputs by task</a></nav>

@@ -87,7 +87,8 @@ openclaw skills --help</code></pre>
 <h2 id="unregister">取消连接会移除什么？</h2>
 <p><code>sandbase unregister --client openclaw</code> 会移除托管的 MCP 条目和本地凭据。适配器没有受支持的 Skill 卸载命令，已验证的 OpenClaw Skill 会保留。</p>
 <h2 id="restore">升级后恢复配置</h2>
-<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client openclaw</code> 刷新已连接客户端的桥接，再重启 OpenClaw。如果之前的任务中断，先用 <code>sandbase runs list</code> 查看记录，避免重复提交。</p>
+<p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client openclaw</code> 刷新已连接客户端的桥接，再重启 OpenClaw。</p>
+<p>任务中断后，先用 <code>sandbase runs list --client openclaw</code> 查看最近的记录，避免重复提交。将 <code>sandbase runs get RUN_ID --client openclaw -w</code> 中的 <code>RUN_ID</code> 换成实际任务 ID，即可继续等待结果。若已设置 <code>SANDBASE_API_KEY</code>，CLI 会优先使用该密钥。</p>
 <h2 id="explore">免登录查看 API 参数</h2>
 <nav aria-label="查找模型和 API"><a data-search-context="openclaw" href="../../catalog/">浏览模型、API 和价格快照</a>
 <a data-search-context="openclaw" href="../../search/#snapshot">按任务查找必填参数</a></nav>

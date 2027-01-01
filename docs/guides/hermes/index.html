@@ -84,7 +84,8 @@
 <h2 id="unregister">What does unregister remove?</h2>
 <p><code>sandbase unregister --client hermes</code> removes the managed Hermes MCP entry, Skill and local credential. Other clients can keep using the shared bridge.</p>
 <h2 id="restore">Restore after an upgrade</h2>
-<p>After an upgrade, run <code>sandbase setup --client hermes</code> with v0.3.17 or newer, then restart Hermes. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<p>After an upgrade, run <code>sandbase setup --client hermes</code> with v0.3.17 or newer, then restart Hermes.</p>
+<p>After an interruption, check <code>sandbase runs list --client hermes</code> before resubmitting. To resume waiting, replace <code>RUN_ID</code> in <code>sandbase runs get RUN_ID --client hermes -w</code> with the ID from the list. If set, <code>SANDBASE_API_KEY</code> takes precedence over client credentials.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
 <nav aria-label="Explore models and APIs"><a data-search-context="hermes" href="../../catalog/">Browse models, APIs and snapshot prices</a>
 <a data-search-context="hermes" href="../../search/#snapshot">Find required inputs by task</a></nav>

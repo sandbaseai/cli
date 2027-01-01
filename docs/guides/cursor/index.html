@@ -77,7 +77,8 @@
 <p>Expect a schema and price. Running the API separately can use credits.</p>
 <h2 id="missing-tools">If tools are missing</h2>
 <p>If Cursor works in one folder only, check the project MCP settings for another server named sandbase. Keep your existing entries until you know which configuration is active.</p>
-<p>After an upgrade, run <code>sandbase setup --client cursor</code> with v0.3.17 or newer, then restart Cursor. If a request was interrupted, check <code>sandbase runs list</code> before submitting again.</p>
+<p>After an upgrade, run <code>sandbase setup --client cursor</code> with v0.3.17 or newer, then restart Cursor.</p>
+<p>After an interruption, check <code>sandbase runs list --client cursor</code> before resubmitting. To resume waiting, replace <code>RUN_ID</code> in <code>sandbase runs get RUN_ID --client cursor -w</code> with the ID from the list. If set, <code>SANDBASE_API_KEY</code> takes precedence over client credentials.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
 <nav aria-label="Explore models and APIs"><a data-search-context="cursor" href="../../catalog/">Browse models, APIs and snapshot prices</a>
 <a data-search-context="cursor" href="../../search/#snapshot">Find required inputs by task</a></nav>

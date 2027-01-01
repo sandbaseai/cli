@@ -78,6 +78,7 @@
 <h2 id="missing-tools">If tools are missing</h2>
 <p>Run <code>rovo mcp</code> to open the active MCP file. If <code>mcpConfigPath</code> points elsewhere, the default personal file may not be in use. Check whether SandBase is disabled in Rovo CLI.</p>
 <p>If an existing <code>sandbase</code> entry conflicts, review it before making changes. Keep credentials private. For a missing managed entry in the default file, run <code>sandbase setup --client rovo</code>, restart Rovo CLI and repeat the <a href="#verify">connection check</a>.</p>
+<p>After an interruption, check <code>sandbase runs list --client rovo</code> before resubmitting. To resume waiting, replace <code>RUN_ID</code> in <code>sandbase runs get RUN_ID --client rovo -w</code> with the ID from the list. If set, <code>SANDBASE_API_KEY</code> takes precedence over client credentials.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
 <nav aria-label="Explore models and APIs"><a data-search-context="rovo" href="../../catalog/">Browse models, APIs and snapshot prices</a>
 <a data-search-context="rovo" href="../../search/#snapshot">Find required inputs by task</a></nav>
