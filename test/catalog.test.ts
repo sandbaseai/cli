@@ -557,16 +557,28 @@ test("homepage derives inspection commands from public links without copying oth
   Object.assign(nodes, { "#install-help": help, "#resume": recovery, '#resume input[value="1"]': archive, '#resume input[value="0"]': registry });
   const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex&lang=go&extra=private");
   let restore = () => {};
+  const source = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
+  nodes["#inspect-source"] = source;
+  const requests: string[] = [];
   const prefs = new Map([["sandbase.inspect.npx", "1"]]);
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
     sessionStorage: { getItem: prefs.get.bind(prefs), setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) },
-    document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
+    navigator: {}, TextDecoder, fetch: async (url: URL) => {
+      requests.push(url.href);
+      return Response.json({ models: [{ name: "exa/search" }] });
+    },
+    document: { currentScript: { src: "https://example.org/assets/setup.js?v=1" },
+      documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
       querySelectorAll: (s: string) => s === 'a[href="catalog/"], #inspect-catalog' ? [browse, catalog] : s === "a[data-model-link]" ? [guide] : s.startsWith("details#") ? [upgrade] : [], createElement: () => new Block() },
     history: { replaceState(_: unknown, title: string, url: URL) { location.href = url.href; } },
     URL, URLSearchParams, location, window: { addEventListener(name: string, fn: typeof restore) {
       if (name === "hashchange") restore = fn;
     } }
   });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests, ["https://example.org/assets/search-v2-summary.json.gz"]);
+  assert.equal(source.href, "https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it");
+  assert.equal(source.hidden, false);
   assert.equal(publicNpm.parentElement.hidden, false);
   assert.equal(archiveCode.textContent, original);
   publicNpm.checked = true;
@@ -678,6 +690,9 @@ test("homepage derives inspection commands from public links without copying oth
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/a~3Afree.md#call-it"]) {
     field.value = value;
     input();
+    assert.equal(source.hidden, true);
+    assert.equal(source.href, "");
+    assert.equal(requests.length, 1);
     assert.equal(catalog.hash, "filters=q=demo%2Fa%3Afree");
     assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), true);
     assert.equal(guide.searchParams.has("model"), false);
