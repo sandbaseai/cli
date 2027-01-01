@@ -44,11 +44,17 @@
       try {
         await navigator.clipboard.writeText(text);
         copied = true;
-      } catch {
-        if (current === copyRevision && pre.isConnected && pre.textContent === text) window.getSelection().selectAllChildren(pre);
+      } catch { /* Try manual selection only while the command is still visible. */ }
+      if (current !== copyRevision || !pre.isConnected || pre.textContent !== text ||
+          pre.closest("details:not([open])") || !pre.getClientRects().length || !button.getClientRects().length) return;
+      let message = t("Copied", "已复制");
+      if (!copied) {
+        const selection = window.getSelection();
+        selection?.selectAllChildren(pre);
+        message = selection?.toString() === text
+          ? t("Selected — copy manually", "已选中，请手动复制")
+          : t("Select the text and copy it manually", "请选中文字并手动复制");
       }
-      if (current !== copyRevision || !pre.isConnected || pre.textContent !== text) return;
-      const message = copied ? t("Copied", "已复制") : t("Selected — copy manually", "已选中，请手动复制");
       if (status) {
         status.textContent = message;
         button.dataset.feedback = copied ? "copied" : "manual";
