@@ -87,7 +87,7 @@
     for (const link of document.querySelectorAll('a[href^="../"]:not([lang])')) {
       const params = new URLSearchParams(link.search);
       for (const [key, value] of choices) params.set(key, value);
-      if (exampleLanguage && (/\/(?:sdk-offline|search|api-key)\/$/.test(link.pathname) || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
+      if (exampleLanguage && (/\/(?:sdk-offline|search|api-key|text-cost)\/$/.test(link.pathname) || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
       link.search = params.toString();
     }
   }
@@ -1018,7 +1018,7 @@
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
           ? "#catalog=" + stamp : "";
         row.append(element("a", t("Estimate text cost", "估算文本费用"),
-          "../text-cost/?model=" + encodeURIComponent(item.name) + "&" + (requestCounts || "input=1000&output=200") + (preferences ? "&" + preferences : "") + fragment));
+          "../text-cost/?model=" + encodeURIComponent(item.name) + "&" + (requestCounts || "input=1000&output=200") + (exampleChoices ? "&" + exampleChoices : "") + fragment));
       }
       if (validRecord) {
         const help = element("p", "");
@@ -1235,16 +1235,16 @@
       // Look up the model only. A comparison may also carry a selected model.
       const fragment = new URLSearchParams(hash.slice(1));
       if ([...fragment.keys()].some(key => !["filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return value;
-      allowed.push("input", "output");
+      allowed.push("input", "output", "lang");
     } else if (pathname.endsWith("/sdk-offline/")) {
       if (hash && hash !== "#examples") return value;
-      if (params.has("lang") && !["python", "js", "go"].includes(params.get("lang"))) return value;
       allowed.push("lang");
     } else if (pathname.endsWith("/api-quota/")) {
       if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#examples", "#chat"].includes(hash)) return value;
     } else if (hash === "#preview") {
       if (params.get("model") !== "exa/search") return value;
     } else if (hash === "#inspect" && (params.has("input") || params.has("output"))) {
+      allowed.push("lang");
       for (const key of ["input", "output"]) {
         const count = params.get(key);
         if (!/^[0-9]{1,9}$/.test(count) || Number(count) > 100000000 || (key === "input" && !Number(count))) return value;
@@ -1253,6 +1253,7 @@
     } else if (hash && hash !== "#inspect") return value;
     for (const [key, item] of params) {
       if (!allowed.includes(key) || params.getAll(key).length !== 1 ||
+          (key === "lang" && !["python", "js", "go"].includes(item)) ||
           (key === "shell" && item !== "cmd") || (key === "python" && item !== "py") ||
           (key === "client" && !/^[\w-]+$/.test(item))) return value;
     }
@@ -2469,7 +2470,7 @@
     if (url.searchParams.getAll("model").length > 1 ||
         (selected && (!safeId(selected) || !selected.toLowerCase().includes(filter.toLowerCase())))) return false;
     const highlight = selected ? "model=" + encodeURIComponent(selected) + "&" : "";
-    return "../text-cost/?" + highlight + counts + (preferences ? "&" + preferences : "") +
+    return "../text-cost/?" + highlight + counts + (exampleChoices ? "&" + exampleChoices : "") +
       "#compare" + (fields.toString() ? "&" + fields : "");
   }
 

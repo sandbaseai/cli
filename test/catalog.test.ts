@@ -3069,6 +3069,16 @@ test("both calculators share rates and apply whole-request input thresholds", as
     assert.deepEqual(nodes["estimate-model"], {
       href: "https://sandbaseai.github.io/cli/" + lang + "catalog/?input=100&output=50#filters=q=a%2Fb", textContent: "a/b", hidden: false
     });
+    for (const sdk of ["js", "go"]) {
+      run("?model=a/b&lang=" + sdk);
+      for (const link of [nodes.inspect.href, nodes.language.href, nodes["estimate-model"].href]) {
+        assert.equal(new URL(link, "https://example.org/").searchParams.get("lang"), sdk);
+      }
+    }
+    for (const invalid of ["unknown", "js&lang=go"]) {
+      run("?model=a/b&lang=" + invalid);
+      assert.ok(!nodes.inspect.href.includes("lang="));
+    }
     nodes.input.valueAsNumber = 99;
     run();
     assert.equal(nodes.estimate.textContent, "$0.000199");
