@@ -342,11 +342,13 @@
         directory.search = choices.toString();
         catalog.href = directory.href;
         const result = document.querySelector("#example-result");
-        if (result && model) {
-          directory.hash = "filters=" + new URLSearchParams({ q: model });
+        if (result) {
+          directory.hash = model ? "filters=" + new URLSearchParams({ q: model }) : "sdk";
           result.href = directory.href;
         }
         if (model) choices.set("model", model);
+        const home = document.querySelector("#example-home");
+        if (home) home.search = choices.toString();
         for (const auth of document.querySelectorAll("a[data-example-auth]")) {
           const target = new URL(auth.href);
           target.search = choices.toString();
@@ -855,12 +857,15 @@
         link.href = target.href;
       }
     }
-    for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"], ["#quota-help", "api-quota/"]]) {
+    for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"], ["#offline-help", "sdk-offline/"], ["#quota-help", "api-quota/"]]) {
       const help = document.querySelector(selector);
       if (!help) continue;
       const url = new URL(path, location.href);
       if (quotaReturn() && path.startsWith("windows/")) url.searchParams.set("return", "quota");
-      if (windows && (selector === "#key-help" || selector === "#quota-help")) url.searchParams.set("shell", "cmd");
+      const sdk = selector === "#offline-help" || selector === "#key-help";
+      if (sdk && exampleLanguage !== "python") url.searchParams.set("lang", exampleLanguage);
+      if (selector === "#offline-help" && keepModel) url.hash = "examples";
+      if (windows && (sdk || selector === "#quota-help")) url.searchParams.set("shell", "cmd");
       if (python === "py -3") url.searchParams.set("python", "py");
       if (client.value) url.searchParams.set("client", client.value);
       if (keepModel && (selector !== "#quota-help" || dataApi)) {
@@ -872,6 +877,7 @@
       const next = new URL(base);
       if (quotaReturn() && !preview) next.searchParams.set("return", "quota");
       if (client.value) next.searchParams.set("client", client.value);
+      if (exampleLanguage !== "python") next.searchParams.set("lang", exampleLanguage);
       if (preview) next.searchParams.set("model", "exa/search");
       else if (keepModel) {
         next.searchParams.set("model", model);
