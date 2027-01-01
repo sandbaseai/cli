@@ -121,7 +121,8 @@
     if (!scriptUrl || typeof fetch !== "function" || navigator.connection?.saveData) return;
     // Only fetch the shared asset, never the ID from the address bar.
     const asset = new URL("search-v2-summary.json.gz", scriptUrl);
-    const response = await fetch(asset, { credentials: "omit", referrerPolicy: "no-referrer", priority: "low" });
+    const signal = globalThis.AbortSignal?.timeout?.(10000);
+    const response = await fetch(asset, { signal, credentials: "omit", referrerPolicy: "no-referrer", priority: "low" });
     if (!response.ok) return;
     const bytes = new Uint8Array(await response.arrayBuffer());
     const data = bytes[0] === 0x1f && bytes[1] === 0x8b
@@ -356,8 +357,17 @@
       if (source && model) {
         source.hidden = true;
         source.removeAttribute("href");
+        const status = document.querySelector("#example-status");
+        function unavailable() {
+          if (status) status.textContent = t(
+            "Couldn’t verify the example link. You can still check the ID locally below.",
+            "暂时无法验证示例链接。仍可用下方命令在本地检查这个 ID。"
+          );
+        }
+        if (status) status.textContent = t("Checking the example link…", "正在检查示例链接…");
         loadExamples(document.currentScript?.src).then(records => {
-          if (!records) return;
+          if (!records) return unavailable();
+          if (status) status.textContent = "";
           if (records.get(id)) {
             source.href = exampleUrl(id);
             source.hidden = false;
@@ -372,7 +382,7 @@
           document.querySelector("#example-manual").hidden = true;
           const result = document.querySelector("#example-result");
           if (result) result.href = catalog.href;
-        }).catch(() => { /* The local checker still works offline. */ });
+        }).catch(unavailable);
       }
       powershell.checked = python === "py -3";
       function refreshExample(syncAddress = false) {
