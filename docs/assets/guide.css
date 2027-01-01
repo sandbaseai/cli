@@ -65,3 +65,6 @@ pre[data-copy] + button:is(:hover,:focus-visible) { color: #d9ff43; }
   pre[data-copy] + button { padding-inline: .875rem; }
 }
 h1 .phrase { display: inline-block; max-width: 100%; }
+
+.skip { position: fixed; inset: 8px auto auto 12px; z-index: 100; padding: 8px 12px; background: var(--surface); border: 2px solid var(--accent); }
+.skip:not(:focus) { transform: translateY(-150%); }

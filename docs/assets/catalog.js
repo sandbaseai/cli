@@ -2904,6 +2904,8 @@
   const interactive = get("interactive-directory");
   const fallback = get("static-directory");
   if (interactive && fallback) {
+    const skip = get("skip-directory");
+    if (skip) skip.href = "#query";
     interactive.hidden = false;
     fallback.hidden = true;
   }

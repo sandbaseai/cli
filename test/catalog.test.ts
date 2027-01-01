@@ -3314,6 +3314,8 @@ test("every sitemap page has reciprocal language links and a localized share pre
     assert.equal(new Set(copyLabels).size, copyLabels.length, file);
     assert.ok(copyLabels.every(label => label?.trim() && !/^(Copy|复制)$/i.test(label.trim())), file);
     assert.equal(meta("og:url"), urls[i]);
+    const skip = html.match(/<body[^>]*>\s*<a class="skip"[^>]*href="#([^"]+)"/)?.[1];
+    assert.ok(skip && html.includes('id="' + skip + '"'), file);
     assert.equal(meta("og:site_name"), "SandBase CLI", file);
     assert.equal(meta("og:locale"), file.startsWith("zh/") ? "zh_CN" : "en_US");
     assert.equal(meta("og:locale:alternate"), file.startsWith("zh/") ? "en_US" : "zh_CN", file);
@@ -3478,7 +3480,7 @@ test("data API quota guides distinguish eligibility from remaining calls without
       assert.ok(freePage.includes("data-model-link data-fixed-model " + target));
     }
     assert.ok(guide.includes('data-model-link href="../?return=quota#install"'));
-    assert.ok(guide.includes('<main class="quota-guide">'));
+    assert.ok(guide.includes('<main class="quota-guide" id="main" tabindex="-1">'));
     assert.equal(guide.match(/<label class="quota-shell" hidden>.*?<\/label>\s*<pre data-copy=/g)?.length, 2);
     const checks = guide.split('<nav class="quota-checks"')[1]!.split("</nav>")[0]!;
     assert.deepEqual([...checks.matchAll(/href="#([^"]+)"/g)].map(match => match[1]), ["eligibility", "remaining"]);
