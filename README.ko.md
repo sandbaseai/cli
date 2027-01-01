@@ -159,7 +159,7 @@ sandbase connect --client minimax-code
 - **URL이나 CLI 인수에 시크릿 없음** — OAuth device flow + PKCE
 - **제한된 파일 권한** — 인증 정보 `0600`으로 저장
 - **자동 롤백** — 실패 시 모든 것이 깨끗하게 복원
-- **언제든 취소** — [SandBase Dashboard](https://sandbase.ai/console/keys)에서 원클릭
+- **언제든 취소** — [SandBase Dashboard](https://www.sandbase.ai/console/keys)에서 원클릭
 
 ---
 

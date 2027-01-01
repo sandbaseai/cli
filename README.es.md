@@ -157,7 +157,7 @@ Ejecuta cada comando por separado. Sustituye `codex` por el ID de tu cliente en 
 - **Cero secretos en URLs o argumentos CLI** — OAuth device flow + PKCE
 - **Permisos de archivo restringidos** — Credenciales guardadas con `0600`
 - **Rollback automático** — Si algo falla, todo se revierte
-- **Revocar en cualquier momento** — Un clic en el [Dashboard](https://sandbase.ai/console/keys)
+- **Revocar en cualquier momento** — Un clic en el [Dashboard](https://www.sandbase.ai/console/keys)
 
 ---
 

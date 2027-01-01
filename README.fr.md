@@ -157,7 +157,7 @@ Exécutez les commandes séparément. Remplacez `codex` par l’identifiant du c
 - **Zéro secret dans les URLs ou arguments** — OAuth device flow + PKCE
 - **Permissions de fichier restreintes** — Identifiants en `0600`
 - **Rollback automatique** — En cas d'échec, tout est restauré
-- **Révocation à tout moment** — [Dashboard SandBase](https://sandbase.ai/console/keys)
+- **Révocation à tout moment** — [Dashboard SandBase](https://www.sandbase.ai/console/keys)
 
 ---
 
