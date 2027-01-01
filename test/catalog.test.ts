@@ -1080,6 +1080,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   let focused: Element | undefined;
   class Element {
     children: Element[] = [];
+    closest() { return null; }
+    getClientRects() { return [{}]; }
     insertBefore(child: Element, before: Element) {
       this.children = this.children.filter(node => node !== child);
       this.children.splice(this.children.indexOf(before), 0, child);
@@ -4136,7 +4138,10 @@ test("switching guide launchers clears completed and pending copy feedback", asy
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   const toggle = { parentElement: {}, checked: false, onchange() {} };
+  let visible = true;
   const version = {
+    closest: (selector: string) => !visible && selector === "details:not([open])" ? {} : null,
+    getClientRects: () => [{}],
     textContent: "sandbase --version", isConnected: true,
     replaceChildren(...parts: (string | { textContent: string })[]) {
       this.textContent = parts.map(part => typeof part === "string" ? part : part.textContent).join("");
@@ -4152,7 +4157,7 @@ test("switching guide launchers clears completed and pending copy feedback", asy
     querySelector: (s: string) => s === "#guide-npx" ? toggle : null,
     querySelectorAll: (s: string) => s === "[data-copy]" ? [install] : s === ".client-guide main code" ? [version] : [],
     createElement(tag: string) {
-      const node = { textContent: "", async onclick() {}, setAttribute() {}, append() {}, after() {} };
+      const node = { getClientRects: () => [{}], textContent: "", async onclick() {}, setAttribute() {}, append() {}, after() {} };
       if (tag === "button") buttons.push(node);
       return node;
     }
@@ -4180,5 +4185,12 @@ test("switching guide launchers clears completed and pending copy feedback", asy
   toggle.onchange();
   finish();
   await pending;
+  assert.equal(check.textContent, label);
+  let deny!: () => void;
+  write = () => new Promise<void>((_, reject) => { deny = () => reject(new Error("denied")); });
+  const hidden = check.onclick();
+  visible = false;
+  deny();
+  await hidden;
   assert.equal(check.textContent, label);
 });

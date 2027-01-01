@@ -348,15 +348,15 @@
       const current = ++copyRevision;
       clearCopyFeedback?.();
       const text = code.textContent;
+      let copied = false;
       try {
         await navigator.clipboard.writeText(text);
-        if (current !== copyRevision || code.textContent !== text) return;
-        button.textContent = t("Copied", "已复制");
-      } catch {
-        if (current !== copyRevision || code.textContent !== text) return;
-        window.getSelection()?.selectAllChildren(code);
-        button.textContent = t("Copy manually", "请手动复制");
-      }
+        copied = true;
+      } catch { /* The user can still copy visible text manually. */ }
+      if (current !== copyRevision || code.textContent !== text ||
+          code.closest("details:not([open])") || !code.getClientRects().length || !button.getClientRects().length) return;
+      if (!copied) window.getSelection()?.selectAllChildren(code);
+      button.textContent = copied ? t("Copied", "已复制") : t("Copy manually", "请手动复制");
       button.ariaLabel = button.textContent + " · " + name;
       clearCopyFeedback = button.resetFeedback;
       timer = setTimeout(button.resetFeedback, 3000);
