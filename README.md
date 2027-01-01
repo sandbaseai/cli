@@ -74,6 +74,19 @@ npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
 
+<details>
+<summary>Windows PowerShell · Preview Codex setup without a global install</summary>
+
+The first run may download the CLI. This only prints commands, without signing in or editing your configuration.
+
+```powershell
+npx.cmd -y @sandbaseai/cli@latest catalog --client codex
+```
+
+If PowerShell blocks `npx.ps1`, use `npx.cmd`. [Check Node.js and installation permissions](https://sandbaseai.github.io/cli/windows/?client=codex#try)
+
+</details>
+
 If a mirror returns `E404` for the CLI archive and your network permits public npm access, retry the installation with `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`. This leaves your registry settings unchanged. Run `sandbase --version` to verify the install.
 
 Or install the official Homebrew formula on macOS or Linux:

@@ -70,6 +70,19 @@ npm install -g @sandbaseai/cli@latest
 sandbase --version
 ```
 
+<details>
+<summary>Windows PowerShell · 无需全局安装，预览 Codex 接入</summary>
+
+首次运行可能下载 CLI。只显示接入命令，不会登录或修改配置。
+
+```powershell
+npx.cmd -y @sandbaseai/cli@latest catalog --client codex
+```
+
+如果 PowerShell 拦截了 `npx.ps1`，请使用 `npx.cmd`。[检查 Node.js 和安装权限](https://sandbaseai.github.io/cli/zh/windows/?client=codex#try)
+
+</details>
+
 如果镜像下载 CLI 压缩包时返回 `E404`，且允许使用 npm 官方源，可运行 `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest` 临时切换来源，成功后运行 `sandbase --version`。
 
 macOS 或 Linux 用户也可以使用 Homebrew。
