@@ -116,6 +116,32 @@ test("both setup pages offer the catalog's exact client IDs and delivery methods
   }
 });
 
+test("client setup notes follow configuration overrides in resolver order", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const overrides = [
+    ["codex", "CODEX_HOME", "/config.toml"],
+    ["hermes", "HERMES_HOME", "/config.yaml"],
+    ["kimi-cli", "KIMI_SHARE_DIR", "/mcp.json"],
+    ["kiro-cli", "KIRO_HOME", "/settings/mcp.json"],
+    ["minimax-code", "MINIMAX_DATA_DIR", "/mcp.json"],
+    ["minimax-code", "MAVIS_DATA_DIR", "/mcp.json"],
+    ["crush", "CRUSH_GLOBAL_CONFIG", ""],
+    ["opencode", "OPENCODE_CONFIG", ""],
+  ] as const;
+  for (const locale of ["", "zh/"]) {
+    const html = await readFile("docs/" + locale + "index.html", "utf8");
+    for (const [id, key, suffix] of overrides) {
+      const note = html.split(`<p id="config-${id}">`)[1]!.split("</p>")[0]!;
+      assert.ok(note.includes(`<code>${key}</code>`), id);
+      assert.equal(configPath(id, { [key]: "custom" }).replaceAll("\\", "/"), "custom" + suffix);
+      if (suffix) assert.ok(note.includes(suffix.slice(1)));
+      if (id === "minimax-code") assert.ok(note.indexOf("MINIMAX_DATA_DIR") < note.indexOf("MAVIS_DATA_DIR"));
+    }
+  }
+  assert.equal(configPath("minimax-code", { MINIMAX_DATA_DIR: "first", MAVIS_DATA_DIR: "second" })
+    .replaceAll("\\", "/"), "first/mcp.json");
+});
+
 test("the bundled Skill lists exactly the supported client IDs", async () => {
   const { readFile } = await import("node:fs/promises");
   const skill = await readFile("skills/sandbase/SKILL.md", "utf8");
