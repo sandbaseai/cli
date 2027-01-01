@@ -795,8 +795,8 @@
         toolOwners.set(tool, toolOwners.has(tool) ? null : name);
       }
     }
-    const name = toolOwners.get(currentId);
-    return examples.get(name) ? name : "";
+    // Resolve identity independently of callability so planned IDs retain their status.
+    return toolOwners.get(currentId) || "";
   }
   const editor = document.querySelector("#model-editor");
   if (editor) {
