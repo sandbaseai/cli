@@ -237,8 +237,9 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 }
 
 #install .install-commands.command { padding-left: 2.75rem; }
-#install:focus-visible { outline: none; }
-#install:focus-visible > .intro h2 { text-decoration: underline var(--accent) 2px; text-underline-offset: .25em; }
+:is(#install, #connect):focus-visible { outline: none; }
+#install:focus-visible > .install-start > .intro h2,
+#connect:focus-visible > .intro h2 { text-decoration: underline var(--accent) 2px; text-underline-offset: .25em; }
 .compat { margin: 0; font-size: .94rem; color: var(--muted); }
 @media (min-width: 821px) {
   @supports (grid-template-rows: subgrid) {
