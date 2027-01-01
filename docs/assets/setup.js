@@ -331,7 +331,6 @@
       const source = document.querySelector("#example-source");
       if (source && model) {
         source.href = exampleUrl(model);
-        source.textContent = model;
       }
       powershell.checked = python === "py -3";
       function refreshExample(syncAddress = false) {

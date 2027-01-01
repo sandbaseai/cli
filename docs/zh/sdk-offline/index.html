@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="下载一份 SandBase 源码包，在 Windows、macOS 或 Linux 上离线测试 Python、JavaScript 和 Go SDK。无需 pip、npm、Go 模块代理或 API 密钥，附命令和预期结果。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-sdk-offline.png">
 <meta name="twitter:image:alt" content="离线测试 Python、JavaScript 和 Go SDK | SandBase">
-<script defer src="../../assets/setup.js?v=8727d69aabaa"></script>
+<script defer src="../../assets/setup.js?v=845d26ac7c7e"></script>
 <style>
 #example-options:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; }
 #example-options label { display:flex; align-items:center; min-height:44px; gap:8px; }
@@ -61,7 +61,7 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <p>SDK 包名旁应显示 <code>ok</code>，示例目录显示 <code>no test files</code> 属正常情况。若找不到模块，请检查 <code>sdk/go/go.mod</code> 是否存在。</p>
 <h2 id="examples">离线检查目录里的调用示例</h2>
 <p><a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">下载 ZIP</a> 并解压，在 <code>sandbase-main</code> 目录用 Python 3.9+ 检查示例。成功时显示 <code>OK</code>，不会运行示例或验证密钥。</p>
-<p><code id="example-id">exa/search</code></p>
+<p><code id="example-id">exa/search</code> · <a id="example-source" href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">查看调用示例</a></p>
 <p id="example-error" role="alert" hidden>链接中的 ID 无效，请从目录重新选择。</p>
 <div id="example-check">
 <div id="example-options" hidden>
@@ -73,11 +73,11 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <p>Windows PowerShell</p>
 <pre data-copy="复制 PowerShell 示例检查命令"><code>py -3 -I examples/python/check_example.py exa/search</code></pre>
 </div>
-<p>切换语言需要对应的 Node.js 或 Go 环境。</p>
+<p>检查 JavaScript 需要 Node.js，检查 Go 需要 Go 工具链。 <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.zh-CN.md">用模型链接或 inspect 命令离线查找示例</a></p>
 </div>
 <p><a id="example-catalog" href="../catalog/">在目录中选择其他示例</a></p>
 <details id="example-manual"><summary>手动检查已保存的示例（JavaScript 和 Go 无需 Python）</summary>
-<p>打开 <a id="example-source" href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">Exa Search 调用示例</a>，选择一种语言，只复制对应代码块，保存到下方路径。仍在仓库根目录运行检查命令。成功时通常没有输出。这些命令不会执行示例或验证密钥。</p>
+<p>打开 上方的调用示例，选择一种语言，只复制对应代码块，保存到下方路径。仍在仓库根目录运行检查命令。成功时通常没有输出。这些命令不会执行示例或验证密钥。</p>
 <h3>Python</h3>
 <p>保存为 <code>sdk/python/example.py</code>。PowerShell 中将 <code>python3</code> 换成 <code>py -3</code>。</p>
 <pre data-copy="复制 Python 语法检查命令"><code>python3 -m py_compile sdk/python/example.py</code></pre>
