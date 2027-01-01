@@ -1035,7 +1035,7 @@
         panel.append(help);
       }
       row.append(panel);
-      for (const action of row.children) {
+      for (const action of row.querySelectorAll?.("a[href]") ?? row.children) {
         if (action.href) action.ariaLabel = action.textContent + " · " + item.name;
       }
     }
