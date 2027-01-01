@@ -3727,3 +3727,15 @@ test("agent installer keeps setup and rollback separate from installation", asyn
   assert.ok(clientCatalog.some(client => client.id === "codex"));
   for (const block of blocks) assert.doesNotMatch(block, /<client-id>/);
 });
+
+test("homepage footer switches locale through the same setup links as the header", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const [path, href, lang] of [["", "zh/", "zh-CN"], ["zh/", "../", "en"]] as const) {
+    const html = await readFile("docs/" + path + "index.html", "utf8");
+    const locale = `href="${href}" lang="${lang}"`;
+    for (const tag of ["header", "footer"]) {
+      const section = html.split("<" + tag)[1]!.split("</" + tag + ">")[0]!;
+      assert.ok(section.includes(locale), path + tag);
+    }
+  }
+});
