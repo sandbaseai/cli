@@ -956,6 +956,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
         : { generated_at: "now", models: items } };
     }
   };
+  runInNewContext(script, { ...context, window: { addEventListener() {} },
+    location: new URL("https://sandbaseai.github.io/cli/catalog/?client=codex&shell=cmd&python=py&extra=private")
+  });
+  query.value = "demo/chat:free";
+  await lookup.onsubmit({ preventDefault() {} });
+  const helpLinks = results.children[0]!.children.at(-1)!.children.at(-1)!.children;
+  assert.ok(helpLinks.some(link => link.href ===
+    "../free-models/?model=demo%2Fchat%3Afree&python=py&shell=cmd&client=codex#http-402"));
+  requests.length = 0;
+  query.value = "";
   runInNewContext(script, context);
   for (const term of ["免费聊天", "免费对话模型", "免费 模型", "free chat demo",
     "free llm", "Free LLMs", "免费大模型", "免费 大模型", "免费语言模型", "免费LLM", "demo free LLMs", "free chat models", "free language model", "demo/chat:free"]) {
