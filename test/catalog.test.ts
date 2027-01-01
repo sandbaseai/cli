@@ -668,6 +668,7 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(catalog.search, browse.search.slice(1));
   assert.equal(quotaShortcut.hidden, false);
   assert.equal(quotaShortcut.href, quotaHelp.href);
+  assert.equal(quotaHelp.searchParams.get("lang"), "go");
   assert.equal(quotaHelp.searchParams.get("client"), "codex");
   assert.equal(quotaHelp.searchParams.get("model"), "exa/search");
   const upgradeWindows = nodes["#upgrade-windows"] as URL;
@@ -872,7 +873,7 @@ test("task search preserves launcher and client choices without overriding fixed
     assert.equal(link.searchParams.get("python"), "py");
     assert.equal(link.searchParams.has("extra"), false);
     assert.equal(link.searchParams.get("model"), link.pathname.endsWith("api-quota/") ? "exa/search" : null);
-    assert.equal(link.searchParams.get("lang"), link.pathname.endsWith("api-quota/") ? null : "go");
+    assert.equal(link.searchParams.get("lang"), "go");
   }
   assert.equal(links[0]!.hash, "#filters=q=exa%2Fsearch");
   location.searchParams.append("python", "python3");
@@ -1460,7 +1461,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
-    ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py#remaining", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#remaining", "exa/search"],
     ...["`exa/search`", '"exa/search"', "'exa/search'", "“exa/search”", "‘exa/search’", "「sandbase_exa_search」"]
       .map(term => [term, "exa/search"] as const),
     ["sandbase inspect exa/search", "exa/search"],
@@ -2841,7 +2842,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(link.searchParams.get("python"), "py");
     assert.equal(link.searchParams.has("extra"), false);
     assert.equal(link.searchParams.get("model"), link.hash === "#inspect" ? "exa/search" : null);
-    assert.equal(link.searchParams.get("lang"), link.pathname.endsWith("/api-quota/") ? null : "go");
+    assert.equal(link.searchParams.get("lang"), "go");
   }
   assert.deepEqual(links.map(link => link.hash), ["#inspect", "", "#examples", "#connect"]);
 });

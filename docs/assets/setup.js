@@ -126,6 +126,7 @@
       if (client.value) url.searchParams.set("client", client.value);
       if (windows) url.searchParams.set("shell", "cmd");
       if (python === "py -3") url.searchParams.set("python", "py");
+      if (exampleLanguage !== "python") url.searchParams.set("lang", exampleLanguage);
       link.href = url.href;
       link.textContent = t("Return to API quota", "返回查询 API 额度") + arrow;
     } else {
@@ -137,7 +138,7 @@
   function syncSearchLinks() {
     for (const link of document.querySelectorAll("a[data-search-context]")) {
       const url = new URL(link.href);
-      if (exampleLanguage !== "python" && !/\/api-quota\/$/.test(url.pathname)) {
+      if (exampleLanguage !== "python") {
         url.searchParams.set("lang", exampleLanguage);
       }
       const id = link.dataset.searchContext || (client ? client.value : selected);
@@ -163,7 +164,7 @@
         if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
         else if (model) url.searchParams.delete("model");
       }
-      if (keyGuide && exampleLanguage !== "python" && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)) {
+      if (exampleLanguage !== "python" && (quota || windowsReturn || (keyGuide && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)))) {
         url.searchParams.set("lang", exampleLanguage);
       }
       if (windowsReturn && fromQuota && (link === windowsReturn || link.lang || url.pathname === new URL("../", location.href).pathname)) {
@@ -901,6 +902,7 @@
       }
       const target = new URL(path, location.href);
       target.search = choices.toString();
+      if (selector === "#inspect-quota" && exampleLanguage !== "python") target.searchParams.set("lang", exampleLanguage);
       target.searchParams.set("model", id);
       link.href = target.href;
     }
@@ -982,6 +984,7 @@
       if (windows && selector === "#quota-help") url.searchParams.set("shell", "cmd");
       if (python === "py -3") url.searchParams.set("python", "py");
       if (client.value) url.searchParams.set("client", client.value);
+      if (exampleLanguage !== "python") url.searchParams.set("lang", exampleLanguage);
       if (keepModel && (selector !== "#quota-help" || dataApi)) {
         url.searchParams.set("model", model);
       }

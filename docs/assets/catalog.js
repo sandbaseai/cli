@@ -87,7 +87,7 @@
     for (const link of document.querySelectorAll('a[href^="../"]:not([lang])')) {
       const params = new URLSearchParams(link.search);
       for (const [key, value] of choices) params.set(key, value);
-      if (exampleLanguage && (/\/(?:sdk-offline|search|api-key|text-cost)\/$/.test(link.pathname) || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
+      if (exampleLanguage && (/\/(?:sdk-offline|search|api-key|text-cost|api-quota)\/$/.test(link.pathname) || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
       link.search = params.toString();
     }
   }
@@ -1006,7 +1006,7 @@
           "../?model=exa%2Fsearch" + (exampleChoices ? "&" + exampleChoices : "") + "#preview"));
       }
       if (item.type === "api") {
-        row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "")));
+        row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name) + (exampleChoices ? "&" + exampleChoices : "")));
       }
       const preview = /^deepseek\/deepseek-v4\.1-(flash(?:-1214)?):free$/.exec(item.name);
       if (preview && item.type === "llm" && !upcoming) {
@@ -1230,21 +1230,19 @@
     }
     if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost|sdk-offline)\/)?\?[^\s\\]+$/.test(value)) return value;
     const { pathname, hash, searchParams: params } = new URL(value);
-    const allowed = ["model", "shell", "python", "client"];
+    const allowed = ["model", "shell", "python", "client", "lang"];
     if (pathname.endsWith("/text-cost/")) {
       // Look up the model only. A comparison may also carry a selected model.
       const fragment = new URLSearchParams(hash.slice(1));
       if ([...fragment.keys()].some(key => !["filter", "catalog"].includes(key) || fragment.getAll(key).length !== 1)) return value;
-      allowed.push("input", "output", "lang");
+      allowed.push("input", "output");
     } else if (pathname.endsWith("/sdk-offline/")) {
       if (hash && hash !== "#examples") return value;
-      allowed.push("lang");
     } else if (pathname.endsWith("/api-quota/")) {
       if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#examples", "#chat"].includes(hash)) return value;
     } else if (hash === "#preview") {
       if (params.get("model") !== "exa/search") return value;
     } else if (hash === "#inspect" && (params.has("input") || params.has("output"))) {
-      allowed.push("lang");
       for (const key of ["input", "output"]) {
         const count = params.get(key);
         if (!/^[0-9]{1,9}$/.test(count) || Number(count) > 100000000 || (key === "input" && !Number(count))) return value;
