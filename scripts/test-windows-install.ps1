@@ -25,6 +25,12 @@ if ($PSVersionTable.PSEdition -eq 'Core') {
     $install = $retryInstall
 }
 # Exercise the public package before the per-user installation adds sandbase to PATH.
+foreach ($readme in 'README.md', 'README.zh-CN.md') {
+    $lines = Get-Content $readme -Encoding UTF8
+    if ($lines -cnotcontains 'npx.cmd -y @sandbaseai/cli@latest catalog --client codex') {
+        throw "Missing Windows Codex preview in $readme"
+    }
+}
 $preview = @(npx.cmd -y @sandbaseai/cli@latest catalog --client codex)
 if ($LASTEXITCODE -ne 0) { throw 'Could not preview Codex with npx.cmd' }
 foreach ($action in @('connect', 'doctor')) {
