@@ -280,6 +280,8 @@ test("localized guides preserve the selected client and language during recovery
       const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
       assert.ok(optional.includes("v0.3.30"));
       assert.ok(page.includes('data-search-context="' + id + '" href="../../search/#snapshot"'));
+      assert.ok(page.includes('data-search-context="' + id + '" href="../../catalog/"'));
+      assert.equal(page.split('href="../../catalog/"').length, 2);
       assert.ok(optional.includes('"id": "' + id + '"') && optional.includes("sandbase catalog --json"));
       assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));
       assert.ok(page.includes('data-model-link href="../../api-key/?client=' + id + '#http-401"'));
