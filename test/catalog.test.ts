@@ -2023,6 +2023,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const unitChoice = unitField.children.find(node => node.children.length > 0)!.children[0]!;
   assert.equal(Reflect.get(unitChoice, "ariaLabel"), "允许值 (7) · price_unit · demo/batch");
   const visibleFields = () => otherFields.filter(row => !Reflect.get(row, "hidden")).map(row => row.children[0]!.textContent);
+  filter.value = "tragets";
+  filter.oninput();
+  assert.equal(correction.value, "targets");
+  filter.value = "targets";
+  filter.oninput();
+  assert.match(optional.children[1]!.children[1]!.textContent, /匹配 1 \/ 17 项.*上方必填项：targets/);
+  assert.equal(Reflect.get(offlineFields, "hidden"), false);
+  assert.match(offlineFields.children[2]!.textContent, /--field targets --json/);
+  assert.deepEqual(visibleFields(), []);
   filter.value = "maxprcie";
   filter.oninput();
   assert.equal(correction.hidden, false);

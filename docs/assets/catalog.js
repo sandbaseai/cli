@@ -574,8 +574,8 @@
     "omio/search": ["376217", "376946", t("Omio place ID", "Omio 地点 ID")]
   };
 
-  function fieldFilter(keys, lines, name, initial) {
-    const label = element("label", t("Filter these fields by name", "按字段名筛选下列参数"));
+  function fieldFilter(keys, lines, name, initial, required) {
+    const label = element("label", t("Find fields by name", "按名称查找字段"));
     label.className = "field-filter";
     const input = element("input", "");
     input.type = "search";
@@ -587,7 +587,8 @@
     const count = element("span", "");
     count.setAttribute("role", "status");
     const normalize = text => text.toLowerCase().replace(/[\s_-]+/g, "");
-    const names = keys.map(normalize);
+    const allKeys = keys.concat(required);
+    const names = allKeys.map(normalize);
     const correction = element("button", "");
     correction.type = "button";
     correction.hidden = true;
@@ -609,13 +610,15 @@
       // The sticky filter may be far below the start of a long field list.
       const pinned = label.getBoundingClientRect?.().top === 0 && label.isConnected;
       const query = normalize(input.value);
-      let matches = 0;
+      // Required fields stay visible above the filter, even when they do not match.
+      const above = query ? required.filter((_, i) => names[keys.length + i].includes(query)) : [];
+      let matches = above.length;
       lines.forEach((line, i) => {
         line.hidden = !names[i].includes(query);
         if (!line.hidden) matches++;
       });
       const close = !matches && query.length >= 4
-        ? keys.filter((key, i) => nearId(query, names[i]) && /^[a-z][a-z0-9_-]*$/i.test(key)) : [];
+        ? allKeys.filter((key, i) => nearId(query, names[i]) && /^[a-z][a-z0-9_-]*$/i.test(key)) : [];
       correction.hidden = close.length !== 1;
       correction.value = correction.hidden ? "" : close[0];
       correction.textContent = correction.hidden ? "" : t("Use " + close[0], "改用 " + close[0]);
@@ -626,9 +629,13 @@
       command.textContent = offline.hidden ? "" :
         launcher + " examples/python/import_catalog.py --show " + name + " --field " + query + " --json";
       count.textContent = !query ? "" : matches
-        ? t(matches + " of " + keys.length + " fields", "匹配 " + matches + " / " + keys.length + " 项")
+        ? t(matches + " of " + allKeys.length + " fields", "匹配 " + matches + " / " + allKeys.length + " 项")
         : !correction.hidden ? t("Did you mean " + close[0] + "?", "你要找的是 " + close[0] + " 吗？")
         : t("No matching fields. Clear the filter or try a shorter name.", "没有匹配的字段。清空筛选或输入更短的名称。");
+      if (above.length) {
+        const hint = above.length <= 2 ? above.join(", ") : String(above.length);
+        count.textContent += t(" · Required above: ", " · 上方必填项：") + hint;
+      }
       if (pinned) label.parentElement.querySelector("summary").scrollIntoView({ block: "start" });
     };
     if (initial) {
@@ -806,7 +813,7 @@
           if (others.length >= 12) {
             const initial = pastedField?.id === item.name ? pastedField.query : "";
             if (initial) extra.open = true;
-            extra.append(...fieldFilter(others, lines, item.name, initial));
+            extra.append(...fieldFilter(others, lines, item.name, initial, schema.required));
           }
           extra.append(...lines);
           rows.push(extra);
