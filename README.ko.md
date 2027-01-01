@@ -175,6 +175,7 @@ SandBase로 설정 시간을 절약했다면 [프로젝트에 Star를 남겨 주
 
 ## 실전 가이드
 
+- [SandBase 문서](https://www.sandbase.ai/docs/ko/)
 - [공식 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 
 ## 라이선스
