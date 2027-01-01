@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Gib deinem KI-Agenten Superkräfte. Ein Befehl. 8.500+ KI-Modelle und APIs.</strong>
+    <strong>Verbinde Codex oder Claude Code über MCP mit SandBase. Suche im Terminal nach Modellen und APIs, prüfe Preise und verfolge Aufträge.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | Deutsch | <a href="./README.pt-BR.md">Português</a>
@@ -80,8 +80,9 @@ Bestätige die Anmeldung im Browser. Öffnet sich kein Browser, rufe den Link au
 
 ## SandBase Open-Source-Stack
 
+- **[SandBase SDK](https://github.com/sandbaseai/sandbase#start-here)** — Beispiele für Python, TypeScript, Go und HTTP.
 - **[SandBase Harness](https://github.com/sandbaseai/sandbase-harness)** — selbst gehostete Agent-Runtime mit persistenten Sitzungen, Sandbox-Isolation, Freigaben, Audit und Replay.
-- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — 88 installierbare Skills für Recherche, Social Intelligence, Marketing und Geschäftsabläufe.
+- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — Installierbare Skills für Recherche, Social Intelligence, Marketing und Geschäftsabläufe.
 
 ---
 

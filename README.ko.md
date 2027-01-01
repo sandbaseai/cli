@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>AI 에이전트에 초능력을. 한 줄 명령어로 8,500개 이상의 AI 모델과 API.</strong>
+    <strong>MCP로 Codex나 Claude Code를 SandBase에 연결하세요. 터미널에서 모델과 API를 검색하고 요금과 실행 상태를 확인할 수 있습니다.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | 한국어 | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -80,8 +80,9 @@ sandbase connect
 
 ## SandBase 오픈 소스 스택
 
+- **[SandBase SDK](https://github.com/sandbaseai/sandbase#start-here)** — Python, TypeScript, Go 및 HTTP 예제입니다.
 - **[SandBase Harness](https://github.com/sandbaseai/sandbase-harness)** — 영구 세션, 샌드박스 격리, 승인, 감사 및 재생을 제공하는 셀프 호스팅 에이전트 런타임입니다.
-- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — 리서치, 소셜 인텔리전스, 마케팅 및 비즈니스 워크플로를 위한 설치형 Skills 88개입니다.
+- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — 리서치, 소셜 인텔리전스, 마케팅 및 비즈니스 워크플로를 위한 설치형 Skills입니다.
 
 ---
 

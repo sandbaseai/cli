@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>Donnez des super-pouvoirs à votre agent IA. Une commande. 8 500+ modèles IA et APIs.</strong>
+    <strong>Connectez Codex ou Claude Code à SandBase via MCP. Recherchez des modèles et des API, consultez les tarifs et suivez vos tâches depuis le terminal.</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | <a href="./README.ja.md">日本語</a> | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | Français | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -80,8 +80,9 @@ Validez la connexion dans le navigateur. Si aucun navigateur ne s’ouvre, ouvre
 
 ## Stack open source SandBase
 
+- **[SandBase SDK](https://github.com/sandbaseai/sandbase#start-here)** — Exemples en Python, TypeScript, Go et HTTP.
 - **[SandBase Harness](https://github.com/sandbaseai/sandbase-harness)** — runtime d'agents auto-hébergé avec sessions persistantes, isolation, approbations, audit et relecture.
-- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — 88 Skills installables pour la recherche, la veille sociale, le marketing et les workflows métier.
+- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — Skills installables pour la recherche, la veille sociale, le marketing et les workflows métier.
 
 ---
 

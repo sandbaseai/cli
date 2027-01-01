@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">@sandbaseai/cli</h1>
   <p align="center">
-    <strong>AIエージェントに超能力を。1コマンドで8,500以上のAIモデルとAPI。</strong>
+    <strong>MCP で Codex や Claude Code を SandBase に接続。ターミナルからモデルや API を検索し、料金や実行状況を確認できます。</strong>
   </p>
   <p align="center">
     <a href="./README.md">English</a> | <a href="./README.zh-CN.md">中文</a> | 日本語 | <a href="./README.ko.md">한국어</a> | <a href="./README.es.md">Español</a> | <a href="./README.fr.md">Français</a> | <a href="./README.de.md">Deutsch</a> | <a href="./README.pt-BR.md">Português</a>
@@ -80,8 +80,9 @@ sandbase connect
 
 ## SandBase オープンソーススタック
 
+- **[SandBase SDK](https://github.com/sandbaseai/sandbase#start-here)** — Python、TypeScript、Go、HTTP のサンプルコード。
 - **[SandBase Harness](https://github.com/sandbaseai/sandbase-harness)** — 永続セッション、サンドボックス分離、承認、監査、リプレイを備えたセルフホスト型エージェントランタイム。
-- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — リサーチ、ソーシャルインテリジェンス、マーケティング、ビジネス向けのインストール可能な 88 Skills。
+- **[SandBase Agent Skills](https://github.com/sandbaseai/sandbase-skills)** — リサーチ、ソーシャルインテリジェンス、マーケティング、ビジネス向けのインストール可能な Skills。
 
 ---
 
