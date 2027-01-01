@@ -936,9 +936,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   });
   assert.deepEqual(commands[1]!.children.map(node => node.textContent), ["--show", "--json"]);
   assert.equal(commands[7]!.textContent, "sandbase_demo_chat_free");
-  for (const button of [firstRow[1], commands[2], commands[5], commands[8]]) {
+  const copyControls = [firstRow[1]!, commands[2]!, commands[5]!, commands[8]!];
+  const originalLabels = copyControls.map(button => button.textContent);
+  for (const button of copyControls) {
     await (button as unknown as { onclick(): Promise<void> }).onclick();
   }
+  assert.deepEqual(copyControls.map(button => button.textContent), [...originalLabels.slice(0, 3), "已复制"]);
   assert.deepEqual(copied, ["demo/chat:free",
     "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free",
     "sandbase_demo_chat_free"]);
@@ -3047,7 +3050,7 @@ test("estimate links use public URLs and discard unrelated parameters, including
       input: { ...field(20), value: "2e1" }, output: { ...field(0), value: "0.0" }, filter: { value: "", addEventListener() {} }, manual,
       "python-launcher": { checked: false, onchange() {} }, "compare-python-launcher": { checked: false },
       python: { textContent: "" }, "copy-estimate-python": { onclick: async () => {} },
-      "estimate-command-manual": { ...manual },
+      "estimate-command-manual": { ...manual }, status: { textContent: "" }, "estimate-command-status": { textContent: "" },
       language: { href: "file:///local/example.html" }, model: { ...field(0), add() {} },
       details: { hidden: true }, share: { addEventListener(_: string, fn: typeof click) { click = fn; } }
     };
@@ -3062,6 +3065,8 @@ test("estimate links use public URLs and discard unrelated parameters, including
     assert.equal(copied, link);
     await nodes["copy-estimate-python"].onclick();
     assert.equal(copied, "python3 examples/python/estimate_text.py '" + link + "'");
+    assert.equal(nodes.status.textContent, "");
+    assert.ok(nodes["estimate-command-status"].textContent);
     assert.equal(nodes.python.textContent, copied);
     const counts = new URL(nodes.language.href).searchParams;
     assert.equal(counts.get("input"), "20");
@@ -3082,6 +3087,7 @@ test("estimate links use public URLs and discard unrelated parameters, including
     assert.equal(manual.hidden, false);
     assert.equal(manual.value, link);
     await nodes["copy-estimate-python"].onclick();
+    assert.equal(manual.hidden, true);
     assert.equal(nodes["estimate-command-manual"].value, copied);
   }
 });

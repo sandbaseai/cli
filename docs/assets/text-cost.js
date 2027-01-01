@@ -355,9 +355,17 @@
   function offlineCommand(comparing) {
     return (windowsPython ? "py -3" : "python3") + " examples/python/estimate_text.py '" + shareUrl(comparing) + "'";
   }
+  function resetCopyFeedback() {
+    for (const label of [status, comparisonStatus, commandStatus, estimateStatus]) label.textContent = "";
+    for (const field of [manual, comparisonManual, commandManual, estimateManual]) {
+      field.hidden = true;
+      field.value = "";
+    }
+  }
   async function copyLink(comparing, status, manual, command = false) {
     if (comparing ? !compare.open || compareShare.disabled : get("details").hidden) return;
     const current = ++revision;
+    resetCopyFeedback();
     const value = command ? offlineCommand(comparing) : shareUrl(comparing);
     try {
       await navigator.clipboard.writeText(value);
@@ -406,11 +414,7 @@
       fields.join(t(", ", "、")) + t(" before estimating.", "，再估算费用。") : "";
     renderComparison();
     revision++;
-    for (const label of [status, comparisonStatus, commandStatus, estimateStatus]) label.textContent = "";
-    for (const field of [manual, comparisonManual, commandManual, estimateManual]) {
-      field.hidden = true;
-      field.value = "";
-    }
+    resetCopyFeedback();
     const id = model.value;
     const row = models[id];
     const prompt = tokens("input");

@@ -326,6 +326,8 @@
     return node;
   }
 
+  let copyRevision = 0;
+  let clearCopyFeedback;
   function copyButton(label, code, name) {
     const button = element("button", label);
     button.type = "button";
@@ -333,23 +335,26 @@
     button.ariaLive = "polite";
     let timer;
     button.resetFeedback = () => {
+      if (clearCopyFeedback === button.resetFeedback) clearCopyFeedback = undefined;
       clearTimeout(timer);
       button.textContent = label;
       button.ariaLabel = label + " · " + name;
     };
     button.onclick = async () => {
+      const current = ++copyRevision;
+      clearCopyFeedback?.();
       const text = code.textContent;
-      clearTimeout(timer);
       try {
         await navigator.clipboard.writeText(text);
-        if (code.textContent !== text) return;
+        if (current !== copyRevision || code.textContent !== text) return;
         button.textContent = t("Copied", "已复制");
       } catch {
-        if (code.textContent !== text) return;
+        if (current !== copyRevision || code.textContent !== text) return;
         window.getSelection()?.selectAllChildren(code);
         button.textContent = t("Copy manually", "请手动复制");
       }
       button.ariaLabel = button.textContent + " · " + name;
+      clearCopyFeedback = button.resetFeedback;
       timer = setTimeout(button.resetFeedback, 3000);
     };
     return button;
