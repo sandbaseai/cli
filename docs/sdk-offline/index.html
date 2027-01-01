@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Download one SandBase ZIP and test SDKs without pip, npm, a Go proxy or an API key. Get commands for Windows, macOS and Linux and check each result.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/sdk-offline.png">
 <meta name="twitter:image:alt" content="Test Python, JavaScript and Go SDKs offline | SandBase">
-<script defer src="../assets/setup.js?v=845d26ac7c7e"></script>
+<script defer src="../assets/setup.js?v=f4ec80739faf"></script>
 <style>
 #example-options:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; }
 #example-options label { display:flex; align-items:center; min-height:44px; gap:8px; }
@@ -61,7 +61,7 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 <p>Look for <code>ok</code> beside the SDK package. The examples may report <code>no test files</code>. If Go cannot find the module, check for <code>sdk/go/go.mod</code>.</p>
 <h2 id="examples">Check a catalog example offline</h2>
 <p><a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">Download the ZIP</a>, extract it and check the example with Python 3.9+ from <code>sandbase-main</code>. Look for <code>OK</code>. This does not run the example or verify credentials.</p>
-<p><code id="example-id">exa/search</code> · <a id="example-source" href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">View example code</a></p>
+<p><code id="example-id">exa/search</code> <a id="example-source" href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">View example code</a></p>
 <p id="example-error" role="alert" hidden>Invalid ID. Choose a record from the catalog.</p>
 <div id="example-check">
 <div id="example-options" hidden>
@@ -77,7 +77,7 @@ node --test sdk/typescript/test/client.test.mjs</code></pre>
 </div>
 <p><a id="example-catalog" href="../catalog/">Choose another example in the catalog</a></p>
 <details id="example-manual"><summary>Check saved files manually (no Python needed for JavaScript or Go)</summary>
-<p>Choose one language in the example code linked above. Save only its code block at the path below and run the check from the repository root. Success is usually silent. These checks do not execute the example or validate credentials.</p>
+<p>Choose one language from the model page or its local copy under <code>docs/models</code>. Save only its code block at the path below and run the check from the repository root. Success is usually silent. These checks do not execute the example or validate credentials.</p>
 <h3>Python</h3>
 <p>Save as <code>sdk/python/example.py</code>. In PowerShell replace <code>python3</code> with <code>py -3</code>.</p>
 <pre data-copy="Copy Python syntax check"><code>python3 -m py_compile sdk/python/example.py</code></pre>
