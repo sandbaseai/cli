@@ -8,13 +8,21 @@
   const zh = document.documentElement.lang.startsWith("zh");
   let revision = 0;
 
-  // Keep only the two support fields from Python or CLI free-model diagnostics. Never echo
+  // Keep only the two support fields from SDK or CLI diagnostics. Never echo
   // file names, parser errors, server messages or arbitrary JSON properties.
   function extract(text) {
     let report = JSON.parse(text);
-    const cli = report.error?.free_model_trace;
-    if (cli !== undefined) {
-      if (!["INSUFFICIENT_BALANCE", "TOOL_ERROR"].includes(report.error.code) || "model" in report || "utc" in report) throw new Error();
+    const free = report.error?.free_model_trace;
+    const upstream = report.error?.upstream_trace;
+    if (free !== undefined || upstream !== undefined) {
+      if ("model" in report || "utc" in report || (free !== undefined && upstream !== undefined)) throw new Error();
+      if (upstream !== undefined) {
+        if (report.error.code !== "UPSTREAM") throw new Error();
+        report = upstream;
+      } else {
+        if (!["INSUFFICIENT_BALANCE", "TOOL_ERROR"].includes(report.error.code)) throw new Error();
+        report = free;
+      }
     } else if (!("model" in report)) {
       const fields = [["request_utc", "request_id"], ["requestUtc", "requestId"], ["RequestUTC", "RequestID"]]
         .find(pair => Object.hasOwn(report, pair[0]) && Object.keys(report).every(key => pair.includes(key)));
@@ -25,7 +33,7 @@
     } else if (!["deepseek/deepseek-v4.1-flash:free", "deepseek/deepseek-v4.1-flash-1214:free"].includes(report.model)) {
       throw new Error();
     }
-    const { utc, request_id: id } = cli === undefined ? report : cli;
+    const { utc, request_id: id } = report;
     if (typeof utc !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/.test(utc) ||
         utc.startsWith("0000") || new Date(utc).toISOString() !== utc.slice(0, 19) + ".000Z") throw new Error();
     const trace = { utc };
@@ -58,8 +66,8 @@
 
   function invalid() {
     message.textContent = zh
-      ? "请使用 SDK 请求时间和 ID 字段、check_free_chat.py 的诊断 JSON 或含 free_model_trace 的 CLI 错误 JSON（最大 64 KiB）。"
-      : "Use SDK time and ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace (up to 64 KiB).";
+      ? "请使用 SDK 请求时间和 ID 字段、check_free_chat.py 的诊断 JSON 或含 free_model_trace 或 upstream_trace 的 CLI 错误 JSON（最大 64 KiB）。"
+      : "Use SDK time and ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace or upstream_trace (up to 64 KiB).";
   }
 
   function readPaste(text) {

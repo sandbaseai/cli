@@ -38,7 +38,7 @@
 #trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
 <script defer src="../assets/setup.js?v=fbe44f0ae0a8"></script>
-<script defer src="../assets/free-trace.js?v=75e18248fcc6"></script>
+<script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
 <body>
 <header><a href="../"><img src="../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="zh-CN" href="../zh/free-models/">中文</a></header>
@@ -81,7 +81,7 @@
 <p>Compare the full model ID in your request with the current price listing. Keep the <code>:free</code> suffix. Removing it can select a paid model. A 402 alone does not tell you why the request failed.</p>
 <p>You can report the issue without topping up. Share only the UTC timestamp and request ID, if available. Keep keys, full headers and raw responses private.</p>
 <details id="trace-reader" hidden><summary>Extract support details in your browser</summary>
-<p id="trace-help">Use SDK time and request ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace. Processing stays on this device. Pasted text clears immediately. Never include keys or headers.</p>
+<p id="trace-help">Use SDK time and request ID fields, check_free_chat.py JSON or CLI error JSON containing free_model_trace or upstream_trace. Processing stays on this device. Pasted text clears immediately. Never include keys or headers.</p>
 <details><summary>Extract time and request ID from an SDK error</summary>
 <p>Use the SDK error already caught as <code>err</code>. Paste only the printed JSON. No new request is needed.</p>
 <details><summary>Python</summary>
@@ -124,6 +124,7 @@ fmt.Println(string(trace))</code></pre>
 <p>For HTTP 402 on a zero-balance workspace, check <a href="https://github.com/sandbaseai/sandbase/issues/3">existing issue #3</a> and add new evidence there if it matches. For a different failure, use the <a href="https://github.com/sandbaseai/sandbase/issues/new?template=free-model.yml">free model report form</a>. GitHub issues are public. Keep diagnostic files private.</p>
 <h3 id="http-503">Does HTTP 503 mean I need credit?</h3>
 <p>The service was unavailable for this request. A 503 cannot establish zero-balance eligibility. When trying later, keep the original <code>:free</code> suffix to avoid switching to a paid model.</p>
+<p>If a submission returned 503, check <code>sandbase runs list</code> before submitting again. Already have the CLI error JSON? <a href="#trace-reader">Extract the time and request ID locally</a>.</p>
 <h3 id="http-429">When can I retry after HTTP 429?</h3>
 <p>For 429 or 503, the script reads <code>Retry-After</code> when available. Wait the number of seconds in <code>retry_after_seconds</code> or until the UTC time in <code>retry_at_utc</code>. If neither appears, try later. Avoid retry loops.</p>
 <h3 id="http-401">What should I check after HTTP 401?</h3>

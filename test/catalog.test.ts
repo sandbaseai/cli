@@ -3457,7 +3457,13 @@ test("offline support extracts only trace fields and clears stale file reads", a
   assert.equal(paste.value, "");
   paste.oninput();
   assert.deepEqual(JSON.parse(code.textContent), { utc, request_id: report.request_id });
-  for (const invalid of [{ error: { ...error, code: "AUTH_FAILED" } }, { error, ...report }, { error: { ...error, free_model_trace: null } }]) {
+  const upstream = { code: "UPSTREAM", upstream_trace: error.free_model_trace, message: "private" };
+  await choose({ error: upstream, run_id: "private" });
+  assert.deepEqual(JSON.parse(code.textContent), { utc, request_id: report.request_id });
+  await choose({ error: { ...upstream, upstream_trace: { utc } } });
+  assert.deepEqual(JSON.parse(code.textContent), { utc });
+  for (const invalid of [{ error: { ...upstream, code: "AUTH_FAILED" } }, { error: { ...upstream, upstream_trace: null } },
+    { error: { ...error, upstream_trace: { utc } } }, { error: { ...error, code: "AUTH_FAILED" } }, { error, ...report }, { error: { ...error, free_model_trace: null } }]) {
     await choose(invalid);
     assert.ok(result.hidden);
     assert.equal(code.textContent, "");
