@@ -1314,8 +1314,16 @@
   function searchText(value) {
     // Match the offline catalog without rewriting URLs, commands or exact platform filters.
     if (value.includes("://") || /^(?:platform:"|sandbase |npx |python3 |py -3 )/i.test(value)) return value;
-    return value.replace(/[Ａ-Ｚａ-ｚ０-９／：．＿－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    const text = value.replace(/[Ａ-Ｚａ-ｚ０-９／：．＿－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
       .replaceAll("\u200b", "").replace(/[Bb]\s+站/g, "b站").trim();
+    // Only strip prose around one complete ID or MCP name. Keep dots in IDs.
+    let candidate = text.replace(/^(?:模型 *ID|model +ID|API +ID) *: */i, "")
+      .replace(/[。，、,；;！!？?]+$/, "").trim();
+    if (candidate.startsWith("**") && candidate.endsWith("**")) candidate = candidate.slice(2, -2).trim();
+    if (['``', '""', "''", "“”", "‘’", "「」"].includes(candidate[0] + candidate.at(-1))) {
+      candidate = candidate.slice(1, -1).trim();
+    }
+    return safeId(candidate) || toolName.test(candidate) ? candidate : text;
   }
 
   function parseQuery(input) {
@@ -2729,7 +2737,8 @@
       output.textContent = t("Search first to share just the filters.", "请先搜索，再分享筛选条件。");
       return;
     }
-    const q = inspectionQuery(get("query").value);
+    const normalized = searchText(value);
+    const q = safeId(normalized) || toolName.test(normalized) ? normalized : value;
     const type = get("type").value;
     const free = get("free").checked;
     const sort = get("price-sort")?.value;
