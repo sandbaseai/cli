@@ -792,6 +792,23 @@ test("homepage derives inspection commands from public links without copying oth
       assert.equal(live.textContent, "sandbase inspect " + id + (free ? ":free" : ""));
     }
   }
+  for (const locale of ["", "zh/"]) {
+    const quota = base + locale + "api-quota/?model=taobao%2Fsearch%2Fitems";
+    const message = nodes["#model-error"] as Block;
+    for (const suffix of ["&client=cursor&client=codex", "&lang=invalid", "&extra=private", "&input=120&output=12", "#unknown"]) {
+      field.value = quota + suffix;
+      input();
+      assert.equal(live.textContent, "sandbase inspect MODEL_ID");
+      assert.equal(catalog.hash, "");
+      assert.match(message.textContent, /full model or API ID/);
+    }
+    for (const section of ["main", "http-503", "trace-reader", "remaining"]) {
+      field.value = quota + "&client=cursor&shell=cmd&lang=go#" + section;
+      input();
+      assert.equal(live.textContent, "sandbase inspect taobao/search/items");
+      assert.equal(message.textContent, "");
+    }
+  }
   for (const value of [base + "?model=demo/other#preview", base + "text-cost/?model=exa/search#preview",
     base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
     "https://sandbaseai.github.io/cli/free-models/?model=demo%2Fa#http-402",
@@ -1503,6 +1520,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#remaining", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#main", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#http-503", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#trace-reader", "exa/search"],
     ...["`exa/search`", '"exa/search"', "'exa/search'", "“exa/search”", "‘exa/search’", "「sandbase_exa_search」"]
