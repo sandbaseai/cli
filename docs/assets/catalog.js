@@ -1271,6 +1271,10 @@
     "评论热词": ["comment keywords", "comment tokens", "comment word list", "comment word cloud"],
     "用户资料": ["user profile", "user info"],
     "用户信息": ["user profile", "user info"],
+    "笔记搜索": ["search note", "note search"],
+    "搜索笔记": ["search note", "note search"],
+    "笔记评论": ["note comment"],
+    "笔记详情": ["note detail", "note id detail"],
     "视频详情": ["one video", "video detail", "video info", "single video"],
     "热搜": ["hot search", "trending"],
     "粉丝": ["follower", "fans"],
@@ -1281,7 +1285,7 @@
     "今日头条": "toutiao", "头条": "toutiao", "皮皮虾": "pipixia", "西瓜视频": "xigua",
     "苹果商店": "app store", "苹果应用商店": "app store", "谷歌应用商店": "google play",
     "谷歌商店": "google play", "必应地图": "bing maps",
-    抖音: "douyin", 微博: "weibo", 知乎: "zhihu", 快手: "kuaishou",
+    小红书: "xiaohongshu", 抖音: "douyin", 微博: "weibo", 知乎: "zhihu", 快手: "kuaishou",
     哔哩哔哩: "bilibili", b站: "bilibili", 油管: "youtube", 推特: "twitter"
   };
   const platformAliases = { ...platforms, "谷歌": "google", "必应": "bing", "亚马逊": "amazon", "谷歌地图": "google maps" };
@@ -1371,11 +1375,16 @@
     // Match task phrases typed directly or appended to a platform directory link.
     let selectedPlatform = alias ? text : platform?.[1];
     // Match import_catalog.py without conflating video URLs with audio uploads.
-    const video = /^(?:(抖音|douyin|快手|kuaishou|小红书|xiaohongshu|哔哩哔哩|b站|bilibili|油管|youtube|tiktok|vimeo) *)?(视频转文字|视频转写|视频字幕|视频提取字幕|提取视频字幕|提取字幕|字幕|video to text|extract (?:video )?subtitles|video subtitles?|video captions?|video transcripts?)(?: *(?:apis?|接口))?$/.exec(phrase);
-    const videoTask = video && (!video[1] || !(selectedPlatform || vendorSlug));
+    const videoPhrase = phrase.replace(/^(?:提取 *|extract )/, "").replace(/ *(?:apis?|接口)$/, "");
+    const videoPlatform = /^(抖音|douyin|快手|kuaishou|小红书|xiaohongshu|哔哩哔哩|b站|bilibili|油管|youtube|tiktok|vimeo) */.exec(videoPhrase);
+    const videoAction = videoPhrase.slice(videoPlatform?.[0].length || 0);
+    // Bare English tags can also identify video editing models.
+    const videoTask = (selectedPlatform || vendorSlug || !/^(?:subtitles?|captions?)$/.test(phrase)) &&
+      (!videoPlatform || !(selectedPlatform || vendorSlug)) &&
+      /^(?:视频转文字|视频转写|(?:视频)?(?:提取字幕|字幕提取|字幕)|视频文案提取|video to text|(?:extract )?(?:video )?(?:subtitles?|captions?)|video transcripts?)$/.test(videoAction);
     if (videoTask) {
-      const prefix = video[1];
-      if (prefix) selectedPlatform = prefix === "小红书" ? "xiaohongshu" : platforms[prefix] || prefix;
+      const prefix = videoPlatform?.[1];
+      if (prefix) selectedPlatform = platforms[prefix] || prefix;
       tokens.length = 0;
     }
     if (!quotaApi && !selectedPlatform && !vendorSlug) {
