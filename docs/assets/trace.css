@@ -1,0 +1,5 @@
+#trace-paste { display: block; width: 100%; min-height: 48px; margin: .5rem 0 1rem; padding: .75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--control); font: inherit; resize: vertical; }
+#trace-file { display: block; font-size: 1rem; max-width: 100%; min-height: 44px; margin-top: .5rem; }
+#trace-result:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+#trace-result pre { grid-column: 1 / -1; overflow-wrap: anywhere; }
+#trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
