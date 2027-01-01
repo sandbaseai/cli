@@ -1268,6 +1268,22 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     items.pop();
   }
   const eligible = items.find(item => item.name === "exa/search")!;
+  const videos = [
+    ["douyin/transcript", "Douyin", "Douyin Video Transcripts"],
+    ["youtube/video-captions", "YouTube", "Video Captions"],
+    ["youtube/video-captions-result", "YouTube", "Video Captions Job Result"],
+    ["other/events-transcript", "Other", "Earnings call"]
+  ] as const;
+  for (const [name, vendor, display_name] of videos) {
+    items.push(Object.assign({}, eligible, { name, vendor, display_name, description: "Video transcript" }));
+  }
+  for (const [term, expected] of [["抖音视频转文字", [0]], ["YouTube字幕", [1]], ["视频提取字幕", [0, 1]],
+    ["video to text", [0, 1]], ['platform:"YouTube" 字幕', [1]]] as const) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), expected.map(i => videos[i][0]), term);
+  }
+  items.splice(-videos.length);
   Object.assign(eligible, { vendor: "Douyin", price: { free_quota: true } });
   for (const term of ["Free quota APIs", "free API quota", "free quota", "Douyin free API allowance", "免费额度API", "免费配额", "免费 API 额度", "抖音免费配额API",
     "free APIs", "free data APIs", "free search API", "免费搜索接口", "免费 搜索 API", "免费数据接口", "免费 API", "免费接口", "free api exa", "免费API exa/search", "exa free APIs", "抖音 免费 API", "免费API抖音", "抖音免费API", "抖音免费接口", "免费额度抖音"]) {
