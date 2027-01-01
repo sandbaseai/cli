@@ -400,7 +400,15 @@
       const toggle = document.createElement("input");
       toggle.type = "checkbox";
       toggle.autocomplete = "off";
-      toggle.onchange = () => setLauncher(toggle.checked);
+      toggle.onchange = () => {
+        setLauncher(toggle.checked);
+        // Reuse the language link's validated choices without changing the current section.
+        if (alternate && /^https?:$/.test(location.protocol)) {
+          const url = new URL(location.href);
+          url.search = new URL(alternate.href).search;
+          history.replaceState(history.state, "", url);
+        }
+      };
       label.append(toggle, t("Use py -3 for all commands (Windows)", "全部命令使用 py -3（Windows）"));
       block.before(label);
       commands.push({ toggle, code, original: code.textContent, button, label: block.dataset.copy });
