@@ -1272,12 +1272,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["douyin/transcript", "Douyin", "Douyin Video Transcripts"],
     ["youtube/video-captions", "YouTube", "Video Captions"],
     ["youtube/video-captions-result", "YouTube", "Video Captions Job Result"],
-    ["other/events-transcript", "Other", "Earnings call"]
+    ["other/events-transcript", "Other", "Earnings call"],
+    ["xiaohongshu/note-comment", "Xiaohongshu", "Note Comments"],
+    ["xiaohongshu/search-note", "Xiaohongshu", "Note Search"],
+    ["xiaohongshu/note-detail", "Xiaohongshu", "Note Details"]
   ] as const;
   for (const [name, vendor, display_name] of videos) {
     items.push(Object.assign({}, eligible, { name, vendor, display_name, description: "Video transcript" }));
   }
   for (const [term, expected] of [["抖音视频转文字", [0]], ["YouTube字幕", [1]], ["视频提取字幕", [0, 1]],
+    ["提取抖音视频字幕", [0]], ["extract YouTube subtitles", [1]],
+    ["小红书笔记评论", [4]], ["小红书搜索笔记", [5]], ["小红书 笔记详情", [6]],
     ["video to text", [0, 1]], ['platform:"YouTube" 字幕', [1]]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
