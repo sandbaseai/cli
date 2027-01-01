@@ -1484,6 +1484,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["网页搜索接口", "exa/search"], ["网络搜索 API", "exa/search"], ["联网搜索API", "exa/search"],
     ["模型 ID：**`exa/search`**。", "exa/search"], ["「ｅｘａ／ｓｅａｒｃｈ」", "exa/search"],
     ["“exa/\u200bsearch”", "exa/search"], ["API ID: exa/search,", "exa/search"],
+    ["[`exa/search`](../models/exa/search.md)", "exa/search"],
+    ["[demo/chat:free](models/demo/chat~3Afree.md)", "demo/chat:free"],
     ["ｅｘａ／ｓｅａｒｃｈ", "exa/search"], ["exa/\u200bsearch", "exa/search"],
     ["Web search", "exa/search"], ["Web search API", "exa/search"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
