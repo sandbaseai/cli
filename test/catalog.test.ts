@@ -370,6 +370,28 @@ test("guide error links retain shell and client without sending paid IDs to free
   }
 });
 
+test("image run lookups retain only one recognized client", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  for (const value of [...clients, "unknown", "--help", "codex&client=cursor"]) {
+    const location = new URL("https://example.org/free-models/?model=sandbase%2Fupscale-image-air%3Afree&client=" + value);
+    const commands = ["get -r RUN_ID", "list --model sandbase/upscale-image-air:free"].map(args => ({ textContent: "sandbase runs " + args }));
+    const nodes: Record<string, unknown> = {
+      "#free-lookup": { querySelector: () => ({}) }, "#free-options": {}, "#free-image": {}, "#free-chat": {}
+    };
+    const document = {
+      documentElement: { lang: "en" },
+      querySelector: (s: string) => nodes[s],
+      querySelectorAll: (s: string) => s === "#free-image code[data-windows-launcher]" ? commands : []
+    };
+    runInNewContext(script, { document, location, URL, URLSearchParams });
+    const suffix = clients.some(id => id === value) ? " --client " + value : "";
+    assert.equal(commands[0]!.textContent, "sandbase runs get -r RUN_ID" + suffix);
+    assert.equal(commands[1]!.textContent, "sandbase runs list --model sandbase/upscale-image-air:free" + suffix);
+  }
+});
+
 test("402 guidance only preselects one exact free ID and keeps it across languages", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");

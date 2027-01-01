@@ -82,6 +82,8 @@
     && !value.split("/").some(part => part === "." || part === "..");
   const freeLookup = document.querySelector("#free-lookup");
   const model = ids.length === 1 && validId(ids[0]) && (!freeLookup || ids[0].endsWith(":free")) ? ids[0] : "";
+  const clients = params.getAll("client");
+  const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
   if (freeLookup && model) {
     freeLookup.querySelector("code").textContent = model;
     freeLookup.hidden = false;
@@ -89,6 +91,12 @@
     if (model === "sandbase/upscale-image-air:free") {
       document.querySelector("#free-image").hidden = false;
       document.querySelector("#free-chat").hidden = true;
+      const knownClients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
+      if (knownClients.has(selected)) {
+        for (const command of document.querySelectorAll("#free-image code[data-windows-launcher]")) {
+          command.textContent += " --client " + selected;
+        }
+      }
     }
   }
   let python = params.getAll("python").length === 1 && params.get("python") === "py" ? "py -3" : "python3";
@@ -103,8 +111,6 @@
     offlineRecord.hidden = false;
   }
   const windowsReturn = document.querySelector("#windows-return");
-  const clients = params.getAll("client");
-  const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
   let currentId = model;
   // Only support a fixed local destination. Never forward an edited ID.
   const fromQuota = params.getAll("return").length === 1 && params.get("return") === "quota";
