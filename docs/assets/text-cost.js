@@ -607,7 +607,8 @@
     const fallback = get("catalog-fallback");
     const term = filter.value.trim();
     if (fallback && get("catalog-search")) {
-      fallback.hidden = ids.length > 0 || !validFilter(term) || !/^[a-z0-9._-]+\/[a-z0-9._-]/i.test(term);
+      const lookup = /^[a-z0-9._-]+\/[a-z0-9._-]/i.test(term) || /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(term);
+      fallback.hidden = ids.length > 0 || !validFilter(term) || !lookup;
       get("catalog-search").href = "../catalog/" + setupQuery("?") +
         (fallback.hidden ? "" : "#filters=q=" + encodeURIComponent(term));
     }
@@ -647,7 +648,8 @@
       event.preventDefault();
       const params = new URL(text).searchParams;
       const match = /^q=([A-Za-z0-9._:/%-]+)$/.exec(catalog[1]);
-      const id = match && new URLSearchParams(catalog[1]).get("q");
+      const term = match && new URLSearchParams(catalog[1]).get("q");
+      const id = toolId(term) || term;
       const counts = params.has("input") || params.has("output");
       if (!id || !Object.hasOwn(models, id) ||
           [...params.keys()].some(key => !["input", "output", "client", "lang", "shell", "python"].includes(key) ||
@@ -659,8 +661,8 @@
           (counts && !["input", "output"].every(key => validCount(params.getAll(key), key)))) {
         const warning = get("link-warning");
         warning.hidden = false;
-        warning.textContent = t("Catalog link not applied. Copy one exact text model ID or a complete estimate link.",
-          "未应用目录链接。请复制一个完整的文本模型 ID 或完整的费用估算链接。");
+        warning.textContent = t("Catalog link not applied. Copy a text model ID, its MCP tool name or a complete estimate link.",
+          "未应用目录链接。请复制文本模型 ID、对应的 MCP 工具名或完整的费用估算链接。");
         return;
       }
       if (counts) for (const key of ["input", "output"]) get(key).value = params.get(key);
