@@ -40,6 +40,7 @@
 <a href="#try">检查版本</a>
 <a href="#install">权限错误</a>
 <a href="#registry">下载 E404</a>
+<a href="#archive">校验安装包</a>
 <a href="#path">检查 PATH</a>
 </nav>
 <h2 id="try">免全局安装试用</h2>
@@ -55,6 +56,23 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="registry">npm 镜像返回 E404</h2>
 <p>如果下载地址指向镜像且返回 E404，可用下面的命令重试用户目录安装。仅本次使用 npm 官方源。若组织要求使用内部源，请遵循组织规定。前一步已安装成功时，请直接<a href="#path">检查 PATH</a>。</p>
 <pre data-copy="复制镜像故障恢复命令"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" <span><span>--registry=</span>https://registry.npmjs.org</span> @sandbaseai/cli@latest</code></pre>
+<h2 id="archive">用 PowerShell 校验并安装 GitHub 发布包</h2>
+<p>在<a href="https://github.com/sandbaseai/cli/releases/latest">同一个 GitHub 发布页</a>下载 <code>sandbaseai-cli-版本号.tgz</code> 和 <code>SHA256SUMS</code>，保留原文件名。在存放这两个文件的新文件夹里打开 PowerShell。下方命令只在校验通过后才安装到用户目录。安装依赖仍需访问 npm。</p>
+<pre data-copy="复制校验和安装命令"><code>&amp; {
+  $ErrorActionPreference = 'Stop'
+  $line = (Get-Content -LiteralPath .\SHA256SUMS -Raw).Trim()
+  if ($line -cnotmatch '^([a-f0-9]{64})  (sandbaseai-cli-[0-9]+\.[0-9]+\.[0-9]+\.tgz)$') {
+    throw 'Unexpected SHA256SUMS format'
+  }
+  $file = ".\$($Matches[2])"
+  $expected = $Matches[1]
+  if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
+    throw 'SHA-256 mismatch'
+  }
+  npm.cmd install -g --prefix "$env:LOCALAPPDATA\SandBase\cli" $file
+  if ($LASTEXITCODE -ne 0) { throw 'Installation failed' }
+}</code></pre>
+<p>校验失败时不要安装。请从同一个发布页重新下载两个文件。</p>
 <h2 id="path">找不到 sandbase 命令</h2>
 <p>安装成功后，将目录加入当前终端的 PATH。每次新开终端时重复这一步。</p>
 <pre data-copy="复制 PATH 和版本检查"><code>$env:Path = "$env:LOCALAPPDATA\SandBase\cli;$env:Path"

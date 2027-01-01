@@ -6,16 +6,17 @@ function Get-Commands($file) {
     foreach ($block in [regex]::Matches($html, '(?s)<pre data-copy="[^"]+"><code>(.*?)</code>')) {
         # Match the copy button's textContent while preserving literal, encoded characters.
         $command = $block.Groups[1].Value -creplace '</?span>', ''
-        [Net.WebUtility]::HtmlDecode($command) -split '\r?\n'
+        $decoded = [Net.WebUtility]::HtmlDecode($command)
+        if ($decoded.StartsWith('& {')) { $decoded } else { $decoded -split '\r?\n' }
     }
 }
 $commands = @(Get-Commands 'docs/windows/index.html')
 $translated = @(Get-Commands 'docs/zh/windows/index.html')
-if ($commands.Count -ne 8 -or ($commands -join "\n") -cne ($translated -join "\n")) {
-    throw 'Expected eight matching commands across both languages'
+if ($commands.Count -ne 9 -or ($commands -join "\n") -cne ($translated -join "\n")) {
+    throw 'Expected nine matching commands across both languages'
 }
 # Exercise the regular and mirror recovery paths in separate shells.
-$node, $tryVersion, $retryVersion, $install, $retryInstall, $setPath, $version, $catalog = $commands
+$node, $tryVersion, $retryVersion, $install, $retryInstall, $archive, $setPath, $version, $catalog = $commands
 foreach ($retry in @($retryVersion, $retryInstall)) {
     if ($retry -notlike '*--registry=https://registry.npmjs.org*') { throw 'Missing registry override' }
 }
@@ -52,3 +53,21 @@ foreach ($action in @('connect', 'doctor')) {
         throw "Cannot open installed sandbase.cmd $action help"
     }
 }
+
+# Exercise the copied block with a local fixture, never installing the fixture.
+Push-Location $env:LOCALAPPDATA
+try {
+    function npm.cmd { "install called" }
+    $file = 'sandbaseai-cli-1.2.3.tgz'
+    Set-Content -LiteralPath $file -Value 'fixture'
+    $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+    Set-Content SHA256SUMS "$digest  $file"
+    $verify = [scriptblock]::Create($archive)
+    if ((& $verify) -ne 'install called') { throw 'Expected verified installation' }
+    Add-Content -LiteralPath $file -Value 'changed'
+    try { & $verify; throw 'Accepted modified archive' }
+    catch { if ($_.Exception.Message -ne 'SHA-256 mismatch') { throw } }
+    Set-Content SHA256SUMS "$digest  ../$file"
+    try { & $verify; throw 'Accepted unexpected path' }
+    catch { if ($_.Exception.Message -ne 'Unexpected SHA256SUMS format') { throw } }
+} finally { Pop-Location }

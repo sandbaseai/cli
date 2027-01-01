@@ -39,7 +39,7 @@ test("installation copy blocks stop before optional client checks", async () => 
     assert.ok(windows.includes("<code>sandbase.cmd catalog --json</code></pre>"));
     assert.ok(windows.includes('href="../?shell=cmd#connect"'));
     assert.ok(windows.includes('data-model-link href="../api-key/?shell=cmd#powershell"'));
-    for (const section of ["try", "install", "registry", "path"]) {
+    for (const section of ["try", "install", "registry", "archive", "path"]) {
       assert.ok(windows.includes('href="#' + section + '"'));
       assert.ok(windows.includes('<h2 id="' + section + '">'));
     }
