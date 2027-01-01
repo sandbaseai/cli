@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta name="twitter:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
 <link rel="stylesheet" href="../../assets/quota.css?v=4ae2183314f7">
-<script defer src="../../assets/setup.js?v=73a9534a37c0"></script>
+<script defer src="../../assets/setup.js?v=5c3873c1c3b6"></script>
 <link rel="stylesheet" href="../../assets/trace.css?v=a00a13d831f7">
 <script defer src="../../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
@@ -67,7 +67,7 @@
 <p>动手实践 · <a href="https://github.com/sandbaseai/cli/blob/main/handbook/price-check.zh-CN.md">根据单价和剩余额度估算费用</a></p>
 <h2 id="http-503">数据 API 返回 HTTP 503，额度用完了吗？</h2>
 <p>仅凭 HTTP 503 或 <code>upstream_error</code> 无法判断额度。即使用同一把密钥能调用其他接口，某个接口也可能暂时不可用。请查看<a href="#remaining">剩余次数</a>。</p>
-<p>如果是 <code>inspect</code> 失败，稍后可重新查询，它不会提交任务。如果是 <code>run</code> 失败，任务可能已启动。先用同一账户执行 <code>sandbase runs list</code>。已有任务 ID 时，将 <code>RUN_ID</code> 替换为实际值，执行 <code>sandbase runs get -r RUN_ID</code>。状态不明时请勿重复提交。</p>
+<p>如果是 <code>inspect</code> 失败，稍后可重新查询，它不会提交任务。如果是 <code>run</code> 失败，任务可能已启动。先用同一账户执行 <code data-run-check>sandbase runs list</code>。已有任务 ID 时，将 <code>RUN_ID</code> 替换为实际值，执行 <code data-run-check>sandbase runs get -r RUN_ID</code>。状态不明时请勿重复提交。</p>
 <p>如需帮助，请提供接口 ID、UTC 时间和请求 ID。请勿公开密钥、请求头或完整响应。</p>
 <details id="trace-reader" hidden><summary>从 CLI 错误 JSON 提取时间和请求 ID</summary>
 <p id="trace-help">仅在本机处理含 upstream_trace 的错误 JSON（最大 64 KiB）。粘贴后立即清空输入，分享前请核对结果。</p>

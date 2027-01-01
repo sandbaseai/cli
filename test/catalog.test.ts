@@ -286,6 +286,7 @@ test("localized guides preserve the selected client and language during recovery
       assert.ok(setup.includes('data-model-link href="../../windows/?client=' + id + '"'));
       assert.ok(page.includes('data-model-link href="../../api-key/?client=' + id + '#http-401"'));
       assert.ok(page.includes('id="free-help" data-model-link href="../../free-models/?client=' + id + '#http-402"'));
+      assert.ok(page.includes('data-model-link href="../../api-quota/?client=' + id + '#http-503"'));
       assert.ok(home.includes('href="' + path + '"'));
       assert.ok(page.includes('href="../../?client=' + id + '#resume"'));
       assert.ok(page.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + lang + path + '"'));

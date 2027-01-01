@@ -254,7 +254,7 @@
   }
 
   if (knownClients.has(selected)) {
-    const commands = document.querySelectorAll(".quota-guide pre[data-copy] code, .search-guide pre[data-copy] code");
+    const commands = document.querySelectorAll(".quota-guide pre[data-copy] code, .quota-guide code[data-run-check], .search-guide pre[data-copy] code");
     for (const code of commands) {
       if (code.closest?.("#trace-result")) continue;
       const command = originals.get(code) ?? code.textContent;
