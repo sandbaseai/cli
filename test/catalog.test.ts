@@ -2056,6 +2056,20 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   query.value = "demo/page";
   await lookup.onsubmit({ preventDefault() {} });
   const more = nodes.get("more") as { onclick(): void; hidden: boolean };
+  let edits = 0;
+  const editAction = nodes.get("edit")!;
+  const originalClick = Reflect.get(editAction, "click");
+  Object.assign(editAction, { click() { edits++; } });
+  const keydown = Reflect.get(results, "onkeydown");
+  const escape = { key: "Escape", target: {}, preventDefault() {} };
+  for (const change of [{ key: "Enter" }, { ctrlKey: true }, { isComposing: true },
+    { defaultPrevented: true }, { target: { closest: () => true } }]) {
+    keydown({ ...escape, ...change });
+  }
+  assert.equal(edits, 0);
+  keydown(escape);
+  assert.equal(edits, 1);
+  Reflect.set(editAction, "click", originalClick);
   const skip = nodes.get("skip-results") as Element & { onclick(): void; hidden: boolean };
   skip.textContent = "跳至“显示更多”";
   assert.equal(skip.hidden, false);

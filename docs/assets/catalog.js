@@ -2896,6 +2896,16 @@
   };
   get("lookup").onsubmit = event => submit(event);
   get("refresh").onclick = event => submit(event, Boolean(index));
+  // Reuse the edit action so filter-only searches and shared links keep their state.
+  get("results").onkeydown = event => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        event.target.closest?.("input, textarea, select, [contenteditable], [role=dialog]")) return;
+    const edit = get("edit");
+    if (!edit || edit.hidden) return;
+    event.preventDefault();
+    edit.click();
+  };
   const skipResults = get("skip-results");
   if (skipResults) {
     skipResults.hidden = false;
