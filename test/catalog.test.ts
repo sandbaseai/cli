@@ -1967,7 +1967,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       url: {type: "string", description: "Generic webpage."},
       generate_audio: {type: "boolean", default: false, description: "Toggle audio."},
       resolution: {default: "720p", enum: ["720p", "1080p"]},
-      max_price: {}, min_price: {}, price_unit: {}, sort_order: {}, max_items: {},
+      max_price: {}, min_price: {}, price_unit: { enum: ["USD", "EUR", "JPY", "CNY", "GBP", "CAD", "AUD"] }, sort_order: {}, max_items: {},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
@@ -2014,15 +2014,20 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(fieldText(content.children[4]!), /视频要求（原文）：MP4 or MOV/);
   const optional = content.children[5]!;
   assert.match(optional.children[0]!.textContent, /其他参数/);
+  assert.equal(Reflect.get(optional.children[0]!, "ariaLabel"), optional.children[0]!.textContent + " · demo/batch");
   const filter = optional.children[1]!.children[0]! as unknown as { value: string; oninput(): void };
   const offlineFields = optional.children[2]!;
   const correction = optional.children[3]! as unknown as { hidden: boolean; value: string; onclick(): void };
   const otherFields = optional.children.slice(4);
+  const unitField = otherFields.find(field => field.children[0]?.textContent === "price_unit")!;
+  const unitChoice = unitField.children.find(node => node.children.length > 0)!.children[0]!;
+  assert.equal(Reflect.get(unitChoice, "ariaLabel"), "允许值 (7) · price_unit · demo/batch");
   const visibleFields = () => otherFields.filter(row => !Reflect.get(row, "hidden")).map(row => row.children[0]!.textContent);
   filter.value = "maxprcie";
   filter.oninput();
   assert.equal(correction.hidden, false);
   assert.equal(correction.value, "max_price");
+  assert.equal(Reflect.get(correction, "ariaLabel"), "改用 max_price · demo/batch");
   assert.equal(Reflect.get(offlineFields, "hidden"), true);
   assert.deepEqual(visibleFields(), []);
   Reflect.set(filter, "focus", () => {});
@@ -2033,6 +2038,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   filter.oninput();
   assert.deepEqual(visibleFields(), ["max_price"]);
   assert.equal(Reflect.get(offlineFields, "hidden"), false);
+  assert.equal(Reflect.get(correction, "ariaLabel"), "");
+  assert.equal(Reflect.get(offlineFields.children[0]!, "ariaLabel"), "离线查看匹配字段 · demo/batch");
   await (offlineFields.children.at(-1) as unknown as { onclick(): Promise<void> }).onclick();
   assert.equal(copied.at(-1), "python3 examples/python/import_catalog.py --show demo/batch --field maxprice --json");
   filter.value = "unmatched";
