@@ -1,6 +1,6 @@
 {
   "name": "@sandbaseai/cli",
-  "version": "0.3.46",
+  "version": "0.3.47",
   "mcpName": "io.github.sandbaseai/cli",
   "description": "SandBase CLI and local MCP server for 27 AI clients. Discover 8,500+ models and APIs, inspect prices and track runs from your terminal.",
   "type": "module",

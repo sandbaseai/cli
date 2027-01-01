@@ -846,6 +846,24 @@ test("upstream failures distinguish inspection from submission and expose safe d
   const result = await cli("run", ["1688/search/by-image", "-i", "{}"], env, fetch);
   assert.equal(calls.length, 1);
   assert.match(result.err, /run_saved/);
-  assert.match(result.err, /sandbase runs list/);
+  assert.match(result.err, /sandbase runs get -r run_saved/);
   assert.doesNotMatch(result.err, /private-body/);
+});
+
+test("upstream lookup uses the effective credential and never submits twice", async () => {
+  const env = await home();
+  await connected(env, "cursor");
+  for (const runId of [undefined, "run_123", "bad id", "--help", "RUN_ID"]) {
+    const { fetch, calls } = fakeFetch(() => runId
+      ? { body: { result: { isError: true, structuredContent: { error: { code: "upstream_error" }, run_id: runId } } } }
+      : { status: 503, body: "" });
+    const result = await cli("run", ["taobao/search/items", "-i", "{}", "--client", "cursor", "-j"], env, fetch);
+    const hint = JSON.parse(result.out).error.hint;
+    const lookup = runId === "run_123" ? "get -r run_123" : "list";
+    assert.ok(hint.includes("`sandbase runs " + lookup + " --client cursor`"), hint);
+    assert.equal(calls.length, 1);
+  }
+  const { fetch } = fakeFetch(() => ({ status: 503, body: "" }));
+  const result = await cli("run", ["taobao/search/items", "-i", "{}", "--client", "cursor"], { ...env, SANDBASE_API_KEY: "test-env-key" }, fetch);
+  assert.match(result.err, /`sandbase runs list`/);
 });
