@@ -3899,6 +3899,10 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     assert.ok(handled);
   };
   for (const [command, expected, accepted = true] of [
+    ["https://sandbaseai.github.io/cli/zh/catalog/#filters=q=a%2Fb%3Afree", "a/b:free"],
+    ["https://sandbaseai.github.io/cli/catalog/?input=100&output=50#filters=q=a%2Fb", "a/b"],
+    ["https://sandbaseai.github.io/cli/catalog/#filters=q=a%2Fb%3Afree&free=1", "a/b"],
+    ["https://sandbaseai.github.io/cli/catalog/?input=10#filters=q=a%2Fb%3Afree", "a/b"],
     ["sandbase inspect a/b", "a/b"],
     ["npx.cmd -y @sandbaseai/cli@latest inspect a/b:free", "a/b:free"],
     ["py -3 examples/python/import_catalog.py --show a/b --json", "a/b"],

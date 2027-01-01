@@ -633,6 +633,33 @@
   // Never navigate to pasted input.
   filter.onpaste = event => {
     const text = event.clipboardData?.getData("text/plain").trim();
+    const catalog = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?catalog\/(?:\?[^#]*)?#filters=(.*)$/.exec(text);
+    if (catalog) {
+      event.preventDefault();
+      const params = new URL(text).searchParams;
+      const match = /^q=([A-Za-z0-9._:/%-]+)$/.exec(catalog[1]);
+      const id = match && new URLSearchParams(catalog[1]).get("q");
+      const counts = params.has("input") || params.has("output");
+      if (!id || !Object.hasOwn(models, id) ||
+          [...params.keys()].some(key => !["input", "output", "client", "lang", "shell", "python"].includes(key) ||
+            params.getAll(key).length !== 1) ||
+          (params.has("client") && !/^[a-z0-9-]{1,48}$/.test(params.get("client"))) ||
+          (params.has("lang") && !["js", "python", "go"].includes(params.get("lang"))) ||
+          (params.has("shell") && params.get("shell") !== "cmd") ||
+          (params.has("python") && params.get("python") !== "py") ||
+          (counts && !["input", "output"].every(key => validCount(params.getAll(key), key)))) {
+        const warning = get("link-warning");
+        warning.hidden = false;
+        warning.textContent = t("Catalog link not applied. Copy one exact text model ID or a complete estimate link.",
+          "未应用目录链接。请复制一个完整的文本模型 ID 或完整的费用估算链接。");
+        return;
+      }
+      if (counts) for (const key of ["input", "output"]) get(key).value = params.get(key);
+      filter.value = id;
+      applyFilter(true, id);
+      filter.onchange();
+      return;
+    }
     // A partial command ID must never select a nearby text model.
     const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(text);
     if (command) {
