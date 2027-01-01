@@ -401,3 +401,20 @@ test("help topics match --help and discard trailing arguments", () => {
     assert.equal(result.stdout, expected.stdout);
   }
 });
+
+test("guest recovery uses the invoking launcher for sign-in and key storage", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-guest-"));
+  for (const npm_command of ["exec", "run-script"]) {
+    const runner = npm_command === "exec"
+      ? (process.platform === "win32" ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest"
+      : "sandbase";
+    const env = { HOME: root, SANDBASE_HOME: root, npm_command };
+    const guest = spawnSync(process.execPath, [cli, "inspect", "exa/search"], { encoding: "utf8", env });
+    assert.equal(guest.status, 1);
+    assert.ok(guest.stderr.includes("`" + runner + " connect`"));
+    assert.ok(guest.stderr.includes("`" + runner + " keys add -k -`"));
+    const scoped = spawnSync(process.execPath, [cli, "balance", "--client", "codex", "--json"], { encoding: "utf8", env });
+    assert.equal(scoped.status, 1);
+    assert.ok(JSON.parse(scoped.stdout).error.hint.includes("`" + runner + " connect --client codex`"));
+  }
+});
