@@ -847,6 +847,20 @@
     const id = publicId();
     const original = model && id === model;
     const known = original || examples?.get(id);
+    for (const [selector, path] of [["#key-help", "api-key/#format"], ["#offline-help", "sdk-offline/"]]) {
+      const help = document.querySelector(selector);
+      if (!help) continue;
+      const url = new URL(path, location.href);
+      url.search = choices.toString();
+      if (exampleLanguage !== "python") url.searchParams.set("lang", exampleLanguage);
+      // The offline checker needs a published example, not a tool alias or planned listing.
+      const offline = selector === "#offline-help";
+      if (known && (!offline || !examples || examples.get(id))) {
+        url.searchParams.set("model", id);
+        if (offline) url.hash = "examples";
+      }
+      help.href = url.href;
+    }
     for (const [selector, path, matches] of [
       ["#inspect-quota", "api-quota/", original ? dataApi : examples?.get(id) === "api"],
       ["#inspect-free", "free-models/#http-402", id.endsWith(":free")]
@@ -933,15 +947,12 @@
       if (hint) hint.hidden = Boolean(keepModel);
       syncInspectionHelp(choices);
     }
-    for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"], ["#offline-help", "sdk-offline/"], ["#quota-help", "api-quota/"]]) {
+    for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#quota-help", "api-quota/"]]) {
       const help = document.querySelector(selector);
       if (!help) continue;
       const url = new URL(path, location.href);
       if (quotaReturn() && path.startsWith("windows/")) url.searchParams.set("return", "quota");
-      const sdk = selector === "#offline-help" || selector === "#key-help";
-      if (sdk && exampleLanguage !== "python") url.searchParams.set("lang", exampleLanguage);
-      if (selector === "#offline-help" && keepModel) url.hash = "examples";
-      if (windows && (sdk || selector === "#quota-help")) url.searchParams.set("shell", "cmd");
+      if (windows && selector === "#quota-help") url.searchParams.set("shell", "cmd");
       if (python === "py -3") url.searchParams.set("python", "py");
       if (client.value) url.searchParams.set("client", client.value);
       if (keepModel && (selector !== "#quota-help" || dataApi)) {

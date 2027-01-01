@@ -530,6 +530,7 @@ test("homepage derives inspection commands from public links without copying oth
   const nodes: Record<string, unknown> = {
     "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
+    "#offline-help": new URL("https://sandbaseai.github.io/cli/sdk-offline/"),
     "#api-routes": { textContent: JSON.stringify({ namespaces: ["exa"], ids: [] }) },
     "#quota-help": new URL("https://sandbaseai.github.io/cli/api-quota/"),
     "#upgrade-windows": new URL("https://sandbaseai.github.io/cli/windows/#install"),
@@ -706,10 +707,13 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
+  const offlineHelp = nodes["#offline-help"] as URL;
   field.value = "demo/search";
   input();
   assert.equal(new URL(quotaShortcut.href).searchParams.get("model"), "demo/search");
   assert.equal(quotaHelp.searchParams.has("model"), false);
+  assert.equal(offlineHelp.searchParams.get("model"), "demo/search");
+  assert.equal(offlineHelp.hash, "#examples");
   assert.equal(location.searchParams.has("model"), false);
   field.value = "demo/chat:free";
   input();
@@ -724,12 +728,20 @@ test("homepage derives inspection commands from public links without copying oth
   field.value = "sandbase_demo_search";
   input();
   assert.equal(new URL(quotaShortcut.href).searchParams.get("model"), "demo/search");
+  for (const link of [offlineHelp, keyHelp]) {
+    assert.equal(link.searchParams.get("model"), "demo/search");
+    assert.equal(link.searchParams.get("lang"), "go");
+    assert.equal(link.searchParams.has("extra"), false);
+  }
   assert.equal(live.textContent, "sandbase inspect sandbase_demo_search");
   assert.equal(catalog.hash, "filters=q=sandbase_demo_search");
   for (const id of ["demo/planned", "demo/later", "demo/private", "sandbase_demo_a_b", "sandbase_demo_private"]) {
     field.value = id;
     input();
     assert.equal(source.href, "");
+    assert.equal(offlineHelp.hash, "");
+    assert.equal(offlineHelp.searchParams.has("model"), false);
+    assert.equal(keyHelp.searchParams.has("model"), false);
     assert.equal(freeShortcut.href, "");
     assert.equal(quotaShortcut.href, "");
     assert.equal(source.hidden, true);
