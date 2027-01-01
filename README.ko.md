@@ -47,10 +47,10 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase --version
 ```
 
-선택 사항으로 로그인이나 설정 변경 없이 지원하는 클라이언트를 확인할 수 있습니다.
+v0.3.30부터 `sandbase catalog`로 설정 방식별 클라이언트 목록을 볼 수 있습니다. 다음 명령으로 로그인하거나 설정을 변경하지 않고 MiniMax Code 연결 절차를 확인하세요.
 
 ```sh
-sandbase catalog --json
+sandbase catalog --client minimax-code
 ```
 
 **[클라이언트 하나 선택](https://sandbaseai.github.io/cli/#connect)** · MiniMax Code 예시
@@ -65,7 +65,7 @@ sandbase connect --client minimax-code
 sandbase connect
 ```
 
-브라우저에서 로그인을 승인한 다음 클라이언트를 다시 시작하고 새 세션을 여세요.
+브라우저에서 로그인을 승인하세요. 브라우저가 열리지 않으면 신뢰할 수 있는 기기에서 터미널에 표시된 링크를 여세요. 클라이언트를 다시 시작하고 새 세션을 여세요.
 
 ## SandBase 오픈 소스 스택
 

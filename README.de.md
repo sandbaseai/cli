@@ -47,10 +47,10 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase --version
 ```
 
-Optional kannst du die unterstützten Clients ohne Anmeldung oder Konfigurationsänderungen anzeigen.
+Ab v0.3.30 zeigt `sandbase catalog` alle Clients nach Einrichtungsmethode an. Mit dem folgenden Befehl siehst du die Schritte für MiniMax Code ohne Anmeldung oder Änderungen an der Konfiguration.
 
 ```sh
-sandbase catalog --json
+sandbase catalog --client minimax-code
 ```
 
 **[Einen Client auswählen](https://sandbaseai.github.io/cli/#connect)** · Beispiel für MiniMax Code
@@ -65,7 +65,7 @@ sandbase connect --client minimax-code
 sandbase connect
 ```
 
-Bestätige die Anmeldung im Browser. Starte den Client neu und öffne eine neue Sitzung.
+Bestätige die Anmeldung im Browser. Öffnet sich kein Browser, rufe den Link aus dem Terminal auf einem vertrauenswürdigen Gerät auf. Starte den Client neu und öffne eine neue Sitzung.
 
 ## SandBase Open-Source-Stack
 

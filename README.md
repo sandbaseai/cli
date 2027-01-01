@@ -83,12 +83,10 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase --version
 ```
 
-With v0.3.30 or later, run `sandbase catalog` to browse clients by setup method. Preview the steps for Codex with `sandbase catalog --client codex`. Both commands work offline without changing your configuration.
-
-For older versions or scripts, use the JSON list.
+Run `sandbase catalog` to list clients by setup method. With v0.3.30 or later, preview MiniMax Code setup without signing in or changing your configuration. For older versions or scripts, use `sandbase catalog --json`.
 
 ```sh
-sandbase catalog --json
+sandbase catalog --client minimax-code
 ```
 
 **[Choose one client](https://sandbaseai.github.io/cli/#connect)** · Example for MiniMax Code
