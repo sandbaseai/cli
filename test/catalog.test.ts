@@ -796,12 +796,12 @@ test("homepage derives inspection commands from public links without copying oth
   }
   assert.equal(live.textContent, "sandbase inspect sandbase_demo_search");
   assert.equal(catalog.hash, "filters=q=sandbase_demo_search");
-  for (const id of ["demo/planned", "demo/later", "demo/private", "sandbase_demo_a_b", "sandbase_demo_private"]) {
+  for (const id of ["demo/planned", "sandbase_demo_planned", "demo/later", "sandbase_demo_later", "demo/private", "sandbase_demo_a_b", "sandbase_demo_private"]) {
     field.value = id;
     input();
     assert.equal(source.href, "");
-    assert.equal(availability.hidden, !["demo/planned", "demo/later"].includes(id));
-    if (id === "demo/planned") assert.equal(new URL(related.href).hash, "#filters=q=demo%2F&type=api");
+    assert.equal(availability.hidden, !["demo/planned", "sandbase_demo_planned", "demo/later", "sandbase_demo_later"].includes(id));
+    if (id === "demo/planned" || id === "sandbase_demo_planned") assert.equal(new URL(related.href).hash, "#filters=q=demo%2F&type=api");
     else assert.equal(related.href, "");
     assert.equal(offlineHelp.hash, "");
     assert.equal(offlineHelp.searchParams.has("model"), false);
