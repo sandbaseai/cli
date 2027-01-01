@@ -4,30 +4,32 @@
 
 Use Codex to inspect the required fields of Exa Search without running a web search. To browse without installing or signing in, open the [public snapshot](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch).
 
-## Identify the client
+## Preview Codex setup
+
+Use Node.js 20 or later. The first npx invocation may download the CLI. The preview needs no API key and does not sign you in or change client settings.
 
 ```sh
 node --version
 npx -y @sandbaseai/cli@latest --version
-npx -y @sandbaseai/cli@latest catalog --json
+npx -y @sandbaseai/cli@latest catalog --client codex
 ```
 
-Use Node.js 20 or later. The last command lists supported clients independently of which apps you installed. The first npx invocation may download the package. If PowerShell blocks npm scripts, follow the [Windows guide](https://sandbaseai.github.io/cli/windows/) for npx.cmd.
+Look for the `connect` and `doctor` commands in the output. For another app, omit `--client codex` to list supported clients, then replace `codex` with its ID. If PowerShell blocks npm scripts, follow the [Windows guide](https://sandbaseai.github.io/cli/windows/) for npx.cmd.
 
 If a mirror returns `E404` for the CLI archive and your network permits public npm access, retry with these one-off registry settings.
 
 ```sh
 npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version
-npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --json
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --client codex
 ```
 
 These checks leave the CLI uninstalled globally. If installation below hits the same mirror error, run `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`.
 
 ## Configure a single application
 
-With v0.3.30 or later, run `sandbase catalog` to browse clients by setup method. Preview the steps for Codex with `sandbase catalog --client codex`. Both commands work offline without changing your configuration.
+For Codex, Claude Code or Cursor, run the two npx commands from the preview in order to connect and check without a global install. For other clients, follow their preview instructions. Connecting writes client configuration and may ask you to approve a browser sign-in.
 
-Install the CLI, then use one row below. The connection step writes client configuration and may ask you to approve a browser sign-in.
+If you prefer the `sandbase` command, install it globally and use one row below.
 
 ```sh
 npm install -g @sandbaseai/cli@latest

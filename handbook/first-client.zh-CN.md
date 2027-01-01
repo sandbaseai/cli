@@ -4,30 +4,32 @@
 
 以 Codex 为例，目标是让它能查看 Exa Search 的必填字段，不执行网页搜索。只想看目录时，直接打开[公开快照](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)，无需安装或登录。
 
-## 先确认客户端 ID
+## 预览 Codex 接入步骤
+
+需要 Node.js 20 或更高版本。首次运行 npx 可能下载 CLI。预览无需 API Key，不会登录或修改客户端配置。
 
 ```sh
 node --version
 npx -y @sandbaseai/cli@latest --version
-npx -y @sandbaseai/cli@latest catalog --json
+npx -y @sandbaseai/cli@latest catalog --client codex
 ```
 
-Node.js 需要 20 或更高版本。最后一条列出 CLI 支持的客户端，不能用它判断本机是否安装了某个应用。首次使用 npx 会下载软件包。PowerShell 若拦截 npm 脚本，请按 [Windows 指南](https://sandbaseai.github.io/cli/zh/windows/) 使用 npx.cmd。
+最后一条命令会显示 `connect` 和 `doctor` 命令。使用其他应用时，去掉 `--client codex` 列出支持的客户端，再用对应 ID 替换 `codex`。PowerShell 若拦截 npm 脚本，请按 [Windows 指南](https://sandbaseai.github.io/cli/zh/windows/) 使用 npx.cmd。
 
 如果镜像下载 CLI 压缩包时返回 `E404`，且允许使用 npm 官方源，可用下面的命令重试。仅对本次命令生效。
 
 ```sh
 npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version
-npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --json
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --client codex
 ```
 
 这两条命令不会全局安装 CLI。下一步安装时如果同样遇到镜像错误，运行 `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`。
 
 ## 只配置选中的应用
 
-从 v0.3.30 起，运行 `sandbase catalog` 按接入方式浏览客户端。运行 `sandbase catalog --client codex` 可预览 Codex 的接入步骤，无需登录，也不会修改配置。
+使用 Codex、Claude Code 或 Cursor 时，可以依次执行预览中的两条 npx 命令完成连接和检查，无需全局安装。其他客户端请按各自的预览提示操作。连接时会写入客户端配置，可能需要在浏览器中授权。
 
-安装 CLI 后，从表中选一行执行。连接命令会写入该客户端的配置，按提示在浏览器授权。
+如果希望直接使用 `sandbase` 命令，先全局安装，再从表中选一行执行。
 
 ```sh
 npm install -g @sandbaseai/cli@latest
