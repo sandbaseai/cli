@@ -1482,6 +1482,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["# Exa Search API: pricing, parameters and code examples", "exa/search"],
     ["Exa Search API", "exa/search"], ["Exa 搜索", "exa/search"], ["Exa联网搜索接口", "exa/search"],
     ["网页搜索接口", "exa/search"], ["网络搜索 API", "exa/search"], ["联网搜索API", "exa/search"],
+    ["模型 ID：**`exa/search`**。", "exa/search"], ["「ｅｘａ／ｓｅａｒｃｈ」", "exa/search"],
+    ["“exa/\u200bsearch”", "exa/search"], ["API ID: exa/search,", "exa/search"],
     ["ｅｘａ／ｓｅａｒｃｈ", "exa/search"], ["exa/\u200bsearch", "exa/search"],
     ["Web search", "exa/search"], ["Web search API", "exa/search"],
     ["搜网页", "exa/search"], ["搜索网页", "exa/search"], ["联网搜索", "exa/search"],
@@ -2946,6 +2948,14 @@ test("catalog shares only explicit filters and restores validated fragments", as
   format.checked = false;
   format.onchange();
   assert.ok(links[6]!.textContent.endsWith('"'));
+  for (const [input, expected] of [["模型 ID：**demo／chat：free**。", "demo/chat:free"],
+    ["“exa/\u200bsearch”", "exa/search"], ["**exa/search", "**exa/search"], ["exa/search.", "exa/search."]] as const) {
+    query.value = input;
+    sharing.ontoggle();
+    const filters = new URLSearchParams(new URL(links[0]!.textContent).hash.slice("#filters=".length));
+    assert.equal(filters.get("q"), expected);
+    assert.equal(filters.get("type"), "api");
+  }
   query.value = 'quote " & $() ' + String.fromCharCode(96);
   sharing.ontoggle();
   assert.match(links[6]!.textContent, /q=quote\+%22\+%26\+%24%28%29\+%60&type=api"$/);
