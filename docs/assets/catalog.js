@@ -2029,6 +2029,24 @@
   }
 
   class InvalidCatalogId extends Error {}
+  class LocalIndexError extends Error {}
+
+  async function readLocalIndex(file) {
+    if (/\.zip$/i.test(file.name) || file.type === "application/zip") {
+      throw new LocalIndexError(t("Extract the ZIP first, then select catalog/index.json inside the extracted folder.",
+        "请先解压 ZIP，再选择解压目录中的 catalog/index.json。"));
+    }
+    const data = JSON.parse(await file.text());
+    if (data?.scope === "free") {
+      throw new LocalIndexError(t("This file only lists free models. Select catalog/index.json instead of free.json.",
+        "这是免费模型子集。请选择 catalog/index.json，而非 free.json。"));
+    }
+    if (typeof data?.name === "string" && !data.models) {
+      throw new LocalIndexError(t("This file describes one model. Select catalog/index.json outside the models folder.",
+        "这是单个模型的详情文件。请返回 models 文件夹上一级，选择 catalog/index.json。"));
+    }
+    return validate(data);
+  }
 
   function validate(data, freeOnly = false) {
     if (!freeOnly && data?.scope === "free") throw new Error();
@@ -2454,7 +2472,7 @@
     try {
       backup = false;
       cached = false;
-      index = validate(JSON.parse(await file.text()));
+      index = await readLocalIndex(file);
       localIndex = index;
       if (exitLocal) exitLocal.hidden = false;
       search();
@@ -2471,7 +2489,7 @@
         syncFilters();
       }
       if (get("sharing")) get("sharing").hidden = false;
-      get("notice").textContent = error instanceof InvalidCatalogId
+      get("notice").textContent = error instanceof LocalIndexError ? error.message : error instanceof InvalidCatalogId
         ? t("The file contains duplicate or blank IDs. Choose a fresh catalog/index.json from the SandBase ZIP.",
             "文件含有重复或空白 ID，请从最新的 SandBase 压缩包中选择 catalog/index.json。")
         : t("Choose catalog/index.json from the SandBase ZIP.", "请选择 SandBase 压缩包中的 catalog/index.json。");

@@ -2831,6 +2831,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   query.value = "exa/search";
   selectedType.value = "api";
   const validFiles = file.files;
+  for (const [name, data, reason] of [["archive.zip", {}, "解压"], ["free.json", { scope: "free" }, "免费模型子集"],
+    ["search.json", { name: "exa/search" }, "单个模型"]] as const) {
+    let read = false;
+    const wrong = { name, text: async () => { read = true; return JSON.stringify(data); } };
+    file.files = [wrong];
+    await file.onchange();
+    const message = (nodes.get("notice") as Element).textContent;
+    assert.ok(message.includes(reason) && message.includes("catalog/index.json"));
+    assert.equal(read, name !== "archive.zip");
+    assert.equal(query.value, "exa/search");
+  }
   file.files = [{ text: async () => JSON.stringify({ generated_at: "local", models: [items[0], items[0]] }) }];
   await file.onchange();
   assert.match((nodes.get("notice") as Element).textContent, /重复或空白 ID/);
