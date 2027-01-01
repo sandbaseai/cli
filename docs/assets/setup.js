@@ -735,7 +735,7 @@
       const inner = value.slice(1, -1);
       return validReference(inner) ? inner : "";
     }
-    const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([^\s]+)(?: --json)?$/.exec(value);
+    const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([^\s]+)(?: --field [a-zA-Z0-9_][a-zA-Z0-9_-]*)?(?: --json)?$/.exec(value);
     if (offline) return validReference(offline[1]) ? offline[1] : "";
     const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(value);
     // A client selects credentials in the CLI, never a different catalog ID.
