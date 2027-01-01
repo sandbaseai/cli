@@ -2075,13 +2075,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       ? { generated_at: "now", models: [{ ...items[0], name, required_inputs: required, record: "catalog/models/demo/short.json" }] }
       : { name, input_schema: { required, properties } }) });
     const key = requiredOnly ? "query" : "limit";
-    query.value = "python3 examples/python/import_catalog.py --show sandbase_demo_short --field " + key + " --json";
+    const python = requiredOnly ? "py -3" : "python3";
+    query.value = python + " examples/python/import_catalog.py --show sandbase_demo_short --field " + key + " --json";
     await lookup.onsubmit({ preventDefault() {} });
     const panel: Element[] = results.children[0]!.children.at(-1)!.children;
     await Reflect.get(panel[1]!, "onclick")();
     const rows: Element[] = panel[2]!.children[1]!.children;
     const label: Element = requiredOnly ? rows[1]! : rows[1]!.children[1]!;
     assert.equal(Reflect.get(label.children[0]!, "value"), key);
+    const offline = requiredOnly ? rows[2]! : rows[1]!.children[2]!;
+    assert.equal(offline.children[2]!.textContent,
+      python + " examples/python/import_catalog.py --show demo/short --field " + key + " --json");
     if (!requiredOnly) assert.equal(Reflect.get(rows[1]!, "open"), true);
   }
   const pages = Array.from({ length: 31 }, (_, i) => ({ ...items[0], name: "demo/page-" + i }));
