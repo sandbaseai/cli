@@ -844,6 +844,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const entry = { hash: "", textContent: "Catalog" };
       const panel = { hidden: true };
       const quota = { textContent: "original" };
+      const balance = { textContent: "npx -y @sandbaseai/cli@latest balance --json" };
       const example = { hidden: false };
       const prompt = { textContent: "original" };
       const back = { hidden: true };
@@ -854,11 +855,15 @@ test("localized guide inspection keeps one model ID on local links only", async 
         querySelector: (s: string) => s === "#catalog-entry" ? entry : s === "#catalog-return" ? panel :
           s === "#quota-command" ? quota : s === "#quota-example" ? example :
           s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
-        querySelectorAll: (s: string) => s === "a[data-model-link]" ? links : [],
+        querySelectorAll: (s: string) => s === "a[data-model-link]" ? links :
+          s.includes(".quota-guide") ? [quota, balance] : [],
       };
       runInNewContext(script, { document, URL, URLSearchParams, location: new URL("https://example.org/" + search) });
       const valid = search.startsWith("?model=deepseek");
-      assert.equal(quota.textContent, valid ? (search.includes("shell=cmd") ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" : "original");
+      const launcher = search.includes("shell=cmd") ? "npx.cmd" : "npx";
+      const suffix = search.includes("client=cursor") ? " --client cursor" : "";
+      assert.equal(quota.textContent, valid ? launcher + " -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" + suffix : "original");
+      assert.equal(balance.textContent, launcher + " -y @sandbaseai/cli@latest balance --json" + suffix);
       assert.equal(example.hidden, valid);
       assert.equal(panel.hidden, !valid);
       assert.equal(entry.hash, valid ? "filters=q=deepseek%2Fchat%3Afree" : "");

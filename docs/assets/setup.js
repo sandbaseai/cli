@@ -84,6 +84,7 @@
   const model = ids.length === 1 && validId(ids[0]) && (!freeLookup || ids[0].endsWith(":free")) ? ids[0] : "";
   const clients = params.getAll("client");
   const selected = clients.length === 1 && /^[a-z0-9-]{1,48}$/.test(clients[0]) ? clients[0] : "";
+  const knownClients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
   if (freeLookup && model) {
     freeLookup.querySelector("code").textContent = model;
     freeLookup.hidden = false;
@@ -91,7 +92,6 @@
     if (model === "sandbase/upscale-image-air:free") {
       document.querySelector("#free-image").hidden = false;
       document.querySelector("#free-chat").hidden = true;
-      const knownClients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
       if (knownClients.has(selected)) {
         for (const command of document.querySelectorAll("#free-image code[data-windows-launcher]")) {
           command.textContent += " --client " + selected;
@@ -224,6 +224,13 @@
   }
 
   if (quota) {
+    if (knownClients.has(selected)) {
+      for (const code of document.querySelectorAll(".quota-guide pre[data-copy] code")) {
+        const command = originals.get(code) ?? code.textContent;
+        originals.set(code, command + " --client " + selected);
+      }
+      renderLaunchers();
+    }
     const toggles = document.querySelectorAll(".quota-shell input");
     function syncQuotaShell() {
       const url = new URL(location.href);
