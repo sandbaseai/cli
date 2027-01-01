@@ -184,9 +184,10 @@ header #language{min-width:48px;justify-content:center}
 <p id="catalog-fallback" role="status" hidden>No matching text price. <a id="catalog-search" href="../catalog/">Search the full catalog for this ID</a></p>
 <label for="model">Model ID</label>
 <select id="model"></select>
+<p id="count-format">Enter full token counts, such as 32,000 instead of 32K.</p>
 <div class="counts">
-<label>Input tokens<input required id="input" type="text" aria-describedby="count-warning" inputmode="numeric" autocomplete="off" spellcheck="false" value="32000"></label>
-<label>Output tokens<input required id="output" type="text" aria-describedby="count-warning" inputmode="numeric" autocomplete="off" spellcheck="false" value="1000"></label>
+<label>Input tokens<input required id="input" type="text" aria-describedby="count-format count-warning" inputmode="numeric" autocomplete="off" spellcheck="false" value="32000"></label>
+<label>Output tokens<input required id="output" type="text" aria-describedby="count-format count-warning" inputmode="numeric" autocomplete="off" spellcheck="false" value="1000"></label>
 </div>
 <p id="count-warning" role="alert" hidden>Enter one whole number per field, such as 32,768. Use full counts without K or M. Input must be 1–100,000,000 and output 0–100,000,000.</p>
 <details id="compare">
