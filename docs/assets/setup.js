@@ -129,9 +129,14 @@
       ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
       : JSON.parse(new TextDecoder().decode(bytes));
     if (!data.models?.length) return;
-    return new Map(data.models.map(row => [
-      row.name, row.status === "coming_soon" || row.tags?.includes("coming-soon") ? null : row.type
-    ]));
+    const records = new Map();
+    const upcoming = new Map();
+    for (const row of data.models) {
+      const pending = row.status === "coming_soon" || row.tags?.includes("coming-soon");
+      if (pending) upcoming.set(row.name, row.type);
+      records.set(row.name, pending ? null : row.type);
+    }
+    return { records, upcoming };
   }
 
   const windowsReturn = document.querySelector("#windows-return");
@@ -392,10 +397,11 @@
           if (button?.disabled) return;
           if (button) button.disabled = true;
           if (status) status.textContent = t("Checking the example link…", "正在检查示例链接…");
-          let records;
-          try { records = await loadExamples(scriptUrl, requested); }
+          let snapshot;
+          try { snapshot = await loadExamples(scriptUrl, requested); }
           catch { return unavailable(); }
-          if (!records) return unavailable();
+          if (!snapshot) return unavailable();
+          const { records, upcoming } = snapshot;
           const restoreFocus = document.activeElement === button || document.activeElement === document.body;
           if (retry) retry.hidden = true;
           if (status) status.textContent = "";
@@ -404,6 +410,14 @@
             source.hidden = false;
             if (requested && restoreFocus) source.focus();
             return;
+          }
+          const prefix = id.split("/")[0] + "/";
+          const type = upcoming.get(id);
+          if (type && [...records].some(([name, kind]) => kind === type && name.startsWith(prefix))) {
+            const related = new URL(catalog.href);
+            related.hash = "filters=" + new URLSearchParams({ q: prefix, type });
+            catalog.href = related.href;
+            catalog.textContent = t("Browse other " + prefix + " examples", "查看 " + prefix + " 下的其他示例");
           }
           const warning = document.querySelector("#example-error");
           warning.textContent = records.has(id)
@@ -790,9 +804,9 @@
       else source.href = exampleUrl(id);
       if (requested || !currentId) return;
       requested = true;
-      loadExamples(scriptUrl).then(records => {
-        if (!records) return;
-        examples = records;
+      loadExamples(scriptUrl).then(snapshot => {
+        if (!snapshot) return;
+        examples = snapshot.records;
         syncSource();
         if (currentId && !currentId.includes("/")) syncLanguageLinks();
         else syncInspectionHelp();
