@@ -2,7 +2,14 @@
 
 [简体中文](price-check.zh-CN.md) · [Project home](../README.md)
 
-Suppose you want to add web search to an assistant. Identify the API, check the inputs and estimate the budget before running it. These commands do not run a search. [Sign in first](first-client.md) for current data.
+Just checking the required fields? Open the [Exa Search catalog snapshot](https://sandbaseai.github.io/cli/catalog/#filters=q=exa%2Fsearch) without installing or signing in. Snapshot prices can change.
+
+For live prices and your organization's quota, [install the CLI](https://sandbaseai.github.io/cli/#install). If you're already signed in, skip to the commands. Otherwise, choose one option.
+
+- **Terminal only** — Set `SANDBASE_API_KEY` in [Bash or Zsh](https://sandbaseai.github.io/cli/api-key/?model=exa%2Fsearch#shell) or [PowerShell](https://sandbaseai.github.io/cli/api-key/?model=exa%2Fsearch#powershell). No MCP client is required.
+- **Using an AI assistant** — [Connect one client through the browser](first-client.md). A nonempty environment key takes precedence over that sign-in.
+
+The commands below check the catalog, API details and quota without running a web search.
 
 ## Find a stable ID
 

@@ -2,7 +2,14 @@
 
 [English](price-check.md) · [项目首页](../README.zh-CN.md)
 
-假设要给助手添加网页搜索。先确认接口、参数和预算，再决定是否执行。本文命令不执行搜索。查询实时信息需要[完成授权](first-client.zh-CN.md)。
+只想查看参数？打开 [Exa Search 目录快照](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=exa%2Fsearch)，无需安装或登录。快照中的价格仅供参考。
+
+查看实时价格和当前组织的免费额度时，先[安装 CLI](https://sandbaseai.github.io/cli/zh/#install)。已登录的用户可以直接运行下方命令。首次使用时任选一种授权方式。
+
+- **只用终端**　设置 `SANDBASE_API_KEY`（[Bash 或 Zsh](https://sandbaseai.github.io/cli/zh/api-key/?model=exa%2Fsearch#shell) · [PowerShell](https://sandbaseai.github.io/cli/zh/api-key/?model=exa%2Fsearch#powershell)），无需配置 MCP 客户端。
+- **同时接入 AI 助手**　[选择一个客户端并通过浏览器授权](first-client.zh-CN.md)。如果终端中已设置非空的环境密钥，CLI 会优先使用它。
+
+下方命令仅查询目录、接口信息和额度，不会执行网页搜索。
 
 ## 从搜索词找到可复用的 ID
 
