@@ -90,9 +90,17 @@
   const shareChoice = get("share-choice");
   const includeModel = get("include-model");
   if (includeModel) includeModel.onchange = () => update();
-  get("edit-request").onclick = () => {
+  function editRequest() {
     filter.focus({ preventScroll: true });
     filter.scrollIntoView({ block: "start" });
+  }
+  get("edit-request").onclick = editRequest;
+  compare.onkeydown = event => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        !event.target.closest("#ranking, #rank-jumps, #more")) return;
+    event.preventDefault();
+    editRequest();
   };
   const requestedFilter = fragment.get("filter") || "";
   // A language switch must not broaden an empty comparison or expose an unmatched query.
@@ -285,6 +293,10 @@
           warnings.push(t("Next tier at " + format(next[0]) + " input tokens: " + total + " total",
             "下一档输入 " + format(next[0]) + " token，整次 " + total));
         }
+        select.ariaDescription = [
+          t("Estimated cost per request", "每次请求预估费用") + " " + amount.textContent + " USD",
+          ...warnings
+        ].join(" · ");
         if (warnings.length) {
           const note = document.createElement("small");
           note.textContent = warnings.join(" · ");
