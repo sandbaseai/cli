@@ -77,7 +77,13 @@
 <p id="free-options">Check pricing for the version in your request · <a href="#flash">Flash</a> · <a href="#flash-1214">Flash-1214</a></p>
 <p hidden id="free-lookup"><code></code><br>
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">Check the snapshot without signing in</a> · <a data-model-link href="../#inspect">Check live pricing with the CLI after sign-in</a><br>The snapshot cannot confirm workspace eligibility.</p>
-<p id="free-image" hidden>Image Upscale Air processes one image per request. Your account tier determines the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#limits">per-minute and daily (UTC) limits</a>. If you already have a run ID, <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#result">check its status</a> before submitting again.</p>
+<div id="free-image" hidden>
+<p>Image Upscale Air processes one image per request. Your account tier determines the <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#limits">per-minute and daily (UTC) limits</a>. If you already have a run ID, <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#result">check its status</a> before submitting again.</p>
+<details><summary>Check an existing image run with the CLI</summary>
+<p>Use the installed CLI with the same account that submitted the job. Replace <code>RUN_ID</code> in <code data-windows-launcher>sandbase runs get -r RUN_ID</code> with the run ID. The <code>request_id</code> in an error is for troubleshooting. If you lost the run ID, list recent runs for this free model.</p>
+<pre data-copy="Copy recent runs command"><code data-windows-launcher>sandbase runs list --model sandbase/upscale-image-air:free</code></pre>
+</details>
+</div>
 <p id="free-chat">With a zero balance, a workspace can pass the credit check for an eligible <code>:free</code> chat model when the service verifies zero cost. The suffix alone does not guarantee access. <a href="#http-429">Rate limits</a> still apply.</p>
 <p>Compare the full model ID in your request with the current price listing. Keep the <code>:free</code> suffix. Removing it can select a paid model. A 402 alone does not tell you why the request failed.</p>
 <p>You can report the issue without topping up. Share only the UTC timestamp and request ID, if available. Keep keys, full headers and raw responses private.</p>

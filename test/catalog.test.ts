@@ -243,6 +243,9 @@ test("free model guides expose offline checks in both languages", async () => {
     assert.ok(guide.includes("sandbaseai/sandbase/issues/new?template=free-model.yml"));
     assert.ok(guide.includes("<code>utc</code>") && guide.includes("<code>request_id</code>"));
     assert.ok(!guide.includes("--send"));
+    const imageHelp = guide.split('id="free-image" hidden>')[1]!.split("</div>")[0]!;
+    assert.ok(imageHelp.includes("<code data-windows-launcher>sandbase runs get -r RUN_ID</code>"));
+    assert.ok(imageHelp.includes("<code data-windows-launcher>sandbase runs list --model sandbase/upscale-image-air:free</code>"));
     for (const id of ["http-401", "http-402", "http-429", "http-503", "reply"]) {
       assert.ok(guide.includes('href="#' + id + '"'));
       assert.ok(guide.includes('id="' + id + '"'));
