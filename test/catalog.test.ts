@@ -508,7 +508,10 @@ test("homepage derives inspection commands from public links without copying oth
     nextElementSibling = { textContent: "" };
     before() {}
     after() {}
-    append() {}
+    id = "";
+    append(...parts: Block[]) {
+      if (this.id === "client-preview") previewCommand = parts.at(-1)?.textContent;
+    }
     setAttribute() {}
   }
   let input = () => {};
@@ -530,6 +533,7 @@ test("homepage derives inspection commands from public links without copying oth
     addEventListener(_: string, fn: typeof editQuery) { editQuery = fn; } };
   const queryReset = { disabled: true, onclick() {} };
   const queryJson = new Block();
+  let previewCommand: string | undefined;
   let notice = "";
   let scrolled = false;
   const queryFormat = { value: "sdk", onchange() {} };
@@ -642,7 +646,11 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(scrolled, true);
   assert.equal(location.hash, "#connect");
   location.searchParams.set("client", "codex");
+  assert.equal(previewCommand, undefined);
+  Object.assign(picker, { selectedOptions: [{ value: "codex", dataset: { delivery: "adapter" } }] });
   restore();
+  assert.equal(previewCommand, "sandbase catalog --client codex");
+  Object.assign(picker, { selectedOptions: [] });
   assert.equal(picker.value, "codex");
   assert.equal(notice, "");
   upgrade.open = true;
