@@ -696,6 +696,7 @@ test("homepage derives inspection commands from public links without copying oth
   const base = "https://sandbaseai.github.io/cli/";
   for (const value of ["sandbase inspect \\\n  demo/a:free", "demo/a:free", "`demo/a:free`", '"demo/a:free"', "'demo/a:free'",
     "https://sandbaseai.github.io/cli/free-models/?model=demo%2Fa%3Afree#http-402",
+    "https://sandbaseai.github.io/cli/free-models/?model=demo%2Fa%3Afree#trace-reader",
     "“demo/a:free”", "‘demo/a:free’", "「demo/a:free」", "sandbase.cmd inspect demo/a:free --json",
     'sandbase inspect -n "demo/a:free" -j', "sandbase.cmd inspect --json --name='demo/a:free'",
     "sandbase inspect demo/a:free --client codex", "sandbase inspect --client=claude-code -n demo/a:free -j",
@@ -1502,6 +1503,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["npx -y @sandbaseai/cli@latest inspect exa/search --json", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#remaining", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#http-503", "exa/search"],
+    ["https://sandbaseai.github.io/cli/zh/api-quota/?model=exa%2Fsearch&shell=cmd&client=codex&python=py&lang=go#trace-reader", "exa/search"],
     ...["`exa/search`", '"exa/search"', "'exa/search'", "“exa/search”", "‘exa/search’", "「sandbase_exa_search」"]
       .map(term => [term, "exa/search"] as const),
     ["sandbase inspect exa/search", "exa/search"],
