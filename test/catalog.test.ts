@@ -178,7 +178,14 @@ test("both recovery guides pin the same archive and verify it before local insta
     assert.ok(archivePath.includes('id="archive-install"'));
     assert.equal(archivePath.match(/<h3>/g)?.length, 3);
     assert.equal(archivePath.match(/<pre /g)?.length, 4);
-    assert.ok((await readFile("README.md", "utf8")).includes("V=" + version + "\n"));
+    // The npm tarball is built before its matching GitHub archive is available.
+    const lang = path.includes("/zh/") ? "zh/" : "";
+    const languages = lang ? [".zh-CN"] : ["", ".de", ".es", ".fr", ".ja", ".ko", ".pt-BR"];
+    for (const suffix of languages) {
+      const readme = await readFile("README" + suffix + ".md", "utf8");
+      assert.ok(readme.includes("https://sandbaseai.github.io/cli/" + lang + "#verify-archive)"));
+      assert.doesNotMatch(readme, /^V=\d+\.\d+\.\d+/m);
+    }
     assert.ok((await readFile("llms-install.md", "utf8")).includes("releases/tag/v" + version + ")"));
     const [mirror, download, alternative, install, session] = commands as [string, string, string, string, string];
     assert.ok(mirror.startsWith('npm install --prefix "$HOME/.sandbase/cli" --registry=https://registry.npmjs.org @sandbaseai/cli@latest &amp;&amp;'));
