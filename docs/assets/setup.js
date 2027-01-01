@@ -86,6 +86,10 @@
     freeLookup.querySelector("code").textContent = model;
     freeLookup.hidden = false;
     document.querySelector("#free-options").hidden = true;
+    if (model === "sandbase/upscale-image-air:free") {
+      document.querySelector("#free-image").hidden = false;
+      document.querySelector("#free-chat").hidden = true;
+    }
   }
   let python = params.getAll("python").length === 1 && params.get("python") === "py" ? "py -3" : "python3";
 

@@ -37,7 +37,7 @@
 #trace-result pre { grid-column: 1 / -1; overflow-wrap: anywhere; }
 #trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
-<script defer src="../../assets/setup.js?v=ba15f229cb9c"></script>
+<script defer src="../../assets/setup.js?v=3353114a77ea"></script>
 <script defer src="../../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
 <body>
@@ -77,7 +77,8 @@
 <p id="free-options">按原请求中的型号核对价格 · <a href="#flash">Flash</a> · <a href="#flash-1214">Flash-1214</a></p>
 <p hidden id="free-lookup"><code></code><br>
 <a id="free-snapshot" data-model-link href="../catalog/#filters=free=1">免登录查看目录快照</a> · <a data-model-link href="../#inspect">登录后用 CLI 查实时价格</a><br>快照无法确认工作区资格。</p>
-<p>零余额工作区使用符合条件的 <code>:free</code> 聊天模型时，服务确认费用为零后，可通过余额检查。仅凭后缀无法判断是否可用，仍有<a href="#http-429">请求频率限制</a>。</p>
+<p id="free-image" hidden>免费图片放大每次处理一张图片。每分钟和每日（UTC）的<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#limits">请求上限</a>取决于账户等级。若已收到任务 ID，请先<a href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/sandbase/upscale-image-air~3Afree.md#result">查询任务状态</a>，避免重复提交。</p>
+<p id="free-chat">零余额工作区使用符合条件的 <code>:free</code> 聊天模型时，服务确认费用为零后，可通过余额检查。仅凭后缀无法判断是否可用，仍有<a href="#http-429">请求频率限制</a>。</p>
 <p>请用请求中的完整型号核对当前价格，保留 <code>:free</code> 后缀。去掉后缀可能会切换到付费模型。单凭 402 无法确定失败原因。</p>
 <p>反馈问题无需先充值。只提供 UTC 时间和请求 ID（如有），不要公开密钥、完整请求头或原始响应。</p>
 <details id="trace-reader" hidden><summary>在浏览器中提取反馈信息</summary>

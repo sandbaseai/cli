@@ -371,17 +371,19 @@ test("402 guidance only preselects one exact free ID and keeps it across languag
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/setup.js", "utf8");
-  for (const id of ["demo/a:free", "demo/a", "demo/a:free-preview", "demo/../a:free", "a/b:free&model=c/d:free"]) {
+  for (const id of ["sandbase/upscale-image-air:free", "demo/a:free", "demo/a", "demo/a:free-preview", "demo/../a:free", "a/b:free&model=c/d:free"]) {
     const location = new URL("https://example.org/free-models/?model=" + id + "&extra=private&client=codex&shell=cmd#http-402");
     const code = { textContent: "" };
     const panel = { hidden: true, querySelector: () => code };
     const options = { hidden: false };
+    const imageHelp = { hidden: true };
+    const chatHelp = { hidden: false };
     const alternate = new URL("../zh/free-models/", location);
     const inspect = new URL("../#inspect", location);
     const snapshot = Object.assign(new URL("../catalog/#filters=free=1", location), { id: "free-snapshot" });
     const fixed = Object.assign(new URL("../?model=demo/other:free#inspect", location), { dataset: { fixedModel: "" } });
     const nodes: Record<string, unknown> = {
-      "#free-lookup": panel, "#free-options": options, "header a[lang]": alternate
+      "#free-lookup": panel, "#free-options": options, "#free-image": imageHelp, "#free-chat": chatHelp, "header a[lang]": alternate
     };
     const document = {
       documentElement: { lang: "en" },
@@ -390,7 +392,10 @@ test("402 guidance only preselects one exact free ID and keeps it across languag
       getElementById: () => ({ matches: () => true })
     };
     runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
-    const valid = id === "demo/a:free";
+    const image = id === "sandbase/upscale-image-air:free";
+    assert.equal(imageHelp.hidden, !image);
+    assert.equal(chatHelp.hidden, image);
+    const valid = image || id === "demo/a:free";
     const filters = new URLSearchParams(snapshot.hash.slice("#filters=".length));
     assert.equal(filters.get("q"), valid ? id : null);
     assert.equal(filters.get("free"), "1");
