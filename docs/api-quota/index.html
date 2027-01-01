@@ -29,7 +29,9 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
 <link rel="stylesheet" href="../assets/quota.css?v=4ae2183314f7">
-<script defer src="../assets/setup.js?v=7b86698a63cc"></script>
+<script defer src="../assets/setup.js?v=4614fa99d90c"></script>
+<link rel="stylesheet" href="../assets/trace.css?v=a00a13d831f7">
+<script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -66,7 +68,16 @@
 <h2 id="http-503">Does HTTP 503 mean my data API quota ran out?</h2>
 <p>HTTP 503 or <code>upstream_error</code> alone cannot tell you how many calls are left. One endpoint may be unavailable even when others work with the same key. Check <a href="#remaining">remaining calls</a>.</p>
 <p>If <code>inspect</code> failed, try again later. It did not submit a run. If <code>run</code> failed, the job may already have started. Check <code>sandbase runs list</code> with the same account. If you have a run ID, replace <code>RUN_ID</code> in <code>sandbase runs get -r RUN_ID</code>. Avoid resubmitting while the outcome is unclear.</p>
-<p>For support, share the endpoint ID, UTC time and request ID. You can <a href="../free-models/#trace-reader">extract diagnostics from CLI error JSON in your browser</a>. Keep keys, headers and full responses private.</p>
+<p>For support, share the endpoint ID, UTC time and request ID. Keep keys, headers and full responses private.</p>
+<details id="trace-reader" hidden><summary>Extract time and request ID from CLI error JSON</summary>
+<p id="trace-help">Use error JSON containing upstream_trace (up to 64 KiB). Processing stays on this device. Pasted text clears immediately. Review the result before sharing.</p>
+<label for="trace-paste">Paste diagnostic JSON</label>
+<textarea id="trace-paste" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="trace-help"></textarea>
+<label for="trace-file">Or choose a JSON file</label>
+<input id="trace-file" type="file" accept=".json,application/json" autocomplete="off">
+<p id="trace-message" role="status"></p>
+<div id="trace-result" hidden><pre class="diagnostic" data-copy="Copy support details"><code></code></pre><button type="button" id="trace-clear">Clear result</button></div>
+</details>
 <h2 id="examples">Which data APIs have a free allowance?</h2>
 <p>These examples come from the catalog snapshot. Open the code examples to see required inputs, or browse by platform. Verify eligibility and remaining calls before use.</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/browse/free-quota.md">APIs with a shared allowance and required inputs</a></p>

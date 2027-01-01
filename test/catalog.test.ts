@@ -3529,10 +3529,10 @@ test("data API quota guides distinguish eligibility from remaining calls without
       assert.ok(guide.includes('<h2 id="' + anchor + '">'));
     }
     const recovery = guide.split('<h2 id="http-503">')[1]!.split("<h2")[0]!;
-    for (const text of ["upstream_error", "inspect", "sandbase runs list", "sandbase runs get -r RUN_ID", "UTC", "../free-models/#trace-reader"]) {
+    for (const text of ["upstream_error", "inspect", "sandbase runs list", "sandbase runs get -r RUN_ID", "UTC", "upstream_trace", 'id="trace-reader" hidden', 'id="trace-paste"', 'id="trace-result" hidden']) {
       assert.ok(recovery.includes(text), text);
     }
-    assert.ok(freePage.includes('id="trace-reader"'));
+    assert.ok(guide.includes('assets/free-trace.js?v='));
     for (const key of ["pricing.free_quota", "free_api_quota", "remaining", "daily_limit", "resets_at"]) {
       assert.ok(guide.includes("<code>" + key + "</code>"));
     }
