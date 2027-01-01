@@ -137,7 +137,7 @@
   function syncSearchLinks() {
     for (const link of document.querySelectorAll("a[data-search-context]")) {
       const url = new URL(link.href);
-      if (exampleLanguage !== "python" && !/\/(?:text-cost|api-quota)\/$/.test(url.pathname)) {
+      if (exampleLanguage !== "python" && !/\/api-quota\/$/.test(url.pathname)) {
         url.searchParams.set("lang", exampleLanguage);
       }
       const id = link.dataset.searchContext || (client ? client.value : selected);
@@ -946,7 +946,7 @@
       const costHelp = document.querySelector("#cost-help");
       if (costHelp) {
         const url = new URL("text-cost/", location.href);
-        url.search = choices.toString();
+        url.search = catalogChoices.toString();
         // Only use a canonical ID from the embedded public price table.
         const canonical = publicId();
         const pricedId = pricedIds.find(id => id === canonical);

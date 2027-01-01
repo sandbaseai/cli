@@ -326,6 +326,7 @@
   const clients = new Set(["codex", "claude-code", "cursor", "windsurf", "gemini-cli", "opencode", "hermes", "openclaw", "cursor-cli", "warp", "kimi-cli", "minimax-code", "rovo", "qwen-code", "kiro", "kiro-cli", "amp", "crush", "iflow-cli", "antigravity", "trae", "qoder", "workbuddy", "pi", "claude-desktop", "cowork", "chatgpt"]);
   const single = key => params.getAll(key).length === 1 ? params.get(key) : null;
   const client = single("client");
+  const language = single("lang");
   const windows = single("shell") === "cmd";
   let windowsPython = single("python") === "py";
   // Navigation keeps local setup choices. Shared estimates only carry calculation inputs.
@@ -334,6 +335,7 @@
     if (windowsPython) choices.set("python", "py");
     if (windows) choices.set("shell", "cmd");
     if (clients.has(client)) choices.set("client", client);
+    if (["js", "go"].includes(language)) choices.set("lang", language);
     return choices.toString() ? prefix + choices : "";
   }
   const launchers = [get("python-launcher"), get("compare-python-launcher")];
@@ -624,7 +626,8 @@
     const stamp = snapshotStamp(hash);
     const unique = (fields, allowed) => [...fields.keys()].every(key =>
       allowed.includes(key) && fields.getAll(key).length === 1);
-    if (!unique(query, ["model", "input", "output", "client", "shell", "python"]) ||
+    if (!unique(query, ["model", "input", "output", "client", "shell", "python", "lang"]) ||
+        (query.has("lang") && !["python", "js", "go"].includes(query.get("lang"))) ||
         !unique(hash, ["compare", "filter", "catalog"]) || (hash.has("catalog") && !stamp) ||
         !validCount(query.getAll("input"), "input") || !validCount(query.getAll("output"), "output") ||
         (hash.has("filter") && !term) || !validFilter(term) || (id !== null && !Object.hasOwn(models, id)) ||
