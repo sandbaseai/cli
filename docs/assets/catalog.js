@@ -313,7 +313,7 @@
     const unit = get("price-sort")?.value;
     if (!unit) return rows;
     const value = row => unit === "call" ? row.price?.usd_per_call : tokenRates(row)?.[unit];
-    return rows.filter(row => Number.isFinite(value(row)) && value(row) >= 0)
+    return rows.filter(row => !isUpcoming(row) && Number.isFinite(value(row)) && value(row) >= 0)
       .sort((a, b) => value(a) - value(b));
   }
   let backup = false;
@@ -856,6 +856,10 @@
     function_calling: t("Tool calling", "函数调用"), structured_output: t("Structured output", "结构化输出"),
     audio_input: t("Audio input", "音频输入")
   };
+
+  function quotaEligible(item) {
+    return item.type === "api" && item.price?.free_quota === true && !isUpcoming(item);
+  }
 
   function isUpcoming(item) {
     return item.status === "coming_soon" || item.tags?.includes("coming-soon");
@@ -1469,7 +1473,7 @@
     const groups = [[], [], [], []];
     for (const item of models) {
       if (!matchesType(type, item.type) || onlyFree && !item.name.endsWith(":free")) continue;
-      if (quotaApi && item.price?.free_quota !== true) continue;
+      if (quotaApi && !quotaEligible(item)) continue;
       if (platform && item.vendor !== platform) continue;
       if (vendorSlug && !item.name.toLowerCase().startsWith(vendorSlug + "/")) continue;
       if (vendorOnly && item.vendor?.toLowerCase() !== query) continue;
@@ -1745,8 +1749,8 @@
     const previous = matches;
     matches = comparePrices(ranked);
     const excluded = ranked.length - matches.length;
-    priceNotice = excluded ? t(" · Excluded " + excluded + " without the selected unit price",
-      " · 已排除 " + excluded + " 条缺少所选单价的记录") : "";
+    priceNotice = excluded ? t(" · Excluded " + excluded + " unavailable or missing the selected unit price",
+      " · 已排除 " + excluded + " 条尚不可调用或缺少所选单价的记录") : "";
     if (["input", "output"].includes(get("price-sort")?.value) && matches.some(textTiers)) {
       priceNotice += t(" · Sorted by base rates. Longer inputs can change both rates.",
         " · 按基础档单价排序，长输入可能改变输入和输出单价。");
@@ -1808,8 +1812,8 @@
             if (get("price-sort").value !== "call") get("price-sort").value = "";
           });
       } else if (platform !== null &&
-          index.models.some(item => item.type === "api" && item.price?.free_quota === true)) {
-        const scoped = platform && index.models.some(item => item.vendor === platform && item.type === "api" && item.price?.free_quota === true);
+          index.models.some(quotaEligible)) {
+        const scoped = platform && index.models.some(item => item.vendor === platform && quotaEligible(item));
         const message = !platform || scoped
           ? t("Data API allowances and :free models are separate. Extra calls may be billed.",
             "数据 API 共享额度与 :free 模型分开计算，超额可能收费。")
@@ -1867,6 +1871,10 @@
         offerRecovery(t("The selected type conflicts with this task.", "当前类型与搜索任务冲突。"),
           t("Search within ", "改为搜索") + (label || types[0]),
           () => { get("type").value = types[0]; });
+      } else if (excluded && ranked.every(isUpcoming)) {
+        offerRecovery(t("These matches are not available yet and cannot be compared by price.",
+          "匹配项尚未上线，暂时无法比较价格。"),
+          t("View availability", "查看上线状态"), () => { get("price-sort").value = ""; });
       } else if (excluded && ranked.every(row => row.type === "embedding" && Number.isFinite(tokenRates(row)?.input))) {
         offerRecovery(t("These embedding models are billed by input tokens.", "这些向量模型按输入 token 计费。"),
           t("Compare input prices", "比较输入价格"), () => { get("price-sort").value = "input"; });
