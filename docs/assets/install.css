@@ -376,3 +376,13 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 #resume .recovery-method:has([value="0"]:checked) ~ .archive-path,
 #resume .recovery-method:has([value="1"]:checked) ~ .registry-path { display: none; }
 #resume h3 { color: var(--text); font-size: 1rem; margin: 24px 0 0; }
+
+/* Let navigation reflow at larger text sizes without shrinking tap targets. */
+header nav, .nav-links {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.nav-links {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
