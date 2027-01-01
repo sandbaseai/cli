@@ -3713,8 +3713,10 @@ test("offline example choices survive reload and changing records does not carry
   const script = await readFile("docs/assets/setup.js", "utf8");
   let address = "https://example.org/sdk-offline/?model=a%2Fb%3Afree&extra=private";
   function openGuide(snapshot?: object[]) {
-    const source = { hidden: false, href: "", removeAttribute() { this.href = ""; } };
+    const source = { focused: false, focus() { this.focused = true; }, hidden: false, href: "", removeAttribute() { this.href = ""; } };
     const warning = { hidden: true, textContent: "" };
+    const button = { disabled: false, onclick() {} };
+    const retry = { hidden: true, querySelector: () => button };
     const status = { textContent: "" };
     const manual = { hidden: false };
     const panel = { hidden: false, querySelector: () => code };
@@ -3727,7 +3729,7 @@ test("offline example choices survive reload and changing records does not carry
     const result = new URL("https://example.org/catalog/#sdk");
     const nodes = new Map<string, object>([
       ["#example-home", home], ["#example-result", result],
-      ["#example-status", status], ["#example-source", source], ["#example-error", warning], ["#example-manual", manual],
+      ["#example-retry", retry], ["#example-status", status], ["#example-source", source], ["#example-error", warning], ["#example-manual", manual],
       ["#example-check", panel], ["#example-id", {}],
       ["#example-options", {}], ["#example-powershell", {}], ["#example-language", language],
       ["#example-windows", windows], ["#example-catalog", catalog],
@@ -3741,10 +3743,10 @@ test("offline example choices survive reload and changing records does not carry
         if (!snapshot) throw new Error("offline");
         return Response.json({ models: snapshot });
       },
-      document: { currentScript: { src: "https://example.org/assets/setup.js" }, documentElement: { lang: "en" }, getElementById: () => null,
+      document: { activeElement: button, currentScript: { src: "https://example.org/assets/setup.js" }, documentElement: { lang: "en" }, getElementById: () => null,
         querySelector: (s: string) => nodes.get(s), querySelectorAll: () => [] }
     });
-    return { language, windows, code, catalog, home, result, source, status, warning, panel, manual, requests };
+    return { language, windows, code, catalog, home, result, source, status, warning, panel, manual, requests, retry, button };
   }
   const guide = openGuide();
   guide.language.value = "go";
@@ -3775,7 +3777,8 @@ test("offline example choices survive reload and changing records does not carry
   }
   const active = openGuide([{ name: "demo/test", type: "api" }]);
   const offline = openGuide();
-  const empty = openGuide([]);
+  const rows: object[] = [];
+  const empty = openGuide(rows);
   assert.match(active.status.textContent, /Checking/);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(active.status.textContent, "");
@@ -3783,6 +3786,14 @@ test("offline example choices survive reload and changing records does not carry
     assert.match(guide.status.textContent, /locally/);
     assert.match(guide.code.textContent, /demo\/test --language go/);
   }
+  assert.ok(active.retry.hidden && !empty.retry.hidden && !offline.retry.hidden);
+  rows.push({ name: "demo/test", type: "api" });
+  empty.button.onclick();
+  empty.button.onclick();
+  assert.equal(empty.requests.length, 2);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(empty.retry.hidden && !empty.source.hidden && empty.source.focused);
+  assert.equal(empty.status.textContent, "");
   assert.ok(!active.source.hidden && !active.panel.hidden && active.warning.hidden);
   assert.ok(active.source.href.endsWith("/demo/test.md#call-it"));
   assert.ok(offline.source.hidden && !offline.panel.hidden && offline.warning.hidden);
