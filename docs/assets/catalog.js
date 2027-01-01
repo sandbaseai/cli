@@ -1982,6 +1982,8 @@
     }
   }
 
+  class InvalidCatalogId extends Error {}
+
   function validate(data, freeOnly = false) {
     if (!freeOnly && data?.scope === "free") throw new Error();
     if (!Array.isArray(data?.models) || (!data.models.length && data.scope !== "free") ||
@@ -1989,6 +1991,11 @@
         !data.models.every(item => typeof item?.name === "string" && Array.isArray(item.tags) && item.tags.every(tag => typeof tag === "string") &&
           typeof item.record === "string" && typeof item.type === "string" && typeof item.vendor === "string" &&
           (!item.display_name || typeof item.display_name === "string"))) throw new Error();
+    const ids = new Set();
+    for (const { name } of data.models) {
+      if (!name.trim() || ids.has(name)) throw new InvalidCatalogId();
+      ids.add(name);
+    }
     return data;
   }
 
@@ -2378,12 +2385,15 @@
       localIndex = index;
       if (exitLocal) exitLocal.hidden = false;
       search();
-    } catch {
+    } catch (error) {
       index = localIndex = null;
       get("file").value = "";
       resetDirectory();
       if (get("sharing")) get("sharing").hidden = false;
-      get("notice").textContent = t("Choose catalog/index.json from the SandBase ZIP.", "请选择 SandBase 压缩包中的 catalog/index.json。");
+      get("notice").textContent = error instanceof InvalidCatalogId
+        ? t("The file contains duplicate or blank IDs. Choose a fresh catalog/index.json from the SandBase ZIP.",
+            "文件含有重复或空白 ID，请从最新的 SandBase 压缩包中选择 catalog/index.json。")
+        : t("Choose catalog/index.json from the SandBase ZIP.", "请选择 SandBase 压缩包中的 catalog/index.json。");
     } finally {
       get("submit").disabled = false;
       get("file").disabled = false;
