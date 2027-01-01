@@ -3272,6 +3272,9 @@ test("request comparison sorts by the active tier and excludes over-limit models
       "a/b": { tiers: [[0, 1, 1], [100, 5, 5]], context: 101 },
       "c/d": { tiers: [[0, 2, 2]], context: 100 }
     } }) },
+    "offline-comparison": { open: true, ontoggle() {} },
+    "command-status": { textContent: "" },
+    "command-manual": { hidden: true, value: "", select() {} },
     "compare-python": { textContent: "" }, "copy-python": { onclick: async () => {} },
     "request-size": { textContent: "" }, coverage: { textContent: "" }, "recover-comparison": { hidden: true },
     "return-ranking": { hidden: true, onclick() {} }, result: { focus() {} },
@@ -3326,6 +3329,27 @@ test("request comparison sorts by the active tier and excludes over-limit models
   const expected = "python3 examples/python/estimate_text.py '" + copied + "'";
   await nodes["copy-python"].onclick();
   assert.equal(copied, expected);
+  const offline = nodes["offline-comparison"];
+  const write = navigator.clipboard.writeText;
+  let deny!: () => void;
+  navigator.clipboard.writeText = () => new Promise<void>((_, reject) => { deny = () => reject(new Error("denied")); });
+  const pending = nodes["copy-python"].onclick();
+  offline.open = false;
+  offline.ontoggle();
+  offline.open = true;
+  offline.ontoggle();
+  deny();
+  await pending;
+  assert.equal(nodes["command-status"].textContent, "");
+  assert.equal(nodes["command-manual"].hidden, true);
+  navigator.clipboard.writeText = async () => { throw new Error("denied"); };
+  await nodes["copy-python"].onclick();
+  assert.equal(nodes["command-manual"].value, expected);
+  offline.open = false;
+  offline.ontoggle();
+  assert.equal(nodes["command-manual"].value, "");
+  assert.equal(nodes["command-manual"].hidden, true);
+  navigator.clipboard.writeText = write;
   nodes.compare.open = false;
   update();
   assert.equal(new URL(nodes.language.href).hash, "#filter=a%2F");
