@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Code 接入 SandBase MCP 教程与故障排查</title>
-<meta name="description" content="在 Claude Code 中配置 SandBase MCP。逐步完成安装、浏览器授权和连接诊断，检查 ~/.claude.json，并在执行任务前查看 API 价格。">
+<meta name="description" content="在终端为 Claude Code 配置 SandBase MCP，检查 ~/.claude.json，在新会话中验证 /sandbase。使用 Claude Desktop 时可直接查看桌面端导入步骤。">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/guides/claude-code/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/claude-code/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/claude-code/">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Claude Code 接入 SandBase MCP 教程与故障排查">
-<meta property="og:description" content="在 Claude Code 中配置 SandBase MCP。逐步完成安装、浏览器授权和连接诊断，检查 ~/.claude.json，并在执行任务前查看 API 价格。">
+<meta property="og:description" content="在终端为 Claude Code 配置 SandBase MCP，检查 ~/.claude.json，在新会话中验证 /sandbase。使用 Claude Desktop 时可直接查看桌面端导入步骤。">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-claude-code.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Claude Code 接入 SandBase MCP 教程与故障排查">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Claude Code 接入 SandBase MCP 教程与故障排查">
-<meta name="twitter:description" content="在 Claude Code 中配置 SandBase MCP。逐步完成安装、浏览器授权和连接诊断，检查 ~/.claude.json，并在执行任务前查看 API 价格。">
+<meta name="twitter:description" content="在终端为 Claude Code 配置 SandBase MCP，检查 ~/.claude.json，在新会话中验证 /sandbase。使用 Claude Desktop 时可直接查看桌面端导入步骤。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-claude-code.png">
 <meta name="twitter:image:alt" content="Claude Code 接入 SandBase MCP 教程与故障排查">
 <script defer src="../../../assets/setup.js?v=730fa0c0e078"></script>
@@ -54,7 +54,7 @@
 <a href="#verify">验证连接</a>
 <a href="#missing-tools">工具缺失</a>
 <a href="#explore">免登录试用</a></nav>
-<p>本指南适用于终端里的 Claude Code。如果使用的是桌面应用，请改用 <a data-model-link href="../../?client=claude-desktop#install">Claude Desktop 导入步骤</a>。</p>
+<p>本指南适用于终端里的 Claude Code。如果使用的是桌面应用，请改用 <a data-model-link href="../../?client=claude-desktop#connect">Claude Desktop 导入步骤</a>。</p>
 <h2 id="compatibility">1. 检查兼容性</h2>
 <p>需要 Node.js 20 或更新版本。已用 Homebrew 安装？只需检查版本。</p>
 <label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">用 npx 临时运行（无需全局安装）</label>
