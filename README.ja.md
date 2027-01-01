@@ -205,7 +205,7 @@ discover → inspect → run
 - **制限されたファイル権限** — 認証情報は `0600` で保存
 - **所有権を認識した更新** — 既存の JSONC コメントとユーザー管理の MCP エントリを保持
 - **正確なロールバック** — 失敗時や `unregister` 実行時には、SandBase が作成した設定だけを削除
-- **いつでも取り消し** — [SandBase Dashboard](https://sandbase.ai/console/keys)でワンクリック
+- **いつでも取り消し** — [SandBase Dashboard](https://www.sandbase.ai/console/keys)でワンクリック
 
 ---
 
@@ -229,7 +229,7 @@ SandBase でセットアップ時間を短縮できたら、[リポジトリに 
 - [ドキュメント](https://www.sandbase.ai/docs/)
 - [公式 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 - [npm パッケージ](https://www.npmjs.com/package/@sandbaseai/cli)
-- [ダッシュボード](https://sandbase.ai/console)
+- [ダッシュボード](https://www.sandbase.ai/console)
 
 ## ライセンス
 

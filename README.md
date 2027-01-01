@@ -54,7 +54,7 @@ Local CLI and MCP setup requires **Node.js 20 or newer**. Check with `node --ver
 Connect your AI assistant to SandBase models and data APIs through the [Model Context Protocol](https://modelcontextprotocol.io). Search, work with social data, and generate media using one SandBase connection, without separate provider accounts.
 
 Building directly over HTTP instead of MCP? Start with the [SandBase API quickstart](https://www.sandbase.ai/docs/getting-started/quickstart)
-or compare the unified [LLM, image, and video API](https://blog.sandbase.ai/unified-ai-api-llm-image-video-2026/)
+or compare the unified [LLM, image, and video API](https://www.sandbase.ai/blog/unified-ai-api-llm-image-video-2026/)
 with specialized model gateways.
 
 ## Setup
@@ -146,7 +146,7 @@ any example in this file.
 
 Visit the [official SandBase CLI project page](https://sandbaseai.github.io/cli/) for a compact overview.
 For a security-focused walkthrough of client detection, MCP tools, and rollback,
-read the [25-client SandBase CLI setup guide](https://blog.sandbase.ai/sandbase-cli-mcp-bridge-25-ai-clients/).
+read the [25-client SandBase CLI setup guide](https://www.sandbase.ai/blog/sandbase-cli-mcp-bridge-25-ai-clients/).
 AI agents and automated installers can use the concise
 [`llms-install.md`](https://github.com/sandbaseai/cli/blob/main/llms-install.md) instructions.
 
@@ -438,7 +438,7 @@ discover → inspect → run
 - **Restricted file permissions** — Credentials stored with `0600`
 - **Ownership-aware updates** — Existing JSONC comments and user-managed MCP entries are preserved
 - **Exact rollback** — On failure or `unregister`, only configuration owned by SandBase is removed
-- **Revoke anytime** — One click in the [SandBase Dashboard](https://sandbase.ai/console/keys)
+- **Revoke anytime** — One click in the [SandBase Dashboard](https://www.sandbase.ai/console/keys)
 
 ---
 
@@ -455,10 +455,10 @@ If SandBase saves you setup time, [star the repository](https://github.com/sandb
 - [SandBase Platform](https://sandbase.ai)
 - [Documentation](https://www.sandbase.ai/docs/)
 - [CLI setup guide](https://www.sandbase.ai/docs/setup/)
-- CLI deep dive: [English](https://blog.sandbase.ai/sandbase-cli-mcp-bridge-25-ai-clients/) · [中文](https://blog.sandbase.ai/zh-CN/sandbase-cli-mcp-bridge-25-ai-clients/)
+- CLI deep dive: [English](https://www.sandbase.ai/blog/sandbase-cli-mcp-bridge-25-ai-clients/) · [中文](https://www.sandbase.ai/blog/zh-CN/sandbase-cli-mcp-bridge-25-ai-clients/)
 - Client guides: [Claude Code](https://www.sandbase.ai/guides/mcp-claude) · [Codex](https://www.sandbase.ai/guides/mcp-codex) · [Cursor](https://www.sandbase.ai/guides/mcp-cursor)
 - [npm Package](https://www.npmjs.com/package/@sandbaseai/cli)
-- [Dashboard](https://sandbase.ai/console)
+- [Dashboard](https://www.sandbase.ai/console)
 
 ## Adding a client
 

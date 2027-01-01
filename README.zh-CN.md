@@ -368,7 +368,7 @@ discover → inspect → run
 - **受限文件权限** — 凭据以 `0600` 存储
 - **所有权感知更新** — 保留现有 JSONC 注释以及用户自行管理的 MCP 配置项
 - **精确回滚** — 失败或执行 `unregister` 时，只移除由 SandBase 创建的配置
-- **随时吊销** — [SandBase Dashboard](https://sandbase.ai/console/keys) 一键操作
+- **随时吊销** — [SandBase Dashboard](https://www.sandbase.ai/console/keys) 一键操作
 
 ---
 
@@ -390,7 +390,7 @@ discover → inspect → run
 - [AIMCP 目录收录](https://www.aimcp.info/zh/g/522d366e-114b-4d90-9f1a-552b4b3a9c86)
 - [中国独立开发者项目（程序员版）收录](https://github.com/1c7/chinese-independent-developer/blob/master/.github/pages/README-Programmer-Edition.md#sandbase---github)
 - [npm 包](https://www.npmjs.com/package/@sandbaseai/cli)
-- [控制台](https://sandbase.ai/console)
+- [控制台](https://www.sandbase.ai/console)
 
 ## 社区与路线图
 

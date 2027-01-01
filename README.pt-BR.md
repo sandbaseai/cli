@@ -157,7 +157,7 @@ Execute um comando por vez. Substitua `codex` pelo ID do cliente no catálogo.
 - **Zero segredos em URLs ou argumentos** — OAuth device flow + PKCE
 - **Permissões de arquivo restritas** — Credenciais com `0600`
 - **Rollback automático** — Se algo falhar, tudo é revertido
-- **Revogar a qualquer momento** — [Dashboard SandBase](https://sandbase.ai/console/keys)
+- **Revogar a qualquer momento** — [Dashboard SandBase](https://www.sandbase.ai/console/keys)
 
 ---
 

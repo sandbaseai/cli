@@ -157,7 +157,7 @@ Befehle einzeln ausführen. Ersetze `codex` durch die Client-ID aus dem Katalog.
 - **Keine Secrets in URLs oder CLI-Argumenten** — OAuth Device Flow + PKCE
 - **Eingeschränkte Dateiberechtigungen** — Anmeldedaten mit `0600` gespeichert
 - **Automatischer Rollback** — Bei Fehler wird alles sauber zurückgesetzt
-- **Jederzeit widerrufen** — [SandBase Dashboard](https://sandbase.ai/console/keys)
+- **Jederzeit widerrufen** — [SandBase Dashboard](https://www.sandbase.ai/console/keys)
 
 ---
 
