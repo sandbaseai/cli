@@ -122,7 +122,12 @@ h1 .phrase { display: inline-block; max-width: 100%; }
 }
 .inspect-choice { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; cursor: pointer; color: var(--ink); }
 .inspect-choice input { flex: none; width: 16px; height: 16px; margin: 0; }
-input[type=file] { max-width: 100%; }
+input[type=file] { display: block; width: 100%; min-height: 48px; margin-top: .5rem; }
+input[type=file]::file-selector-button {
+  min-height: 48px; padding-inline: .875rem; margin-inline-end: .625rem; cursor: pointer;
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control);
+}
+input[type=file]::file-selector-button:hover { border-color: var(--accent); }
 form { padding: 1.25rem; border: 1px solid var(--line); border-radius:0; background: var(--surface); }
 form label { display: block; font-weight: 600; }
 input,select { font: inherit; color: inherit; accent-color: var(--accent); }
@@ -386,7 +391,7 @@ h1 + p { margin-bottom: 4px; }
   clip-path: inset(50%);
 }
 </style>
-<script defer src="../../assets/catalog.js?v=24a7adce1e59"></script>
+<script defer src="../../assets/catalog.js?v=d78ef575c216"></script>
 </head>
 <body>
 <a class="skip" id="skip-directory" href="#main">跳到目录</a>
