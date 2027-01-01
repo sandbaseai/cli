@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="Set SANDBASE_API_KEY in PowerShell, Bash or Zsh, fix no coprocess on macOS and troubleshoot HTTP 401 in the SandBase CLI and Python, TypeScript or Go SDKs.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-key.png">
 <meta name="twitter:image:alt" content="Fix SandBase API key errors and HTTP 401 | CLI and SDKs">
-<script defer src="../assets/setup.js?v=17b277aa158e"></script>
+<script defer src="../assets/setup.js?v=31220c4214bc"></script>
 </head>
 <body>
 <a class="skip" href="#key-guide">Skip to content</a>
@@ -76,7 +76,7 @@ npx -y @sandbaseai/cli@latest keys list)</code></pre>
 }</code></pre>
 <p><code>Model list accessible</code> confirms read access. For <a href="#http-401">HTTP 401</a>, check the key. <a data-model-link href="../#inspect">Return to CLI pricing and inputs</a>. When finished, run <code>Remove-Item Env:SANDBASE_API_KEY</code>.</p>
 <h2 id="http-401">Still getting HTTP 401?</h2>
-<p>Check that the key is active in the intended workspace. Restart the app or notebook after updating its environment. For browser sign-in, clear any unintended key override first, then follow the <a data-model-link href="../#install">client setup guide</a>.</p>
+<p>Check that the key is active in the intended workspace. Restart the app or notebook after updating its environment. For browser sign-in, clear any unintended key override first, then follow the <a id="auth-guide-return" data-model-link href="../#install">client setup guide</a>.</p>
 <p>The SDKs read the key passed to the constructor or the process environment. CLI sign-in alone does not set it. Check your SDK example before retrying.</p>
 <h2 id="sdk">How can I test a SandBase API key without running a model?</h2>
 <p id="offline-record" hidden><a data-model-link href="../sdk-offline/#examples">Check this model’s example offline · <code></code></a></p>

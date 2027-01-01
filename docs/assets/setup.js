@@ -177,7 +177,8 @@
   }
   if (!client) syncSearchLinks();
   const clientGuide = document.querySelector("body.client-guide");
-  const guideReturn = quota && document.querySelector("#quota-guide-return");
+  const guideReturn = document.querySelector("#quota-guide-return") ||
+    document.querySelector("#auth-guide-return") || document.querySelector("#free-guide-return");
   const guideNames = new Map([
     ["codex", "Codex"], ["claude-code", "Claude Code"], ["cursor", "Cursor"],
     ["gemini-cli", "Gemini CLI"], ["hermes", "Hermes"], ["openclaw", "OpenClaw"],
@@ -185,8 +186,12 @@
   ]);
   if (guideReturn && guideNames.has(selected)) {
     const name = guideNames.get(selected);
-    guideReturn.href = new URL(selected + "/#verify", guideReturn.href).href;
-    guideReturn.textContent = t("Verify the " + name + " connection", "检查 " + name + " 连接");
+    const section = keyGuide ? "#sign-in" : "#verify";
+    guideReturn.href = new URL("../guides/" + selected + "/" + section, location.href).href;
+    guideReturn.textContent = keyGuide
+      ? t(name + " sign-in instructions", name + " 登录指南")
+      : t("Verify the " + name + " connection", "检查 " + name + " 连接");
+    if (freeLookup) guideReturn.parentElement.hidden = false;
   }
   function syncSetupLinks() {
     // Keep typed IDs local. Only forward the original public model while it matches.
@@ -200,7 +205,7 @@
         if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
         else if (model) url.searchParams.delete("model");
       }
-      if (exampleLanguage !== "python" && (clientGuide || quota || freeLookup || windowsReturn || (keyGuide && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)))) {
+      if (exampleLanguage !== "python" && (link === guideReturn || clientGuide || quota || freeLookup || windowsReturn || (keyGuide && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)))) {
         url.searchParams.set("lang", exampleLanguage);
       }
       if (windowsReturn && fromQuota && (link === windowsReturn || link.lang || url.pathname === new URL("../", location.href).pathname)) {
