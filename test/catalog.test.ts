@@ -130,6 +130,8 @@ test("both recovery guides pin the same archive and verify it before local insta
     assert.equal(recovery.match(/type="radio" name="recovery"/g)?.length, 2);
     assert.ok(recovery.includes('href="#connect"'));
     const archivePath = recovery.split('class="archive-path">')[1]!;
+    assert.ok(archivePath.includes('id="archive-npm" type="checkbox" autocomplete="off"'));
+    assert.ok(archivePath.includes('id="archive-install"'));
     assert.equal(archivePath.match(/<h3>/g)?.length, 3);
     assert.equal(archivePath.match(/<pre /g)?.length, 4);
     assert.ok((await readFile("README.md", "utf8")).includes("V=" + version + "\n"));
@@ -449,6 +451,10 @@ test("homepage derives inspection commands from public links without copying oth
     "#exa-offline": exaOffline, "#inspect-example": exaLive,
     "#model-command": live, "#offline-command": offline, "#install-return": installReturn
   };
+  const publicNpm = { checked: false, parentElement: { hidden: true }, onchange() {} };
+  const original = 'verify &&\nnpm install --prefix "$HOME/.sandbase/cli" ./archive.tgz &&\nsandbase --version';
+  const archiveCode = { textContent: original };
+  Object.assign(nodes, { "#archive-npm": publicNpm, "#archive-install code": archiveCode });
   const archive = { checked: false };
   const registry = { checked: true };
   let changeMethod = (_event: { target: object }) => {};
@@ -469,6 +475,14 @@ test("homepage derives inspection commands from public links without copying oth
       if (name === "hashchange") restore = fn;
     } }
   });
+  assert.equal(publicNpm.parentElement.hidden, false);
+  assert.equal(archiveCode.textContent, original);
+  publicNpm.checked = true;
+  publicNpm.onchange();
+  assert.equal(archiveCode.textContent, original.replace("--prefix", "--registry=https://registry.npmjs.org --prefix"));
+  publicNpm.checked = false;
+  publicNpm.onchange();
+  assert.equal(archiveCode.textContent, original);
   queryInput.value = 'first line\n"中文"';
   editQuery();
   assert.deepEqual(JSON.parse(queryJson.textContent), { query: queryInput.value });

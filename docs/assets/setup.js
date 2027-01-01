@@ -482,6 +482,23 @@
   for (const block of document.querySelectorAll("#resume pre[data-copy], #compat pre[data-copy], #upgrade pre[data-copy]")) {
     addCopy(block, block.dataset.copy);
   }
+  const publicNpm = document.querySelector("#archive-npm");
+  const archiveCode = document.querySelector("#archive-install code");
+  if (publicNpm && archiveCode) {
+    const original = archiveCode.textContent;
+    publicNpm.parentElement.hidden = false;
+    publicNpm.onchange = () => {
+      const copy = document.querySelector("#archive-install + button");
+      if (copy?.dataset.feedback) {
+        delete copy.dataset.feedback;
+        copy.nextElementSibling.textContent = "";
+      }
+      archiveCode.textContent = publicNpm.checked
+        ? original.replace("\nnpm install --prefix", "\nnpm install --registry=https://registry.npmjs.org --prefix")
+        : original;
+    };
+    publicNpm.onchange();
+  }
   // Parse public links as text only. Never follow a URL or run a pasted command.
   const validReference = value => validId(value) ||
     (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
@@ -625,7 +642,7 @@
       }
       document.querySelector("#npx-choice").hidden = false;
     }
-    const shellChoices = document.querySelectorAll(".shell-choice input");
+    const shellChoices = document.querySelectorAll(".shell-choice input:not(#archive-npm)");
     for (const toggle of shellChoices) {
       toggle.checked = windows;
       toggle.parentElement.hidden = false;
