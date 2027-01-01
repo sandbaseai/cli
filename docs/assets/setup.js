@@ -774,6 +774,8 @@
     }
   }
 
+  // Capture the static links before their query strings change.
+  const catalogLinks = document.querySelectorAll('a[href="catalog/"], #inspect-catalog');
   let previewActive = false;
   function syncLanguageLinks(url = new URL(location.href)) {
     syncSearchLinks();
@@ -811,7 +813,9 @@
       if (client.value) choices.set("client", client.value);
       if (windows) choices.set("shell", "cmd");
       if (python === "py -3") choices.set("python", "py");
-      catalog.search = choices.toString();
+      const catalogChoices = new URLSearchParams(choices);
+      if (exampleLanguage !== "python") catalogChoices.set("lang", exampleLanguage);
+      for (const link of catalogLinks) link.search = catalogChoices.toString();
       const costHelp = document.querySelector("#cost-help");
       if (costHelp) {
         const url = new URL("text-cost/", location.href);
@@ -826,7 +830,7 @@
           const source = pastedCounts || (keepModel ? params : null);
           carryEstimate(url, source);
           if (source && countKeys.every(key => source.has(key) && url.searchParams.get(key))) {
-            const settings = new URLSearchParams(choices);
+            const settings = new URLSearchParams(catalogChoices);
             for (const key of countKeys) settings.set(key, url.searchParams.get(key));
             catalog.search = settings.toString();
           }

@@ -514,7 +514,8 @@ test("homepage derives inspection commands from public links without copying oth
   const exaOffline = new Block(), exaLive = new Block();
   const live = new Block(), offline = new Block(), installReturn = new Block();
   const launcher = { checked: false, onchange() {} };
-  const catalog = { hash: "", textContent: "Browse catalog" };
+  const catalog = { hash: "", search: "", textContent: "Browse catalog" };
+  const browse = new URL("https://sandbaseai.github.io/cli/catalog/");
   const quotaShortcut = { hidden: true, href: "", removeAttribute() { this.href = ""; } };
   const guide = new URL("https://sandbaseai.github.io/cli/guides/codex/");
   let editQuery = () => {};
@@ -554,13 +555,13 @@ test("homepage derives inspection commands from public links without copying oth
   const recovery = { open: false, addEventListener(_: string, fn: typeof changeMethod) { changeMethod = fn; } };
   const help = { open: false, addEventListener() {} };
   Object.assign(nodes, { "#install-help": help, "#resume": recovery, '#resume input[value="1"]': archive, '#resume input[value="0"]': registry });
-  const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex");
+  const location = new URL("https://sandbaseai.github.io/cli/?model=exa%2Fsearch&client=cursor&client=codex&lang=go&extra=private");
   let restore = () => {};
   const prefs = new Map([["sandbase.inspect.npx", "1"]]);
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
     sessionStorage: { getItem: prefs.get.bind(prefs), setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) },
     document: { documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
-      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [guide] : s.startsWith("details#") ? [upgrade] : [], createElement: () => new Block() },
+      querySelectorAll: (s: string) => s === 'a[href="catalog/"], #inspect-catalog' ? [browse, catalog] : s === "a[data-model-link]" ? [guide] : s.startsWith("details#") ? [upgrade] : [], createElement: () => new Block() },
     history: { replaceState(_: unknown, title: string, url: URL) { location.href = url.href; } },
     URL, URLSearchParams, location, window: { addEventListener(name: string, fn: typeof restore) {
       if (name === "hashchange") restore = fn;
@@ -637,6 +638,9 @@ test("homepage derives inspection commands from public links without copying oth
   changeMethod({ target: registry });
   assert.equal(location.hash, "#resume");
   const quotaHelp = nodes["#quota-help"] as URL;
+  assert.equal(browse.search, "?client=codex&lang=go");
+  assert.equal(browse.hash, "");
+  assert.equal(catalog.search, browse.search.slice(1));
   assert.equal(quotaShortcut.hidden, false);
   assert.equal(quotaShortcut.href, quotaHelp.href);
   assert.equal(quotaHelp.searchParams.get("client"), "codex");
@@ -2726,7 +2730,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(link.searchParams.get("python"), "py");
     assert.equal(link.searchParams.has("extra"), false);
     assert.equal(link.searchParams.get("model"), link.hash === "#inspect" ? "exa/search" : null);
-    assert.equal(link.searchParams.get("lang"), link.hash === "#examples" ? "go" : null);
+    assert.equal(link.searchParams.get("lang"), link.pathname.endsWith("/api-quota/") ? null : "go");
   }
   assert.deepEqual(links.map(link => link.hash), ["#inspect", "", "#examples", "#connect"]);
 });

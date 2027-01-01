@@ -83,7 +83,7 @@
     for (const link of document.querySelectorAll('a[href^="../"]:not([lang])')) {
       const params = new URLSearchParams(link.search);
       for (const [key, value] of choices) params.set(key, value);
-      if (exampleLanguage && link.pathname.endsWith("/sdk-offline/")) params.set("lang", exampleLanguage);
+      if (exampleLanguage && (link.pathname.endsWith("/sdk-offline/") || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
       link.search = params.toString();
     }
   }
@@ -996,10 +996,10 @@
     }
     if (safe) {
       const usage = item.type === "llm" && tokens && !upcoming && requestCounts ? "&" + requestCounts : "";
-      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + usage + (preferences ? "&" + preferences : "") + "#inspect"));
+      row.append(element("a", t("Inspect with CLI", "用 CLI 查价"), "../?model=" + encodeURIComponent(item.name) + usage + (exampleChoices ? "&" + exampleChoices : "") + "#inspect"));
       if (item.name === "exa/search" && item.type === "api" && !upcoming) {
         row.append(element("a", t("Preview input JSON", "预览输入 JSON"),
-          "../?model=exa%2Fsearch" + (preferences ? "&" + preferences : "") + "#preview"));
+          "../?model=exa%2Fsearch" + (exampleChoices ? "&" + exampleChoices : "") + "#preview"));
       }
       if (item.type === "api") {
         row.append(element("a", t("Check free quota", "查询免费额度"), "../api-quota/?model=" + encodeURIComponent(item.name) + (preferences ? "&" + preferences : "")));
