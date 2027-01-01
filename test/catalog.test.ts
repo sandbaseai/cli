@@ -4131,3 +4131,54 @@ test("homepage footer switches locale through the same setup links as the header
     }
   }
 });
+
+test("switching guide launchers clears completed and pending copy feedback", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const toggle = { parentElement: {}, checked: false, onchange() {} };
+  const version = {
+    textContent: "sandbase --version", isConnected: true,
+    replaceChildren(...parts: (string | { textContent: string })[]) {
+      this.textContent = parts.map(part => typeof part === "string" ? part : part.textContent).join("");
+    }
+  };
+  const install = {
+    childNodes: [version], dataset: { copy: "Install" }, classList: { contains: () => true },
+    querySelector: () => version, after() {}, replaceChildren() {}
+  };
+  const buttons: { textContent: string; onclick(): Promise<void> }[] = [];
+  const document = {
+    documentElement: { lang: "en" },
+    querySelector: (s: string) => s === "#guide-npx" ? toggle : null,
+    querySelectorAll: (s: string) => s === "[data-copy]" ? [install] : s === ".client-guide main code" ? [version] : [],
+    createElement(tag: string) {
+      const node = { textContent: "", async onclick() {}, setAttribute() {}, append() {}, after() {} };
+      if (tag === "button") buttons.push(node);
+      return node;
+    }
+  };
+  let write = async () => {};
+  runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
+    document, URL, URLSearchParams, location: new URL("https://example.org/guides/codex/"),
+    window: { addEventListener() {} }, navigator: { clipboard: { writeText: () => write() } },
+    setTimeout: () => 1, clearTimeout() {}
+  });
+  const check = buttons[1]!;
+  const label = check.textContent;
+  await check.onclick();
+  assert.equal(check.textContent, "Copied");
+  toggle.checked = true;
+  toggle.onchange();
+  assert.equal(check.textContent, label);
+  assert.equal(version.textContent, "npx -y @sandbaseai/cli@latest --version");
+  let finish!: () => void;
+  write = () => new Promise<void>(resolve => { finish = resolve; });
+  const pending = check.onclick();
+  toggle.checked = false;
+  toggle.onchange();
+  toggle.checked = true;
+  toggle.onchange();
+  finish();
+  await pending;
+  assert.equal(check.textContent, label);
+});

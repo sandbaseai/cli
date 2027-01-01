@@ -443,6 +443,9 @@
             .filter(code => /^sandbase(?:\.cmd)? /.test(code.textContent))
             .map(code => [code, code.textContent]);
           bindRunner(toggle, () => {
+            // A pending write can finish after switching away and back to the same text.
+            copyRevision++;
+            clearCopyFeedback?.();
             for (const [code, text] of snippets) {
               renderCommand(code, toggle.checked ? text.replace(/^sandbase(?:\.cmd)? /, temporary + " ") : text);
             }
