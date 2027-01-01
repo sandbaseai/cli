@@ -15,6 +15,7 @@
     catch { return cliPrefix; }
   }
   let inspectPrefix = inspectionPrefix();
+  const clientFlag = clients.has(client) ? " --client " + client : "";
 
   function syncRunner(next) {
     if (next === inspectPrefix) return;
@@ -401,7 +402,7 @@
         launcher + " examples/python/import_catalog.py --show " + name + " --json", t("Copy Python command", "复制 Python 命令")],
       [usingLocalFile() ? t("Running this command sends the ID to SandBase. Use only public IDs.",
         "执行此命令会将型号发送到 SandBase，请仅用于公开型号。") : t("Current price and inputs · Sign in or use an API key.", "实时价格和参数 · 需登录或使用 API 密钥。"),
-        inspectPrefix + name, t("Copy CLI command", "复制 CLI 命令")],
+        inspectPrefix + name + clientFlag, t("Copy CLI command", "复制 CLI 命令")],
     ]) {
       const code = element("code", text);
       const description = text.startsWith(launcher + " ") ? offlineHint(hint) : element("p", hint);
@@ -413,7 +414,7 @@
       if (text.startsWith(inspectPrefix)) {
         code.className = "inspect-command";
         if (item.record && !usingLocalFile()) {
-          const path = "../api-key/?model=" + encodeURIComponent(name) + (preferences ? "&" + preferences : "");
+          const path = "../api-key/?model=" + encodeURIComponent(name) + (exampleChoices ? "&" + exampleChoices : "");
           description.append(" ", element("a", t("Set an API key", "设置 API 密钥"), path + "#format"));
         }
         description.append(runnerChoice(name));
@@ -1089,7 +1090,7 @@
           "This ID may be newer than the snapshot. After signing in, check live inputs and pricing without starting a run.",
           "此 ID 可能尚未收录。登录后可用以下命令查询实时参数和价格，不会执行任务。"));
         hint.append(runnerChoice(id));
-        const code = element("code", inspectPrefix + id);
+        const code = element("code", inspectPrefix + id + clientFlag);
         code.className = "inspect-command";
         missing.append(hint, code, copyButton(t("Copy CLI command", "复制 CLI 命令"), code, id));
       }
