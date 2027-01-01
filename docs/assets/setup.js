@@ -601,6 +601,7 @@
   }
 
   let pastedCounts;
+  let examples;
   const editor = document.querySelector("#model-editor");
   if (editor) {
     const field = document.querySelector("#model-id");
@@ -609,7 +610,6 @@
     const browse = catalog.textContent;
     const source = document.querySelector("#inspect-source");
     const scriptUrl = document.currentScript?.src;
-    let examples;
     let requested = false;
     function syncSource() {
       if (!source) return;
@@ -627,10 +627,11 @@
           const data = bytes[0] === 0x1f && bytes[1] === 0x8b
             ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
             : JSON.parse(new TextDecoder().decode(bytes));
-          examples = new Set(data.models
+          examples = new Map(data.models
             .filter(row => row.status !== "coming_soon" && !row.tags?.includes("coming-soon"))
-            .map(row => row.name));
+            .map(row => [row.name, row.type]));
           syncSource();
+          syncInspectionHelp();
         }).catch(() => { /* Inspection still works offline without the optional link. */ });
     }
     const installReturn = document.querySelector("#install-return");
@@ -817,6 +818,36 @@
 
   // Capture the static links before their query strings change.
   const catalogLinks = document.querySelectorAll('a[href="catalog/"], #inspect-catalog');
+  function inspectionChoices() {
+    const choices = new URLSearchParams();
+    if (client.value) choices.set("client", client.value);
+    if (windows) choices.set("shell", "cmd");
+    if (python === "py -3") choices.set("python", "py");
+    return choices;
+  }
+
+  function syncInspectionHelp(choices = inspectionChoices()) {
+    // Only exact public matches may leave the editor as links after an edit.
+    const original = model && currentId === model;
+    const known = original || examples?.has(currentId);
+    for (const [selector, path, matches] of [
+      ["#inspect-quota", "api-quota/", original ? dataApi : examples?.get(currentId) === "api"],
+      ["#inspect-free", "free-models/#http-402", currentId.endsWith(":free")]
+    ]) {
+      const link = document.querySelector(selector);
+      if (!link) continue;
+      link.hidden = !(known && matches);
+      if (link.hidden) {
+        link.removeAttribute("href");
+        continue;
+      }
+      const target = new URL(path, location.href);
+      target.search = choices.toString();
+      target.searchParams.set("model", currentId);
+      link.href = target.href;
+    }
+  }
+
   let previewActive = false;
   function syncLanguageLinks(url = new URL(location.href)) {
     syncSearchLinks();
@@ -837,7 +868,7 @@
     }
     const preview = url.hash === "#preview";
     // The example always previews Exa. Never publish an edited ID or query.
-    if (preview || previewActive) {
+    if (preview || previewActive || (model && url.searchParams.get("model") !== (keepModel ? model : null))) {
       if (preview || !keepModel) for (const key of countKeys) url.searchParams.delete(key);
       else carryEstimate(url);
       if (preview) url.searchParams.set("model", "exa/search");
@@ -850,10 +881,7 @@
     }
     const catalog = document.querySelector("#inspect-catalog");
     if (catalog) {
-      const choices = new URLSearchParams();
-      if (client.value) choices.set("client", client.value);
-      if (windows) choices.set("shell", "cmd");
-      if (python === "py -3") choices.set("python", "py");
+      const choices = inspectionChoices();
       const catalogChoices = new URLSearchParams(choices);
       if (exampleLanguage !== "python") catalogChoices.set("lang", exampleLanguage);
       for (const link of catalogLinks) link.search = catalogChoices.toString();
@@ -885,22 +913,7 @@
       // Keep other setup links tied to the original public ID.
       const hint = document.querySelector("#paste-hint");
       if (hint) hint.hidden = Boolean(keepModel);
-      for (const [selector, path, matches] of [
-        ["#inspect-quota", "api-quota/", dataApi],
-        ["#inspect-free", "free-models/#http-402", model.endsWith(":free")]
-      ]) {
-        const link = document.querySelector(selector);
-        if (!link) continue;
-        link.hidden = !(keepModel && matches);
-        if (link.hidden) {
-          link.removeAttribute("href");
-          continue;
-        }
-        const target = new URL(path, location.href);
-        target.search = choices.toString();
-        target.searchParams.set("model", model);
-        link.href = target.href;
-      }
+      syncInspectionHelp(choices);
     }
     for (const [selector, path] of [["#windows-help", "windows/"], ["#upgrade-windows", "windows/#install"], ["#key-help", "api-key/#format"], ["#offline-help", "sdk-offline/"], ["#quota-help", "api-quota/"]]) {
       const help = document.querySelector(selector);
