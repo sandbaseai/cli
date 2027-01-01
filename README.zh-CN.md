@@ -47,7 +47,7 @@
 本地安装需要 **Node.js 20 或更新版本**。先用 `node --version` 检查版本。CLI / MCP 用于把 SandBase 接入本地 AI 工具，也可以直接在终端发现和调用 API。
 
 - **客户端安装与排错** [Codex](https://sandbaseai.github.io/cli/zh/guides/codex/) · [Claude Code](https://sandbaseai.github.io/cli/zh/guides/claude-code/) · [Cursor](https://sandbaseai.github.io/cli/zh/guides/cursor/) · [Gemini CLI](https://sandbaseai.github.io/cli/zh/guides/gemini-cli/) · [MiniMax Code](https://sandbaseai.github.io/cli/zh/guides/minimax-code/) · [排查密钥错误与 HTTP 401](https://sandbaseai.github.io/cli/zh/api-key/)
-- **平台使用、API 调用、Agent 接入**：[Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart)。
+- **平台使用、API 调用、Agent 接入**：[快速入门](https://www.sandbase.ai/docs/zh-CN/getting-started/quickstart)。
 - **Python、TypeScript、Go 与 HTTP 示例**：[SandBase SDK 与目录仓库](https://github.com/sandbaseai/sandbase)。
 - **可复用工作流与网页工具**：[Skills](https://www.sandbase.ai/skills) · [Tools](https://www.sandbase.ai/tools)。
 
@@ -383,7 +383,7 @@ discover → inspect → run
 ## 链接
 
 - [SandBase 平台](https://sandbase.ai)
-- [文档](https://www.sandbase.ai/docs/)
+- [文档](https://www.sandbase.ai/docs/zh-CN/)
 - [官方 MCP Registry 收录](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 - [Glama MCP Connector 收录](https://glama.ai/mcp/connectors/io.github.sandbaseai/cli)
 - 客户端接入指南：[Claude Code](https://www.sandbase.ai/zh-CN/guides/mcp-claude) · [Codex](https://www.sandbase.ai/guides/mcp-codex) · [Cursor](https://www.sandbase.ai/guides/mcp-cursor)

@@ -226,7 +226,7 @@ SandBase でセットアップ時間を短縮できたら、[リポジトリに 
 ## リンク
 
 - [SandBase プラットフォーム](https://sandbase.ai)
-- [ドキュメント](https://www.sandbase.ai/docs/)
+- [ドキュメント](https://www.sandbase.ai/docs/ja/)
 - [公式 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)
 - [npm パッケージ](https://www.npmjs.com/package/@sandbaseai/cli)
 - [ダッシュボード](https://www.sandbase.ai/console)
