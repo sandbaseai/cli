@@ -112,6 +112,8 @@
   }
   const windowsReturn = document.querySelector("#windows-return");
   let currentId = model;
+  const exampleUrl = id => "https://github.com/sandbaseai/sandbase/blob/main/docs/models/" +
+    id.replaceAll(":", "~3A") + ".md#call-it";
   // Only support a fixed local destination. Never forward an edited ID.
   const fromQuota = params.getAll("return").length === 1 && params.get("return") === "quota";
   function quotaReturn() {
@@ -327,8 +329,7 @@
       language.value = exampleLanguage;
       const source = document.querySelector("#example-source");
       if (source && model) {
-        source.href = "https://github.com/sandbaseai/sandbase/blob/main/docs/models/" +
-          model.replaceAll(":", "~3A") + ".md#call-it";
+        source.href = exampleUrl(model);
         source.textContent = model;
       }
       powershell.checked = python === "py -3";
@@ -606,6 +607,29 @@
     const error = document.querySelector("#model-error");
     const catalog = document.querySelector("#inspect-catalog");
     const browse = catalog.textContent;
+    const source = document.querySelector("#inspect-source");
+    let verified = false;
+    function syncSource() {
+      if (!source) return;
+      source.hidden = !verified || currentId !== model;
+      if (source.hidden) source.removeAttribute("href");
+      else source.href = exampleUrl(model);
+    }
+    // Verify the original ID locally. Never send edits or lookup terms to GitHub.
+    if (source && model && document.currentScript?.src && typeof fetch === "function" && !navigator.connection?.saveData) {
+      const asset = new URL("search-v2-summary.json.gz", document.currentScript.src);
+      fetch(asset, { credentials: "omit", referrerPolicy: "no-referrer", priority: "low" })
+        .then(async response => {
+          if (!response.ok) return;
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          const data = bytes[0] === 0x1f && bytes[1] === 0x8b
+            ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
+            : JSON.parse(new TextDecoder().decode(bytes));
+          const row = data.models.find(item => item.name === model);
+          verified = !!row && row.status !== "coming_soon" && !row.tags?.includes("coming-soon");
+          syncSource();
+        }).catch(() => { /* Inspection still works offline without the optional link. */ });
+    }
     const installReturn = document.querySelector("#install-return");
     const offline = id => python + " examples/python/import_catalog.py --show " + id + " --json";
     const commands = [
@@ -625,6 +649,7 @@
       const changedLink = model && (id === model) !== (currentId === model);
       const changedAvailability = valid !== !!currentId;
       currentId = id;
+      syncSource();
       if (installReturn) installReturn.hidden = !valid && !quotaReturn();
       const previewLink = document.querySelector("#exa-preview");
       if (previewLink) previewLink.hidden = id !== "exa/search" && id !== "sandbase_exa_search";
