@@ -109,7 +109,7 @@ Skip upcoming listings when `inspect --json` reports `"status": "coming_soon"`. 
 
 - [LLM token cost calculator for text requests](https://sandbaseai.github.io/cli/text-cost/)
 
-- [大模型文本请求费用计算器](https://sandbaseai.github.io/cli/zh/text-cost/)
+- [大模型 Token 费用计算器](https://sandbaseai.github.io/cli/zh/text-cost/)
 
 ## API key errors and HTTP 401
 
