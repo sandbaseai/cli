@@ -3408,7 +3408,10 @@ test("offline example choices survive reload and changing records does not carry
     const windows = { checked: false, onchange() {} };
     const code = { textContent: "", parentElement: {} };
     const catalog = new URL("https://example.org/catalog/");
+    const home = new URL("https://example.org/");
+    const result = new URL("https://example.org/catalog/#sdk");
     const nodes = new Map<string, object>([
+      ["#example-home", home], ["#example-result", result],
       ["#example-check", { querySelector: () => code }], ["#example-id", {}],
       ["#example-options", {}], ["#example-powershell", {}], ["#example-language", language],
       ["#example-windows", windows], ["#example-catalog", catalog],
@@ -3420,7 +3423,7 @@ test("offline example choices survive reload and changing records does not carry
       document: { documentElement: { lang: "en" }, getElementById: () => null,
         querySelector: (s: string) => nodes.get(s), querySelectorAll: () => [] }
     });
-    return { language, windows, code, catalog };
+    return { language, windows, code, catalog, home, result };
   }
   const guide = openGuide();
   guide.language.value = "go";
@@ -3432,6 +3435,13 @@ test("offline example choices survive reload and changing records does not carry
   assert.equal(guide.catalog.searchParams.get("model"), null);
   assert.equal(guide.catalog.searchParams.get("lang"), "go");
   assert.equal(openGuide().code.textContent, "py -3 -I examples/python/check_example.py a/b:free --language go");
+  assert.equal(guide.home.search, new URL(address).search);
+  assert.equal(guide.result.hash, "#filters=q=a%2Fb%3Afree");
+  address = "https://example.org/sdk-offline/?lang=js&client=cursor&shell=cmd&extra=private#js";
+  const generic = openGuide();
+  assert.equal(generic.result.href, generic.catalog.href + "#sdk");
+  assert.equal(generic.home.search, "?lang=js&shell=cmd&client=cursor");
+  assert.equal(generic.result.search, generic.home.search);
 });
 
 test("both offline SDK guides keep every copied check at the repository root", async () => {
