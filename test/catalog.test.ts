@@ -3825,7 +3825,8 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   const field = { valueAsNumber: 100, validity: { valid: true }, addEventListener() {} };
   const models = { "a/b": { context: 200, tiers: [[0, 1, 1]] }, "a/b:free": { tiers: [[0, 0, 0]] } };
   const nodes = {
-    "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models }) },
+    "text-prices": { textContent: JSON.stringify({ generated_at: "2026-12-27", models,
+      tools: { sandbase_a_b: "a/b", sandbase_a_b_free: "a/b:free" } }) },
     filter: { value: "", addEventListener(_: string, fn: () => void) { edit = fn; } },
     model: { ...field, value: "", options: [{}], add() {} }, input: field, output: field,
     "input-count": { textContent: "" }, "input-rate": { textContent: "" }, "output-cost": { textContent: "" },
@@ -3903,6 +3904,9 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     ["https://sandbaseai.github.io/cli/catalog/?input=100&output=50#filters=q=a%2Fb", "a/b"],
     ["https://sandbaseai.github.io/cli/catalog/#filters=q=a%2Fb%3Afree&free=1", "a/b"],
     ["https://sandbaseai.github.io/cli/catalog/?input=10#filters=q=a%2Fb%3Afree", "a/b"],
+    ["sandbase_a_b_free", "a/b:free"],
+    ["sandbase inspect sandbase_a_b", "a/b"],
+    ["sandbase inspect sandbase_a_b_f", ""],
     ["sandbase inspect a/b", "a/b"],
     ["npx.cmd -y @sandbaseai/cli@latest inspect a/b:free", "a/b:free"],
     ["py -3 examples/python/import_catalog.py --show a/b --json", "a/b"],

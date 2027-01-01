@@ -3,7 +3,7 @@
   const zh = document.documentElement.lang.startsWith("zh");
   const t = (en, cn) => zh ? cn : en;
   const format = count => count.toLocaleString(zh ? "zh-CN" : "en-US");
-  const { generated_at, models } = JSON.parse(get("text-prices").textContent);
+  const { generated_at, models, tools = {} } = JSON.parse(get("text-prices").textContent);
   // Keep the comparison fragment intact when jumping to the model filter.
   const skip = get("skip-filter");
   if (skip) skip.onclick = event => {
@@ -628,8 +628,17 @@
     selection = model.value;
     update(editing);
   }
+  // Use only names verified against the full catalog. Never reverse underscores.
+  const toolId = name => Object.hasOwn(tools, name) && Object.hasOwn(models, tools[name]) ? tools[name] : "";
   // Commit a matched filter only after the user finishes editing.
-  filter.onchange = () => syncAddress(new URL(get("language").href));
+  filter.onchange = () => {
+    const id = toolId(filter.value.trim());
+    if (id) {
+      filter.value = id;
+      applyFilter(true, id);
+    }
+    syncAddress(new URL(get("language").href));
+  };
   // Never navigate to pasted input.
   filter.onpaste = event => {
     const text = event.clipboardData?.getData("text/plain").trim();
@@ -662,10 +671,11 @@
     }
     // A partial command ID must never select a nearby text model.
     const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(text);
-    if (command) {
+    const tool = toolId(command?.[1] || text);
+    if (command || tool) {
       event.preventDefault();
-      filter.value = command[1];
-      applyFilter(true, Object.hasOwn(models, command[1]) ? command[1] : "");
+      filter.value = tool || command[1];
+      applyFilter(true, Object.hasOwn(models, filter.value) ? filter.value : "");
       filter.onchange();
       return;
     }
