@@ -47,10 +47,10 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase --version
 ```
 
-対応クライアントの確認は任意です。ログインや設定の変更は不要です。
+v0.3.30 以降では、`sandbase catalog` で接続方法別にクライアントを一覧表示できます。次のコマンドで、ログインや設定変更をせずに MiniMax Code の接続手順を確認できます。
 
 ```sh
-sandbase catalog --json
+sandbase catalog --client minimax-code
 ```
 
 **[クライアントを1つ選ぶ](https://sandbaseai.github.io/cli/#connect)** · MiniMax Code の例
@@ -65,7 +65,7 @@ sandbase connect --client minimax-code
 sandbase connect
 ```
 
-ブラウザでログインを承認し、クライアントを再起動して新しいセッションを開きます。
+ブラウザでログインを承認します。ブラウザが起動しない場合は、ターミナルに表示されたリンクを信頼できる端末で開いてください。クライアントを再起動し、新しいセッションを開きます。
 
 ## SandBase オープンソーススタック
 

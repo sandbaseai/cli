@@ -73,7 +73,7 @@ test("localized README setup links cover the client catalog by delivery method",
     assert.deepEqual(commands, [
       "npm install -g @sandbaseai/cli@latest\nsandbase --version",
       "brew install sandbaseai/tap/sandbaseai-cli\nsandbase --version",
-      "sandbase catalog --json",
+      "sandbase catalog --client minimax-code",
       "sandbase connect --client minimax-code",
       "sandbase connect"
     ], file);

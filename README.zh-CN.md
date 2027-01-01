@@ -79,12 +79,10 @@ brew install sandbaseai/tap/sandbaseai-cli
 sandbase --version
 ```
 
-从 v0.3.30 起，运行 `sandbase catalog` 按接入方式浏览客户端。运行 `sandbase catalog --client codex` 可预览 Codex 的接入步骤，无需登录，也不会修改配置。
-
-旧版 CLI 或自动化脚本可使用 JSON 清单。
+运行 `sandbase catalog` 按接入方式查看客户端。使用 v0.3.30 或更高版本，可先预览 MiniMax Code 的接入步骤，无需登录，也不会修改配置。旧版或自动化脚本可用 `sandbase catalog --json`。
 
 ```sh
-sandbase catalog --json
+sandbase catalog --client minimax-code
 ```
 
 **[选择一个客户端](https://sandbaseai.github.io/cli/zh/#connect)** · 以 MiniMax Code 为例
