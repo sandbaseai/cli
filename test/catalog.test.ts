@@ -432,8 +432,9 @@ test("free guide switches every Python launcher together without changing model 
       return node;
     }
   };
-  runInNewContext(script, { document, URL, URLSearchParams, window: { addEventListener() {} },
-    location: { search: "?python=py&extra=private", hash: "#flash" } });
+  const location = new URL("https://example.org/free-models/?python=py&extra=private#flash");
+  const history = { replaceState(_: unknown, title: string, url: URL) { location.href = url.href; } };
+  runInNewContext(script, { document, URL, URLSearchParams, history, location, window: { addEventListener() {} } });
   assert.deepEqual(blocks.map(block => block.textContent), ["py -3 preview.py --model x/y:free", "py -3 check.py --check-key"]);
   assert.equal(alternate.href, "https://example.org/zh/free-models/?python=py#flash");
   assert.equal(catalog.href, "https://example.org/catalog/?python=py#filters=free=1");
@@ -443,6 +444,10 @@ test("free guide switches every Python launcher together without changing model 
   assert.ok(blocks.every(block => block.textContent.startsWith("python3 ")));
   assert.equal(alternate.href, "https://example.org/zh/free-models/#flash");
   assert.equal(catalog.href, "https://example.org/catalog/#filters=free=1");
+  assert.equal(location.href, "https://example.org/free-models/#flash");
+  toggles[0]!.checked = true;
+  toggles[0]!.onchange();
+  assert.equal(location.href, "https://example.org/free-models/?python=py#flash");
 });
 
 test("homepage derives inspection commands from public links without copying other fields", async () => {
