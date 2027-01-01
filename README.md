@@ -109,15 +109,7 @@ Homebrew can lag behind GitHub releases. Check `brew info sandbaseai/tap/sandbas
 
 [Check an API price without running it](https://sandbaseai.github.io/cli/#inspect) or [browse the offline catalog without a key](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/offline-catalog.md).
 
-To verify v0.3.47 before installing, download the archive and compare its SHA-256 with the digest on the GitHub release page.
-
-```sh
-V=0.3.47
-curl -fL -O "https://github.com/sandbaseai/cli/releases/download/v$V/sandbaseai-cli-$V.tgz"
-openssl dgst -sha256 "sandbaseai-cli-$V.tgz"   # compare against the checksum on the release page
-```
-
-Only after the digest matches, run `npm install -g "./sandbaseai-cli-$V.tgz"` and check `sandbase --version`.
+[Download and verify the CLI archive](https://sandbaseai.github.io/cli/#verify-archive) on macOS or Linux. The guide checks the SHA-256 digest before installation. To pin a different version, use the archive and `SHA256SUMS` from the [same GitHub release](https://github.com/sandbaseai/cli/releases). Run `sandbase --version` after installation.
 
 <p align="center">
   <a href="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp"><img src="https://static.sandbase.ai/blog/screenshots/sandbase-cli-mcp-bridge-25-ai-clients/catalog-audit-5eea5978a1ed.webp" alt="Read-only SandBase CLI catalog audit showing 26 client targets" width="49%"></a>

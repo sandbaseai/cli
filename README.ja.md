@@ -132,7 +132,7 @@ sandbase catalog --json
 sandbase connect --client minimax-code
 ```
 
-各 GitHub リリースには SHA-256 が併記されており、特定バージョンに固定して検証できます。
+[アーカイブをダウンロードして SHA-256 を確認する](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)
 
 ---
 

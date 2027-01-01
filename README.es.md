@@ -116,7 +116,7 @@ sandbase catalog --json
 sandbase connect --client minimax-code
 ```
 
-Cada versión de GitHub publica su propio SHA-256, así que puedes fijar y verificar una compilación exacta.
+[Descargar el archivo y verificar su SHA-256](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)
 
 ---
 

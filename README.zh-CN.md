@@ -111,7 +111,7 @@ Homebrew 版本可能滞后。MiniMax Code 需要 v0.3.15 或更高版本，安�
 </p>
 <p align="center"><sub>证据：不写配置的目录审计，以及针对空白隔离配置的受限 doctor 检查。</sub></p>
 
-每个 GitHub 发布版都会随包公布自己的 SHA-256，可据此校验并固定到某个确切版本。
+[下载并校验安装包的 SHA-256](https://sandbaseai.github.io/cli/zh/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)
 
 项目已进入[官方 MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sandbaseai%2Fcli)，并被[中国独立开发者项目（程序员版）](https://github.com/1c7/chinese-independent-developer/blob/master/.github/pages/README-Programmer-Edition.md#sandbase---github)独立收录。
 

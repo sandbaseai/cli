@@ -116,7 +116,7 @@ sandbase catalog --json
 sandbase connect --client minimax-code
 ```
 
-모든 GitHub 릴리스는 SHA-256을 함께 게시하므로 특정 버전에 고정해 검증할 수 있습니다.
+[설치 파일 다운로드 및 SHA-256 검증](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)
 
 ---
 
