@@ -2196,6 +2196,8 @@
         // The published revision may have changed. Fetch a consistent pair below.
       }
     }
+    let stale;
+    const page = get("samples")?.dataset;
     if (!refresh && !freeOnly && canCache()) {
       let timer;
       const limit = new Promise(resolve => { timer = setTimeout(resolve, 350); });
@@ -2206,7 +2208,15 @@
       const saved = await Promise.race([lookup, limit]);
       clearTimeout(timer);
       if (signal.aborted) throw signal.reason;
-      if (saved?.full) return saved.full;
+      if (saved?.full) {
+        const { data, backup } = saved.full;
+        const published = Date.parse(page?.generatedAt);
+        const stored = Date.parse(data.generated_at);
+        const replaced = backup && stored === published && page?.revision && data.revision !== page.revision;
+        if (!Number.isFinite(published) || (stored >= published && !replaced)) return saved.full;
+        // Keep the last usable index if the new deployment is unreachable.
+        stale = saved.full;
+      }
       if (saved?.partial) {
         showSummary(saved.partial.data, true);
         try {
@@ -2242,7 +2252,6 @@
     const delay = setTimeout(start, freeOnly ? 800 : wait);
     signal.addEventListener("abort", start, { once: true });
     const freeUrl = source.replace("index.json", "free.json");
-    const page = get("samples")?.dataset;
     const fallback = ready.then(async () => {
       if (signal.aborted) throw signal.reason;
       if (freeOnly) {
@@ -2274,11 +2283,24 @@
         }
       }
       const data = await download(freeOnly ? freeUrl : source, false, signal, freeOnly, refresh);
+      if (!freeOnly && Date.parse(data.generated_at) < Date.parse(page?.generatedAt)) {
+        // The upstream CDN may still serve the previous revision.
+        start();
+        try { return await fallback; }
+        catch (error) {
+          if (signal.aborted || index?.scope === "summary") throw error;
+        }
+      }
       return { data, backup: false };
     }
     const primary = upstream().catch(error => { start(); throw error; });
     try {
-      return await Promise.any([primary, fallback]);
+      const result = await Promise.any([primary, fallback]);
+      if (stale && Date.parse(stale.data.generated_at) > Date.parse(result.data.generated_at)) return stale;
+      return result;
+    } catch (error) {
+      if (stale && !signal.aborted && index?.scope !== "summary") return stale;
+      throw error;
     } finally {
       clearTimeout(delay);
       signal.removeEventListener("abort", start);

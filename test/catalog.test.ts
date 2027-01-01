@@ -2449,6 +2449,38 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await resumePage();
   assert.equal(downloads.length, 0);
 
+  // A fresh deployment must supersede an otherwise unexpired full cache.
+  const older = new Date(Date.parse(snapshot.generated_at) - 3600000).toISOString();
+  const newer = new Date(Date.parse(snapshot.generated_at) + 3600000).toISOString();
+  nodes.set("samples", { dataset: { revision: snapshot.revision, generatedAt: snapshot.generated_at }, querySelectorAll: () => [] });
+  for (const mode of ["older", "offline", "newer", "same", "revision", "lagging"]) {
+    const stamp = mode === "newer" ? newer : mode === "same" || mode === "revision" ? snapshot.generated_at : older;
+    const data = { generated_at: stamp, revision: mode === "revision" ? "previous" : snapshot.revision,
+      models: [{ ...items[0], name: "demo/cached" }] };
+    const paths: string[] = [];
+    runInNewContext(script, {
+      ...context, Uint8Array, Response, Blob, DecompressionStream,
+      caches: { open: async () => ({
+        match: async () => Response.json({ saved: Date.now(), backup: mode === "revision", data }),
+        put: async () => {}
+      }) },
+      fetch: async (url: string) => {
+        paths.push(url);
+        if (mode === "offline") throw new Error("offline");
+        if (mode === "lagging" && url.endsWith("index.json")) return Response.json(data);
+        if (url.endsWith("free.json")) return Response.json({ scope: "free",
+          generated_at: mode === "lagging" ? older : snapshot.generated_at, count: 0, models: [] });
+        return new Response(new Uint8Array(url.endsWith("summary.json.gz") ? compressed : descriptions));
+      }
+    });
+    const update = mode === "older" || mode === "revision" || mode === "lagging";
+    query.value = update ? "exa/search" : "demo/cached";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children[0]?.children[0]?.textContent, query.value, mode);
+    assert.equal(paths.length > 0, update || mode === "offline", mode);
+  }
+  nodes.set("samples", { dataset: sampleData, querySelectorAll: () => [] });
+
   const saved: { key?: string, value?: string } = {};
   const store = {
     async match() { return saved.value ? new Response(saved.value) : undefined; },
