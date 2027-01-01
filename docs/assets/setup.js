@@ -602,6 +602,20 @@
 
   let pastedCounts;
   let examples;
+  let toolOwners;
+  function publicId() {
+    if (!examples || !currentId || currentId.includes("/")) return currentId;
+    // Match catalog.js, including collisions with upcoming tools.
+    if (!toolOwners) {
+      toolOwners = new Map();
+      for (const name of examples.keys()) {
+        const tool = "sandbase_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "");
+        toolOwners.set(tool, toolOwners.has(tool) ? null : name);
+      }
+    }
+    const name = toolOwners.get(currentId);
+    return examples.get(name) ? name : "";
+  }
   const editor = document.querySelector("#model-editor");
   if (editor) {
     const field = document.querySelector("#model-id");
@@ -613,9 +627,10 @@
     let requested = false;
     function syncSource() {
       if (!source) return;
-      source.hidden = !examples?.has(currentId);
+      const id = publicId();
+      source.hidden = !examples?.get(id);
       if (source.hidden) source.removeAttribute("href");
-      else source.href = exampleUrl(currentId);
+      else source.href = exampleUrl(id);
       // Download only the shared snapshot. Never put user input in the request.
       if (requested || !currentId || !scriptUrl || typeof fetch !== "function" || navigator.connection?.saveData) return;
       requested = true;
@@ -627,11 +642,12 @@
           const data = bytes[0] === 0x1f && bytes[1] === 0x8b
             ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
             : JSON.parse(new TextDecoder().decode(bytes));
-          examples = new Map(data.models
-            .filter(row => row.status !== "coming_soon" && !row.tags?.includes("coming-soon"))
-            .map(row => [row.name, row.type]));
+          examples = new Map(data.models.map(row => [
+            row.name, row.status === "coming_soon" || row.tags?.includes("coming-soon") ? null : row.type
+          ]));
           syncSource();
-          syncInspectionHelp();
+          if (currentId && !currentId.includes("/")) syncLanguageLinks();
+          else syncInspectionHelp();
         }).catch(() => { /* Inspection still works offline without the optional link. */ });
     }
     const installReturn = document.querySelector("#install-return");
@@ -828,11 +844,12 @@
 
   function syncInspectionHelp(choices = inspectionChoices()) {
     // Only exact public matches may leave the editor as links after an edit.
-    const original = model && currentId === model;
-    const known = original || examples?.has(currentId);
+    const id = publicId();
+    const original = model && id === model;
+    const known = original || examples?.get(id);
     for (const [selector, path, matches] of [
-      ["#inspect-quota", "api-quota/", original ? dataApi : examples?.get(currentId) === "api"],
-      ["#inspect-free", "free-models/#http-402", currentId.endsWith(":free")]
+      ["#inspect-quota", "api-quota/", original ? dataApi : examples?.get(id) === "api"],
+      ["#inspect-free", "free-models/#http-402", id.endsWith(":free")]
     ]) {
       const link = document.querySelector(selector);
       if (!link) continue;
@@ -843,7 +860,7 @@
       }
       const target = new URL(path, location.href);
       target.search = choices.toString();
-      target.searchParams.set("model", currentId);
+      target.searchParams.set("model", id);
       link.href = target.href;
     }
   }
@@ -890,7 +907,8 @@
         const url = new URL("text-cost/", location.href);
         url.search = choices.toString();
         // Only use a canonical ID from the embedded public price table.
-        const pricedId = pricedIds.find(id => id === currentId);
+        const canonical = publicId();
+        const pricedId = pricedIds.find(id => id === canonical);
         if (pricedId) {
           // Include the example counts so the offline estimator can replay the same link.
           url.searchParams.set("model", pricedId);

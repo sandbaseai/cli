@@ -568,6 +568,7 @@ test("homepage derives inspection commands from public links without copying oth
       requests.push(url.href);
       return Response.json({ models: [
         { name: "exa/search", type: "api" }, { name: "demo/chat:free", type: "llm" }, { name: "demo/search", type: "api" },
+        { name: "demo/a-b", type: "api" }, { name: "demo/a_b", type: "api", status: "coming_soon" },
         { name: "demo/planned", status: "coming_soon" }, { name: "demo/later", tags: ["coming-soon"] }
       ] });
     },
@@ -716,11 +717,21 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(new URL(freeShortcut.href).hash, "#http-402");
   assert.equal(new URL(freeShortcut.href).searchParams.get("model"), "demo/chat:free");
   assert.equal(source.href, "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/chat~3Afree.md#call-it");
-  for (const id of ["demo/planned", "demo/later", "demo/private"]) {
+  field.value = "sandbase_demo_chat_free";
+  input();
+  assert.equal(new URL(freeShortcut.href).searchParams.get("model"), "demo/chat:free");
+  assert.equal(source.href, "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/chat~3Afree.md#call-it");
+  field.value = "sandbase_demo_search";
+  input();
+  assert.equal(new URL(quotaShortcut.href).searchParams.get("model"), "demo/search");
+  assert.equal(live.textContent, "sandbase inspect sandbase_demo_search");
+  assert.equal(catalog.hash, "filters=q=sandbase_demo_search");
+  for (const id of ["demo/planned", "demo/later", "demo/private", "sandbase_demo_a_b", "sandbase_demo_private"]) {
     field.value = id;
     input();
     assert.equal(source.href, "");
     assert.equal(freeShortcut.href, "");
+    assert.equal(quotaShortcut.href, "");
     assert.equal(source.hidden, true);
   }
   assert.equal(requests.length, 1);
