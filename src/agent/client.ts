@@ -5,11 +5,13 @@
 // do instead of giving up.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { catalogRunner } from "../catalog.js";
 import { sandbaseHome } from "../paths.js";
 import { clients, type Client, type CredentialRecord } from "../types.js";
 
+export const runner = catalogRunner();
 export const DEFAULT_MCP_URL = "https://api.sandbase.ai/v1/mcp";
-export const UNREACHABLE_HINT = "Check this machine's network, proxy, or VPN, then run `sandbase doctor` and retry.";
+export const UNREACHABLE_HINT = `Check this machine's network, proxy, or VPN, then run \`${runner} doctor\` and retry.`;
 
 export type ErrorCode =
   | "AUTH_REQUIRED" | "AUTH_FAILED" | "INSUFFICIENT_BALANCE" | "SPENDING_LIMIT" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED"
@@ -24,7 +26,7 @@ export class SandBaseError extends Error {
 export function webUrl(env = process.env): string { return (env.SANDBASE_WEB_URL || "https://www.sandbase.ai").replace(/\/+$/, ""); }
 export function billingUrl(env = process.env): string { return `${webUrl(env)}/console/billing/credits`; }
 export function keysUrl(env = process.env): string { return `${webUrl(env)}/console/keys`; }
-export const CONNECT_COMMAND = "sandbase connect";
+export const CONNECT_COMMAND = `${runner} connect`;
 export function spendingLimitHint(env = process.env): string { return `Stop and tell the user: this key's spending limit is reached. Topping up does not lift it; they can raise or remove the limit at ${keysUrl(env)}, then retry.`; }
 
 export function validMcpUrl(value: unknown): string | undefined {
@@ -40,7 +42,7 @@ export function normalizeApiKey(value: string): string {
   const key = value.trim();
   if (!/^[!-~]+$/.test(key)) {
     throw new SandBaseError("USAGE", "Invalid API key. Provide only the key on one line without spaces or a Bearer prefix.",
-      "Check SANDBASE_API_KEY or replace the saved key with `sandbase keys add -k -`.");
+      `Check SANDBASE_API_KEY or replace the saved key with \`${runner} keys add -k -\`.`);
   }
   return key;
 }
@@ -81,7 +83,7 @@ export async function resolveEndpoint(options: { client?: string } = {}, env = p
     const record = records[client];
     if (usable(record, client)) return { credential: record.credential, url: override || validMcpUrl(record.mcpUrl) || DEFAULT_MCP_URL, source: `client:${client}` };
   }
-  throw new SandBaseError("AUTH_REQUIRED", "No SandBase credential found on this machine.", `Run \`${CONNECT_COMMAND}\` (browser sign-in, nothing to paste), or create an API key at ${keysUrl(env)} and pipe it to \`sandbase keys add -k -\` (or set SANDBASE_API_KEY).`);
+  throw new SandBaseError("AUTH_REQUIRED", "No SandBase credential found on this machine.", `Run \`${CONNECT_COMMAND}\` (browser sign-in, nothing to paste), or create an API key at ${keysUrl(env)} and pipe it to \`${runner} keys add -k -\` (or set SANDBASE_API_KEY).`);
 }
 
 /** True when the request provably never reached the server, so resending it elsewhere cannot duplicate work. */
@@ -119,9 +121,9 @@ export function hintForMessage(message: string, env = process.env): string | und
   if (/unauthori[sz]ed|api key|credential|revoked|expired|authenticat|sign-in|signin/.test(text)) return `Sign in again with \`${CONNECT_COMMAND}\`, or check SANDBASE_API_KEY.`;
   if (/insufficient (balance|credit|funds)|payment required|top up/.test(text)) return `Top up at ${billingUrl(env)}, then retry.`;
   if (/rate.?limit|too many requests|429/.test(text)) return "Rate limited. Wait 10-30 seconds, then retry once.";
-  if (/run .*not found|task not found/.test(text)) return "Use the run_id printed by `sandbase run` (or find it with `sandbase runs list`). Agent Service runs also need --service <svc_id>.";
-  if (/invalid service request|unknown tool|tool(?: '[^']*')? (?:was )?not found|model not found|tool name is required/.test(text)) return "Check the exact name with `sandbase discover -q \"<what you need>\"` (MCP: sandbase_discover). Names look like sandbase_twitter_web_search_timeline.";
-  if (/invalid (params|arguments|input)|is required|schema|must be|unexpected field|additional propert/.test(text)) return "Re-read the input schema with `sandbase inspect <name>` (MCP: sandbase_inspect) and pass exactly those fields.";
+  if (/run .*not found|task not found/.test(text)) return `Use the run_id printed by \`${runner} run\` (or find it with \`${runner} runs list\`). Agent Service runs also need --service <svc_id>.`;
+  if (/invalid service request|unknown tool|tool(?: '[^']*')? (?:was )?not found|model not found|tool name is required/.test(text)) return `Check the exact name with \`${runner} discover -q "<what you need>"\` (MCP: sandbase_discover). Names look like sandbase_twitter_web_search_timeline.`;
+  if (/invalid (params|arguments|input)|is required|schema|must be|unexpected field|additional propert/.test(text)) return `Re-read the input schema with \`${runner} inspect <name>\` (MCP: sandbase_inspect) and pass exactly those fields.`;
   if (/capability call failed|upstream|provider|bad gateway|timeout|unavailable/.test(text)) return "The upstream provider failed. Retry once; if it fails again, choose another tool from discover.";
   return undefined;
 }
@@ -136,7 +138,7 @@ export function httpError(status: number, body: string, host: string, env = proc
   if (status === 403) return new SandBaseError("FORBIDDEN", `This credential is not allowed to call ${host} (403)${detail}.`, `Use a credential issued by \`${CONNECT_COMMAND}\` or a full API key from ${keysUrl(env)}.`, status);
   if (status === 404) return new SandBaseError("NOT_FOUND", `MCP endpoint not found on ${host} (404)${detail}.`, "Check SANDBASE_MCP_URL; it must end in /v1/mcp.", status);
   if (status === 429) return new SandBaseError("RATE_LIMITED", `Rate limited (429)${detail}.`, "Wait 10-30 seconds, then retry once.", status);
-  if (status >= 500) return new SandBaseError("UPSTREAM", `SandBase returned HTTP ${status} from ${host}${detail}.`, "Temporary server error. Retry in a minute; run `sandbase doctor` if it persists.", status);
+  if (status >= 500) return new SandBaseError("UPSTREAM", `SandBase returned HTTP ${status} from ${host}${detail}.`, `Temporary server error. Retry in a minute; run \`${runner} doctor\` if it persists.`, status);
   return new SandBaseError("UPSTREAM", `SandBase returned HTTP ${status} from ${host}${detail}.`, hintForMessage(message, env), status);
 }
 
@@ -178,7 +180,7 @@ export class SandBaseMCPClient {
       const reason = describeNetworkFailure(error); this.attempts.push({ url, outcome: reason });
       if (!isIdempotentRequest(method, params) && !isPreSendFailure(error)) {
         // The request may already be running server-side; blindly retrying would bill twice.
-        throw new SandBaseError("NETWORK", `The request to ${host} was interrupted after it was sent (${reason}); it may have started a run.`, "Do not re-run yet. Check `sandbase runs list` for the run and poll it with `sandbase runs get -r <run_id> -w`.");
+        throw new SandBaseError("NETWORK", `The request to ${host} was interrupted after it was sent (${reason}); it may have started a run.`, `Do not re-run yet. Check \`${runner} runs list\` for the run and poll it with \`${runner} runs get -r <run_id> -w\`.`);
       }
       throw new SandBaseError("NETWORK", `Cannot reach SandBase at ${host} (${reason}).`, UNREACHABLE_HINT);
     }
@@ -193,7 +195,7 @@ export class SandBaseMCPClient {
     const text = await response.text();
     if (!response.ok) throw httpError(response.status, text, host, this.env);
     const parsed = parseRpcBody(text, response.headers.get("content-type") || "", id);
-    if (!parsed) throw new SandBaseError("INVALID_RESPONSE", `Expected JSON-RPC from ${host} but got ${text ? `"${text.slice(0, 80).replace(/\s+/g, " ")}"` : "an empty body"}.`, "A proxy or captive portal may be intercepting traffic. Run `sandbase doctor`.");
+    if (!parsed) throw new SandBaseError("INVALID_RESPONSE", `Expected JSON-RPC from ${host} but got ${text ? `"${text.slice(0, 80).replace(/\s+/g, " ")}"` : "an empty body"}.`, `A proxy or captive portal may be intercepting traffic. Run \`${runner} doctor\`.`);
     if (parsed.error) {
       const message = parsed.error.message || "request failed";
       const code: ErrorCode = parsed.error.code === -32602 ? "INVALID_INPUT" : /unknown tool|tool(?: '[^']*')? (?:was )?not found|run not found|invalid service request/i.test(message) ? "NOT_FOUND" : "TOOL_ERROR";
@@ -220,7 +222,7 @@ export class SandBaseMCPClient {
         const identified = error.runId && !/^run_id$/i.test(error.runId) && /^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$/.test(error.runId);
         const lookup = identified ? "get -r " + error.runId : "list";
         const next = name === "sandbase_run"
-          ? "Check run history with `sandbase runs " + lookup + scope + "` before submitting again. The request may have started a run."
+          ? `Check run history with \`${runner} runs ` + lookup + scope + "` before submitting again. The request may have started a run."
           : "Inspection did not submit a run. Try inspecting the same ID later.";
         const details = " For support, share UTC " + trace.utc +
           (trace.requestId ? ", request ID " + trace.requestId : " (request ID unavailable)") + ".";

@@ -7,7 +7,7 @@ import { access, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, resolve as resolvePath } from "node:path";
 import { parseArgs } from "node:util";
 import { atomicWrite } from "../fs-safe.js";
-import { CONNECT_COMMAND, describeNetworkFailure, httpError, keyFilePath, keysUrl, normalizeApiKey, readStoredKey, resolveEndpoint, SandBaseError, SandBaseMCPClient, toolOutput, validMcpUrl, type FetchLike } from "./client.js";
+import { runner, CONNECT_COMMAND, describeNetworkFailure, httpError, keyFilePath, keysUrl, normalizeApiKey, readStoredKey, resolveEndpoint, SandBaseError, SandBaseMCPClient, toolOutput, validMcpUrl, type FetchLike } from "./client.js";
 import { updateNotice } from "./update.js";
 
 export const agentCommands = ["discover", "search", "inspect", "run", "runs", "upload", "balance", "keys"] as const;
@@ -156,7 +156,7 @@ interface ResumeOptions { output?: string; client?: string; timeout?: string; js
 function resumeCommand(view: RunView, options: ResumeOptions, wait: boolean): string {
   const arg = (value: string) => /^[a-zA-Z0-9_./:@-]+$/.test(value) ? value : shellQuote(value);
   return [
-    "sandbase runs get -r", arg(view.run_id!),
+    `${runner} runs get -r`, arg(view.run_id!),
     ...(view.service_id ? ["--service", arg(view.service_id)] : []),
     ...(wait ? ["-w"] : []),
     ...(wait && options.timeout ? ["--timeout", arg(options.timeout)] : []),
@@ -218,12 +218,12 @@ function printRun(out: Output, view: RunView, options: ResumeOptions): void {
   if (view.cost !== undefined && view.cost !== null && view.cost !== "") lines.push(`Cost: $${trimNumber(view.cost)}`);
   if (view.error !== undefined && view.error !== null) lines.push(`Error: ${typeof view.error === "string" ? view.error : JSON.stringify(view.error)}`);
   if (view.idempotency_key) lines.push(`Idempotency key: ${view.idempotency_key}  (reuse it with the same input when retrying this service run)`);
-  if (view.cost === undefined && view.cost_status === "settling") lines.push("Cost: settling (see `sandbase runs list` shortly)");
+  if (view.cost === undefined && view.cost_status === "settling") lines.push(`Cost: settling (see \`${runner} runs list\` shortly)`);
   if (phase === "succeeded" && hasOutput(view)) {
     const files = generatedFiles(view.output);
     if (files.length) lines.push("Files:", ...files.map(url => `  ${url}`));
     if (outputFile) lines.push(`Saved output to ${outputFile}`);
-    else { const text = typeof view.output === "string" ? view.output : JSON.stringify(view.output, null, 2); lines.push("Output:", text.length > 6000 ? `${text.slice(0, 6000)}\n…(truncated ${text.length - 6000} chars; rerun \`${view.run_id ? resumeCommand(view, { ...options, output: "result.json" }, false) : "sandbase runs get -r <run_id> -o result.json"}\` to save everything)` : text); }
+    else { const text = typeof view.output === "string" ? view.output : JSON.stringify(view.output, null, 2); lines.push("Output:", text.length > 6000 ? `${text.slice(0, 6000)}\n…(truncated ${text.length - 6000} chars; rerun \`${view.run_id ? resumeCommand(view, { ...options, output: "result.json" }, false) : `${runner} runs get -r <run_id> -o result.json`}\` to save everything)` : text); }
   }
   if (phase === "running" && view.run_id) lines.push(`Next: ${resumeCommand(view, options, true)}   (poll every 5-10s; runs take 1-300s)`);
   if (phase === "succeeded" && !hasOutput(view) && view.run_id) lines.push(`Output is not available yet. Retry: ${resumeCommand(view, options, false)}`);
@@ -317,8 +317,8 @@ async function discover({ q, limit, values, quotaOnly, api }: ReturnType<typeof 
     items = items.filter(item => !isUpcoming(item) &&
       dailyLimit((item.pricing as Record<string, unknown> | undefined)?.free_quota) !== undefined).slice(0, limit);
     const message = q.startsWith("免费")
-      ? `本次检查了 ${scanned} 条实时 API 结果，仅展示支持共享额度的接口。用 sandbase balance 查剩余次数，超额可能收费。`
-      : `Checked ${scanned} live API results for shared quota eligibility. Check sandbase balance first. Extra calls may be billed.`;
+      ? `本次检查了 ${scanned} 条实时 API 结果，仅展示支持共享额度的接口。用 ${runner} balance 查剩余次数，超额可能收费。`
+      : `Checked ${scanned} live API results for shared quota eligibility. Check ${runner} balance first. Extra calls may be billed.`;
     const hints = [message, (q.startsWith("免费") ? "全部平台快照 " + quotaCatalog.replace("/cli/", "/cli/zh/") : "All vendors in the snapshot: " + quotaCatalog)];
     data = { ...data, count: items.length, data: items, hints, scanned };
     if (!items.length && !out.json) {
@@ -486,7 +486,7 @@ async function inspect({ name, api }: { name: string; api: SandBaseMCPClient }, 
   const lines = [`${tool}${meta ? `  (${meta})` : ""}`, String(data.description ?? "").trim(), "", `Price: ${priceLine}`];
   const limit = dailyLimit(pricing.free_quota);
   if (limit !== undefined) {
-    lines.push(`Free data API quota: ${limit} calls/day shared across the organization. Check remaining calls with sandbase balance.`);
+    lines.push(`Free data API quota: ${limit} calls/day shared across the organization. Check remaining calls with ${runner} balance.`);
   }
   lines.push("", rows.length ? `Input (send as JSON with -i):\n${table(["FIELD", "TYPE", "REQUIRED", "DESCRIPTION"], rows)}` : "Input: no parameters.");
   lines.push("", "Run:", `  sandbase run ${tool} -i ${shellQuote(JSON.stringify(example))}${/video|image|audio|music|speech/i.test(`${data.category ?? ""} ${data.description ?? ""} ${tool}`) ? " -w -o result.json" : ""}`);
@@ -684,12 +684,12 @@ async function keys(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: P
     const { values } = parse(rest, { key: { type: "string", short: "k" }, url: { type: "string" } });
     // `-k -` (or no -k with piped stdin) keeps the key out of shell history, `ps`, and agent transcripts.
     const key = (values.key === "-" || (values.key === undefined && deps.stdin) ? await (deps.stdin ?? readStdin)() : values.key ?? "").trim();
-    if (!key) throw new SandBaseError("USAGE", "Pass the API key on stdin (`sandbase keys add -k -`) or with -k.", `Create one at ${keysUrl(env)}. Never paste API keys into an AI chat.`);
+    if (!key) throw new SandBaseError("USAGE", `Pass the API key on stdin (\`${runner} keys add -k -\`) or with -k.`, `Create one at ${keysUrl(env)}. Never paste API keys into an AI chat.`);
     normalizeApiKey(key);
     if (values.url && !validMcpUrl(values.url)) throw new SandBaseError("USAGE", "--url must be an http(s) URL ending in /v1/mcp.");
     await atomicWrite(keyFilePath(env), JSON.stringify({ key, ...(values.url ? { mcpUrl: values.url } : {}), addedAt: new Date().toISOString() }, null, 2) + "\n", 0o600);
     const masked = maskKey(key);
-    if (out.json) out.data({ saved: true, key: masked, path: keyFilePath(env) }); else out.print(`Saved API key ${masked} to ${keyFilePath(env)} (mode 600). Verify with: sandbase balance`);
+    if (out.json) out.data({ saved: true, key: masked, path: keyFilePath(env) }); else out.print(`Saved API key ${masked} to ${keyFilePath(env)} (mode 600). Verify with: ${runner} balance`);
     return 0;
   }
   if (sub === "list") {
@@ -706,7 +706,7 @@ async function keys(argv: string[], out: Output, env: NodeJS.ProcessEnv, deps: P
     if (out.json) out.data({ removed: true }); else out.print("Removed the stored API key.");
     return 0;
   }
-  throw new SandBaseError("USAGE", "Use `sandbase keys add -k -`, `sandbase keys list`, or `sandbase keys remove`.");
+  throw new SandBaseError("USAGE", `Use \`${runner} keys add -k -\`, \`${runner} keys list\`, or \`${runner} keys remove\`.`);
 }
 
 export async function runAgentCommand(command: AgentCommand, argv: string[], deps: AgentDeps = {}): Promise<number> {
