@@ -38,7 +38,7 @@
 #trace-clear { margin-top: 0; padding-inline: .875rem; font-size: .875rem; }
 </style>
 <script defer src="../../assets/setup.js?v=fbe44f0ae0a8"></script>
-<script defer src="../../assets/free-trace.js?v=75e18248fcc6"></script>
+<script defer src="../../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
 <body>
 <header><a href="../"><img src="../../assets/sandbase.svg" width="28" height="28" alt="">SandBase CLI</a><a data-model-link lang="en" href="../../free-models/">English</a></header>
@@ -81,7 +81,7 @@
 <p>请用请求中的完整型号核对当前价格，保留 <code>:free</code> 后缀。去掉后缀可能会切换到付费模型。单凭 402 无法确定失败原因。</p>
 <p>反馈问题无需先充值。只提供 UTC 时间和请求 ID（如有），不要公开密钥、完整请求头或原始响应。</p>
 <details id="trace-reader" hidden><summary>在浏览器中提取反馈信息</summary>
-<p id="trace-help">使用 SDK 时间和请求 ID 字段、check_free_chat.py 的诊断 JSON 或含 free_model_trace 的 CLI 错误 JSON。内容只在本机处理，粘贴后立即清空原文。请勿包含密钥或请求头。</p>
+<p id="trace-help">使用 SDK 时间和请求 ID 字段、check_free_chat.py 的诊断 JSON 或含 free_model_trace 或 upstream_trace 的 CLI 错误 JSON。内容只在本机处理，粘贴后立即清空原文。请勿包含密钥或请求头。</p>
 <details><summary>从 SDK 错误中提取时间和请求 ID</summary>
 <p>在错误处理代码中，将已捕获的 SDK 错误命名为 <code>err</code>，只粘贴下方代码输出的 JSON。无需重发请求。</p>
 <details><summary>Python</summary>
@@ -124,6 +124,7 @@ fmt.Println(string(trace))</code></pre>
 <p>零余额工作区遇到 402？先查看<a href="https://github.com/sandbaseai/sandbase/issues/3">已有反馈 #3</a>，同一问题请在原帖补充新线索。其他故障可用<a href="https://github.com/sandbaseai/sandbase/issues/new?template=free-model.yml">免费模型反馈表</a>。GitHub 内容公开，请勿上传诊断文件。</p>
 <h3 id="http-503">503 表示需要充值吗？</h3>
 <p>503 表示本次请求时服务不可用，无法判断零余额账户是否符合条件。稍后再试时保留原有 <code>:free</code> 后缀，避免切换到付费型号。</p>
+<p>如果提交任务时收到 503，先用 <code>sandbase runs list</code> 查看运行记录，避免重复提交。已有 CLI 错误 JSON 时，可<a href="#trace-reader">在本机提取时间和请求 ID</a>。</p>
 <h3 id="http-429">429 时多久能重试？</h3>
 <p>遇到 429 或 503 时，脚本会解析有效的 <code>Retry-After</code>。等待 <code>retry_after_seconds</code> 指定的秒数，或等到 <code>retry_at_utc</code> 指定的 UTC 时间。没有提示时请稍后再试，避免循环重试。</p>
 <h3 id="http-401">401 该查什么？</h3>
