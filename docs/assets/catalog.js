@@ -54,10 +54,13 @@
   const exampleLanguage = ["js", "go"].includes(choice("lang")) ? choice("lang") : "";
   const exampleChoices = [preferences, exampleLanguage && "lang=" + exampleLanguage].filter(Boolean).join("&");
   let pastedExample, pastedField;
+  function matchesReference(reference, item) {
+    return reference && (reference.id === item.name ||
+      (toolName.test(reference.id) && reference.id === uniqueTool(item)));
+  }
   function exampleLink(item) {
     const name = item.name;
-    const matches = pastedExample && (pastedExample.id === name ||
-      (toolName.test(pastedExample.id) && pastedExample.id === uniqueTool(item)));
+    const matches = matchesReference(pastedExample, item);
     const settings = matches ? pastedExample.settings : exampleChoices;
     return "../sdk-offline/?model=" + encodeURIComponent(name) + (settings ? "&" + settings : "") + "#examples";
   }
@@ -636,7 +639,7 @@
         const hint = above.length <= 2 ? above.join(", ") : String(above.length);
         count.textContent += t(" · Required above: ", " · 上方必填项：") + hint;
       }
-      if (pinned) label.parentElement.querySelector("summary").scrollIntoView({ block: "start" });
+      if (pinned) label.parentElement.querySelector("summary")?.scrollIntoView({ block: "start" });
     };
     if (initial) {
       input.value = initial;
@@ -800,6 +803,7 @@
         };
         const rows = schema.required.map(renderField);
         const others = pair.concat(Object.keys(schema.properties ?? {}).filter(key => !schema.required.includes(key) && !pair.includes(key)));
+        const initial = matchesReference(pastedField, item) ? pastedField.query : "";
         if (others.length) {
           const extra = element("details", "");
           extra.open = !rows.length;
@@ -810,13 +814,14 @@
           disclosure.ariaLabel = heading + " · " + item.name;
           extra.append(disclosure);
           const lines = others.map(renderField);
-          if (others.length >= 12) {
-            const initial = pastedField?.id === item.name ? pastedField.query : "";
+          if (initial || others.length >= 12) {
             if (initial) extra.open = true;
             extra.append(...fieldFilter(others, lines, item.name, initial, schema.required));
           }
           extra.append(...lines);
           rows.push(extra);
+        } else if (initial && rows.length) {
+          rows.push(...fieldFilter([], [], item.name, initial, schema.required));
         }
         if (!rows.length) rows.push(element("p", t("No fields listed. Check the full schema before calling.", "未列出参数，调用前请查看完整说明。")));
         if (date) rows.push(element("p", t("Snapshot · ", "参数快照 · ") + date));
