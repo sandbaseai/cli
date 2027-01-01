@@ -409,7 +409,7 @@ test("402 guidance only preselects one exact free ID and keeps it across languag
   const { runInNewContext } = await import("node:vm");
   const script = await readFile("docs/assets/setup.js", "utf8");
   for (const id of ["sandbase/upscale-image-air:free", "demo/a:free", "demo/a", "demo/a:free-preview", "demo/../a:free", "a/b:free&model=c/d:free"]) {
-    const location = new URL("https://example.org/free-models/?model=" + id + "&extra=private&client=codex&shell=cmd#http-402");
+    const location = new URL("https://example.org/free-models/?model=" + id + "&lang=go&extra=private&client=codex&shell=cmd#http-402");
     const code = { textContent: "" };
     const panel = { hidden: true, querySelector: () => code };
     const options = { hidden: false };
@@ -439,6 +439,7 @@ test("402 guidance only preselects one exact free ID and keeps it across languag
     assert.equal(snapshot.searchParams.has("model"), false);
     assert.equal(fixed.searchParams.get("model"), "demo/other:free");
     for (const link of [fixed, snapshot, inspect]) {
+      assert.equal(link.searchParams.get("lang"), "go");
       assert.equal(link.searchParams.get("shell"), "cmd");
       assert.equal(link.searchParams.get("client"), "codex");
       assert.equal(link.searchParams.has("extra"), false);
@@ -686,6 +687,7 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(Reflect.get(nodes["#exa-preview"]!, "hidden"), false);
   const base = "https://sandbaseai.github.io/cli/";
   for (const value of ["sandbase inspect \\\n  demo/a:free", "demo/a:free", "`demo/a:free`", '"demo/a:free"', "'demo/a:free'",
+    "https://sandbaseai.github.io/cli/free-models/?model=demo%2Fa%3Afree#http-402",
     "“demo/a:free”", "‘demo/a:free’", "「demo/a:free」", "sandbase.cmd inspect demo/a:free --json",
     'sandbase inspect -n "demo/a:free" -j', "sandbase.cmd inspect --json --name='demo/a:free'",
     "sandbase inspect demo/a:free --client codex", "sandbase inspect --client=claude-code -n demo/a:free -j",
@@ -783,6 +785,7 @@ test("homepage derives inspection commands from public links without copying oth
   }
   for (const value of [base + "?model=demo/other#preview", base + "text-cost/?model=exa/search#preview",
     base + "?model=a/b&model=c/d", base + "catalog/#filters=q=a/b&type=api",
+    "https://sandbaseai.github.io/cli/free-models/?model=demo%2Fa#http-402",
     "“demo/a:free’", "`demo/a:free` extra", "`sandbase inspect demo/a:free`",
     "sandbase inspect -n 'demo/a:free", "sandbase inspect -n demo/a:free && echo test",
     "sandbase inspect demo/a:free --client codex --client cursor", "sandbase inspect demo/a:free --client codex && echo test",
@@ -1084,18 +1087,19 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     }
   };
   runInNewContext(script, { ...context, window: { addEventListener() {} },
-    location: new URL("https://sandbaseai.github.io/cli/catalog/?client=codex&shell=cmd&python=py&extra=private")
+    location: new URL("https://sandbaseai.github.io/cli/catalog/?client=codex&shell=cmd&python=py&lang=go&extra=private")
   });
   query.value = "demo/chat:free";
   await lookup.onsubmit({ preventDefault() {} });
   const helpLinks = results.children[0]!.children.at(-1)!.children.at(-1)!.children;
   assert.ok(helpLinks.some(link => link.href ===
-    "../free-models/?model=demo%2Fchat%3Afree&python=py&shell=cmd&client=codex#http-402"));
+    "../free-models/?model=demo%2Fchat%3Afree&python=py&shell=cmd&client=codex&lang=go#http-402"));
   requests.length = 0;
   query.value = "";
   runInNewContext(script, context);
   for (const term of ["免费聊天", "免费对话模型", "免费 模型", "free chat demo",
-    "free llm", "Free LLMs", "免费大模型", "免费 大模型", "免费语言模型", "免费LLM", "demo free LLMs", "free chat models", "free language model", "demo/chat:free"]) {
+    "free llm", "Free LLMs", "免费大模型", "免费 大模型", "免费语言模型", "免费LLM", "demo free LLMs", "free chat models", "free language model", "demo/chat:free",
+    "https://sandbaseai.github.io/cli/zh/free-models/?model=demo%2Fchat%3Afree&lang=go#http-402"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.equal(results.children.length, 1);

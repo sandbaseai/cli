@@ -164,7 +164,7 @@
         if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
         else if (model) url.searchParams.delete("model");
       }
-      if (exampleLanguage !== "python" && (quota || windowsReturn || (keyGuide && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)))) {
+      if (exampleLanguage !== "python" && (quota || freeLookup || windowsReturn || (keyGuide && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)))) {
         url.searchParams.set("lang", exampleLanguage);
       }
       if (windowsReturn && fromQuota && (link === windowsReturn || link.lang || url.pathname === new URL("../", location.href).pathname)) {
@@ -552,6 +552,16 @@
   // Parse public links as text only. Never follow a URL or run a pasted command.
   const validReference = value => validId(value) ||
     (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
+  function validModelFields(fields) {
+    for (const [key, item] of fields) {
+      if (!["model", "lang", "python", "client", "shell"].includes(key) || fields.getAll(key).length !== 1 ||
+          (key === "lang" && !["python", "js", "go"].includes(item)) ||
+          (key === "python" && item !== "py") || (key === "shell" && item !== "cmd") ||
+          (key === "client" && !knownClients.has(item))) return false;
+    }
+    return true;
+  }
+
   function exampleInput(value) {
     const command = /^(python3|py -3) -I examples\/python\/check_example\.py (\S+)(?: --language (python|js|go))?$/.exec(value);
     if (command && validReference(command[2])) {
@@ -560,12 +570,7 @@
     if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?sdk-offline\/\?[^\s\\]+$/.test(value)) return;
     const { hash, searchParams: fields } = new URL(value);
     if (hash && hash !== "#examples") return;
-    for (const [key, item] of fields) {
-      if (!["model", "lang", "python", "client", "shell"].includes(key) || fields.getAll(key).length !== 1 ||
-          (key === "lang" && !["python", "js", "go"].includes(item)) ||
-          (key === "python" && item !== "py") || (key === "shell" && item !== "cmd") ||
-          (key === "client" && !knownClients.has(item))) return;
-    }
+    if (!validModelFields(fields)) return;
     const id = fields.get("model");
     if (id && validId(id)) return { id, lang: fields.get("lang") || "python", py: fields.has("python") };
   }
@@ -613,6 +618,12 @@
       if (filters.getAll("q").length !== 1 || [...filters.keys()].some(key => key !== "q")) return "";
       const query = filters.get("q");
       return validReference(query) ? query : "";
+    } else if (/^\/cli\/(?:zh\/)?free-models\/$/.test(url.pathname)) {
+      const fields = url.searchParams;
+      if (!["", "#http-401", "#http-402", "#http-429", "#http-503", "#reply"].includes(url.hash) ||
+          !validModelFields(fields)) return "";
+      id = fields.get("model");
+      if (!id?.endsWith(":free")) return "";
     } else if (/^\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?$/.test(url.pathname)) {
       if (new URLSearchParams(url.hash.slice(1)).has("compare") || url.searchParams.getAll("model").length !== 1) return "";
       id = url.searchParams.get("model");
@@ -902,7 +913,7 @@
       }
       const target = new URL(path, location.href);
       target.search = choices.toString();
-      if (selector === "#inspect-quota" && exampleLanguage !== "python") target.searchParams.set("lang", exampleLanguage);
+      if (exampleLanguage !== "python") target.searchParams.set("lang", exampleLanguage);
       target.searchParams.set("model", id);
       link.href = target.href;
     }
