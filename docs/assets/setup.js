@@ -429,13 +429,19 @@
       prompt: t("Paste the generated prompt into your client.", "将生成的提示词粘贴到客户端。"),
       desktop_import: t("Follow the desktop import instructions, then restart the app.", "按提示手动导入配置，再重启桌面应用。"),
       remote_workspace: t("Set up MCP in an eligible ChatGPT workspace. Verify the tools in ChatGPT.", "请在支持 MCP 的 ChatGPT 工作区手动配置，并在 ChatGPT 中确认工具可用。"),
-      rovo: t("Use SandBase CLI v0.3.28+ with Rovo CLI’s default personal MCP file (~/.rovo/mcp.json). Sign in and restart Rovo CLI.", "请使用 SandBase CLI v0.3.28 或更高版本。配置写入 Rovo CLI 默认个人文件 ~/.rovo/mcp.json。登录后重启 Rovo CLI。"),
+      rovo: t("Use SandBase CLI v0.3.28+. Sign in and restart Rovo CLI.", "请使用 SandBase CLI v0.3.28 或更高版本。登录后重启 Rovo CLI。"),
       warp: t("Use /agent-add-mcp in Warp and follow the instructions.", "在 Warp 中使用 /agent-add-mcp 并按提示操作。"),
       "iflow-cli": t("For existing installations only. The vendor discontinued iFlow CLI.", "仅适用于已有安装，厂商已停止维护 iFlow CLI。")
     };
     const hint = document.createElement("p");
     hint.textContent = hints[id] || hints[option.dataset.delivery];
     steps.append(hint);
+    const config = document.getElementById?.("config-" + id);
+    if (config) {
+      const preview = config.cloneNode(true);
+      preview.removeAttribute("id");
+      steps.append(preview);
+    }
     const commands = document.createElement("div");
     commands.className = "client-commands";
     function command(action, label) {

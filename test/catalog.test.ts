@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { catalogRunner, clientCatalog, readableCatalog, stableCatalog } from "../src/catalog.js";
+import { configPath } from "../src/paths.js";
 import { clients } from "../src/types.js";
 
 test("catalog is the stable unique 27-client authority with 19/5/2/1 delivery classes", () => {
@@ -95,6 +96,17 @@ test("both setup pages offer the catalog's exact client IDs and delivery methods
     assert.deepEqual(groups.map(group => [...group[2]!.matchAll(/data-delivery="([^"]+)"/g)].map(m => m[1])),
       methods.map(method => clientCatalog.filter(c => c.delivery === method).map(c => c.delivery)));
     const fallback = html.split('<details id="client-fallback">')[1]?.split("</ul>")[0] ?? "";
+    const previews = [...fallback.matchAll(/<p id="config-([\w-]+)">(.*?)<\/p><code>sandbase connect --client ([\w-]+)</g)];
+    assert.deepEqual(previews.map(m => m[1]), clientCatalog.filter(c => c.delivery === "adapter").map(c => c.id));
+    for (const [, id, note, commandId] of previews) {
+      assert.equal(id, commandId);
+      if (id === "openclaw" || id === "iflow-cli") {
+        assert.doesNotMatch(note!, /~\//);
+      } else {
+        const target = configPath(id!, { HOME: "~" }).replaceAll("\\", "/");
+        assert.ok(note!.includes("<code>" + target + "</code>"), id);
+      }
+    }
     for (const action of ["connect", "doctor"]) {
       const expected = clientCatalog.filter(c => action === "connect" || c.delivery === "adapter");
       const commands = [...fallback.matchAll(new RegExp("sandbase " + action + " --client ([a-z0-9-]+)<", "g"))];
