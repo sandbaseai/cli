@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Code MCP setup and troubleshooting | SandBase CLI</title>
-<meta name="description" content="Connect Claude Code to SandBase with npm, check ~/.claude.json, verify the MCP tools and inspect an API price before running a task.">
+<meta name="description" content="Connect Claude Code to SandBase MCP in the terminal, check ~/.claude.json and try /sandbase in a new session. Find separate Claude Desktop import steps.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/guides/claude-code/">
 <link rel="stylesheet" href="../../assets/guide.css?v=76b8b1e7e394">
 <link rel="stylesheet" href="../../assets/client-steps.css?v=8382ef1e2cf6">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Claude Code MCP setup and troubleshooting | SandBase CLI">
-<meta property="og:description" content="Connect Claude Code to SandBase with npm, check ~/.claude.json, verify the MCP tools and inspect an API price before running a task.">
+<meta property="og:description" content="Connect Claude Code to SandBase MCP in the terminal, check ~/.claude.json and try /sandbase in a new session. Find separate Claude Desktop import steps.">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/social/guides-claude-code.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Claude Code MCP setup and troubleshooting | SandBase CLI">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Claude Code MCP setup and troubleshooting | SandBase CLI">
-<meta name="twitter:description" content="Connect Claude Code to SandBase with npm, check ~/.claude.json, verify the MCP tools and inspect an API price before running a task.">
+<meta name="twitter:description" content="Connect Claude Code to SandBase MCP in the terminal, check ~/.claude.json and try /sandbase in a new session. Find separate Claude Desktop import steps.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/guides-claude-code.png">
 <meta name="twitter:image:alt" content="Claude Code MCP setup and troubleshooting | SandBase CLI">
 <script defer src="../../assets/setup.js?v=730fa0c0e078"></script>
@@ -54,7 +54,7 @@
 <a href="#verify">Verify connection</a>
 <a href="#missing-tools">Missing tools</a>
 <a href="#explore">Explore APIs</a></nav>
-<p>Claude Desktop and Claude Code use different setup flows. Use this guide for the terminal client.</p>
+<p>Use this guide for Claude Code in the terminal. Using the desktop app? Follow the <a data-model-link href="../../?client=claude-desktop#connect">Claude Desktop import steps</a>.</p>
 <h2 id="compatibility">1. Check compatibility</h2>
 <p>Use Node.js 20 or newer. If you already installed SandBase with Homebrew, run only the version check.</p>
 <label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">Use npx without a global install</label>
@@ -78,7 +78,7 @@
 <p id="return-to-price" hidden><a data-model-link href="../../?client=claude-code#inspect">Return to the price check for this model</a></p>
 <p>Expect a schema and price. Running the API separately can use credits.</p>
 <h2 id="missing-tools">If tools are missing</h2>
-<p>If you installed Claude Desktop instead, select Claude Desktop in the client picker and follow the desktop import instructions.</p>
+<p>Check that you are using the same system account as during setup. Claude Desktop and Claude Code have separate configurations.</p>
 <p>After an upgrade, run <code>sandbase setup --client claude-code</code> with v0.3.17 or newer, then restart Claude Code.</p>
 <p>After an interruption, check <code>sandbase runs list --client claude-code</code> before resubmitting. To resume waiting, replace <code>RUN_ID</code> in <code>sandbase runs get RUN_ID --client claude-code -w</code> with the ID from the list. If set, <code>SANDBASE_API_KEY</code> takes precedence over client credentials.</p>
 <h2 id="explore">Explore APIs without signing in</h2>
