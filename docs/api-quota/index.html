@@ -63,6 +63,10 @@
 <h2 id="exhausted">What if the counter is zero?</h2>
 <p>Further calls may be billed. Wait until the reset and check again to avoid charges. A missing counter means the quota is unknown. Keep the full account response private.</p>
 <p>Tutorial · <a href="https://github.com/sandbaseai/cli/blob/main/handbook/price-check.md">Estimate costs from prices and remaining quota</a></p>
+<h2 id="http-503">Does HTTP 503 mean my data API quota ran out?</h2>
+<p>HTTP 503 or <code>upstream_error</code> alone cannot tell you how many calls are left. One endpoint may be unavailable even when others work with the same key. Check <a href="#remaining">remaining calls</a>.</p>
+<p>If <code>inspect</code> failed, try again later. It did not submit a run. If <code>run</code> failed, the job may already have started. Check <code>sandbase runs list</code> with the same account. If you have a run ID, replace <code>RUN_ID</code> in <code>sandbase runs get -r RUN_ID</code>. Avoid resubmitting while the outcome is unclear.</p>
+<p>For support, share the endpoint ID, UTC time and request ID. You can <a href="../free-models/#trace-reader">extract diagnostics from CLI error JSON in your browser</a>. Keep keys, headers and full responses private.</p>
 <h2 id="examples">Which data APIs have a free allowance?</h2>
 <p>These examples come from the catalog snapshot. Open the code examples to see required inputs, or browse by platform. Verify eligibility and remaining calls before use.</p>
 <p><a href="https://github.com/sandbaseai/sandbase/blob/main/docs/browse/free-quota.md">APIs with a shared allowance and required inputs</a></p>

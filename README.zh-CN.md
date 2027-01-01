@@ -297,7 +297,7 @@ sandbase inspect exa/search
 
 #### 如何查看今天还剩多少次免费数据 API 调用？
 
-[查询 API 免费资格、剩余次数和重置时间](https://sandbaseai.github.io/cli/zh/api-quota/)
+[查询 API 免费资格、剩余次数和重置时间](https://sandbaseai.github.io/cli/zh/api-quota/) · [数据 API 返回 HTTP 503 怎么办？](https://sandbaseai.github.io/cli/zh/api-quota/#http-503)
 
 运行 `sandbase balance` 查看组织剩余次数和重置时间（v0.3.24 起）。[浏览适用额度的 API](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=free+API)。
 
