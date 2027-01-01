@@ -512,13 +512,29 @@
     const summary = document.createElement("summary");
     summary.textContent = t("Preview setup without signing in", "预览接入步骤（无需登录）");
     const note = document.createElement("p");
-    note.textContent = t("CLI v0.3.30+ shows the steps without changing client settings.", "CLI v0.3.30 及以上版本可查看接入步骤，不会修改客户端配置。");
+    note.textContent = npx?.checked
+      ? t("This preview leaves client settings unchanged. The first run may download the CLI.",
+          "预览不会修改客户端配置。首次运行可能下载 CLI。")
+      : t("CLI v0.3.30+ previews setup without changing client settings. If you only see Usage, switch to npx below.",
+          "CLI v0.3.30 起支持预览，不会修改客户端配置。若只看到 Usage 提示，请在下方切换到 npx。");
     const readOnly = document.createElement("pre");
     readOnly.className = "command";
     readOnly.textContent = runner() + " catalog --client " + id;
     preview.append(summary, note, readOnly);
     steps.append(preview);
     addCopy(readOnly, t("Copy preview command", "复制预览命令"));
+    if (connectRunner && npx && !npx.checked) {
+      const useNpx = document.createElement("button");
+      useNpx.type = "button";
+      useNpx.className = "preview-npx";
+      useNpx.textContent = t("Use npx for commands in this tab (Node.js 20+)", "本标签页的命令改用 npx（Node.js 20+）");
+      useNpx.onclick = () => {
+        connectRunner.click();
+        // Changing the runner rebuilds the preview, including the focused button.
+        document.querySelector("#client-preview .command-wrap button")?.focus();
+      };
+      preview.append(useNpx);
+    }
 
     const hints = {
       adapter: t("Complete any browser sign-in, then restart the client.", "按提示完成浏览器登录，再重启客户端。"),

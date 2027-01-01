@@ -509,8 +509,13 @@ test("homepage derives inspection commands from public links without copying oth
     before() {}
     after() {}
     id = "";
+    className = "";
+    onclick = () => {};
     append(...parts: Block[]) {
-      if (this.id === "client-preview") previewCommand = parts.at(-1)?.textContent;
+      if (this.id !== "client-preview") return;
+      const last = parts.at(-1);
+      if (last?.className === "preview-npx") switchPreview = last.onclick;
+      else previewCommand = last?.textContent;
     }
     setAttribute() {}
   }
@@ -518,7 +523,7 @@ test("homepage derives inspection commands from public links without copying oth
   const field = { value: "", setAttribute() {}, addEventListener(name: string, fn: typeof input) {
     if (name === "input") input = fn;
   } };
-  const connectRunner = { checked: false, onchange() {} };
+  const connectRunner = { checked: false, onchange() {}, click() { this.checked = !this.checked; this.onchange(); } };
   const npx = { checked: false, onchange() {} };
   const exaOffline = new Block(), exaLive = new Block();
   const live = new Block(), offline = new Block(), installReturn = new Block();
@@ -533,6 +538,7 @@ test("homepage derives inspection commands from public links without copying oth
     addEventListener(_: string, fn: typeof editQuery) { editQuery = fn; } };
   const queryReset = { disabled: true, onclick() {} };
   const queryJson = new Block();
+  let switchPreview: (() => void) | undefined;
   let previewCommand: string | undefined;
   let notice = "";
   let scrolled = false;
@@ -649,6 +655,12 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(previewCommand, undefined);
   Object.assign(picker, { selectedOptions: [{ value: "codex", dataset: { delivery: "adapter" } }] });
   restore();
+  assert.equal(previewCommand, "sandbase catalog --client codex");
+  assert.ok(switchPreview);
+  switchPreview();
+  assert.equal(previewCommand, "npx -y @sandbaseai/cli@latest catalog --client codex");
+  assert.equal(npx.checked, true);
+  connectRunner.click();
   assert.equal(previewCommand, "sandbase catalog --client codex");
   Object.assign(picker, { selectedOptions: [] });
   assert.equal(picker.value, "codex");
