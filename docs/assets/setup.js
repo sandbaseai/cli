@@ -4,6 +4,8 @@
   const client = document.querySelector("#client");
   const steps = document.querySelector("#steps");
 
+  let copyRevision = 0;
+  let clearCopyFeedback;
   function addCopy(pre, label, anchor = pre) {
     const button = document.createElement("button");
     button.type = "button";
@@ -26,28 +28,33 @@
     } else button.textContent = label;
     let timer;
     if (!status) button.setAttribute("aria-live", "polite");
+    function resetFeedback() {
+      clearTimeout(timer);
+      if (status) {
+        delete button.dataset.feedback;
+        status.textContent = "";
+      } else button.textContent = label;
+      if (clearCopyFeedback === resetFeedback) clearCopyFeedback = undefined;
+    }
     button.onclick = async () => {
+      const current = ++copyRevision;
+      clearCopyFeedback?.();
       const text = pre.textContent;
       let copied = false;
       try {
         await navigator.clipboard.writeText(text);
         copied = true;
       } catch {
-        if (pre.isConnected && pre.textContent === text) window.getSelection().selectAllChildren(pre);
+        if (current === copyRevision && pre.isConnected && pre.textContent === text) window.getSelection().selectAllChildren(pre);
       }
-      if (!pre.isConnected || pre.textContent !== text) return;
+      if (current !== copyRevision || !pre.isConnected || pre.textContent !== text) return;
       const message = copied ? t("Copied", "已复制") : t("Selected — copy manually", "已选中，请手动复制");
       if (status) {
         status.textContent = message;
         button.dataset.feedback = copied ? "copied" : "manual";
       } else button.textContent = message;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (status) {
-          delete button.dataset.feedback;
-          status.textContent = "";
-        } else button.textContent = label;
-      }, 3000);
+      clearCopyFeedback = resetFeedback;
+      timer = setTimeout(resetFeedback, 3000);
     };
     anchor.after(button);
     return button;
