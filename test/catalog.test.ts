@@ -3885,6 +3885,11 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   edit();
   assert.equal(nodes["catalog-fallback"].hidden, false);
   assert.ok(nodes["catalog-search"].href.endsWith("#filters=q=exa%2Fsearch"));
+  nodes.filter.value = "sandbase_exa_search";
+  edit();
+  assert.equal(nodes.model.value, "");
+  assert.equal(nodes["catalog-fallback"].hidden, false);
+  assert.ok(nodes["catalog-search"].href.endsWith("#filters=q=sandbase_exa_search"));
   nodes.filter.value = "https://www.sandbase.ai/models/a/b:f";
   edit();
   assert.equal(nodes.model.value, "");
@@ -3904,6 +3909,9 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     ["https://sandbaseai.github.io/cli/catalog/?input=100&output=50#filters=q=a%2Fb", "a/b"],
     ["https://sandbaseai.github.io/cli/catalog/#filters=q=a%2Fb%3Afree&free=1", "a/b"],
     ["https://sandbaseai.github.io/cli/catalog/?input=10#filters=q=a%2Fb%3Afree", "a/b"],
+    ["https://sandbaseai.github.io/cli/catalog/#filters=q=sandbase_a_b_free", "a/b:free"],
+    ["https://sandbaseai.github.io/cli/zh/catalog/?input=100&output=50#filters=q=sandbase_a_b", "a/b"],
+    ["https://sandbaseai.github.io/cli/catalog/#filters=q=sandbase_a_b_f", "a/b"],
     ["sandbase_a_b_free", "a/b:free"],
     ["sandbase inspect sandbase_a_b", "a/b"],
     ["sandbase inspect sandbase_a_b_f", ""],

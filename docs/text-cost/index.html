@@ -187,7 +187,7 @@ header #language{min-width:48px;justify-content:center}
 <noscript>Enable JavaScript or use the Python guide below.</noscript>
 <label for="filter">Filter models or paste an MCP tool name, link or inspection command</label>
 <input type="search" id="filter" autocomplete="off" spellcheck="false" placeholder="DeepSeek / Qwen / :free" aria-controls="model">
-<p id="catalog-fallback" role="status" hidden>No matching text price. <a id="catalog-search" href="../catalog/">Search the full catalog for this ID</a></p>
+<p id="catalog-fallback" role="status" hidden>No matching text price. <a id="catalog-search" href="../catalog/">Search the full catalog</a></p>
 <label for="model">Model ID</label>
 <select id="model"></select>
 <p id="count-format">Enter full token counts, such as 32,000 instead of 32K.</p>
@@ -868,7 +868,8 @@ header #language{min-width:48px;justify-content:center}
     const fallback = get("catalog-fallback");
     const term = filter.value.trim();
     if (fallback && get("catalog-search")) {
-      fallback.hidden = ids.length > 0 || !validFilter(term) || !/^[a-z0-9._-]+\/[a-z0-9._-]/i.test(term);
+      const lookup = /^[a-z0-9._-]+\/[a-z0-9._-]/i.test(term) || /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(term);
+      fallback.hidden = ids.length > 0 || !validFilter(term) || !lookup;
       get("catalog-search").href = "../catalog/" + setupQuery("?") +
         (fallback.hidden ? "" : "#filters=q=" + encodeURIComponent(term));
     }
@@ -908,7 +909,8 @@ header #language{min-width:48px;justify-content:center}
       event.preventDefault();
       const params = new URL(text).searchParams;
       const match = /^q=([A-Za-z0-9._:/%-]+)$/.exec(catalog[1]);
-      const id = match && new URLSearchParams(catalog[1]).get("q");
+      const term = match && new URLSearchParams(catalog[1]).get("q");
+      const id = toolId(term) || term;
       const counts = params.has("input") || params.has("output");
       if (!id || !Object.hasOwn(models, id) ||
           [...params.keys()].some(key => !["input", "output", "client", "lang", "shell", "python"].includes(key) ||
@@ -920,8 +922,8 @@ header #language{min-width:48px;justify-content:center}
           (counts && !["input", "output"].every(key => validCount(params.getAll(key), key)))) {
         const warning = get("link-warning");
         warning.hidden = false;
-        warning.textContent = t("Catalog link not applied. Copy one exact text model ID or a complete estimate link.",
-          "未应用目录链接。请复制一个完整的文本模型 ID 或完整的费用估算链接。");
+        warning.textContent = t("Catalog link not applied. Copy a text model ID, its MCP tool name or a complete estimate link.",
+          "未应用目录链接。请复制文本模型 ID、对应的 MCP 工具名或完整的费用估算链接。");
         return;
       }
       if (counts) for (const key of ["input", "output"]) get(key).value = params.get(key);
