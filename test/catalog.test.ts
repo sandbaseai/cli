@@ -565,7 +565,10 @@ test("homepage derives inspection commands from public links without copying oth
     sessionStorage: { getItem: prefs.get.bind(prefs), setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs) },
     navigator: {}, TextDecoder, fetch: async (url: URL) => {
       requests.push(url.href);
-      return Response.json({ models: [{ name: "exa/search" }] });
+      return Response.json({ models: [
+        { name: "exa/search" }, { name: "demo/chat:free" },
+        { name: "demo/planned", status: "coming_soon" }, { name: "demo/later", tags: ["coming-soon"] }
+      ] });
     },
     document: { currentScript: { src: "https://example.org/assets/setup.js?v=1" },
       documentElement: { lang: "en" }, querySelector: (s: string) => nodes[s],
@@ -701,6 +704,16 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(live.textContent, "sandbase inspect demo/a:free");
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
+  field.value = "demo/chat:free";
+  input();
+  assert.equal(source.href, "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/chat~3Afree.md#call-it");
+  for (const id of ["demo/planned", "demo/later", "demo/private"]) {
+    field.value = id;
+    input();
+    assert.equal(source.href, "");
+    assert.equal(source.hidden, true);
+  }
+  assert.equal(requests.length, 1);
   for (const suffix of ["", "-1214"]) {
     const id = "deepseek/deepseek-v4.1-flash" + suffix;
     for (const free of [true, false]) {

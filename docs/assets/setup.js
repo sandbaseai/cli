@@ -608,16 +608,18 @@
     const catalog = document.querySelector("#inspect-catalog");
     const browse = catalog.textContent;
     const source = document.querySelector("#inspect-source");
-    let verified = false;
+    const scriptUrl = document.currentScript?.src;
+    let examples;
+    let requested = false;
     function syncSource() {
       if (!source) return;
-      source.hidden = !verified || currentId !== model;
+      source.hidden = !examples?.has(currentId);
       if (source.hidden) source.removeAttribute("href");
-      else source.href = exampleUrl(model);
-    }
-    // Verify the original ID locally. Never send edits or lookup terms to GitHub.
-    if (source && model && document.currentScript?.src && typeof fetch === "function" && !navigator.connection?.saveData) {
-      const asset = new URL("search-v2-summary.json.gz", document.currentScript.src);
+      else source.href = exampleUrl(currentId);
+      // Download only the shared snapshot. Never put user input in the request.
+      if (requested || !currentId || !scriptUrl || typeof fetch !== "function" || navigator.connection?.saveData) return;
+      requested = true;
+      const asset = new URL("search-v2-summary.json.gz", scriptUrl);
       fetch(asset, { credentials: "omit", referrerPolicy: "no-referrer", priority: "low" })
         .then(async response => {
           if (!response.ok) return;
@@ -625,8 +627,9 @@
           const data = bytes[0] === 0x1f && bytes[1] === 0x8b
             ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
             : JSON.parse(new TextDecoder().decode(bytes));
-          const row = data.models.find(item => item.name === model);
-          verified = !!row && row.status !== "coming_soon" && !row.tags?.includes("coming-soon");
+          examples = new Set(data.models
+            .filter(row => row.status !== "coming_soon" && !row.tags?.includes("coming-soon"))
+            .map(row => row.name));
           syncSource();
         }).catch(() => { /* Inspection still works offline without the optional link. */ });
     }
