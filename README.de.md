@@ -121,10 +121,10 @@ Möchtest du die Kompatibilität prüfen, bevor du dich anmeldest oder lokale Ko
 sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18)
+[MiniMax Code nach der Einrichtung prüfen (Englisch)](https://sandbaseai.github.io/cli/guides/minimax-code/#verify) · [Alle MCP-Anleitungen (Englisch)](https://sandbaseai.github.io/cli/guides/)
 
 ```sh
-sandbase connect --client minimax-code
+sandbase doctor --client minimax-code
 ```
 
 [Archiv herunterladen und SHA-256 prüfen](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)

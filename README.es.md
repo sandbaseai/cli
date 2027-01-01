@@ -121,10 +121,10 @@ Elige un cliente para ver los comandos de configuración. Solo el primer grupo a
 sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18)
+[Comprobar la conexión de MiniMax Code tras configurarlo (en inglés)](https://sandbaseai.github.io/cli/guides/minimax-code/#verify) · [Todas las guías de MCP (en inglés)](https://sandbaseai.github.io/cli/guides/)
 
 ```sh
-sandbase connect --client minimax-code
+sandbase doctor --client minimax-code
 ```
 
 [Descargar el archivo y verificar su SHA-256](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)

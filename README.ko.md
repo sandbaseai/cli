@@ -121,10 +121,10 @@ sandbase connect
 sandbase catalog --json
 ```
 
-[MiniMax Code · v0.3.18](https://github.com/sandbaseai/cli/releases/tag/v0.3.18)
+[설정 후 MiniMax Code 연결 확인하기(영어)](https://sandbaseai.github.io/cli/guides/minimax-code/#verify) · [전체 MCP 가이드(영어)](https://sandbaseai.github.io/cli/guides/)
 
 ```sh
-sandbase connect --client minimax-code
+sandbase doctor --client minimax-code
 ```
 
 [설치 파일 다운로드 및 SHA-256 검증](https://sandbaseai.github.io/cli/#verify-archive) · [GitHub Releases](https://github.com/sandbaseai/cli/releases)
