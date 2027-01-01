@@ -2117,7 +2117,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await lookup.onsubmit({ preventDefault() {} });
   await initial;
   assert.equal(results.children[0]?.children[0]?.textContent, "demo/chat:free-preview");
-  for (const failure of [new Response(null, { status: 503 }), Response.json({ models: [] }), new Response("{")]) {
+  const malformed = (models: unknown[]) => Response.json({
+    generated_at: snapshot.generated_at, count: models.length, models
+  });
+  for (const failure of [
+    malformed([items[0], { ...items[0], display_name: "Duplicate ID" }]),
+    malformed([{ ...items[0], name: " " }]),
+    new Response(null, { status: 503 }), Response.json({ models: [] }), new Response("{")
+  ]) {
     const downloads: string[] = [];
     runInNewContext(script, {
       ...context, Uint8Array, Response, Blob, DecompressionStream,
@@ -2472,6 +2479,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   await new Promise(resolve => setImmediate(resolve));
   const entry = JSON.parse(saved.value);
   for (const invalid of ["{", JSON.stringify({ ...entry, data: { models: [] } }),
+    JSON.stringify({ ...entry, data: { ...entry.data, count: 2, models: [items[0], items[0]] } }),
     JSON.stringify({ ...entry, saved: Date.now() - 720 * 60000 }),
     JSON.stringify({ ...entry, backup: true, saved: Date.now() - 30 * 60000 })]) {
     saved.value = invalid;
@@ -2576,6 +2584,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   Object.assign(query, { focus() {} });
   runInNewContext(script, { ...context, window: { addEventListener() {} }, location: { hash: "" }, fetch: async () => ({ ok: true, json: () => remote }) });
   query.value = "";
+  const validFiles = file.files;
+  file.files = [{ text: async () => JSON.stringify({ generated_at: "local", models: [items[0], items[0]] }) }];
+  await file.onchange();
+  assert.match((nodes.get("notice") as Element).textContent, /重复或空白 ID/);
+  assert.equal(results.children.length, 0);
+  file.files = validFiles;
   const waiting = lookup.onsubmit({ preventDefault() {} });
   assert.equal(file.disabled, false);
   await file.onchange();
