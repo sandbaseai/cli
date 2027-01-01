@@ -601,7 +601,9 @@
     const copy = copyButton(t("Copy filtered Python command", "复制筛选后的 Python 命令"), command, name);
     const offline = element("details", "");
     offline.hidden = true;
-    offline.append(element("summary", t("Inspect matches offline", "离线查看匹配字段")),
+    const offlineHeading = element("summary", t("Inspect matches offline", "离线查看匹配字段"));
+    offlineHeading.ariaLabel = offlineHeading.textContent + " · " + name;
+    offline.append(offlineHeading,
       offlineHint(t("Run from the SDK repository root.", "在 SDK 仓库根目录运行。")), command, copy);
     input.oninput = () => {
       // The sticky filter may be far below the start of a long field list.
@@ -617,6 +619,7 @@
       correction.hidden = close.length !== 1;
       correction.value = correction.hidden ? "" : close[0];
       correction.textContent = correction.hidden ? "" : t("Use " + close[0], "改用 " + close[0]);
+      correction.ariaLabel = correction.hidden ? "" : correction.textContent + " · " + name;
       // Never copy raw search input into a shell command.
       offline.hidden = !matches || !safeId(name) || !/^[a-z0-9]+$/.test(query);
       copy.resetFeedback();
@@ -774,7 +777,7 @@
             } else {
               const options = element("details", "");
               const summary = element("summary", label + " (" + choices.length + ")");
-              summary.setAttribute("aria-label", key + " · " + summary.textContent);
+              summary.ariaLabel = summary.textContent + " · " + key + " · " + item.name;
               options.append(summary, element("p", values));
               line.append(options);
             }
@@ -796,7 +799,9 @@
           const heading = pair.length
             ? t("Choose one input: ", "二选一：") + pair.join(t(" or ", " 或 "))
             : t("Other fields, including conditional inputs", "其他参数（含条件必填项）") + " (" + others.length + ")";
-          extra.append(element("summary", heading));
+          const disclosure = element("summary", heading);
+          disclosure.ariaLabel = heading + " · " + item.name;
+          extra.append(disclosure);
           const lines = others.map(renderField);
           if (others.length >= 12) {
             const initial = pastedField?.id === item.name ? pastedField.query : "";
