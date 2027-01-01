@@ -708,7 +708,10 @@
       return;
     }
     // A partial command ID must never select a nearby text model.
-    const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(text);
+    // Client selection affects credentials, never the price. Strip at most one flag.
+    const inspectionText = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect /.test(text)
+      ? text.replace(/ --client(?:=| )[a-z0-9][a-z0-9-]{0,47}(?= |$)/, "") : text;
+    const command = /^(?:(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest) inspect|(?:python3|py -3) examples\/python\/import_catalog\.py --show) ([A-Za-z0-9][A-Za-z0-9._:\/-]*)(?: --json)?$/.exec(inspectionText);
     const tool = toolId(command?.[1] || text);
     if (command || tool) {
       event.preventDefault();
