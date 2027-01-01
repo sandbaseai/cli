@@ -724,6 +724,13 @@ test("task search preserves launcher and client choices without overriding fixed
     assert.equal(link.searchParams.get("model"), link.pathname.endsWith("api-quota/") ? "exa/search" : null);
   }
   assert.equal(links[0]!.hash, "#filters=q=exa%2Fsearch");
+  location.searchParams.append("python", "python3");
+  for (const link of links) link.searchParams.delete("python");
+  runInNewContext(await readFile("docs/assets/setup.js", "utf8"), { document, location, URL, URLSearchParams });
+  for (const link of links) {
+    assert.equal(link.searchParams.has("python"), false);
+    assert.equal(link.searchParams.get("shell"), "cmd");
+  }
 });
 
 test("API key setup returns to the public inspection without forwarding unrelated fields", async () => {

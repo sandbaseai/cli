@@ -87,7 +87,7 @@
     freeLookup.hidden = false;
     document.querySelector("#free-options").hidden = true;
   }
-  let python = params.get("python") === "py" ? "py -3" : "python3";
+  let python = params.getAll("python").length === 1 && params.get("python") === "py" ? "py -3" : "python3";
 
   const quota = document.querySelector("#quota-command");
   const keyGuide = document.querySelector("#key-guide");
@@ -309,7 +309,7 @@
           model.replaceAll(":", "~3A") + ".md#call-it";
         source.textContent = model;
       }
-      powershell.checked = params.getAll("python").length === 1 && python === "py -3";
+      powershell.checked = python === "py -3";
       function refreshExample(syncAddress = false) {
         const flag = language.value === "python" ? "" : " --language " + language.value;
         code.textContent = (powershell.checked ? "py -3" : "python3") +
@@ -415,7 +415,7 @@
     }
     if (commands.length) {
       document.getElementById("launcher-help").hidden = true;
-      setLauncher(new URLSearchParams(location.search).get("python") === "py");
+      setLauncher(python === "py -3");
     }
     return;
   }
