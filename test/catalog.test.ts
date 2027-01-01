@@ -749,10 +749,30 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(live.textContent, "sandbase inspect demo/private");
 });
 
+test("task search applies one recognized client to every copied command", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  for (const lang of ["", "zh/"]) {
+    const html = await readFile("docs/" + lang + "search/index.html", "utf8");
+    const examples = [...html.matchAll(/<pre data-copy="[^"]+"><code>(.*?)<\/code>/g)].map(m => m[1]!);
+    assert.equal(examples.length, 4);
+    for (const query of ["cursor", "unknown", "cursor&client=codex", "--help"]) {
+      const codes = examples.map(textContent => ({ textContent }));
+      const location = new URL("https://example.org/search/?shell=cmd&client=" + query);
+      const document = { documentElement: { lang }, querySelector: () => null,
+        querySelectorAll: (s: string) => s.includes(".search-guide") ? codes : [] };
+      runInNewContext(script, { document, location, URL, URLSearchParams });
+      assert.deepEqual(codes.map(code => code.textContent), examples.map(command =>
+        command.replace(/^npx /, "npx.cmd ") + (query === "cursor" ? " --client cursor" : "")));
+    }
+  }
+});
+
 test("task search preserves launcher and client choices without overriding fixed examples", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
-  const location = new URL("https://sandbaseai.github.io/cli/search/?client=cursor&shell=cmd&python=py&model=foo/bar&extra=private");
+  const location = new URL("https://sandbaseai.github.io/cli/search/?client=cursor&shell=cmd&python=py&lang=go&model=foo/bar&extra=private");
   const links = ["../catalog/#filters=q=exa%2Fsearch", "../api-quota/?model=exa%2Fsearch", "../#connect"]
     .map(path => Object.assign(new URL(path, location), { dataset: {} }));
   const document = {
@@ -766,6 +786,7 @@ test("task search preserves launcher and client choices without overriding fixed
     assert.equal(link.searchParams.get("python"), "py");
     assert.equal(link.searchParams.has("extra"), false);
     assert.equal(link.searchParams.get("model"), link.pathname.endsWith("api-quota/") ? "exa/search" : null);
+    assert.equal(link.searchParams.get("lang"), link.pathname.endsWith("api-quota/") ? null : "go");
   }
   assert.equal(links[0]!.hash, "#filters=q=exa%2Fsearch");
   location.searchParams.append("python", "python3");

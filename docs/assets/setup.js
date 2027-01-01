@@ -135,6 +135,9 @@
   function syncSearchLinks() {
     for (const link of document.querySelectorAll("a[data-search-context]")) {
       const url = new URL(link.href);
+      if (exampleLanguage !== "python" && !/\/(?:text-cost|api-quota)\/$/.test(url.pathname)) {
+        url.searchParams.set("lang", exampleLanguage);
+      }
       const id = link.dataset.searchContext || (client ? client.value : selected);
       if (id) url.searchParams.set("client", id);
       else url.searchParams.delete("client");
@@ -223,14 +226,16 @@
     }
   }
 
-  if (quota) {
-    if (knownClients.has(selected)) {
-      for (const code of document.querySelectorAll(".quota-guide pre[data-copy] code")) {
-        const command = originals.get(code) ?? code.textContent;
-        originals.set(code, command + " --client " + selected);
-      }
-      renderLaunchers();
+  if (knownClients.has(selected)) {
+    const commands = document.querySelectorAll(".quota-guide pre[data-copy] code, .search-guide pre[data-copy] code");
+    for (const code of commands) {
+      const command = originals.get(code) ?? code.textContent;
+      originals.set(code, command + " --client " + selected);
     }
+    if (commands.length) renderLaunchers();
+  }
+
+  if (quota) {
     const toggles = document.querySelectorAll(".quota-shell input");
     function syncQuotaShell() {
       const url = new URL(location.href);

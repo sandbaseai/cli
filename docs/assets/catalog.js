@@ -84,7 +84,7 @@
     for (const link of document.querySelectorAll('a[href^="../"]:not([lang])')) {
       const params = new URLSearchParams(link.search);
       for (const [key, value] of choices) params.set(key, value);
-      if (exampleLanguage && (link.pathname.endsWith("/sdk-offline/") || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
+      if (exampleLanguage && (/\/(?:sdk-offline|search|api-key)\/$/.test(link.pathname) || link.pathname === location.pathname.replace(/catalog\/$/, ""))) params.set("lang", exampleLanguage);
       link.search = params.toString();
     }
   }
