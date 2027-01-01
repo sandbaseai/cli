@@ -3180,6 +3180,24 @@ test("both calculators share rates and apply whole-request input thresholds", as
       assert.equal(input.value, "");
       assert.ok(nodes.details.hidden && !linkWarning.hidden);
     }
+    const restore = { hidden: true, textContent: "", onclick() {} };
+    Object.assign(nodes, { "restore-counts": restore, "count-warning": { textContent: "Invalid" } });
+    const input = Object.assign(nodes.input, {
+      type: "text", value: "", selectionStart: 0, selectionEnd: 3, focus() {},
+      setCustomValidity(message: string) { nodes.input.validity.valid = !message; },
+      setAttribute() {}, onpaste(_event: object) {}
+    });
+    run("?model=a/b&input=100&output=50");
+    input.onpaste({ cancelable: true, preventDefault() {}, clipboardData: { getData: () => "private-value" } });
+    assert.ok(nodes.details.hidden && !restore.hidden);
+    assert.equal(nodes.estimate.textContent, "");
+    assert.match(restore.textContent, /100/);
+    assert.ok(!restore.textContent.includes("private"));
+    nodes.output.valueAsNumber = 20;
+    restore.onclick();
+    assert.ok(restore.hidden);
+    assert.equal(input.value, "100");
+    assert.equal(nodes.estimate.textContent, "$0.00038");
   }
 });
 
