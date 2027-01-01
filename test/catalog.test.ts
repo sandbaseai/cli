@@ -3314,6 +3314,7 @@ test("every sitemap page has reciprocal language links and a localized share pre
     assert.equal(new Set(copyLabels).size, copyLabels.length, file);
     assert.ok(copyLabels.every(label => label?.trim() && !/^(Copy|复制)$/i.test(label.trim())), file);
     assert.equal(meta("og:url"), urls[i]);
+    assert.equal(meta("og:site_name"), "SandBase CLI", file);
     assert.equal(meta("og:locale"), file.startsWith("zh/") ? "zh_CN" : "en_US");
     assert.equal(meta("og:locale:alternate"), file.startsWith("zh/") ? "en_US" : "zh_CN", file);
     const headPrefix = html.split(/<style\b|<script\b|<\/head>/, 1)[0]!;
@@ -3505,6 +3506,8 @@ test("software metadata matches the local installation requirements and canonica
     assert.ok(html.includes('<link rel="canonical" href="' + app.url + '"'));
     assert.equal(app.softwareRequirements, "Node.js " + pkg.engines.node.replace(/^>=/, "") + "+");
     assert.ok(app.description.includes(String(clientCatalog.length)));
+    assert.equal(app.description, html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
+    assert.ok(html.match(/<title>(.*?)<\/title>/)?.[1]?.includes(lang ? "MCP 服务器" : "MCP server"));
   }
 });
 
