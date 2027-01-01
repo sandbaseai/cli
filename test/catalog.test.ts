@@ -3318,6 +3318,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
   class Node {
     children: Node[] = [];
     ariaCurrent = "";
+    ariaDescription = "";
     onclick() {}
     focus() { focused = this.textContent; }
     scrollIntoView() {}
@@ -3346,7 +3347,7 @@ test("request comparison sorts by the active tier and excludes over-limit models
     "return-ranking": { hidden: true, onclick() {} }, result: { focus() {} },
     compare: { open: false, ontoggle() {} }, "compare-share": compareShare, ranking, input, language: { href: "https://example.org/" },
     output: { ...input, valueAsNumber: 0, addEventListener() {} }, model: { add() {}, addEventListener() {} },
-    filter: { value: "", addEventListener() {} }, share: { addEventListener() {} }
+    filter: { value: "", addEventListener() {}, focus() { focused = "filter"; }, scrollIntoView() {} }, share: { addEventListener() {} }
   };
   runInNewContext(script, { URLSearchParams, URL, navigator, Option: class {}, location: { search: "?model=a/b&extra=private", hash: "#compare" },
     document: { documentElement: { lang: "en" }, createElement: () => new Node(),
@@ -3356,6 +3357,15 @@ test("request comparison sorts by the active tier and excludes over-limit models
   assert.equal(nodes["request-size"].textContent, "99 input · 0 output tokens");
   assert.equal(ranking.children[0]!.children[2]?.textContent, "Next tier at 100 input tokens: $0.0005 total");
   assert.equal(ranking.children[1]!.children.length, 2);
+  assert.match(ranking.children[0]!.children[0]!.ariaDescription, /\$0\.000099 USD.*Next tier/);
+  const keydown = Reflect.get(nodes.compare, "onkeydown");
+  const escape = { key: "Escape", target: { closest: () => true }, preventDefault() {} };
+  keydown({ ...escape, isComposing: true });
+  keydown({ ...escape, target: { closest: () => false } });
+  assert.notEqual(focused, "filter");
+  keydown(escape);
+  assert.equal(focused, "filter");
+  assert.equal(nodes.compare.open, true);
   nodes.output.valueAsNumber = 2;
   update();
   assert.equal(ranking.children[0]!.children.length, 2);
