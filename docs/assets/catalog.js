@@ -2469,6 +2469,15 @@
   };
 
   const catalogLink = /^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?catalog\/(?:\?[^#]*)?#filters=(.*)$/;
+  // Share search terms, not raw URLs, credentials or unparsed shell commands.
+  // Recognized model links and commands become IDs on form submission.
+  function unsafeToShare(value) {
+    const text = searchText(value);
+    return /:\/\/|\b(?:bearer\s+|authorization\s*:|cookie\s*:|(?:[a-z0-9]+_)*(?:api[-_]?key|access[-_]?token|token|password|secret)["']?\s*[:=])|(?:^|[^\w])(?:sk-|sb_|npm_|ghp_|github_pat_)[\w-]{6,}/i.test(text) ||
+      /^(?:\$\s*)?(?:sandbase(?:\.cmd)?\s+inspect|npx(?:\.cmd)?|curl|python3?|py -3)\s+.*(?:--|@sandbaseai\/cli|examples\/python\/)/i.test(text) ||
+      /(?:^|\s)--(?:api-key|key|token|password)(?:=|\s)/i.test(text);
+  }
+
   function readFilters(raw) {
     // URLSearchParams normally replaces truncated UTF-8 with a replacement character.
     try { decodeURIComponent(raw); } catch { return; }
@@ -2480,7 +2489,7 @@
     const free = filters.get("free");
     const sort = filters.get("sort");
     const limit = filters.get("limit");
-    if (q.length > 256 || catalogLink.test(q.trim()) || (!q.trim() && !type && !free && !sort) ||
+    if (q.length > 256 || unsafeToShare(q) || catalogLink.test(q.trim()) || (!q.trim() && !type && !free && !sort) ||
         (limit !== null && !/^(?:[1-9][0-9]?|100)$/.test(limit)) ||
         (sort !== null && !["call", "input", "output"].includes(sort)) ||
         (free !== null && free !== "1") ||
@@ -2754,6 +2763,11 @@
     }
     if (q.length > 256) {
       output.textContent = t("Shorten the search to 256 characters to share it.", "分享时请将关键词缩短到 256 个字符以内。");
+      return;
+    }
+    if (unsafeToShare(q)) {
+      output.textContent = t("Share only a model ID or search terms. Remove URLs, commands and credentials.",
+        "请只分享模型 ID 或搜索词，移除网址、命令和凭据。");
       return;
     }
     // Never forward the current query string, URL fragment or local file data.

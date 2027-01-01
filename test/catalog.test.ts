@@ -2951,6 +2951,13 @@ test("catalog shares only explicit filters and restores validated fragments", as
   format.checked = false;
   format.onchange();
   assert.ok(links[6]!.textContent.endsWith('"'));
+  for (const input of ["Bearer PRIVATE_TEST", "SANDBASE_API_KEY=private", "sk-private-test", "sb_private_test", "Cookie: sid=private",
+    "https://example.org/?token=test", "[exa/search](https://example.org/path)", "sandbase inspect exa/search --key test",
+    'curl -H "Authorization: Bearer test"', '{"api_key":"test"}']) {
+    query.value = input;
+    sharing.ontoggle();
+    assert.equal(links.length, 0, input);
+  }
   for (const [input, expected] of [["模型 ID：**demo／chat：free**。", "demo/chat:free"],
     ["“exa/\u200bsearch”", "exa/search"], ["**exa/search", "**exa/search"], ["exa/search.", "exa/search."]] as const) {
     query.value = input;
@@ -2974,7 +2981,7 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(type.value, "api");
   assert.equal(sort.value, "call");
   assert.equal(submissions, 1);
-  for (const invalid of ["q=%E7%BD", "q=abc%2", "q=abc&", "q=a&limit=0", "q=a&limit=101", "q=a&limit=1&limit=2", "q=a&limit=1.2", "limit=3", "q=a&q=b", "sort=cheap", "sort=call&sort=input", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
+  for (const invalid of ["q=Bearer+PRIVATE_TEST", "q=https%3A%2F%2Fexample.org", "q=%E7%BD", "q=abc%2", "q=abc&", "q=a&limit=0", "q=a&limit=101", "q=a&limit=1&limit=2", "q=a&limit=1.2", "limit=3", "q=a&q=b", "sort=cheap", "sort=call&sort=input", "type=bad", "free=no", "q=" + "x".repeat(257), "file=data"]) {
     location.hash = "#filters=" + invalid;
     restore();
     assert.equal(language.href, alternate);
