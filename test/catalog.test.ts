@@ -1031,6 +1031,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok(results.children[0]?.children.some(node => node.textContent.includes("适用共享免费额度，超额可能收费")));
     assert.match((nodes.get("notice") as Element).textContent, /sandbase balance/);
   }
+  for (const marker of [{ status: "coming_soon" }, { tags: ["coming-soon"] }]) {
+    items.push(Object.assign({}, eligible, { name: "douyin/preview" }, marker));
+    query.value = "Douyin free API";
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["exa/search"]);
+    items.pop();
+  }
   items.push({ ...eligible, name: "douyin/video-comments" },
     Object.assign({}, eligible, { name: "douyin/metrics", description: "Count video comments" }),
     Object.assign({}, eligible, { name: "other/video-comments", vendor: "Other", description: "Douyin" }));
@@ -1747,6 +1754,21 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(recovery.hidden, true);
   assert.equal(results.children.length, units.length);
   assert.equal(results.children.at(-1)?.children[2]?.textContent, "audio · Demo · 示例价格 $0.04");
+
+  const preview = { ...units[1], name: "demo/preview", status: "coming_soon" };
+  runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: [preview, units[0]] }) });
+  sort.value = "call";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.deepEqual(results.children.map(row => row.children[0]?.textContent), ["demo/0"]);
+  query.value = preview.name;
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, 0);
+  assert.match((nodes.get("recover") as Element).textContent, /上线状态/);
+  await recovery.onclick({ preventDefault() {} });
+  assert.equal(sort.value, "");
+  assert.equal(results.children[0]?.children[0]?.textContent, preview.name);
+  assert.ok(results.children[0]?.children.some(child => child.textContent.includes("尚不可调用")));
+  query.value = "";
 
   const vector = { ...units[5], type: "embedding", name: "demo/vector" };
   runInNewContext(script, { ...context, fetch: async () => Response.json({ generated_at: "now", models: [vector, units[5]] }) });
