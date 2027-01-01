@@ -982,7 +982,7 @@ header #language{min-width:48px;justify-content:center}
     }
     // A partial command ID must never select a nearby text model.
     const line = text?.replace(/[ \t][\\^\x60]\r?\n[ \t]*/g, " ");
-    const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([A-Za-z0-9][A-Za-z0-9._:/-]*)(?: --json)?$/.exec(line);
+    const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([A-Za-z0-9][A-Za-z0-9._:/-]*)(?: --field [a-zA-Z0-9_][a-zA-Z0-9_-]*)?(?: --json)?$/.exec(line);
     const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(line);
     // A client selects credentials, never a different price. Ignore at most one selector.
     const args = inspect?.[1].replace(/[ \t]--client(?:=|[ \t]+)[a-z0-9][a-z0-9-]{0,47}(?=[ \t]|$)/, "").trimEnd();
