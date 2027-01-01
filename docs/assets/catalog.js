@@ -54,8 +54,11 @@
   const exampleLanguage = ["js", "go"].includes(choice("lang")) ? choice("lang") : "";
   const exampleChoices = [preferences, exampleLanguage && "lang=" + exampleLanguage].filter(Boolean).join("&");
   let pastedExample, pastedField;
-  function exampleLink(name) {
-    const settings = pastedExample?.id === name ? pastedExample.settings : exampleChoices;
+  function exampleLink(item) {
+    const name = item.name;
+    const matches = pastedExample && (pastedExample.id === name ||
+      (toolName.test(pastedExample.id) && pastedExample.id === uniqueTool(item)));
+    const settings = matches ? pastedExample.settings : exampleChoices;
     return "../sdk-offline/?model=" + encodeURIComponent(name) + (settings ? "&" + settings : "") + "#examples";
   }
   function estimateCounts(params) {
@@ -990,7 +993,7 @@
         guide.className = "result-guide";
         row.append(guide);
         if (!upcoming && !usingLocalFile()) {
-          row.append(element("a", t("Check example offline", "离线检查示例"), exampleLink(item.name)));
+          row.append(element("a", t("Check example offline", "离线检查示例"), exampleLink(item)));
         }
       }
       row.append(element("a", t("Schema and pricing", "参数与价格"), repo + item.record));
@@ -1184,7 +1187,7 @@
     const prefix = checkPrefix.exec(value);
     if (!prefix) return;
     const args = /^(\S+)(?: --language (python|js|go))?$/.exec(value.slice(prefix[0].length));
-    if (args && safeId(args[1])) return { id: args[1], windows: prefix[1] === "py -3", language: args[2] };
+    if (args && (safeId(args[1]) || toolName.test(args[1]))) return { id: args[1], windows: prefix[1] === "py -3", language: args[2] };
   }
 
   function offlineInspection(value) {
@@ -2531,7 +2534,7 @@
         get("more").hidden = true;
         shown = 0;
         get("notice").textContent = checkPrefix.test(value)
-          ? t("Paste the model ID or a complete offline example check command.", "请粘贴模型 ID 或完整的离线示例检查命令。")
+          ? t("Paste a model ID, MCP tool name or complete offline example check command.", "请粘贴模型 ID、MCP 工具名或完整的离线示例检查命令。")
           : offlinePrefix.test(value)
           ? t("Paste a filter link or the ID after --show. For local searches, remove --remote and use each filter once. Limit: 1–100.",
               "可直接粘贴筛选链接或 --show 后的 ID。粘贴本地搜索命令时请去掉 --remote，每个筛选项只写一次，--limit 填 1 到 100。")

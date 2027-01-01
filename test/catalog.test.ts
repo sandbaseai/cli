@@ -1740,6 +1740,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   for (const command of ["python3 examples/python/import_catalog.py --show exa/search --json",
     "py -3 examples/python/import_catalog.py --show exa/search",
     "py -3 -I examples/python/check_example.py exa/search --language go",
+    "py -3 -I examples/python/check_example.py sandbase_exa_search --language go",
     "python3 -I examples/python/check_example.py exa/search",
     "https://sandbaseai.github.io/cli/zh/sdk-offline/?model=exa%2Fsearch&lang=js#examples",
     'python3 examples/python/import_catalog.py --search "web search exa" --limit 3',
