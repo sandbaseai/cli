@@ -747,6 +747,7 @@ test("homepage derives inspection commands from public links without copying oth
     "https://github.com/sandbaseai/sandbase/blob/main/catalog/models/demo/a~3Afree.json",
     "https://raw.githubusercontent.com/sandbaseai/sandbase/refs/heads/main/catalog/models/demo/a~3Afree.json",
     "docs/models/demo/a~3Afree.md", "catalog/models/demo/a~3Afree.json",
+    "./docs/models/demo/a~3Afree.md", ".\\catalog\\models\\demo/a~3Afree.json",
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/demo/a~3Afree.md#call-it"]) {
     field.value = value;
     input();
@@ -1598,6 +1599,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["https://www.sandbase.ai/apis/exa/search#pricing", "exa/search"],
     ["https://www.sandbase.ai/model/exa/search/", "exa/search"],
     ["docs/models/exa/search.md", "exa/search"], ["catalog/models/exa/search.json", "exa/search"],
+    ["./docs/models/exa/search.md", "exa/search"], [".\\catalog\\models\\exa/search.json", "exa/search"],
     ["https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#pricing", "exa/search"],
     ["https://sandbaseai.github.io/cli/zh/text-cost/?model=exa%2Fsearch&input=1000&output=0#filter=exa&catalog=2026-12-28T00%3A45%3A04Z", "exa/search"],
     ["sandbase_demo_transcribe", "demo/transcribe"],
@@ -4026,6 +4028,7 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
   assert.equal(nodes.estimate.textContent, "$0.0002");
   for (const url of [
     "docs/models/a/b~3Afree.md", "catalog/models/a/b~3Afree.json",
+    "./docs/models/a/b~3Afree.md", ".\\catalog\\models\\a/b~3Afree.json",
     "https://github.com/sandbaseai/sandbase/blob/main/docs/models/a/b~3Afree.md#call-it",
     "https://raw.githubusercontent.com/sandbaseai/sandbase/refs/heads/main/catalog/models/a/b%7E3Afree.json"
   ]) {

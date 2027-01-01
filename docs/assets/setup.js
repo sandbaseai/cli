@@ -723,8 +723,9 @@
 
   function inspectionId(value) {
     if (/^(?:sandbase|npx|python3|py)\b/.test(value)) value = value.replace(/[ \t][\\`^]\r?\n[ \t]*/g, " ");
-    if (/^(?:docs\/models\/[^\s?#\\]+\.md|catalog\/models\/[^\s?#\\]+\.json)$/.test(value)) {
-      value = "https://github.com/sandbaseai/sandbase/blob/main/" + value;
+    const recordPath = value.replaceAll("\\", "/").replace(/^\.\//, "");
+    if (/^(?:docs\/models\/[^\s?#\\]+\.md|catalog\/models\/[^\s?#\\]+\.json)$/.test(recordPath)) {
+      value = "https://github.com/sandbaseai/sandbase/blob/main/" + recordPath;
     }
     if (validReference(value)) return value;
     const example = exampleInput(value);
