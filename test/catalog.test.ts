@@ -2828,12 +2828,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   Object.assign(lookup, { reset() { query.value = ""; } });
   Object.assign(query, { focus() {} });
   runInNewContext(script, { ...context, window: { addEventListener() {} }, location: { hash: "" }, fetch: async () => ({ ok: true, json: () => remote }) });
-  query.value = "";
+  query.value = "exa/search";
+  selectedType.value = "api";
   const validFiles = file.files;
   file.files = [{ text: async () => JSON.stringify({ generated_at: "local", models: [items[0], items[0]] }) }];
   await file.onchange();
   assert.match((nodes.get("notice") as Element).textContent, /重复或空白 ID/);
   assert.equal(results.children.length, 0);
+  assert.equal(query.value, "exa/search");
+  assert.equal(selectedType.value, "api");
+  query.value = selectedType.value = "";
   file.files = validFiles;
   const waiting = lookup.onsubmit({ preventDefault() {} });
   assert.equal(file.disabled, false);

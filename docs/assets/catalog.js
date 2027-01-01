@@ -2424,6 +2424,11 @@
   get("file").onchange = async () => {
     const file = get("file").files[0];
     if (!file) return;
+    // Restore only public filters captured before reading. Never carry local edits back.
+    const previous = localIndex ? null : {
+      query: get("query").value, type: get("type").value,
+      free: get("free").checked, sort: get("price-sort")?.value, limit: sharedLimit
+    };
     detachFilters();
     resetRecovery();
     if (get("request-model")) get("request-model").hidden = true;
@@ -2457,6 +2462,14 @@
       index = localIndex = null;
       get("file").value = "";
       resetDirectory();
+      if (previous) {
+        get("query").value = previous.query;
+        get("type").value = previous.type;
+        get("free").checked = previous.free;
+        if (get("price-sort")) get("price-sort").value = previous.sort;
+        sharedLimit = previous.limit;
+        syncFilters();
+      }
       if (get("sharing")) get("sharing").hidden = false;
       get("notice").textContent = error instanceof InvalidCatalogId
         ? t("The file contains duplicate or blank IDs. Choose a fresh catalog/index.json from the SandBase ZIP.",
