@@ -1005,12 +1005,13 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const example = { hidden: false };
       const prompt = { textContent: "original" };
       const back = { hidden: true };
-      const links = [{ href: "https://example.org/?client=codex#inspect" }, { href: "https://github.com/sandbaseai/cli" }];
+      const guideReturn = { href: "https://example.org/guides/", textContent: "" };
+      const links = [{ href: "https://example.org/?client=codex#inspect" }, { href: "https://github.com/sandbaseai/cli" }, guideReturn];
       const document = {
         documentElement: { lang },
         getElementById: () => null,
         querySelector: (s: string) => s === "#catalog-entry" ? entry : s === "#catalog-return" ? panel :
-          s === "#quota-command" ? quota : s === "#quota-example" ? example :
+          s === "#quota-guide-return" ? guideReturn : s === "#quota-command" ? quota : s === "#quota-example" ? example :
           s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
         querySelectorAll: (s: string) => s === "a[data-model-link]" ? links :
           s.includes(".quota-guide") ? [quota, balance] : [],
@@ -1020,6 +1021,9 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const launcher = search.includes("shell=cmd") ? "npx.cmd" : "npx";
       const suffix = search.includes("client=cursor") ? " --client cursor" : "";
       assert.equal(quota.textContent, valid ? launcher + " -y @sandbaseai/cli@latest inspect deepseek/chat:free --json" + suffix : "original");
+      const guideUrl = new URL(guideReturn.href);
+      assert.equal(guideUrl.pathname + guideUrl.hash, suffix ? "/guides/cursor/#verify" : "/guides/");
+      assert.equal(guideUrl.searchParams.get("model"), valid ? "deepseek/chat:free" : null);
       assert.equal(balance.textContent, launcher + " -y @sandbaseai/cli@latest balance --json" + suffix);
       assert.equal(example.hidden, valid);
       assert.equal(panel.hidden, !valid);

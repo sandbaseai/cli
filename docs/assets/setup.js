@@ -176,6 +176,18 @@
     }
   }
   if (!client) syncSearchLinks();
+  const clientGuide = document.querySelector("body.client-guide");
+  const guideReturn = quota && document.querySelector("#quota-guide-return");
+  const guideNames = new Map([
+    ["codex", "Codex"], ["claude-code", "Claude Code"], ["cursor", "Cursor"],
+    ["gemini-cli", "Gemini CLI"], ["hermes", "Hermes"], ["openclaw", "OpenClaw"],
+    ["minimax-code", "MiniMax Code"], ["rovo", "Rovo CLI"],
+  ]);
+  if (guideReturn && guideNames.has(selected)) {
+    const name = guideNames.get(selected);
+    guideReturn.href = new URL(selected + "/#verify", guideReturn.href).href;
+    guideReturn.textContent = t("Verify the " + name + " connection", "检查 " + name + " 连接");
+  }
   function syncSetupLinks() {
     // Keep typed IDs local. Only forward the original public model while it matches.
     for (const link of document.querySelectorAll("a[data-model-link]")) {
@@ -188,7 +200,7 @@
         if (acceptsModel && model && currentId === model) url.searchParams.set("model", model);
         else if (model) url.searchParams.delete("model");
       }
-      if (exampleLanguage !== "python" && (quota || freeLookup || windowsReturn || (keyGuide && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)))) {
+      if (exampleLanguage !== "python" && (clientGuide || quota || freeLookup || windowsReturn || (keyGuide && (/\/(?:api-key|sdk-offline)\/$/.test(url.pathname) || url.pathname === new URL("../", location.href).pathname)))) {
         url.searchParams.set("lang", exampleLanguage);
       }
       if (windowsReturn && fromQuota && (link === windowsReturn || link.lang || url.pathname === new URL("../", location.href).pathname)) {
@@ -202,7 +214,7 @@
       link.href = url.href;
     }
   }
-  if (model || windows || keyGuide || freeLookup || windowsReturn || quota || python === "py -3") syncSetupLinks();
+  if (clientGuide || model || windows || keyGuide || freeLookup || windowsReturn || quota || python === "py -3") syncSetupLinks();
   if (model) {
     const entry = document.querySelector("#catalog-entry");
     if (entry) {
