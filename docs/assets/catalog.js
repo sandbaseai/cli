@@ -1022,7 +1022,7 @@
           t(" · Public issue. Omit credentials and full headers.", " · 反馈内容公开，请勿填写密钥或完整请求头。"));
         if (item.name.endsWith(":free") && !upcoming) {
           const troubleshooting = "../free-models/?model=" + encodeURIComponent(item.name)
-            + (windowsPython ? "&python=py" : "") + "#http-402";
+            + (preferences ? "&" + preferences : "") + "#http-402";
           const issue = new URL("https://github.com/sandbaseai/sandbase/issues/new");
           issue.searchParams.set("template", "free-model.yml");
           issue.searchParams.set("model", item.name);
