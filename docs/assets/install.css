@@ -319,7 +319,7 @@ button[data-feedback="copied"] + .copy-status { position: absolute; clip-path: i
 /* Keep wrapped arguments visually attached to their command. */
 #steps .command .client-argument { text-indent: 0; }
 #install #steps .command-wrap .command {
-  padding-inline-start: calc(var(--command-inset) + 2ch);
+  padding-inline-start: calc(var(--command-inset, 16px) + 2ch);
   text-indent: -2ch;
 }
 
@@ -386,3 +386,15 @@ header nav, .nav-links {
   margin-inline-start: auto;
   justify-content: flex-end;
 }
+
+#client-preview .preview-npx {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+#client-preview .preview-npx:is(:hover, :focus-visible) { text-decoration: underline; }
