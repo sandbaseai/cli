@@ -551,9 +551,29 @@
   // Parse public links as text only. Never follow a URL or run a pasted command.
   const validReference = value => validId(value) ||
     (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
+  function exampleInput(value) {
+    const command = /^(python3|py -3) -I examples\/python\/check_example\.py (\S+)(?: --language (python|js|go))?$/.exec(value);
+    if (command && validReference(command[2])) {
+      return { id: command[2], lang: command[3] || "python", py: command[1] === "py -3" };
+    }
+    if (!/^https:\/\/sandbaseai\.github\.io\/cli\/(?:zh\/)?sdk-offline\/\?[^\s\\]+$/.test(value)) return;
+    const { hash, searchParams: fields } = new URL(value);
+    if (hash && hash !== "#examples") return;
+    for (const [key, item] of fields) {
+      if (!["model", "lang", "python", "client", "shell"].includes(key) || fields.getAll(key).length !== 1 ||
+          (key === "lang" && !["python", "js", "go"].includes(item)) ||
+          (key === "python" && item !== "py") || (key === "shell" && item !== "cmd") ||
+          (key === "client" && !knownClients.has(item))) return;
+    }
+    const id = fields.get("model");
+    if (id && validId(id)) return { id, lang: fields.get("lang") || "python", py: fields.has("python") };
+  }
+
   function inspectionId(value) {
     if (/^(?:sandbase|npx|python3|py)\b/.test(value)) value = value.replace(/[ \t][\\`^]\r?\n[ \t]*/g, " ");
     if (validReference(value)) return value;
+    const example = exampleInput(value);
+    if (example) return example.id;
     // Accept one quoted reference copied from Markdown, JSON or localized prose.
     if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1))) {
       const inner = value.slice(1, -1);
@@ -600,7 +620,7 @@
     return id && validId(id) ? id : "";
   }
 
-  let pastedCounts;
+  let pastedCounts, pastedExample;
   let examples;
   let toolOwners;
   function publicId() {
@@ -699,6 +719,7 @@
       }
     }
     function editId(value) {
+      pastedExample = exampleInput(value);
       renderId();
       // A paste replaces the displayed URL with its ID. Retain only the count
       // parameters for validation until the next edit, including duplicates.
@@ -758,6 +779,7 @@
       launcher.checked = python === "py -3";
       launcher.onchange = () => {
         python = launcher.checked ? "py -3" : "python3";
+        if (pastedExample) pastedExample.py = launcher.checked;
         renderId();
         syncSetupLinks();
         syncLanguageLinks();
@@ -852,7 +874,12 @@
       if (!help) continue;
       const url = new URL(path, location.href);
       url.search = choices.toString();
-      if (exampleLanguage !== "python") url.searchParams.set("lang", exampleLanguage);
+      // Pasted settings apply only to this example, never to the active client.
+      const example = known && pastedExample?.id === currentId ? pastedExample : null;
+      const language = example?.lang || exampleLanguage;
+      if (language !== "python") url.searchParams.set("lang", language);
+      if (example?.py) url.searchParams.set("python", "py");
+      else if (example) url.searchParams.delete("python");
       // The offline checker needs a published example, not a tool alias or planned listing.
       const offline = selector === "#offline-help";
       if (known && (!offline || !examples || examples.get(id))) {

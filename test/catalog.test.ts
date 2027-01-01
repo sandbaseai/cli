@@ -708,6 +708,26 @@ test("homepage derives inspection commands from public links without copying oth
     assert.equal(offline.textContent, "python3 examples/python/import_catalog.py --show demo/a:free --json");
   }
   const offlineHelp = nodes["#offline-help"] as URL;
+  for (const value of ["py -3 -I examples/python/check_example.py sandbase_demo_search --language js",
+    base + "zh/sdk-offline/?lang=js&model=demo%2Fsearch&python=py&client=cursor#examples"]) {
+    field.value = value;
+    input();
+    for (const link of [offlineHelp, keyHelp]) {
+      assert.equal(link.searchParams.get("model"), "demo/search");
+      assert.equal(link.searchParams.get("lang"), "js");
+      assert.equal(link.searchParams.get("python"), "py");
+      assert.equal(link.searchParams.has("client"), false);
+    }
+  }
+  for (const value of ["python3 -I examples/python/check_example.py demo/search && echo test",
+    "python3 -I examples/python/check_example.py demo/search --language ruby",
+    base + "sdk-offline/?model=demo/search&lang=js&lang=go#examples",
+    base + "sdk-offline/?model=demo/search&secret=private#examples"]) {
+    field.value = value;
+    input();
+    assert.equal(live.textContent, "sandbase inspect MODEL_ID");
+    assert.equal(offlineHelp.searchParams.has("model"), false);
+  }
   field.value = "demo/search";
   input();
   assert.equal(new URL(quotaShortcut.href).searchParams.get("model"), "demo/search");
