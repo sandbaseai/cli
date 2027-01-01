@@ -11,6 +11,10 @@ const { generated_at, count, models } = JSON.parse(await readFile(process.argv[2
 if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(generated_at)) || !Array.isArray(models) || !models.length || models.length !== count) {
   throw new Error("Expected a complete SandBase catalog snapshot");
 }
+const names = new Set(models.map(row => row.name));
+if (names.size !== count || [...names].some(name => typeof name !== "string" || !name.trim())) {
+  throw new Error("Expected a unique nonempty ID for every catalog entry");
+}
 const outputs = await preparePrices(join(dirname(process.argv[2]), "text-prices.json"), generated_at);
 const fields = ["name", "display_name", "type", "status", "vendor", "description", "tags", "price", "required_inputs", "input_rules", "record"];
 const rows = models.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
@@ -212,6 +216,10 @@ for (const file of [
       throw new Error("Missing catalog counts in " + file);
     }
     output = text.replace(metadata, total).replace(counts, '<span data-catalog-count>' + total);
+    const date = /<time data-catalog-date datetime="[^"]+">[^<]+<\/time>/g;
+    if (output.match(date)?.length !== 1) throw new Error("Missing catalog date in " + file);
+    const timestamp = new Date(generated_at).toISOString().replace(".000Z", "Z");
+    output = output.replace(date, `<time data-catalog-date datetime="${timestamp}">${timestamp.slice(0, 10)}</time>`);
     const marker = /<script type="application\/json" id="api-routes">.*?<\/script>/;
     if (!marker.test(output)) throw new Error("Missing API routes in " + file);
     output = output.replace(marker, () => '<script type="application/json" id="api-routes">' + routes + '</script>');

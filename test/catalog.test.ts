@@ -1858,6 +1858,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const exact = snapshot.models.length.toLocaleString("en-US");
   for (const file of ["docs/index.html", "docs/zh/index.html"]) {
     const html = await readFile(file, "utf8");
+    const date = new Date(snapshot.generated_at).toISOString().replace(".000Z", "Z");
+    assert.ok(html.includes(`<time data-catalog-date datetime="${date}">${date.slice(0, 10)}</time>`), file);
     const fields = html.match(/<title>.*?<\/title>|<meta (?:name|property)="(?:og:|twitter:)?description"[^>]*>|<span data-catalog-count>[^<]*|\{"@context":.*?"@type":"SoftwareApplication".*?\}/g);
     assert.equal(fields?.length, 7, file);
     for (const field of fields!) assert.ok(field.includes(exact) && !field.includes(exact + "+"), field);
