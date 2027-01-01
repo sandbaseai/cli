@@ -156,11 +156,11 @@
     ...Object.fromEntries(Object.keys(upscaleTypes).map(task => [task, "upscaling"])),
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...capabilities,
-    "必应以图搜图": "bing/reverse-image",
-    "必应识图": "bing/reverse-image",
-    "必应反向搜图": "bing/reverse-image",
-    "谷歌以图搜图": "google/lens",
-    "谷歌识图": "google/lens",
+    ...Object.fromEntries(
+      ["以图搜图", "识图", "反向搜图", "反向图片搜索", "反向图像搜索", "以图找图", "找相似图片", "识图搜索"].flatMap(task => [
+        ["必应" + task, "bing/reverse-image"], ["谷歌" + task, "google/lens"],
+      ])
+    ),
     "网页全文": "exa/contents", "网页内容提取": "exa/contents", "提取网页正文": "exa/contents",
     "联网问答": "exa/answer", "网页问答": "exa/answer",
     "谷歌地图评论": "google-maps/reviews", "谷歌地图评价": "google-maps/reviews",
@@ -170,7 +170,6 @@
     "商品详情": "product-details", "商品评论": "product-reviews", "商品评价": "product-reviews",
     "亚马逊报价": "amazon/offers", "亚马逊商品报价": "amazon/offers",
     "跨平台商品搜索": "channel3/search", "跨平台搜商品": "channel3/search",
-    "谷歌反向搜图": "google/lens",
     "公众号文章搜索": "wechat-mp/article-search",
     "微信公众号文章搜索": "wechat-mp/article-search",
     "搜公众号文章": "wechat-mp/article-search",
