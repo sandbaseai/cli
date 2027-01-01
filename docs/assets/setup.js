@@ -676,7 +676,11 @@
           !validModelFields(fields)) return "";
       id = fields.get("model");
       if (!id?.endsWith(":free")) return "";
-    } else if (/^\/cli\/(?:zh\/)?(?:(?:api-quota|text-cost)\/)?$/.test(url.pathname)) {
+    } else if (/^\/cli\/(?:zh\/)?api-quota\/$/.test(url.pathname)) {
+      if (!["", "#main", "#inspect", "#eligibility", "#remaining", "#exhausted", "#http-503", "#trace-reader", "#examples", "#chat"].includes(url.hash) ||
+          !validModelFields(url.searchParams)) return "";
+      id = url.searchParams.get("model");
+    } else if (/^\/cli\/(?:zh\/)?(?:text-cost\/)?$/.test(url.pathname)) {
       if (new URLSearchParams(url.hash.slice(1)).has("compare") || url.searchParams.getAll("model").length !== 1) return "";
       id = url.searchParams.get("model");
       if (url.hash === "#preview" && (!/^\/cli\/(?:zh\/)?$/.test(url.pathname) || id !== "exa/search")) return "";
@@ -752,8 +756,14 @@
       if (changedLink || changedAvailability) update();
       const invalid = !valid && !!value;
       field.setAttribute("aria-invalid", String(invalid));
-      error.textContent = invalid ? t("Use vendor/model, an MCP tool name or a link to one model.",
-        "请输入 vendor/model 格式的 ID、MCP 工具名或单个模型的链接。") : "";
+      error.textContent = "";
+      if (invalid) {
+        error.textContent = /^https?:\/\//i.test(value)
+          ? t("Can't read this link. Paste the full model or API ID instead, including any :free suffix.",
+            "无法识别此链接。请直接粘贴完整模型或 API ID，保留 :free 等后缀。")
+          : t("Use vendor/model, an MCP tool name or a link to one model.",
+            "请输入 vendor/model 格式的 ID、MCP 工具名或单个模型的链接。");
+      }
       // Keep edits in the fragment, out of the request URL and referrer.
       catalog.hash = valid ? "filters=" + new URLSearchParams({ q: id }) : "";
       catalog.textContent = valid ? t("View this ID in the catalog", "在目录中查看此 ID") : browse;

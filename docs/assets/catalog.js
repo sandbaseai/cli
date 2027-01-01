@@ -1247,7 +1247,7 @@
       if (!params.get("model")?.endsWith(":free") ||
           !["", "#http-401", "#http-402", "#http-429", "#http-503", "#trace-reader", "#reply"].includes(hash)) return value;
     } else if (pathname.endsWith("/api-quota/")) {
-      if (!["", "#inspect", "#eligibility", "#remaining", "#exhausted", "#http-503", "#trace-reader", "#examples", "#chat"].includes(hash)) return value;
+      if (!["", "#main", "#inspect", "#eligibility", "#remaining", "#exhausted", "#http-503", "#trace-reader", "#examples", "#chat"].includes(hash)) return value;
     } else if (hash === "#preview") {
       if (params.get("model") !== "exa/search") return value;
     } else if (hash === "#inspect" && (params.has("input") || params.has("output"))) {
