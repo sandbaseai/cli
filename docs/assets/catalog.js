@@ -1199,6 +1199,11 @@
   function inspectionQuery(input) {
     const value = input.trim();
     if (checkPrefix.test(value)) return exampleCheck(value)?.id || value;
+    const link = /^\[(`?)([A-Za-z0-9._:/-]{1,160})\1\]\((?:\.\.\/|docs\/)?models\/([^()\s]+)\.md\)$/.exec(value);
+    if (link) {
+      const [, , label, path] = link;
+      return safeId(label) && path === label.replaceAll(":", "~3A") ? label : value;
+    }
     // Match the pricing form for standalone Markdown and quoted references.
     if (['``', '""', "''", "“”", "‘’", "「」"].includes(value[0] + value.at(-1))) {
       const inner = value.slice(1, -1);
