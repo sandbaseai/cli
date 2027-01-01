@@ -117,8 +117,8 @@
     offlineRecord.querySelector("code").textContent = model;
     offlineRecord.hidden = false;
   }
-  async function loadExamples(scriptUrl) {
-    if (!scriptUrl || typeof fetch !== "function" || navigator.connection?.saveData) return;
+  async function loadExamples(scriptUrl, requested = false) {
+    if (!scriptUrl || typeof fetch !== "function" || (!requested && navigator.connection?.saveData)) return;
     // Only fetch the shared asset, never the ID from the address bar.
     const asset = new URL("search-v2-summary.json.gz", scriptUrl);
     const signal = globalThis.AbortSignal?.timeout?.(10000);
@@ -358,19 +358,34 @@
         source.hidden = true;
         source.removeAttribute("href");
         const status = document.querySelector("#example-status");
+        const scriptUrl = document.currentScript?.src;
+        const retry = document.querySelector("#example-retry");
+        const button = retry?.querySelector("button");
         function unavailable() {
+          if (button) {
+            retry.hidden = false;
+            button.disabled = false;
+          }
           if (status) status.textContent = t(
             "Couldn’t verify the example link. You can still check the ID locally below.",
             "暂时无法验证示例链接。仍可用下方命令在本地检查这个 ID。"
           );
         }
-        if (status) status.textContent = t("Checking the example link…", "正在检查示例链接…");
-        loadExamples(document.currentScript?.src).then(records => {
+        async function checkLink(requested = false) {
+          if (button?.disabled) return;
+          if (button) button.disabled = true;
+          if (status) status.textContent = t("Checking the example link…", "正在检查示例链接…");
+          let records;
+          try { records = await loadExamples(scriptUrl, requested); }
+          catch { return unavailable(); }
           if (!records) return unavailable();
+          const restoreFocus = document.activeElement === button || document.activeElement === document.body;
+          if (retry) retry.hidden = true;
           if (status) status.textContent = "";
           if (records.get(id)) {
             source.href = exampleUrl(id);
             source.hidden = false;
+            if (requested && restoreFocus) source.focus();
             return;
           }
           const warning = document.querySelector("#example-error");
@@ -382,7 +397,9 @@
           document.querySelector("#example-manual").hidden = true;
           const result = document.querySelector("#example-result");
           if (result) result.href = catalog.href;
-        }).catch(unavailable);
+        }
+        if (button) button.onclick = () => checkLink(true);
+        checkLink();
       }
       powershell.checked = python === "py -3";
       function refreshExample(syncAddress = false) {
