@@ -56,6 +56,29 @@ test("installation copy blocks stop before optional client checks", async () => 
   }
 });
 
+test("Windows CI runs the same guarded command that the installation pages copy", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const page = await readFile("docs/index.html", "utf8");
+  const block = page.split('<pre class="command install-commands">')[1]!.split("</pre>")[0]!;
+  const codes = [...block.matchAll(/<code>([^<]+)<\/code>/g)].map(m => ({ textContent: m[1] }));
+  const end = { textContent: "" };
+  const join = { textContent: " &&", parentElement: { querySelector: () => end } };
+  const document = {
+    documentElement: { lang: "en" },
+    querySelector: () => null,
+    querySelectorAll: (selector: string) => selector === ".install-commands .install-join" ? [join]
+      : selector.includes(".install-commands code") ? codes : [],
+    getElementById: () => null,
+  };
+  const location = new URL("https://example.org/?shell=cmd");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
+  const copied = codes[0]!.textContent + join.textContent + "\n" + codes[1]!.textContent + end.textContent;
+  const windows = await readFile("scripts/test-windows-install.ps1", "utf8");
+  assert.equal(windows.replaceAll("\r\n", "\n").split("$installAndCheck = {\n")[1]!.split("\n}")[0], copied);
+});
+
 test("localized README setup links cover the client catalog by delivery method", async () => {
   const { readFile, readdir } = await import("node:fs/promises");
   const files = (await readdir(".")).filter(file => /^README(?:\.[\w-]+)?\.md$/.test(file));

@@ -63,6 +63,34 @@ foreach ($action in @('connect', 'doctor')) {
     }
 }
 
+# Keep this block identical to the copy button output (checked in catalog.test.ts).
+$installAndCheck = {
+npm.cmd install -g @sandbaseai/cli@latest; if ($?) {
+sandbase.cmd --version }
+}
+$originalPath = $env:Path
+$originalPrefix = $env:npm_config_prefix
+$prefix = Join-Path $env:LOCALAPPDATA 'Global CLI'
+New-Item -ItemType Directory -Path $prefix | Out-Null
+try {
+    $env:Path = "$prefix;$originalPath"
+    $env:npm_config_prefix = $prefix
+    # A native launcher failure must not fall through to the CLI already on PATH.
+    $stub = Join-Path $prefix 'npm.cmd'
+    Set-Content -LiteralPath $stub -Encoding ASCII -Value '@exit /b 17'
+    if ((Get-Command npm.cmd).Source -ne $stub) { throw 'Missing npm failure fixture' }
+    $failed = @(& $installAndCheck)
+    if ($LASTEXITCODE -ne 17 -or $failed.Count) { throw 'Failed install reported a stale version' }
+    Remove-Item -LiteralPath $stub
+
+    $installed = @(& $installAndCheck)
+    if ($LASTEXITCODE -ne 0 -or $installed[-1] -notmatch '^\d+\.\d+\.\d+$') { throw 'Missing installed version' }
+    if ((Get-Command sandbase.cmd).Source -ne (Join-Path $prefix 'sandbase.cmd')) { throw 'Wrong CLI after install' }
+} finally {
+    $env:Path = $originalPath
+    $env:npm_config_prefix = $originalPrefix
+}
+
 # Exercise the copied block with a local fixture, never installing the fixture.
 Push-Location $env:LOCALAPPDATA
 try {
