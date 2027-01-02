@@ -65,7 +65,9 @@ test("localized README setup links cover the client catalog by delivery method",
     assert.equal(lines.length, groups.length, file);
     const base = "https://sandbaseai.github.io/cli/" + (file === "README.zh-CN.md" ? "zh/" : "");
     assert.ok(text.includes(base + "guides/minimax-code/"), file);
-    if (file !== "README.md" && file !== "README.zh-CN.md") {
+    const miniMaxExample = file !== "README.md" && file !== "README.zh-CN.md";
+    if (miniMaxExample) {
+      assert.ok(text.includes(base + "windows/?client=minimax-code#try"), file);
       const check = text.indexOf(base + "guides/minimax-code/#verify");
       assert.ok(check > text.indexOf("sandbase connect --client minimax-code"), file);
       assert.ok(text.indexOf("sandbase doctor --client minimax-code", check) > check, file);
@@ -73,7 +75,8 @@ test("localized README setup links cover the client catalog by delivery method",
     const installAt = text.indexOf("```sh\nnpm install -g");
     const beforeInstall = text.slice(0, installAt);
     assert.ok(beforeInstall.includes("Node.js 20") && beforeInstall.includes("node --version"), file);
-    for (const help of ["windows/", "#resume"]) assert.ok(text.includes(base + help), file);
+    const recovery = miniMaxExample ? "?client=minimax-code#resume" : "#resume";
+    assert.ok(text.includes(base + "windows/") && text.includes(base + recovery), file);
     const setup = text.slice(installAt);
     const commands = [...setup.matchAll(/```sh\n([\s\S]*?)\n```/g)].slice(0, 5).map(match => match[1]);
     assert.deepEqual(commands, [

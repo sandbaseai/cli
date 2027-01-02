@@ -49,7 +49,7 @@ npx.cmd -y @sandbaseai/cli@latest catalog --client minimax-code
 
 </details>
 
-Aide en anglais pour les erreurs d’installation · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#try) · [macOS et Linux](https://sandbaseai.github.io/cli/#resume)
+Aide en anglais pour les erreurs d’installation · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#try) · [macOS et Linux](https://sandbaseai.github.io/cli/?client=minimax-code#resume)
 
 Ou installez la formule Homebrew officielle sur macOS ou Linux :
 

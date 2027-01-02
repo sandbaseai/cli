@@ -49,7 +49,7 @@ npx.cmd -y @sandbaseai/cli@latest catalog --client minimax-code
 
 </details>
 
-설치 오류 해결 가이드(영어) · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#try) · [macOS 및 Linux](https://sandbaseai.github.io/cli/#resume)
+설치 오류 해결 가이드(영어) · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#try) · [macOS 및 Linux](https://sandbaseai.github.io/cli/?client=minimax-code#resume)
 
 macOS 또는 Linux에서는 공식 Homebrew Formula로 설치할 수도 있습니다.
 
