@@ -40,7 +40,14 @@
       return id ? [preview[0], "llm", id] : null;
     }
     const match = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor|runs list)[ \t]+(?:(--dry-run)[ \t]+)?--client(?:=|[ \t]+)([a-z0-9-]+)(?:[ \t]+(--dry-run))?$/.exec(input.value.trim());
-    if (!match) return null;
+    if (!match) {
+      // Only the offline catalog accepts display names, including shell-split words.
+      const catalog = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+catalog[ \t]+--client(?:=|[ \t]+)(["']?)([a-zA-Z0-9 ()-]+)\1$/.exec(input.value.trim());
+      if (!catalog) return null;
+      const label = catalog[2].toLowerCase();
+      const matches = rows.filter(({ link, id }) => link.textContent.trim().toLowerCase() === label || id === catalog[2]);
+      return matches.length === 1 ? [catalog[0], "catalog", matches[0].id] : null;
+    }
     const [command, action, before, id, after] = match;
     if ((before && after) || ((before || after) && action !== "connect")) return null;
     return [command, action, id];

@@ -4576,7 +4576,7 @@ test("model preview commands lead to the matching local provider guide", async (
     } };
     const open = { hidden: false, textContent: "" };
     const href = "https://sandbaseai.github.io/cli/guides/" + slug + "/";
-    const link = { href, textContent: slug };
+    const link = { href, textContent: slug === "claude-code" ? "Claude Code" : slug };
     const row = { querySelector: () => link, querySelectorAll: () => [link],
       matches: () => false, closest() {}, addEventListener() {} };
     const guides = { children: [row], querySelector: () => row, contains: () => true };
@@ -4587,6 +4587,19 @@ test("model preview commands lead to the matching local provider guide", async (
       querySelectorAll: () => []
     };
     runInNewContext(script, { document, URL, window: { addEventListener() {} } });
+    if (slug === "claude-code") {
+      for (const label of ['"Claude Code"', "'claude code'", "Claude Code"]) {
+        input.value = "npx.cmd -y @sandbaseai/cli@latest catalog --client " + label;
+        filter();
+        assert.equal(link.href, href + "?shell=cmd&runner=npx");
+      }
+      for (const tail of ['catalog --client "Claude Code', 'catalog --client "Claude Code" --extra',
+        "connect --client Claude Code", "catalog --client Claude"]) {
+        input.value = "sandbase " + tail;
+        filter();
+        assert.equal(open.hidden, true, tail);
+      }
+    }
     const cmd = "npx.cmd -y @sandbaseai/cli@latest llm " + agent + " --dry-run";
     input.value = cmd;
     filter();
