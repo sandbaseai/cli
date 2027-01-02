@@ -42,6 +42,11 @@ for (const [part, payload] of [["summary", { models: summaries }], ["v2-summary"
 
 // Keep the fallback separate so browsing and ordinary searches never download it.
 const constraints = Object.create(null);
+const videoSources = new Set([
+  "youtube/video-transcript", "youtube/video-transcript-full", "youtube/video-captions",
+  "youtube/web-v2/video-captions", "bilibili/transcript", "bilibili/video-caption",
+  "bilibili/web/video-subtitle", "douyin/transcript", "tiktok/video-transcript", "tiktok/video-transcript-full"
+]);
 const mediaOptions = new Set(["duration", "resolution", "aspect_ratio", "quality", "texture_resolution", "generate_audio", "generate_audio_switch", "output_format", "image_number", "num_images", "dynamic_range"]);
 const keys = ["type", "items", "required", "anyOf", "oneOf", "enum", "format", "pattern",
   "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"];
@@ -70,7 +75,8 @@ for (const { name, required_inputs, record } of rows) {
     const source = ["model_url", "imgUrl", "base64_image", "voice_url", "upload_audio_id",
       "mask", "img_pos", "mask_start_seconds", "mask_end_seconds"].includes(key) ||
       (key === "url" && ["google/lens", "yandex/reverse-image"].includes(name)) ||
-      (key === "input_url" && name === "sandbase/audio-to-midi");
+      (key === "input_url" && name === "sandbase/audio-to-midi") ||
+      (videoSources.has(name) && ["id", "url", "videoId", "video_id", "bvid", "aid", "cid", "a_id", "c_id"].includes(key));
     if (source && typeof description === "string") field.description = description;
     if (mediaOptions.has(key)) {
       if (typeof description === "string") field.description = description;
