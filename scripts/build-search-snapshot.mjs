@@ -61,22 +61,21 @@ for (const { name, required_inputs, record } of rows) {
   const optional = Object.entries(schema.properties ?? {}).filter(([key]) => !required.includes(key));
   const compact = JSON.parse(JSON.stringify([required, fields, optional], keys));
   // Preserve media guidance even when a field is conditional.
-  function keepMediaDescription(key, field) {
-    const description = schema.properties[key].description;
+  function keepFieldDetails(key, field) {
+    const { description, default: value } = schema.properties[key];
+    if (value != null) field.default = value;
     const source = ["model_url", "imgUrl", "base64_image", "voice_url", "upload_audio_id",
       "mask", "img_pos", "mask_start_seconds", "mask_end_seconds"].includes(key) ||
       (key === "url" && ["google/lens", "yandex/reverse-image"].includes(name)) ||
       (key === "input_url" && name === "sandbase/audio-to-midi");
     if (source && typeof description === "string") field.description = description;
     if (mediaOptions.has(key)) {
-      const value = schema.properties[key].default;
-      if (Number.isFinite(value) || typeof value === "string" || typeof value === "boolean") field.default = value;
       if (typeof description === "string") field.description = description;
     }
     if (/^(?:(?:first|end|reference|input|human|garment|texture|style|ref|front|back|left|right|top|bottom|left_front|right_front)_)?(audio|image|video)(?:s|_urls?|_references)?$/.test(key) && typeof description === "string") field.description = description;
   }
-  required.forEach((key, i) => keepMediaDescription(key, compact[1][i]));
-  for (const [key, field] of compact[2]) keepMediaDescription(key, field);
+  required.forEach((key, i) => keepFieldDetails(key, compact[1][i]));
+  for (const [key, field] of compact[2]) keepFieldDetails(key, field);
   constraints[name] = compact;
 }
 outputs.set(new URL("../docs/assets/search-inputs.json.gz", import.meta.url),

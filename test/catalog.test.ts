@@ -1969,7 +1969,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       url: {type: "string", description: "Generic webpage."},
       generate_audio: {type: "boolean", default: false, description: "Toggle audio."},
       resolution: {default: "720p", enum: ["720p", "1080p"]},
-      max_price: {}, min_price: {}, price_unit: { enum: ["USD", "EUR", "JPY", "CNY", "GBP", "CAD", "AUD"] }, sort_order: {}, max_items: {},
+      max_price: {default: 0}, min_price: {default: false}, price_unit: { default: "USD", enum: ["USD", "EUR", "JPY", "CNY", "GBP", "CAD", "AUD"] }, sort_order: {default: "x".repeat(81)}, max_items: {default: null},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
@@ -2024,6 +2024,11 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const unitField = otherFields.find(field => field.children[0]?.textContent === "price_unit")!;
   const unitChoice = unitField.children.find(node => node.children.length > 0)!.children[0]!;
   assert.equal(Reflect.get(unitChoice, "ariaLabel"), "允许值 (7) · price_unit · demo/batch");
+  assert.match(fieldText(otherFields[7]!), /默认值 0/);
+  assert.match(fieldText(otherFields[8]!), /默认值 false/);
+  assert.match(fieldText(unitField), /默认值 "USD"/);
+  assert.equal(otherFields[10]!.children[2]!.children[1]!.textContent, JSON.stringify("x".repeat(81)));
+  assert.doesNotMatch(fieldText(otherFields[11]!), /默认值/);
   const visibleFields = () => otherFields.filter(row => !Reflect.get(row, "hidden")).map(row => row.children[0]!.textContent);
   filter.value = "tragets";
   filter.oninput();
@@ -2226,6 +2231,8 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.ok((await readFile(file, "utf8")).includes(count), file);
   }
   assert.equal(inputs.revision, snapshot.revision);
+  const resultCount = inputs.constraints["exa/search"][2].find(([key]: [string]) => key === "numResults");
+  assert.equal(typeof resultCount[1].default, "number");
   for (const [id, key] of [["meshy/rigging", "model_url"], ["1688/search/by-image", "imgUrl"],
     ["channel3-catalog/products-search-by-image", "base64_image"], ["google/lens", "url"]] as const) {
     const [required, fields, others] = inputs.constraints[id];
