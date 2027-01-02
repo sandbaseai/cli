@@ -55,8 +55,7 @@
 <p>测试结束应显示 <code>OK</code>。如果运行了 0 项测试，请确认当前目录下有 <code>sdk/python/tests</code> 文件夹。</p>
 <h2 id="js">JavaScript 无需 npm</h2>
 <p>先运行 <code>node --version</code>。离线构建需要 <code>stripTypeScriptTypes</code>，请使用 Node.js 22.x（至少 22.13）或 23.2 及以上版本。</p>
-<pre data-copy="复制 JavaScript 测试命令"><code>node sdk/typescript/build-offline.mjs
-node --test sdk/typescript/test/client.test.mjs</code></pre>
+<pre data-copy="复制 JavaScript 测试命令"><code>node --test --import ./sdk/typescript/build-offline.mjs sdk/typescript/test/client.test.mjs</code></pre>
 <p>应生成 <code>sdk/typescript/dist/index.js</code> 且失败数为 0。部分 Node.js 版本会显示 <code>ExperimentalWarning</code>，请以测试结果为准。若版本较旧或需要类型声明，可用 <a href="https://github.com/sandbaseai/sandbase/tree/main/sdk/typescript#install-from-source">npm 构建</a>（Node.js 18 起支持，需能访问 npm 仓库）。</p>
 <h2 id="go">Go 1.21+ 无需模块代理</h2>
 <pre data-copy="复制 Go 测试命令"><code>go -C sdk/go test ./...</code></pre>

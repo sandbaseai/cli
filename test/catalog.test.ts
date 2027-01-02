@@ -4094,7 +4094,7 @@ test("both offline SDK guides keep every copied check at the repository root", a
     assert.deepEqual([...page.matchAll(/<pre data-copy="[^"]+"><code>([^<]+)<\/code>/g)].map(m => m[1]), [
       "python3 -S -m unittest discover -s sdk/python/tests",
       "py -3 -S -m unittest discover -s sdk/python/tests",
-      "node sdk/typescript/build-offline.mjs\nnode --test sdk/typescript/test/client.test.mjs",
+      "node --test --import ./sdk/typescript/build-offline.mjs sdk/typescript/test/client.test.mjs",
       "go -C sdk/go test ./...",
       "python3 -I examples/python/check_example.py exa/search",
       "py -3 -I examples/python/check_example.py exa/search",

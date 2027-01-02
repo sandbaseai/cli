@@ -55,8 +55,7 @@
 <p>Look for <code>OK</code> after the tests. If zero tests run, check that <code>sdk/python/tests</code> exists in the current folder.</p>
 <h2 id="js">JavaScript without npm</h2>
 <p>Check <code>node --version</code> first. Offline builds use <code>stripTypeScriptTypes</code> and require Node.js 22.x (22.13 or later) or Node.js 23.2+.</p>
-<pre data-copy="Copy JavaScript checks"><code>node sdk/typescript/build-offline.mjs
-node --test sdk/typescript/test/client.test.mjs</code></pre>
+<pre data-copy="Copy JavaScript checks"><code>node --test --import ./sdk/typescript/build-offline.mjs sdk/typescript/test/client.test.mjs</code></pre>
 <p>Expect <code>sdk/typescript/dist/index.js</code> and zero failures. Some Node.js versions print <code>ExperimentalWarning</code>. Check the test summary for failures. For older versions or type declarations, use the <a href="https://github.com/sandbaseai/sandbase/tree/main/sdk/typescript#install-from-source">npm build</a> (Node.js 18+ with registry access).</p>
 <h2 id="go">Go 1.21+ without a module proxy</h2>
 <pre data-copy="Copy Go checks"><code>go -C sdk/go test ./...</code></pre>
