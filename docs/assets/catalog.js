@@ -1610,6 +1610,15 @@
     }
     let keywords = [];
     const tasks = [];
+    // Match complete phrases only. A literal ID or a bare "free" stays searchable.
+    const freeTypes = [];
+    tokens = tokens.join(" ").replace(
+      /(^| )(?:free (?:ai )?(?:(text|chat|language|image|video|audio|embedding) )?models?|免费 *ai *模型)(?= |$)/g,
+      (_, space, kind) => {
+        if (kind) freeTypes.push(["text", "chat", "language"].includes(kind) ? "llm" : kind);
+        return space + ":free";
+      }
+    ).split(" ").filter(Boolean);
     let freeLlm = false;
     let free = tokens.some(token => token.endsWith(":free"));
     for (let i = 0; i < tokens.length; i++) {
@@ -1673,6 +1682,7 @@
     const types = words.filter(word => Object.hasOwn(taskTypes, word)).map(word => taskTypes[word]);
     for (const term of terms) if (Object.hasOwn(outputTypes, term)) types.push(outputTypes[term]);
     const requiredTags = words.filter(word => Object.hasOwn(capabilities, word)).map(word => capabilities[word]);
+    types.push(...freeTypes);
     if (freeLlm || requiredTags.length) types.push("llm");
     if (quotaApi || tasks.length || videoTask) types.push("api");
     return { heading, words, terms, tasks, videoTask, free, platform: selectedPlatform, vendorSlug, types, requiredTags, quotaApi, query: keywords.join(" ") };
