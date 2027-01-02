@@ -4619,3 +4619,22 @@ test("switching guide launchers clears completed and pending copy feedback", asy
   await hidden;
   assert.equal(check.textContent, label);
 });
+
+test("catalog restores a preview only for a supported client in the same snapshot", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const source = await readFile("docs/assets/catalog.js", "utf8");
+  const helper = source.match(/function restoreAgentPreview\([^)]*\) \{[\s\S]*?\n  \}/)?.[0];
+  assert.ok(helper);
+  const changes: string[] = [];
+  const picker = { value: "", options: [{ value: "opencode" }], onchange() { changes.push(this.value); } };
+  const target = { querySelector: (selector: string) => selector === "select.agent-preview" ? picker : null };
+  const restore = runInNewContext("(" + helper + ")", {});
+  const position = { previewAgent: "opencode", snapshot: "today" };
+  restore(target, position, "tomorrow");
+  restore(target, { ...position, previewAgent: "unsupported" }, "today");
+  restore(target, {}, "today");
+  assert.equal(picker.value, "");
+  restore(target, position, "today");
+  assert.deepEqual(changes, ["opencode"]);
+});

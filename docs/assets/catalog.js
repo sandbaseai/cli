@@ -991,6 +991,14 @@
     return choices;
   }
 
+  function restoreAgentPreview(target, position, snapshot) {
+    if (!position.previewAgent || !snapshot || position.snapshot !== snapshot) return;
+    const picker = target.querySelector("select.agent-preview");
+    if (!picker || !Array.from(picker.options).some(option => option.value === position.previewAgent)) return;
+    picker.value = position.previewAgent;
+    picker.onchange();
+  }
+
   function agentCommands(panel, model) {
     const prefix = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest llm ";
     const setup = prefix + "--model " + model;
@@ -999,6 +1007,7 @@
     const label = element("label", t("Preview a client or configure interactively", "预览客户端配置或交互式接入"));
     const picker = element("select", "");
     picker.autocomplete = "off";
+    picker.className = "agent-preview";
     const choices = agentChoices(model);
     for (const [name, id] of [[t("Interactive setup", "交互式接入"), ""], ...choices]) {
       const option = element("option", name);
@@ -2189,6 +2198,7 @@
       if (!loadingDescriptions) returnPosition = undefined;
       if (row < 0 || row >= shown) return;
       const target = get("results").children[row];
+      restoreAgentPreview(target, position, index.generated_at);
       if (position.commandsOpen) {
         const panel = target.querySelector("details");
         if (panel) panel.open = true;
@@ -3180,7 +3190,7 @@
       return Boolean(get("query").value.trim() || get("type").value ||
         get("free").checked || get("price-sort")?.value);
     }
-    // Remember only layout, paging and whether all rows were requested. The browser owns form
+    // Remember layout, paging and the preview client for this snapshot. The browser owns form
     // restoration. Never persist typed keywords, model IDs or local file contents.
     get("results").addEventListener?.("click", event => {
       if (!event.target.closest("a") || usingLocalFile() || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -3189,7 +3199,14 @@
       if (row < 0) return;
       const top = item.getBoundingClientRect().top;
       const commandsOpen = Boolean(item.querySelector("details")?.open);
-      history.replaceState({ ...history.state, catalogPosition: { row, top, shown, sharedLimit, commandsOpen, summary: index?.scope === "summary", unfiltered: !hasSearchFilters() } }, "");
+      const position = { row, top, shown, sharedLimit, commandsOpen,
+        summary: index?.scope === "summary", unfiltered: !hasSearchFilters() };
+      const agent = item.querySelector("select.agent-preview")?.value;
+      if (agent && index?.generated_at && agentChoices(matches[row].name).some(([, id]) => id === agent)) {
+        position.previewAgent = agent;
+        position.snapshot = index.generated_at;
+      }
+      history.replaceState({ ...history.state, catalogPosition: position }, "");
     });
     window.addEventListener("pageshow", event => {
       const position = history.state?.catalogPosition;
