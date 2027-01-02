@@ -2,6 +2,9 @@ name: Windows guides
 on:
   pull_request:
     paths:
+      - 'docs/index.html'
+      - 'docs/zh/index.html'
+      - 'docs/**/guides/*/index.html'
       - 'docs/**/api-key/index.html'
       - 'docs/**/windows/index.html'
       - 'docs/assets/client-directory.js'
