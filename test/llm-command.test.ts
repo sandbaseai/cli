@@ -162,3 +162,16 @@ test("Claude previews report the same conflicting shell credentials as persisten
   }
   assert.deepEqual(await readdir(home), []);
 });
+
+test("unattended setup never infers a provider change from --yes alone", async t => {
+  const { home, env } = await fixture(t);
+  for (const [id, model, flag] of [["claude", models.messages, "--yes"], ["codex", models.responses, "-y"]] as const) {
+    const result = spawnSync(process.execPath, ["dist/cli.js", "llm", id, "--model", model, flag], {
+      encoding: "utf8", env: { HOME: home, PATH: env.PATH },
+    });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /--add.*--default.*--undo.*--dry-run/);
+    assert.equal(result.stdout, "");
+  }
+  assert.deepEqual(await readdir(home), []);
+});

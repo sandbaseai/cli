@@ -295,7 +295,7 @@ sandbase llm opencode --model deepseek/deepseek-v4.1-flash-1214 --default --dry-
 ```
 
 - `list` 和 `--dry-run` 支持离线检查。发现配置文件或桌面应用不代表已安装命令行程序。
-- 部分客户端支持只添加提供商。例如，运行 `sandbase llm codex --model openai/gpt-5.4-mini --add` 后，使用 `codex --profile sandbase` 启动。用 `--default` 切换默认模型。脚本中加 `--yes` 确认保存。
+- 部分客户端支持只添加提供商。例如，运行 `sandbase llm codex --model openai/gpt-5.4-mini --add` 后，使用 `codex --profile sandbase` 启动。用 `--default` 切换默认模型。脚本使用 `--yes` 时，需明确指定 `--add`、`--default` 或 `--undo`。
 - `--once` 通过启动参数或临时主目录运行。只在可信项目中启动可信程序。Windows 批处理启动器需使用原生程序或 WSL。
 - **可选的计费测试**需指定一个客户端。例如，`sandbase llm codex --test` 会使用已保存的模型发送一次可计费的流式请求。验证本地配置还需重启客户端。
 - 用 `sandbase llm codex --undo` 恢复原配置，其他客户端请替换 `codex`。备份默认位于 `~/.sandbase/llm`，请妥善保管。如有冲突或用户修改了含密钥的文件，可能需要手动核对。

@@ -20,7 +20,7 @@ const help = `Usage: ${catalogRunner()} llm [list | <agent>] [options]
   --test                 Send one billable probe for one named agent
   --undo                 Restore the previous configuration
   --dry-run              Offline preview without changes
-  -y, --yes              Confirm persistent changes without prompting
+  -y, --yes              Confirm --add, --default or --undo without prompting
 
 Use SANDBASE_API_KEY from https://www.sandbase.ai/console/keys.
 A normal setup checks the model list without sending prompts.
@@ -102,7 +102,7 @@ async function choose(t: Target, env: Env, opts: ReturnType<typeof options>, tty
   if (!preview.length) console.log("No client file changes.");
   if (dry) { console.log("Dry run. No files written or requests sent."); return 0; }
   if (!opts.yes) {
-    if (!tty) throw new Error("Use --yes to confirm or --dry-run to preview.");
+    if (!tty) throw new Error("Use --" + mode + " --yes to confirm or --dry-run to preview.");
     const { default: confirm } = await import("@inquirer/confirm");
     if (!(await confirm({ message: "Apply these changes?", default: false }))) return 0;
   }
@@ -120,6 +120,10 @@ export async function runLLM(args: string[]) {
   if (args.includes("--help") || args.includes("-h")) { console.log(help); return 0; }
   let opts;
   try { opts = options(args); } catch { console.error(help); return 2; }
+  if (opts.yes && !opts["dry-run"] && !opts.add && !opts.default && !opts.undo) {
+    console.error("Choose --add to keep your current default, --default to switch models, or --undo to restore. Use --dry-run to preview.");
+    return 2;
+  }
   if (opts.test && !opts.agent) {
     console.error("--test sends one billable request. Specify one agent: " + catalogRunner() + " llm <agent> --test");
     return 2;
