@@ -311,6 +311,7 @@
       for (const tool of ambiguousTools) tools.delete(tool);
       const filter = picker.querySelector("#quota-filter");
       const matches = picker.querySelector("#quota-matches");
+      const recovery = picker.querySelector("#quota-recovery");
       const submit = picker.querySelector("button");
       const placeholder = select.options[0];
       const labels = new Map();
@@ -347,8 +348,16 @@
         select.value = count === 1 ? select.options[1].value : "";
         if (select.selectedIndex < 0) select.selectedIndex = 0;
         select.disabled = submit.disabled = !count;
+        recovery.hidden = count > 0;
+        // Keep arbitrary input out of links. Only carry a parsed reference in the fragment.
+        recovery.hash = !count && ref ? "filters=" + new URLSearchParams({ q: ref }) : "";
         matches.textContent = !terms.length ? "" : count ? t(count + " matching APIs", "匹配 " + count + " 个接口")
-          : t("No matches in this snapshot. Try a shorter ID or clear the filter.", "当前快照无匹配接口，请缩短 ID 或清空筛选。");
+          : ref ? t("No match on the shared quota list. Check the catalog and current price before calling.",
+              "共享额度清单中未找到匹配项。调用前请查阅完整目录，核对实时价格。")
+          : strict ? t("Could not read this reference. Paste one API ID or inspect command.",
+              "无法识别这段内容。请粘贴单个 API ID 或查价命令。")
+          : t("No matches on the shared quota list. Try a shorter name or clear the filter.",
+              "共享额度清单中没有匹配项，请缩短名称或清空筛选。");
       }
       filter.oninput = showOptions;
       showOptions();

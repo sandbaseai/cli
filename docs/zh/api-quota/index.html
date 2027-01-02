@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta name="twitter:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
 <link rel="stylesheet" href="../../assets/quota.css?v=ebcce0f11214">
-<script defer src="../../assets/setup.js?v=d65f6957d608"></script>
+<script defer src="../../assets/setup.js?v=7f3ca8d62eb2"></script>
 <link rel="stylesheet" href="../../assets/trace.css?v=a00a13d831f7">
 <script defer src="../../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
@@ -45,6 +45,7 @@
 <label for="quota-filter">搜索平台，或粘贴 API ID、MCP 工具名、链接或查价命令</label>
 <input id="quota-filter" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2048" placeholder="例如：抖音评论、Bilibili 或 video" aria-controls="quota-api">
 <small id="quota-matches" role="status"></small>
+<a hidden id="quota-recovery" data-model-link data-fixed-model href="../catalog/">在完整目录中搜索</a>
 <label for="quota-api">选择快照中适用共享额度的 API</label>
 <select id="quota-api" required autocomplete="off"><option value="">按平台选择接口</option></select>
 <button type="submit">生成查价命令</button>

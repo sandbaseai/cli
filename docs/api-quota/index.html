@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
 <link rel="stylesheet" href="../assets/quota.css?v=ebcce0f11214">
-<script defer src="../assets/setup.js?v=d65f6957d608"></script>
+<script defer src="../assets/setup.js?v=7f3ca8d62eb2"></script>
 <link rel="stylesheet" href="../assets/trace.css?v=a00a13d831f7">
 <script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
@@ -45,6 +45,7 @@
 <label for="quota-filter">Find a platform or paste an API ID, MCP tool name, link or inspect command</label>
 <input id="quota-filter" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2048" placeholder="e.g. Douyin comments" aria-controls="quota-api">
 <small id="quota-matches" role="status"></small>
+<a hidden id="quota-recovery" data-model-link data-fixed-model href="../catalog/">Search the full catalog</a>
 <label for="quota-api">Choose an API listed for shared quota</label>
 <select id="quota-api" required autocomplete="off"><option value="">Select an API by platform</option></select>
 <button type="submit">Show inspect command</button>
