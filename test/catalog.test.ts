@@ -208,12 +208,15 @@ test("both recovery guides pin the same archive and verify it before local insta
   }
 });
 
+const guideProviders = new Map([["codex", "codex"], ["claude-code", "claude"], ["gemini-cli", "gemini"],
+  ["openclaw", "openclaw"], ["hermes", "hermes"]]);
+
 test("client guides are discoverable and include targeted setup and diagnosis", async () => {
   const { readFile } = await import("node:fs/promises");
   for (const id of ["codex", "claude-code", "cursor", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
     const path = "guides/" + id + "/";
     const guide = await readFile("docs/" + path + "index.html", "utf8");
-    assert.equal(guide.match(/data-copy=/g)?.length, 7);
+    assert.equal(guide.match(/data-copy=/g)?.length, guideProviders.has(id) ? 8 : 7);
     assert.ok(guide.includes("../../assets/setup.js"));
     assert.equal(guide.match(/offline-catalog\.md/g)?.length, 1);
     assert.ok(guide.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
@@ -279,9 +282,12 @@ test("localized guides preserve the selected client and language during recovery
       const setup = page.split('id="compatibility">')[1]!.split('id="sign-in">')[0]!;
       assert.ok(setup.includes('id="guide-npx"'), path);
       const commands = [...setup.matchAll(/<pre(?: class="install-commands")? data-copy="[^"]+">([\s\S]*?)<\/pre>/g)].map(m => m[1]);
+      const provider = guideProviders.get(id);
+      assert.equal(setup.includes('id="model-provider"'), Boolean(provider), path);
       assert.deepEqual(commands, [
         '<code>npm install -g @sandbaseai/cli@latest</code>\n<code class="version-check">sandbase --version</code>',
         `<code>sandbase catalog --client ${id}</code>`,
+        ...(provider ? [`<code>sandbase llm ${provider} --dry-run</code>`] : []),
       ], id);
       const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
       assert.ok(optional.includes("v0.3.30"));
