@@ -237,19 +237,19 @@ sandbase --version</code></pre>
         </div>
         <div class="archive-path">
         <a class="client-help" href="windows/#archive">Windows 用户请使用 PowerShell 校验安装包</a>
-        <h3>1. 下载 v0.3.50</h3>
+        <h3>1. 下载 v0.3.51</h3>
         <p>先按 Ctrl+C 停止卡住的命令。在可写目录中执行下方命令。如果 curl 下载中断，回到同一目录重新运行即可续传。已有完整压缩包可跳过这一步。</p>
-        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.50/sandbaseai-cli-0.3.50.tgz</code></pre>
+        <pre class="command" data-copy="复制下载命令"><code>curl -fSL --retry 2 --connect-timeout 15 --max-time 60 -C - -O https://github.com/sandbaseai/cli/releases/download/v0.3.51/sandbaseai-cli-0.3.51.tgz</code></pre>
         <p>GitHub 超时时，可改在新的空目录里用 npm 下载。两种来源任选其一，下载后留在当前目录。</p>
-        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.50 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
+        <pre class="command" data-copy="复制 npm 备用下载命令"><code>npm pack @sandbaseai/cli@0.3.51 --ignore-scripts --registry=https://registry.npmjs.org --silent</code></pre>
         <h3>2. 校验并安装</h3>
-        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.50">v0.3.50 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。安装依赖时仍需联网。若校验失败，请在空目录重新下载。</p>
+        <p>以下命令会核对 <a href="https://github.com/sandbaseai/cli/releases/tag/v0.3.51">v0.3.51 发布页</a>的 SHA-256，校验通过后才会安装到个人目录。安装依赖时仍需联网。若校验失败，请在空目录重新下载。</p>
         <label class="shell-choice" hidden><input id="archive-npm" type="checkbox" autocomplete="off">镜像不可用？若网络政策允许，本次从 registry.npmjs.org 安装依赖。</label>
-        <pre id="archive-install" class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.50.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "d7b78e5c671c24dba2b0114ed5f64cbccf9aa462ae7ea80938ed08890caed250") throw Error("SHA-256 mismatch")' &amp;&amp;
-npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.50.tgz &amp;&amp;
+        <pre id="archive-install" class="command" data-copy="复制校验和本地安装命令"><code>node -e 'const data = require("node:fs").readFileSync("sandbaseai-cli-0.3.51.tgz"); if (require("node:crypto").createHash("sha256").update(data).digest("hex") !== "732f3d84614a2fc1a25de2297edd03716f4335af147a8e781b42561ba9191a22") throw Error("SHA-256 mismatch")' &amp;&amp;
+npm install --prefix "$HOME/.sandbase/cli" ./sandbaseai-cli-0.3.51.tgz &amp;&amp;
 "$HOME/.sandbase/cli/node_modules/.bin/sandbase" --version</code></pre>
         <h3>3. 在当前终端启用此版本</h3>
-        <p>应显示 0.3.50。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
+        <p>应显示 0.3.51。执行下方命令后，当前终端会优先使用刚安装的版本，便可直接运行本页的其他命令。</p>
         <pre class="command" data-copy="复制当前终端设置"><code>export PATH="$HOME/.sandbase/cli/node_modules/.bin:$PATH"
 sandbase --version</code></pre>
         </div>

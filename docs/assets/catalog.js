@@ -966,6 +966,12 @@
     return item.status === "coming_soon" || item.tags?.includes("coming-soon");
   }
 
+  // Keep the static catalog aligned with compatible("chat", id) in src/llm/models.ts.
+  function supportsAgentSetup(model) {
+    return model.length <= 256 && /^[a-zA-Z0-9][\w.-]*\/[a-zA-Z0-9][\w.-]*(?::[\w-]+)?$/.test(model) &&
+      !/(?:^|[-/])(?:image|nano-banana|embedding|tts|audio|realtime|guard|transcribe)(?:[-.:]|$)/i.test(model);
+  }
+
   function resultRow(item) {
     const upcoming = isUpcoming(item);
     const row = element("li", "");
@@ -1105,6 +1111,12 @@
         row.append(element("a", t("Preview offline", "离线预览请求"), freeGuide + "#" + preview[1]));
       }
       const panel = commands(item, validRecord);
+      if (!upcoming && item.type === "llm" && supportsAgentSetup(item.name)) {
+        const code = element("code", (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest llm --model " + item.name);
+        panel.append(element("p", t("Use this model with a coding agent. Set SANDBASE_API_KEY in your terminal, then select an agent.",
+          "将此模型接入编程助手。在终端设置 SANDBASE_API_KEY，再运行命令选择客户端。")),
+          code, copyButton(t("Copy agent setup", "复制 Agent 配置命令"), code, item.name));
+      }
       if (!upcoming && item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
