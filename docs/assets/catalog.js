@@ -1573,13 +1573,15 @@
     // Match task phrases typed directly or appended to a platform directory link.
     let selectedPlatform = alias ? text : platform?.[1];
     // Match import_catalog.py without conflating video URLs with audio uploads.
-    const videoPhrase = phrase.replace(/^(?:提取 *|extract )/, "").replace(/ *(?:apis?|接口)$/, "");
+    const videoPhrase = phrase.replace(/^(?:提取 *|extract )/, "").replace(/ *(?:apis?|接口)$/, "")
+      .replace(/^transcribe (?:a |an )?([^ ]+ )?videos?$/, "$1video transcript");
     const videoPlatform = /^(抖音|douyin|快手|kuaishou|小红书|xiaohongshu|哔哩哔哩|b站|bilibili|油管|youtube|tiktok|vimeo) */.exec(videoPhrase);
-    const videoAction = videoPhrase.slice(videoPlatform?.[0].length || 0);
+    let videoAction = videoPhrase.slice(videoPlatform?.[0].length || 0);
+    if (phrase.startsWith("提取") && /^(?:视频)?文案$/.test(videoAction)) videoAction = "文案提取";
     // Bare English tags can also identify video editing models.
     const videoTask = (selectedPlatform || vendorSlug || !/^(?:subtitles?|captions?)$/.test(phrase)) &&
       (!videoPlatform || !(selectedPlatform || vendorSlug)) &&
-      /^(?:视频转文字|视频转写|(?:视频)?(?:提取字幕|字幕提取|字幕)|视频文案提取|video to text|(?:extract )?(?:video )?(?:subtitles?|captions?)|video transcripts?)$/.test(videoAction);
+      /^(?:视频转文字|视频转写|视频转录|(?:视频)?(?:提取字幕|字幕提取|字幕)|(?:视频)?(?:提取文案|文案提取)|video to text|(?:extract )?(?:video )?(?:subtitles?|captions?)|video transcripts?)$/.test(videoAction);
     if (videoTask) {
       const prefix = videoPlatform?.[1];
       if (prefix) selectedPlatform = platforms[prefix] || prefix;

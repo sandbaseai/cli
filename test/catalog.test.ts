@@ -1451,6 +1451,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   for (const [term, expected] of [["抖音视频转文字", [0]], ["YouTube字幕", [1]], ["视频提取字幕", [0, 1, 7]],
     ["ＹｏｕＴｕｂｅ 字幕", [1]], ["提取抖音视频字幕", [0]], ["extract YouTube subtitles", [1]],
     ["小红书笔记评论", [4]], ["小红书搜索笔记", [5]], ["小红书 笔记详情", [6]],
+    ["抖音提取文案", [0]], ["提取抖音视频文案", [0]],
+    ["YouTube 视频转录", [1]], ["transcribe YouTube video", [1]],
+    ["transcribe a Bilibili video", [7]], ["transcribe videos", [0, 1, 7]],
     ["提取 B 站字幕", [7]], ["video to text", [0, 1, 7]], ['platform:"YouTube" 字幕', [1]]] as const) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
