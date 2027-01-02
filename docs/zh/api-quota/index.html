@@ -28,8 +28,8 @@
 <meta name="twitter:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta name="twitter:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
-<link rel="stylesheet" href="../../assets/quota.css?v=4ae2183314f7">
-<script defer src="../../assets/setup.js?v=608727cb5326"></script>
+<link rel="stylesheet" href="../../assets/quota.css?v=13b8eb097455">
+<script defer src="../../assets/setup.js?v=14ffbd4d1323"></script>
 <link rel="stylesheet" href="../../assets/trace.css?v=a00a13d831f7">
 <script defer src="../../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
@@ -41,6 +41,11 @@
 <h1>查询数据 API 免费次数和重置时间</h1>
 <p id="quota-status" hidden><strong></strong> <small></small><span></span></p>
 <p>SandBase 每个组织每天有 100 次免费调用机会，适用的数据 API 共用这份额度。调用前先查接口资格，再查组织剩余次数。下面两条命令都不会执行数据 API。</p>
+<form id="quota-picker" hidden>
+<label for="quota-api">选择快照中适用共享额度的 API</label>
+<select id="quota-api" required autocomplete="off"><option value="">按平台选择接口</option></select>
+<button type="submit">生成查价命令</button>
+</form>
 <nav class="quota-checks" aria-label="额度查询">
 <a href="#eligibility">核对接口资格</a>
 <a href="#remaining">查看剩余次数</a>
