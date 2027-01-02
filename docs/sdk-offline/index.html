@@ -60,6 +60,9 @@
 <h2 id="go">Go 1.21+ without a module proxy</h2>
 <pre data-copy="Copy Go checks"><code>go -C sdk/go test ./...</code></pre>
 <p>Look for <code>ok</code> beside the SDK package. The examples may report <code>no test files</code>. If Go cannot find the module, check for <code>sdk/go/go.mod</code>.</p>
+<details><summary>Getting a <code>go.work</code> error or a ZIP download timeout?</summary>
+<p>Run <code>go -C sdk/go env GOWORK</code> from the repository root. If it points to another project, move the extracted folder outside that workspace and retry. In Bash or Zsh, you can also run <code>GOWORK=off go -C sdk/go test ./...</code> for this test only.</p>
+<p>Only need Go? <a href="https://github.com/sandbaseai/sandbase/tree/main/sdk/go#go-get-timeout">Download the tagged Go SDK with Git</a> to skip the full model catalog. Follow the linked release instructions to test it.</p></details>
 <h2 id="examples">Check a catalog example offline</h2>
 <p><a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">Download the ZIP</a>, extract it and check the example with Python 3.9+ from <code>sandbase-main</code>. Look for <code>OK</code>. This does not run the example or verify credentials.</p>
 <p><code id="example-id">exa/search</code> <a id="example-source" href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">View example code</a> <span id="example-status" role="status"></span></p>
