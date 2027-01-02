@@ -1,3 +1,4 @@
+import { catalogRunner } from "../catalog.js";
 import { homedir } from "node:os";
 import { parseArgs } from "node:util";
 import { formatTargets } from "./formats.js";
@@ -9,7 +10,7 @@ import { compatible, models, testModel } from "./models.js";
 import type { Env, Target } from "./types.js";
 
 export const targets = [...jsonTargets, ...formatTargets];
-const help = `Usage: sandbase llm [list | <agent>] [options]
+const help = `Usage: ${catalogRunner()} llm [list | <agent>] [options]
 
   list [--json]          Discover clients and managed profiles offline
   --model <vendor/id>    Choose a model (interactive search if omitted)
@@ -25,9 +26,9 @@ Use SANDBASE_API_KEY from https://www.sandbase.ai/console/keys.
 A normal setup checks the model list without sending prompts.
 Examples:
   sandbase llm
-  sandbase llm opencode --model deepseek/deepseek-v4.1-flash-1214 --default --dry-run
-  sandbase llm codex --test --model openai/gpt-5.4-mini
-  sandbase llm claude --undo
+  ${catalogRunner()} llm opencode --model deepseek/deepseek-v4.1-flash-1214 --default --dry-run
+  ${catalogRunner()} llm codex --test --model openai/gpt-5.4-mini
+  ${catalogRunner()} llm claude --undo
 `;
 const aliases = new Map([["claude-code", "claude"], ["gemini-cli", "gemini"], ["qwen-code", "qwen"]]);
 function options(args: string[]) {
@@ -110,7 +111,7 @@ async function choose(t: Target, env: Env, opts: ReturnType<typeof options>, tty
   else {
     const hint = t.id === "antigravity" ? "Saved the model. Start agy with the Gemini environment variables above."
       : "Saved. Restart " + t.command + ".";
-    console.log(hint + " Undo with sandbase llm " + t.id + " --undo");
+    console.log(hint + " Undo with " + catalogRunner() + " llm " + t.id + " --undo");
   }
   return 0;
 }
@@ -139,7 +140,7 @@ export async function runLLM(args: string[]) {
     } else {
       const id = aliases.get(opts.agent) ?? opts.agent;
       const t = targets.find(t => t.id === id || t.command === id);
-      if (!t) { console.error("Unknown agent. Run sandbase llm list."); return 2; }
+      if (!t) { console.error("Unknown agent. Run " + catalogRunner() + " llm list."); return 2; }
       selected = [t];
     }
     for (const t of selected) {

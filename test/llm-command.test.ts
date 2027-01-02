@@ -129,3 +129,13 @@ test("later write failure rolls back both first file and transaction state", asy
   assert.equal(await readFile(first, "utf8"), "{}");
   assert.equal(await status(target, env), undefined);
 });
+
+test("npm exec users can copy the undo example without installing globally", async t => {
+  const { env } = await fixture(t);
+  const result = spawnSync(process.execPath, ["dist/cli.js", "llm", "--help"], {
+    encoding: "utf8", env: { ...env, npm_command: "exec" },
+  });
+  assert.equal(result.status, 0);
+  const runner = process.platform === "win32" ? "npx.cmd" : "npx";
+  assert.ok(result.stdout.includes(runner + " -y @sandbaseai/cli@latest llm claude --undo"));
+});
