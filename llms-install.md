@@ -64,7 +64,7 @@ sandbase connect --client codex
 ```
 
 For the pinned GitHub fallback, compare the downloaded archive with the SHA-256 published
-on its [release page](https://github.com/sandbaseai/cli/releases/tag/v0.3.49).
+on its [release page](https://github.com/sandbaseai/cli/releases/tag/v0.3.50).
 
 Common client IDs include `codex`, `claude-code`, `cursor`, `gemini-cli`,
 `windsurf`, and `opencode`. To configure every supported client detected on the
