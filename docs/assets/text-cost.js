@@ -722,11 +722,13 @@
     // A partial command ID must never select a nearby text model.
     const line = text?.replace(/[ \t][\\^\x60]\r?\n[ \t]*/g, " ");
     const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([A-Za-z0-9][A-Za-z0-9._:/-]*)(?: --field [a-zA-Z0-9_][a-zA-Z0-9_-]*)?(?: --json)?$/.exec(line);
-    const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(line);
+    const cli = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+([^\r\n]+)$/.exec(line)?.[1];
+    const agent = /^llm[ \t]+--model[ \t]+([A-Za-z0-9][A-Za-z0-9._:/-]*)$/.exec(cli || "");
+    const inspect = /^inspect([ \t].+)$/.exec(cli || "");
     // A client selects credentials, never a different price. Ignore at most one selector.
     const args = inspect?.[1].replace(/[ \t]--client(?:=|[ \t]+)[a-z0-9][a-z0-9-]{0,47}(?=[ \t]|$)/, "").trimEnd();
     const command = args && /^[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([A-Za-z0-9][A-Za-z0-9._:/-]*)\1(?:[ \t]+(?:--json|-j))?$/.exec(args);
-    const reference = offline?.[1] || command?.[2];
+    const reference = offline?.[1] || agent?.[1] || command?.[2];
     const tool = toolId(reference || text);
     if (reference || tool) {
       event.preventDefault();
