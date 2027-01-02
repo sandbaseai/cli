@@ -67,17 +67,16 @@ Paste this into your agent and let it do the rest:
 set up https://www.sandbase.ai/SKILL.md
 ```
 
-It reads the SandBase Skill, runs `connect` itself, and asks you to approve one browser sign-in. Prefer to drive it yourself:
+It reads the SandBase Skill, runs `connect` itself, and asks you to approve one browser sign-in.
+
+**Preview setup first** with Node.js 20+. The first run may download the CLI. It needs no global install and won’t sign you in or change your settings.
 
 ```sh
-npm install -g @sandbaseai/cli@latest
-sandbase --version
+npx -y @sandbaseai/cli@latest catalog --client codex
 ```
 
 <details>
 <summary>Windows PowerShell · Preview Codex setup without a global install</summary>
-
-The first run may download the CLI. This only prints commands, without signing in or editing your configuration.
 
 ```powershell
 npx.cmd -y @sandbaseai/cli@latest catalog --client codex
@@ -86,6 +85,15 @@ npx.cmd -y @sandbaseai/cli@latest catalog --client codex
 If PowerShell blocks `npx.ps1`, use `npx.cmd`. [Check Node.js and installation permissions](https://sandbaseai.github.io/cli/windows/?client=codex#try)
 
 </details>
+
+For another client, replace `codex` with its full name, such as `"Claude Code"`. To connect, copy the command from the preview. It includes the required client ID.
+
+For a global install, use npm or Homebrew.
+
+```sh
+npm install -g @sandbaseai/cli@latest
+sandbase --version
+```
 
 If a mirror returns `E404` for the CLI archive and your network permits public npm access, retry the installation with `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`. This leaves your registry settings unchanged. Run `sandbase --version` to verify the install.
 

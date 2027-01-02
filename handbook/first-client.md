@@ -14,7 +14,7 @@ npx -y @sandbaseai/cli@latest --version
 npx -y @sandbaseai/cli@latest catalog --client codex
 ```
 
-Look for the `connect` and `doctor` commands in the output. For another app, omit `--client codex` to list supported clients, then replace `codex` with its ID. If PowerShell blocks npm scripts, follow the [Windows guide](https://sandbaseai.github.io/cli/windows/) for npx.cmd.
+Copy the `connect` and `doctor` commands with the IDs shown in the preview. To preview another client, replace `codex` with a full name like `"Claude Code"` or omit `--client codex` to list all clients. If PowerShell blocks npm scripts, follow the [Windows guide](https://sandbaseai.github.io/cli/windows/) for npx.cmd.
 
 If a mirror returns `E404` for the CLI archive and your network permits public npm access, retry with these one-off registry settings.
 

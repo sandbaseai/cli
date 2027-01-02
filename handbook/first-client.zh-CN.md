@@ -14,7 +14,7 @@ npx -y @sandbaseai/cli@latest --version
 npx -y @sandbaseai/cli@latest catalog --client codex
 ```
 
-最后一条命令会显示 `connect` 和 `doctor` 命令。使用其他应用时，去掉 `--client codex` 列出支持的客户端，再用对应 ID 替换 `codex`。PowerShell 若拦截 npm 脚本，请按 [Windows 指南](https://sandbaseai.github.io/cli/zh/windows/) 使用 npx.cmd。
+从预览中复制 `connect` 和 `doctor` 命令，保留其中的客户端 ID。预览时可把 `codex` 换成 `"Claude Code"` 等完整名称，或去掉 `--client codex` 查看全部客户端。PowerShell 若拦截 npm 脚本，请按 [Windows 指南](https://sandbaseai.github.io/cli/zh/windows/) 使用 npx.cmd。
 
 如果镜像下载 CLI 压缩包时返回 `E404`，且允许使用 npm 官方源，可用下面的命令重试。仅对本次命令生效。
 
