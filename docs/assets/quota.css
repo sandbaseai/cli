@@ -1,3 +1,21 @@
+#quota-picker:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 1.25rem 0;
+}
+#quota-picker label { width: 100%; font-weight: 500; }
+#quota-picker select {
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control);
+  font: inherit;
+}
+#quota-picker button { margin: 0; }
 .quota-checks, #catalog-return:not([hidden]) {
   display: flex;
   flex-wrap: wrap;

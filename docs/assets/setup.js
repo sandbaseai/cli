@@ -297,6 +297,38 @@
   }
 
   if (quota) {
+    const picker = document.querySelector("#quota-picker");
+    const snapshot = document.querySelector("#quota-eligibility");
+    if (picker && snapshot) {
+      const select = picker.querySelector("select");
+      const { ids, vendors } = JSON.parse(snapshot.textContent);
+      const groups = new Map();
+      ids.forEach((id, i) => {
+        if (!validId(id)) return;
+        const vendor = vendors[i];
+        if (!groups.has(vendor)) {
+          const group = document.createElement("optgroup");
+          group.label = vendor;
+          groups.set(vendor, group);
+        }
+        groups.get(vendor).append(new Option(id, id));
+      });
+      for (const name of [...groups.keys()].sort()) select.append(groups.get(name));
+      if (ids.includes(model)) select.value = model;
+      picker.hidden = !groups.size;
+      picker.onsubmit = event => {
+        event.preventDefault();
+        if (!validId(select.value) || !ids.includes(select.value)) return;
+        const url = new URL(location.pathname, location.href);
+        url.searchParams.set("model", select.value);
+        if (knownClients.has(selected)) url.searchParams.set("client", selected);
+        if (windows) url.searchParams.set("shell", "cmd");
+        if (python === "py -3") url.searchParams.set("python", "py");
+        if (exampleLanguage !== "python") url.searchParams.set("lang", exampleLanguage);
+        url.hash = "eligibility";
+        location.assign(url.href);
+      };
+    }
     const toggles = document.querySelectorAll(".quota-shell input");
     function syncQuotaShell() {
       const url = new URL(location.href);

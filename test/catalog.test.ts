@@ -3753,6 +3753,9 @@ test("data API quota guides distinguish eligibility from remaining calls without
       "npx -y @sandbaseai/cli@latest inspect app-store/search --json",
       "npx -y @sandbaseai/cli@latest balance --json",
     ]);
+    assert.ok(guide.includes('<form id="quota-picker" hidden>'));
+    assert.ok(guide.includes('<label for="quota-api">'));
+    assert.ok(guide.includes('<select id="quota-api" required'));
     assert.ok(guide.includes('id="catalog-entry" data-model-link data-fixed-model'));
     assert.ok(guide.includes('data-model-link data-fixed-model href="../free-models/"'));
     const freePage = await readFile("docs/" + lang + "free-models/index.html", "utf8");
