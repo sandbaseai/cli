@@ -163,8 +163,9 @@
     ...Object.fromEntries(embeddingTasks.map(task => [task, "embedding"])),
     ...capabilities,
     ...Object.fromEntries(
-      ["以图搜图", "识图", "反向搜图", "反向图片搜索", "反向图像搜索", "以图找图", "找相似图片", "识图搜索"].flatMap(task => [
-        ["必应" + task, "bing/reverse-image"], ["谷歌" + task, "google/lens"],
+      ["以图搜图", "识图", "反向搜图", "反向图片搜索", "反向图像搜索", "以图找图", "找相似图片", "识图搜索", "视觉搜索"].flatMap(task => [
+        ["必应" + task, "bing/reverse-image"], ["bing" + task, "bing/reverse-image"],
+        ["谷歌" + task, "google/lens"], ["google" + task, "google/lens"],
       ])
     ),
     "网页全文": "exa/contents", "网页内容提取": "exa/contents", "提取网页正文": "exa/contents",
@@ -199,7 +200,7 @@
     "search products by image": "product-image-search", "product image search": "product-image-search",
     "以图找图": "reverse-image-search", "反向图像搜索": "reverse-image-search",
     "找相似图片": "reverse-image-search", "find similar images": "reverse-image-search",
-    "search with image": "reverse-image-search", "bing识图": "bing/reverse-image",
+    "search with image": "reverse-image-search", "视觉搜索": "reverse-image-search",
     "以图搜图": "reverse-image-search",
     "反向搜图": "reverse-image-search",
     "反向图片搜索": "reverse-image-search",
