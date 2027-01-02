@@ -509,7 +509,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=11", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=12", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -572,6 +572,19 @@
     model_url: "3D 模型文件", imgUrl: "图片网址或引用", base64_image: "Base64 图片",
     voice_url: "声音样本", upload_audio_id: "已上传的音频 ID", mask: "蒙版", img_pos: "图片位置",
     mask_start_seconds: "起始秒数", mask_end_seconds: "结束秒数"
+  };
+
+  const videoInputs = {
+    "youtube/video-transcript": { id: "视频 ID（也适用于 Shorts）", url: "完整视频链接（支持 Shorts）" },
+    "youtube/video-transcript-full": { url: "视频或 Shorts 链接" },
+    "youtube/video-captions": { videoId: "视频 ID" },
+    "youtube/web-v2/video-captions": { video_id: "视频 ID（推荐）", video_url: "完整视频链接" },
+    "bilibili/transcript": { url: "视频链接或 BV 号", cid: "分 P 的数字 ID，默认第一 P" },
+    "bilibili/video-caption": { bvid: "BV 号", aid: "视频 AID", cid: "分 P 的 CID" },
+    "bilibili/web/video-subtitle": { a_id: "视频 ID", c_id: "视频 CID" },
+    "douyin/transcript": { url: "抖音视频完整链接" },
+    "tiktok/video-transcript": { url: "TikTok 视频或图集链接" },
+    "tiktok/video-transcript-full": { url: "TikTok 视频链接" }
   };
 
   const travelRoutes = {
@@ -766,7 +779,9 @@
           line.className = "input-field";
           const parts = [...inputLimits(field)];
           let description = "";
-          const source = Object.hasOwn(mediaFields, key) ? mediaFields[key]
+          const video = videoInputs[item.name];
+          const source = video && Object.hasOwn(video, key) ? video[key]
+            : Object.hasOwn(mediaFields, key) ? mediaFields[key]
             : key === "url" && ["google/lens", "yandex/reverse-image"].includes(item.name) ? "图片直链"
             : key === "input_url" && item.name === "sandbase/audio-to-midi" ? "音频直链" : "";
           if (source && typeof field.description === "string") {

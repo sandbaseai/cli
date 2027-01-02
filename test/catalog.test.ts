@@ -2279,7 +2279,9 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const resultCount = inputs.constraints["exa/search"][2].find(([key]: [string]) => key === "numResults");
   assert.equal(typeof resultCount[1].default, "number");
   assert.equal(typeof resultCount[1].example, "number");
-  for (const [id, key] of [["meshy/rigging", "model_url"], ["1688/search/by-image", "imgUrl"],
+  for (const [id, key] of [["youtube/video-transcript", "id"], ["youtube/video-captions", "videoId"],
+    ["bilibili/transcript", "url"], ["bilibili/transcript", "cid"], ["douyin/transcript", "url"],
+    ["tiktok/video-transcript-full", "url"], ["meshy/rigging", "model_url"], ["1688/search/by-image", "imgUrl"],
     ["channel3-catalog/products-search-by-image", "base64_image"], ["google/lens", "url"]] as const) {
     const [required, fields, others] = inputs.constraints[id];
     const field = fields[required.indexOf(key)] ?? Object.fromEntries(others)[key];
