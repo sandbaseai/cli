@@ -1344,6 +1344,18 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   picker.value = "";
   picker.onchange();
   assert.equal(commands[10]!.textContent, setup);
+  const originalId = items[1]!.name;
+  items[1]!.name = "deepseek/deepseek-v4.1-flash:free";
+  for (const term of ["免费DeepSeek", "DeepSeek免费版", "免费 DeepSeek 模型", "DeepSeek:free",
+    "深度求索免费模型", "free DeepSeek models", "免费DeepSeek V4.1 Flash"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.deepEqual(results.children.map(row => row.children[0]?.textContent), [items[1]!.name], term);
+  }
+  query.value = "免费DeepSeek V9";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, 0);
+  items[1]!.name = originalId;
   Object.assign(items[0]!, { description: "reasoning function_calling", tags: ["chat", "vision"] });
   items[1]!.tags.push("vision", "reasoning", "function_calling");
   for (const term of ["推理 视觉", "免费推理", "工具调用", "视觉模型 函数调用",
