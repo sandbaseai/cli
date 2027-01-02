@@ -113,3 +113,13 @@ Without permission for a global install, use `npm install --prefix ~/.sandbase/c
 These commands inspect the catalog without starting a run. Review current inputs and prices before executing work. Homebrew (`brew install sandbaseai/tap/sandbaseai-cli`) also installs a persistent `sandbase` command. Do not mix installation methods. After an upgrade, run `sandbase setup`, then `sandbase doctor --client codex` and restart your client.
 
 For website, API and agent instructions, use [Quick Start](https://www.sandbase.ai/docs/getting-started/quickstart). SDKs and HTTP examples live in [sandbaseai/sandbase](https://github.com/sandbaseai/sandbase).
+
+## Model provider setup
+
+For a request to switch a coding agent's LLM provider, start with
+`sandbase llm list --json` and an offline preview such as
+`sandbase llm opencode --model deepseek/deepseek-v4.1-flash-1214 --default --dry-run`.
+Use the workspace `SANDBASE_API_KEY` from the environment. Never request a key in chat.
+Run `sandbase llm` for interactive selection. Review file paths and credential
+storage before persisting changes. Use `sandbase llm <agent> --undo` to restore.
+Only run `--test` with permission to make a billable model request.

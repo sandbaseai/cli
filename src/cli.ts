@@ -13,6 +13,7 @@ const argv = process.argv.slice(2);
 const [command, ...args] = argv[0] === "help" && argv[1] && !argv[1].startsWith("-")
   ? [argv[1], "--help"] : argv;
 const usage = `Usage:
+  sandbase llm [list | <agent>]               Connect a coding agent to SandBase models
   sandbase catalog [--client <id>]             List supported clients or preview setup offline
   sandbase catalog --json                      Export the full client list as JSON
   sandbase connect [--client <client>|auto]     Sign in once in the browser and configure your AI clients
@@ -45,7 +46,8 @@ if (commandHelp.has(command) && args.some(arg => arg === "--help" || arg === "-h
   if (command !== "catalog") console.log("List client IDs with sandbase catalog.");
   process.exit(0);
 }
-if (isAgentCommand(command)) { process.exitCode = await runAgentCommand(command, args); }
+if (command === "llm") { process.exitCode = await (await import("./llm/command.js")).runLLM(args); }
+else if (isAgentCommand(command)) { process.exitCode = await runAgentCommand(command, args); }
 else {
   if (["catalog", "connect", "doctor", "unregister"].includes(command) && args[0]?.startsWith("--client=")) {
     args.splice(0, 1, "--client", args[0].slice("--client=".length));
