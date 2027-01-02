@@ -424,8 +424,8 @@
     }
     function syncSection() {
       const section = document.getElementById(location.hash.slice(1));
-      if (section?.id === "model-provider") section.open = true;
-      alternate.hash = section?.matches("h2, h3, details#trace-reader, details#model-provider") ? location.hash : "";
+      if (section?.id === "model-provider" || section?.id === "client-preview") section.open = true;
+      alternate.hash = section?.matches("h2, h3, details#trace-reader, details#model-provider, details#client-preview") ? location.hash : "";
     }
     window.addEventListener("hashchange", syncSection);
     syncSection();
@@ -1140,7 +1140,7 @@
   const recovery = document.querySelector("#resume");
   const archive = document.querySelector('#resume input[value="1"]');
   const registry = document.querySelector('#resume input[value="0"]');
-  const sections = new Set(["#install-help", "#windows-help", "#verify-archive", "#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#verify", "#resume", "#inspect", "#preview", "#tools"]);
+  const sections = new Set(["#install-help", "#windows-help", "#verify-archive", "#main", "#workflow", "#install", "#upgrade", "#compat", "#connect", "#client-preview", "#verify", "#resume", "#inspect", "#preview", "#tools"]);
   const languageLinks = [...document.querySelectorAll('a[lang][href="zh/"], a[lang][href="../"]')]
     .map(link => ({ link, base: link.href }));
 
@@ -1347,6 +1347,10 @@
       if (example) example.open = true;
     }
     if (!client.value || renderedClient !== client.value) update();
+    if (location.hash === "#client-preview") {
+      const preview = document.getElementById("client-preview");
+      if (preview) preview.open = true;
+    }
     if (location.hash === "#verify" && !document.querySelector("#verify")) {
       const url = new URL(location.href);
       url.hash = "#connect";

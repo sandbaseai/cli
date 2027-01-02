@@ -326,7 +326,7 @@ test("localized guides preserve the selected client and language during recovery
         `<code>sandbase catalog --client ${id}</code>`,
         ...(provider ? [`<code>sandbase llm ${provider} --dry-run</code>`] : []),
       ], id);
-      const optional = setup.split('<details class="compat">')[1]!.split("</details>")[0]!;
+      const optional = setup.split('<details class="compat" id="client-preview">')[1]!.split("</details>")[0]!;
       assert.ok(optional.includes("v0.3.30"));
       assert.ok(page.includes('data-search-context="' + id + '" href="../../search/#snapshot"'));
       assert.ok(page.includes('data-search-context="' + id + '" href="../../catalog/"'));
@@ -4516,6 +4516,8 @@ test("opening a client command keeps its runner without saving the query", async
     filter();
     assert.equal(openGuide.hidden, false, term);
     const url = new URL(row.href);
+    assert.equal(url.hash, "#client-preview");
+    assert.equal(openGuide.textContent, "Preview setup for ChatGPT");
     assert.equal(url.searchParams.get("runner"), term.startsWith("npx") ? "npx" : null);
     assert.equal(url.searchParams.get("shell"), term.startsWith("npx") ? "cmd" : null);
   }
@@ -4591,7 +4593,7 @@ test("model preview commands lead to the matching local provider guide", async (
       for (const label of ['"Claude Code"', "'claude code'", "Claude Code"]) {
         input.value = "npx.cmd -y @sandbaseai/cli@latest catalog --client " + label;
         filter();
-        assert.equal(link.href, href + "?shell=cmd&runner=npx");
+        assert.equal(link.href, href + "?shell=cmd&runner=npx#client-preview");
       }
       for (const tail of ['catalog --client "Claude Code', 'catalog --client "Claude Code" --extra',
         "connect --client Claude Code", "catalog --client Claude"]) {
