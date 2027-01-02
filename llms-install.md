@@ -57,6 +57,8 @@ sandbase catalog --client codex
 
 On older versions, use `sandbase catalog --json` to check whether the client is listed.
 
+If the user asks which installed clients support automatic setup, use `sandbase connect --dry-run` (CLI v0.3.52+). It runs client detection commands and reports candidates and shared configuration conflicts. SandBase does not sign in, install Skills or write configuration during this preview. Keep `--dry-run` in place. Omitting it can configure multiple clients and install Skills before browser sign-in.
+
 Only run the following command when the user wants to configure that client.
 
 ```sh

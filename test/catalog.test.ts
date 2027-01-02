@@ -4534,7 +4534,10 @@ test("agent installer keeps setup and rollback separate from installation", asyn
   const index = await readFile("docs/llms.txt", "utf8");
   for (const [text, id] of [[guide, "codex"], [index, "minimax-code"]] as const) {
     const preview = text.indexOf("\nsandbase catalog --client " + id + "\n");
-    assert.ok(preview >= 0 && preview < text.indexOf("\nsandbase connect --client " + id + "\n"));
+    const detection = text.indexOf("`sandbase connect --dry-run`");
+    const setup = text.indexOf("\nsandbase connect --client " + id + "\n");
+    assert.ok(preview >= 0 && preview < detection && detection < setup);
+    assert.doesNotMatch(text, /^sandbase connect$/m);
   }
   for (const locale of ["", "zh/"]) assert.ok(index.includes("/cli/" + locale + "api-quota/#http-503"));
   assert.equal(blocks.filter(block => /^(brew|npm) install /m.test(block)).length, 2);
