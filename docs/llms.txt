@@ -34,9 +34,11 @@ SandBase CLI provides seven MCP tools for model discovery, schema and pricing in
 
 ## Install
 
+macOS / Linux · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#install)
+
 ```sh
-npm install -g @sandbaseai/cli@latest
-sandbase --version
+npm install -g @sandbaseai/cli@latest &&
+sandbase --version &&
 sandbase catalog --json
 ```
 

@@ -85,8 +85,10 @@ npx.cmd -y @sandbaseai/cli@latest catalog --client codex
 
 如需全局安装，选择 npm 或 Homebrew 即可。
 
+macOS / Linux · [Windows PowerShell](https://sandbaseai.github.io/cli/zh/windows/?client=codex#install)
+
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g @sandbaseai/cli@latest &&
 sandbase --version
 ```
 
@@ -95,7 +97,7 @@ sandbase --version
 macOS 或 Linux 用户也可以使用 Homebrew。
 
 ```sh
-brew install sandbaseai/tap/sandbaseai-cli
+brew install sandbaseai/tap/sandbaseai-cli &&
 sandbase --version
 ```
 

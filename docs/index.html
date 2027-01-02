@@ -305,8 +305,9 @@ sandbase.cmd --version</code></pre>
         <div class="client-commands">
           <div>
             <h3>Homebrew</h3>
-            <pre class="command" data-copy="Copy Homebrew upgrade"><code>brew update &amp;&amp; brew upgrade sandbaseai/tap/sandbaseai-cli
-"$(brew --prefix sandbaseai/tap/sandbaseai-cli)/bin/sandbase" --version
+            <pre class="command" data-copy="Copy Homebrew upgrade"><code>brew update &amp;&amp; brew upgrade sandbaseai/tap/sandbaseai-cli &amp;&amp;
+sandbase_prefix=$(brew --prefix sandbaseai/tap/sandbaseai-cli) &amp;&amp;
+"$sandbase_prefix/bin/sandbase" --version &amp;&amp;
 sandbase --version</code></pre>
           </div>
         </div>

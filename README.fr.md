@@ -33,8 +33,10 @@ set up https://www.sandbase.ai/SKILL.md
 
 L’installation avec npm nécessite **Node.js 20 ou une version ultérieure**. Vérifiez la version avec `node --version`.
 
+macOS / Linux · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#install)
+
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g @sandbaseai/cli@latest &&
 sandbase --version
 ```
 
@@ -54,7 +56,7 @@ Aide en anglais pour les erreurs d’installation · [Windows PowerShell](https:
 Ou installez la formule Homebrew officielle sur macOS ou Linux :
 
 ```sh
-brew install sandbaseai/tap/sandbaseai-cli
+brew install sandbaseai/tap/sandbaseai-cli &&
 sandbase --version
 ```
 

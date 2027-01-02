@@ -28,7 +28,7 @@ Choose either Homebrew or npm. Both commands below the installers list the clien
 The official tap supports macOS and Linux:
 
 ```sh
-brew install sandbaseai/tap/sandbaseai-cli
+brew install sandbaseai/tap/sandbaseai-cli &&
 sandbase catalog --json
 ```
 
@@ -36,8 +36,10 @@ The formula verifies the archive pinned by the tap. Check `brew info sandbaseai/
 
 ### npm
 
+macOS / Linux · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=codex#install)
+
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g @sandbaseai/cli@latest &&
 sandbase catalog --json
 ```
 

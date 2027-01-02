@@ -24,6 +24,13 @@ test("installation copy blocks stop before optional client checks", async () => 
     const upgrade = install.split('id="upgrade">')[1]!.split("</details>")[0]!;
     assert.deepEqual([...upgrade.matchAll(/<h3>([^<]+)<\/h3>\s*<pre class="command" data-copy=/g)].map(match => match[1]),
       ["macOS / Linux", "Windows PowerShell", "Homebrew"]);
+    const brew = upgrade.split("brew update &amp;&amp; ")[1]!.split("</code>")[0]!;
+    assert.deepEqual(brew.split(" &amp;&amp;\n"), [
+      "brew upgrade sandbaseai/tap/sandbaseai-cli",
+      "sandbase_prefix=$(brew --prefix sandbaseai/tap/sandbaseai-cli)",
+      '"$sandbase_prefix/bin/sandbase" --version',
+      "sandbase --version",
+    ]);
     for (const command of ["type -a sandbase", "Get-Command sandbase.cmd -All", "brew upgrade sandbaseai/tap/sandbaseai-cli"]) {
       assert.ok(upgrade.includes(command));
     }
@@ -77,14 +84,15 @@ test("localized README setup links cover the client catalog by delivery method",
     }
     const installAt = text.indexOf("```sh\nnpm install -g");
     const beforeInstall = text.slice(0, installAt);
+    assert.ok(beforeInstall.includes(base + "windows/?client=" + (miniMaxExample ? "minimax-code" : "codex") + "#install"), file);
     assert.ok(beforeInstall.includes("Node.js 20") && beforeInstall.includes("node --version"), file);
     const recovery = miniMaxExample ? "?client=minimax-code#resume" : "#resume";
     assert.ok(text.includes(base + "windows/") && text.includes(base + recovery), file);
     const setup = text.slice(installAt);
     const commands = [...setup.matchAll(/```sh\n([\s\S]*?)\n```/g)].slice(0, 5).map(match => match[1]);
     assert.deepEqual(commands, [
-      "npm install -g @sandbaseai/cli@latest\nsandbase --version",
-      "brew install sandbaseai/tap/sandbaseai-cli\nsandbase --version",
+      "npm install -g @sandbaseai/cli@latest &&\nsandbase --version",
+      "brew install sandbaseai/tap/sandbaseai-cli &&\nsandbase --version",
       "sandbase catalog --client minimax-code",
       "sandbase connect --client minimax-code",
       "sandbase connect"
@@ -4553,6 +4561,10 @@ test("agent installer keeps setup and rollback separate from installation", asyn
   }
   for (const locale of ["", "zh/"]) assert.ok(index.includes("/cli/" + locale + "api-quota/#http-503"));
   assert.equal(blocks.filter(block => /^(brew|npm) install /m.test(block)).length, 2);
+  for (const installer of ["brew install sandbaseai/tap/sandbaseai-cli", "npm install -g @sandbaseai/cli@latest"]) {
+    assert.ok(blocks.includes(installer + " &&\nsandbase catalog --json"));
+  }
+  assert.ok(index.includes("npm install -g @sandbaseai/cli@latest &&\nsandbase --version &&\nsandbase catalog --json"));
   for (const action of ["connect", "doctor", "unregister"]) {
     const commands = blocks.filter(block => block.includes("sandbase " + action + " "));
     assert.deepEqual(commands, ["sandbase " + action + " --client codex"]);
