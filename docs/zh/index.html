@@ -103,7 +103,7 @@
     .step p { margin: 0; color: var(--muted); }
     .command { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; margin: 0; padding: 24px; overflow-x: auto; border-radius: var(--radius); background: var(--code); color: var(--code-text); font-size: clamp(0.78rem, 1.3vw, 0.95rem); box-shadow: var(--shadow); }
     .command .prompt { color: #d9ff43; }
-    .tools { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
+    .tools { overflow-wrap: anywhere; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
     .tool-primary { padding: clamp(28px, 5vw, 58px); border-radius: var(--radius); background: var(--accent); color: var(--accent-text); }
     .tool-primary h3 { max-width: 430px; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.08; letter-spacing: -0.04em; }
     .tool-primary code { display: inline-block; margin-top: 26px; padding: 6px 9px; border-radius: 0; background: rgb(0 0 0 / 0.16); }
@@ -119,7 +119,7 @@
     .final { padding: clamp(52px, 8vw, 92px); border-radius: var(--radius); background: var(--surface-2); text-align: center; }
     .final h2 { max-width: 790px; margin-inline: auto; }
     .final p { color: var(--muted); }
-    .final .button { margin-top: 12px; }
+    .final .button { margin-top: 12px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; padding-block: 34px; color: var(--muted); font-size: 0.88rem; }
     header nav a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
     header a[lang], footer a[lang] { min-width: 44px; justify-content: center; }
