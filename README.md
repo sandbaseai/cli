@@ -74,7 +74,7 @@ set up https://www.sandbase.ai/SKILL.md
 
 It reads the SandBase Skill, runs `connect` itself, and asks you to approve one browser sign-in.
 
-**Preview setup first** with Node.js 20+. The first run may download the CLI. It needs no global install and won’t sign you in or change your settings.
+**[View the Codex preview command](https://sandbaseai.github.io/cli/?client=codex&runner=npx#client-preview)** or run it below with Node.js 20+. The first run may download the CLI. It needs no global install and won’t sign you in or change your settings.
 
 ```sh
 npx -y @sandbaseai/cli@latest catalog --client codex
