@@ -66,7 +66,7 @@ async function choose(t: Target, env: Env, opts: ReturnType<typeof options>, tty
       const choices = await models(t.protocol, key!);
       if (!choices.length) throw new Error("No models found for " + t.protocol + ".");
       if (!model) {
-        const { search } = await import("@inquirer/prompts");
+        const { default: search } = await import("@inquirer/search");
         model = await search<string>({ message: t.name + " · Search models (" + t.protocol + ")",
           source: term => choices.filter(c => c.id.toLowerCase().includes((term ?? "").toLowerCase()))
             .map(c => ({ value: c.id, name: c.id + (c.price ? "  " + c.price : "") })) });
@@ -75,7 +75,7 @@ async function choose(t: Target, env: Env, opts: ReturnType<typeof options>, tty
     }
   }
   if (!mode && tty && !dry && !opts.yes) {
-    const { select } = await import("@inquirer/prompts");
+    const { default: select } = await import("@inquirer/select");
     mode = await select({ message: "How should " + t.name + " use SandBase?", choices: [
       ...(!t.defaultOnly && !current?.makeDefault ? [{ name: "Add provider, keep current default", value: "add" }] : []),
       { name: "Set as default", value: "default" },
@@ -103,7 +103,7 @@ async function choose(t: Target, env: Env, opts: ReturnType<typeof options>, tty
   if (dry) { console.log("Dry run. No files written or requests sent."); return 0; }
   if (!opts.yes) {
     if (!tty) throw new Error("Use --yes to confirm or --dry-run to preview.");
-    const { confirm } = await import("@inquirer/prompts");
+    const { default: confirm } = await import("@inquirer/confirm");
     if (!(await confirm({ message: "Apply these changes?", default: false }))) return 0;
   }
   await configure(t, env, next, false);
@@ -137,7 +137,7 @@ export async function runLLM(args: string[]) {
         else for (const r of rows) console.log([r.id.padEnd(13), r.status.padEnd(14), r.managed ?? "", r.executable ?? r.paths[0]].join("  "));
         return 0;
       }
-      const { checkbox } = await import("@inquirer/prompts");
+      const { default: checkbox } = await import("@inquirer/checkbox");
       selected = await checkbox<Target>({ message: "Choose agents (Space to select, Enter to continue)", required: true,
         choices: targets.map((t,i) => ({ disabled: opts.model && !compatible(t.protocol, opts.model) ? "incompatible protocol" : false, name: [t.name, rows[i]!.status, rows[i]!.managed].filter(Boolean).join(" · "), value: t }))
           .sort((a,b) => Number(a.name.includes("not detected")) - Number(b.name.includes("not detected"))) });
