@@ -972,6 +972,15 @@
       !/(?:^|[-/])(?:image|nano-banana|embedding|tts|audio|realtime|guard|transcribe)(?:[-.:]|$)/i.test(model);
   }
 
+  // Examples from the CLI protocol picker, not a guarantee of tool support.
+  function agentExamples(model) {
+    const names = ["OpenCode", "OpenClaw"];
+    if (/^openai\/(?:gpt-\d|o\d)/.test(model)) names.unshift("Codex");
+    if (model.startsWith("anthropic/claude-")) names.unshift("Claude Code");
+    if (model.startsWith("google/gemini-") && !model.includes(":")) names.unshift("Gemini CLI");
+    return names;
+  }
+
   function resultRow(item) {
     const upcoming = isUpcoming(item);
     const row = element("li", "");
@@ -1114,8 +1123,9 @@
       const panel = commands(item, validRecord, agentSetup);
       if (agentSetup) {
         const code = element("code", (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest llm --model " + item.name);
-        panel.append(element("p", t("Use this model with a coding agent. Set SANDBASE_API_KEY in your terminal, then select an agent.",
-          "将此模型接入编程助手。在终端设置 SANDBASE_API_KEY，再运行命令选择客户端。")),
+        const examples = agentExamples(item.name);
+        panel.append(element("p", t("CLI choices include " + examples.join(", ") + ". Set SANDBASE_API_KEY in your terminal, then run this command to choose an agent.",
+          "可选客户端包括 " + examples.join("、") + "。在终端设置 SANDBASE_API_KEY，再运行命令选择客户端。")),
           code, copyButton(t("Copy agent setup", "复制 Agent 配置命令"), code, item.name));
       }
       if (!upcoming && item.type === "llm" && tokens) {
