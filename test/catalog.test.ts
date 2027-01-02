@@ -762,6 +762,7 @@ test("homepage derives inspection commands from public links without copying oth
     "npx -y @sandbaseai/cli@latest llm --model demo/a:free",
     "npx.cmd -y @sandbaseai/cli@latest llm --model demo/a:free",
     "sandbase llm --model demo/a:free",
+    "npx.cmd -y @sandbaseai/cli@latest llm opencode --model demo/a:free --dry-run",
     base + "zh/?model=demo%2Fa%3Afree&extra=ignored#inspect",
     base + "catalog/#filters=q=demo%2Fa%3Afree",
     "python3 examples/python/import_catalog.py --show demo/a:free --json",
@@ -1279,6 +1280,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.deepEqual(copied, ["demo/chat:free",
     "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free",
     "sandbase_demo_chat_free", setup]);
+  const picker = commands[9]!.children[0]! as unknown as { value: string; onchange(): void };
+  picker.value = "opencode";
+  picker.onchange();
+  assert.equal(commands[10]!.textContent, "npx -y @sandbaseai/cli@latest llm opencode --model demo/chat:free --dry-run");
+  assert.equal(commands[11]!.textContent, "复制预览命令");
+  picker.value = "";
+  picker.onchange();
+  assert.equal(commands[10]!.textContent, setup);
   Object.assign(items[0]!, { description: "reasoning function_calling", tags: ["chat", "vision"] });
   items[1]!.tags.push("vision", "reasoning", "function_calling");
   for (const term of ["推理 视觉", "免费推理", "工具调用", "视觉模型 函数调用",
@@ -1649,6 +1658,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     ["python3 examples/python/import_catalog.py --show exa/search --json", "exa/search"],
     ["sandbase inspect `\r\n  exa/search --json", "exa/search"],
     ["npx.cmd -y @sandbaseai/cli@latest llm --model demo/audio", "demo/audio"],
+    ["sandbase llm opencode --model demo/audio --dry-run", "demo/audio"],
     ["sandbase llm --model demo/audio", "demo/audio"],
     ["sandbase inspect exa/search --client codex", "exa/search"],
     ["sandbase.cmd inspect --client=claude-code --name exa/search -j", "exa/search"],
@@ -4289,6 +4299,8 @@ test("editing an exact paid ID replaces a free estimate while restoring a shared
     ["npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest inspect \\\n a/b:free", "a/b:free"],
     ["sandbase inspect --name 'a/b", "", false],
     ["npx -y @sandbaseai/cli@latest llm --model a/b:free", "a/b:free"],
+    ["sandbase llm opencode --model a/b:free --dry-run", "a/b:free"],
+    ["sandbase llm opencode --model a/b --dry-run --test", "", false],
     ["sandbase llm --model a/b --model c/d", "", false],
     ["sandbase inspect -na/b -n c/d", "", false],
     ["sandbase inspect a/b\nsandbase inspect c/d", "", false],

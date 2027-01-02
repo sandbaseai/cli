@@ -126,18 +126,16 @@ test("catalog setup prompts only offer IDs accepted by the agent picker", async 
   }
 });
 
-test("catalog agent examples follow the CLI protocol picker", async () => {
+test("catalog previews match the complete CLI protocol picker", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
+  const { targets } = await import("../src/llm/command.js");
   const script = await readFile("docs/assets/catalog.js", "utf8");
-  const source = script.match(/function agentExamples\(model\) \{[\s\S]*?\n  \}/)?.[0];
+  const source = script.match(/function agentChoices\(model\) \{[\s\S]*?\n  \}/)?.[0];
   assert.ok(source);
-  const examples = runInNewContext("(" + source + ")") as (id: string) => string[];
+  const choices = runInNewContext("(" + source + ")") as (id: string) => [string, string][];
   for (const id of [chat, claude, gpt, gemini, gemini + ":free", "openai/o3", "openai/other"]) {
-    const names = examples(id);
-    for (const [name, protocol] of [["Codex", "responses"], ["Claude Code", "messages"],
-      ["Gemini CLI", "gemini"], ["OpenCode", "chat"], ["OpenClaw", "chat"]] as const) {
-      assert.equal(names.includes(name), compatible(protocol, id), name + " " + id);
-    }
+    const expected = targets.filter(t => compatible(t.protocol, id)).map(t => [t.name, t.id]);
+    assert.deepEqual(JSON.parse(JSON.stringify(choices(id))).sort(), expected.sort(), id);
   }
 });

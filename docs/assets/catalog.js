@@ -344,7 +344,8 @@
     button.ariaLabel = label + " · " + name;
     button.ariaLive = "polite";
     let timer;
-    button.resetFeedback = () => {
+    button.resetFeedback = (nextLabel = label) => {
+      label = nextLabel;
       if (clearCopyFeedback === button.resetFeedback) clearCopyFeedback = undefined;
       clearTimeout(timer);
       button.textContent = label;
@@ -973,13 +974,51 @@
       !/(?:^|[-/])(?:image|nano-banana|embedding|tts|audio|realtime|guard|transcribe)(?:[-.:]|$)/i.test(model);
   }
 
-  // Examples from the CLI protocol picker, not a guarantee of tool support.
-  function agentExamples(model) {
-    const names = ["OpenCode", "OpenClaw"];
-    if (/^openai\/(?:gpt-\d|o\d)/.test(model)) names.unshift("Codex");
-    if (model.startsWith("anthropic/claude-")) names.unshift("Claude Code");
-    if (model.startsWith("google/gemini-") && !model.includes(":")) names.unshift("Gemini CLI");
-    return names;
+  // Keep in sync with the CLI picker. Protocol compatibility does not guarantee tool support.
+  function agentChoices(model) {
+    const choices = [
+      ["OpenCode", "opencode"], ["OpenClaw", "openclaw"], ["Aider", "aider"],
+      ["Cline CLI", "cline"], ["Continue CLI", "continue"], ["Crush", "crush"],
+      ["DeepSeek Harness", "dsh"], ["Factory Droid", "droid"], ["Goose", "goose"],
+      ["Hermes", "hermes"], ["Kilo Code", "kilo"], ["MiniMax Mini-Agent", "miniagent"],
+      ["Qwen Code", "qwen"]
+    ];
+    if (/^openai\/(?:gpt-\d|o\d)/.test(model)) choices.unshift(["Codex", "codex"]);
+    if (model.startsWith("anthropic/claude-")) choices.unshift(["Claude Code", "claude"]);
+    if (model.startsWith("google/gemini-") && !model.includes(":")) {
+      choices.unshift(["Gemini CLI", "gemini"], ["Antigravity CLI", "antigravity"]);
+    }
+    return choices;
+  }
+
+  function agentCommands(panel, model) {
+    const prefix = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest llm ";
+    const setup = prefix + "--model " + model;
+    const code = element("code", setup);
+    const copy = copyButton(t("Copy agent setup", "复制 Agent 配置命令"), code, model);
+    const label = element("label", t("Preview a client or configure interactively", "预览客户端配置或交互式接入"));
+    const picker = element("select", "");
+    picker.autocomplete = "off";
+    const choices = agentChoices(model);
+    for (const [name, id] of [[t("Interactive setup", "交互式接入"), ""], ...choices]) {
+      const option = element("option", name);
+      option.value = id;
+      picker.append(option);
+    }
+    const instructions = t("Set SANDBASE_API_KEY in your terminal, then run this command to choose an agent.",
+      "在终端设置 SANDBASE_API_KEY，再运行命令选择客户端。");
+    const hint = element("span", instructions);
+    hint.ariaLive = "polite";
+    picker.onchange = () => {
+      const agent = choices.find(([, id]) => id === picker.value);
+      copyRevision++;
+      copy.resetFeedback(agent ? t("Copy preview command", "复制预览命令") : t("Copy agent setup", "复制 Agent 配置命令"));
+      code.textContent = agent ? prefix + agent[1] + " --model " + model + " --dry-run" : setup;
+      hint.textContent = agent ? t("Preview without a key. No configuration changes or model calls.",
+        "免密钥预览，不修改配置，也不调用模型。") : instructions;
+    };
+    label.append(picker, hint);
+    panel.append(label, code, copy);
   }
 
   function resultRow(item) {
@@ -1122,13 +1161,7 @@
       }
       const agentSetup = !upcoming && item.type === "llm" && supportsAgentSetup(item.name);
       const panel = commands(item, validRecord, agentSetup);
-      if (agentSetup) {
-        const code = element("code", (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest llm --model " + item.name);
-        const examples = agentExamples(item.name);
-        panel.append(element("p", t("CLI choices include " + examples.join(", ") + ". Set SANDBASE_API_KEY in your terminal, then run this command to choose an agent.",
-          "可选客户端包括 " + examples.join("、") + "。在终端设置 SANDBASE_API_KEY，再运行命令选择客户端。")),
-          code, copyButton(t("Copy agent setup", "复制 Agent 配置命令"), code, item.name));
-      }
+      if (agentSetup) agentCommands(panel, item.name);
       if (!upcoming && item.type === "llm" && tokens) {
         const stamp = index?.generated_at;
         const fragment = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp)
@@ -1331,7 +1364,8 @@
     }
     if (offlinePrefix.test(value)) return offlineInspection(value)?.id || value;
     const cli = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+([^\r\n]+)$/.exec(value)?.[1];
-    const agent = /^llm[ \t]+--model[ \t]+([^\s]+)$/.exec(cli || "");
+    const agent = /^llm[ \t]+--model[ \t]+([^\s]+)$/.exec(cli || "") ||
+      /^llm[ \t]+[a-z0-9-]+[ \t]+--model[ \t]+([^\s]+)[ \t]+--dry-run$/.exec(cli || "");
     if (agent) return safeId(agent[1]) ? agent[1] : value;
     const inspect = /^inspect([ \t].+)$/.exec(cli || "");
     // A client selects credentials in the CLI, never a different catalog ID.
