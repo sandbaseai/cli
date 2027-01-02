@@ -1025,6 +1025,40 @@ test("Windows recovery keeps one client and model across language switches", asy
   }
 });
 
+test("quota search accepts bilingual task phrases and still rejects partial commands", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/setup.js", "utf8");
+  const ids = ["douyin/video-comments", "douyin/comment-replies", "bilibili/comments", "weibo/hot-search"];
+  const vendors = ["Douyin", "Douyin", "Bilibili", "Weibo"];
+  const filter = { value: "", oninput() {} };
+  class Option {
+    value: string;
+    constructor(value: string) { this.value = value; }
+  }
+  const options = [new Option("")];
+  const select = { options, replaceChildren(first: Option, ...groups: Option[][]) {
+    options.splice(0, options.length, first, ...groups.flat());
+  } };
+  const picker = { querySelector: (key: string) => key === "select" ? select : key === "#quota-filter" ? filter : {} };
+  for (const lang of ["en", "zh-CN"]) {
+    const document = {
+      documentElement: { lang }, querySelectorAll: () => [],
+      createElement: () => Object.assign([], { append: Array.prototype.push }),
+      querySelector: (key: string) => key === "#quota-picker" ? picker : key === "#quota-command" ? {} :
+        key === "#quota-eligibility" ? { textContent: JSON.stringify({ ids, vendors }) } : null
+    };
+    runInNewContext(script, { document, Option, location: new URL("https://example.org/api-quota/"), URL, URLSearchParams });
+    for (const [query, expected] of [["free API comments", 3], ["抖音免费接口评论", 2],
+      ["Douyin comments", 2], ["B站评论", 1], ["微博热搜", 1], ["sandbase inspect douyin/video", 0],
+      ["sandbase inspect douyin/video-comments", 1], ["", 4]] as const) {
+      filter.value = query;
+      filter.oninput();
+      assert.equal(options.length - 1, expected, query);
+    }
+  }
+});
+
 test("localized guide inspection keeps one model ID on local links only", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
