@@ -439,20 +439,36 @@
   const preference = "sandbase.inspect.npx";
   const temporary = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest";
   function bindRunner(toggle, render) {
+    function refresh() {
+      // A copied link may open outside this tab's session storage.
+      for (const link of document.querySelectorAll("a[data-model-link]")) {
+        const url = new URL(link.href);
+        if (url.origin !== location.origin) continue;
+        const home = clientGuide && url.pathname === new URL("../../", location.href).pathname &&
+          knownClients.has(url.searchParams.get("client"));
+        if (!link.dataset?.guide && !(clientGuide && link.lang) && !home) continue;
+        if (toggle.checked) url.searchParams.set("runner", "npx");
+        else url.searchParams.delete("runner");
+        link.href = url.href;
+      }
+      render();
+    }
+
     function restore() {
       try { toggle.checked = sessionStorage.getItem(preference) === "1"; }
       catch { toggle.checked = false; }
-      render();
+      refresh();
     }
     toggle.onchange = () => {
       try {
         if (toggle.checked) sessionStorage.setItem(preference, "1");
         else sessionStorage.removeItem(preference);
       } catch { /* Keep the switch usable without storage. */ }
-      render();
+      refresh();
     };
     // A catalog preview can open in a new tab without the original runner preference.
-    if (client && params.getAll("client").length === 1 && knownClients.has(params.get("client")) &&
+    const validClient = client && params.getAll("client").length === 1 && knownClients.has(params.get("client"));
+    if ((validClient || clientGuide) &&
         params.getAll("runner").length === 1 && params.get("runner") === "npx") {
       toggle.checked = true;
       toggle.onchange();
