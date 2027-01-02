@@ -16,6 +16,8 @@ npx -y @sandbaseai/cli@latest catalog --client codex
 
 Copy the `connect` and `doctor` commands with the IDs shown in the preview. To preview another client, replace `codex` with a full name like `"Claude Code"` or omit `--client codex` to list all clients. If PowerShell blocks npm scripts, follow the [Windows guide](https://sandbaseai.github.io/cli/windows/) for npx.cmd.
 
+### npm mirror E404
+
 If a mirror returns `E404` for the CLI archive and your network permits public npm access, retry with these one-off registry settings.
 
 ```sh
@@ -23,7 +25,21 @@ npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version
 npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --client codex
 ```
 
-These checks leave the CLI uninstalled globally. If installation below hits the same mirror error, run `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`.
+The preview omits `--registry` from the commands it prints. If you still need public npm, keep this option on each command. Use `npx.cmd` if PowerShell blocks scripts.
+
+Run this only when ready to configure Codex. It writes client settings and may prompt for browser sign-in.
+
+```sh
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest connect --client codex
+```
+
+After setup succeeds, restart Codex and check the connection.
+
+```sh
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest doctor --client codex
+```
+
+No global install is required. If installation below hits the same mirror error, run `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`.
 
 ## Configure a single application
 

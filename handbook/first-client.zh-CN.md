@@ -16,6 +16,8 @@ npx -y @sandbaseai/cli@latest catalog --client codex
 
 从预览中复制 `connect` 和 `doctor` 命令，保留其中的客户端 ID。预览时可把 `codex` 换成 `"Claude Code"` 等完整名称，或去掉 `--client codex` 查看全部客户端。PowerShell 若拦截 npm 脚本，请按 [Windows 指南](https://sandbaseai.github.io/cli/zh/windows/) 使用 npx.cmd。
 
+### npm 镜像 E404
+
 如果镜像下载 CLI 压缩包时返回 `E404`，且允许使用 npm 官方源，可用下面的命令重试。仅对本次命令生效。
 
 ```sh
@@ -23,7 +25,21 @@ npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version
 npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest catalog --client codex
 ```
 
-这两条命令不会全局安装 CLI。下一步安装时如果同样遇到镜像错误，运行 `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`。
+预览输出中的命令不会保留 `--registry`。如果仍需使用官方源，请在每条命令中保留这个选项。PowerShell 若拦截脚本，请将 `npx` 换成 `npx.cmd`。
+
+确认要配置 Codex 后再运行下一条命令。它会写入客户端配置，可能需要浏览器登录。
+
+```sh
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest connect --client codex
+```
+
+连接成功后，重启 Codex 并检查连接。
+
+```sh
+npx --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest doctor --client codex
+```
+
+以上命令无需全局安装。下一步安装时如果同样遇到镜像错误，运行 `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest`。
 
 ## 只配置选中的应用
 
