@@ -438,6 +438,12 @@
 
   const preference = "sandbase.inspect.npx";
   const temporary = (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest";
+  // Keep the address bar shareable even when the recipient has no session storage.
+  function setRunnerParam(url, enabled) {
+    if (enabled) url.searchParams.set("runner", "npx");
+    else url.searchParams.delete("runner");
+  }
+  let syncRunnerLinks;
   function bindRunner(toggle, render) {
     function refresh() {
       // A copied link may open outside this tab's session storage.
@@ -447,11 +453,16 @@
         const home = clientGuide && url.pathname === new URL("../../", location.href).pathname &&
           knownClients.has(url.searchParams.get("client"));
         if (!link.dataset?.guide && !(clientGuide && link.lang) && !home) continue;
-        if (toggle.checked) url.searchParams.set("runner", "npx");
-        else url.searchParams.delete("runner");
+        setRunnerParam(url, toggle.checked);
         link.href = url.href;
       }
       render();
+      if (clientGuide && /^https?:$/.test(location.protocol)) {
+        const url = new URL(location.href);
+        setRunnerParam(url, toggle.checked);
+        if (url.href !== location.href) history.replaceState(history.state, "", url);
+      }
+      syncRunnerLinks?.();
     }
 
     function restore() {
@@ -472,10 +483,6 @@
         params.getAll("runner").length === 1 && params.get("runner") === "npx") {
       toggle.checked = true;
       toggle.onchange();
-      // Consume the hint so a later manual switch survives a reload.
-      const url = new URL(location.href);
-      url.searchParams.delete("runner");
-      if (url.protocol === "https:" || url.protocol === "http:") history.replaceState(history.state, "", url);
     } else {
       restore();
     }
@@ -1218,6 +1225,7 @@
       if (enabled && (values.length !== 1 || values[0] !== value)) url.searchParams.set(key, value);
       else if (!enabled && values.includes(value)) url.searchParams.delete(key);
     }
+    setRunnerParam(url, client.value && npx?.checked);
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
     if (fromQuota) {
@@ -1294,6 +1302,7 @@
       const next = new URL(base);
       if (quotaReturn() && !preview) next.searchParams.set("return", "quota");
       if (client.value) next.searchParams.set("client", client.value);
+      setRunnerParam(next, client.value && npx?.checked);
       if (exampleLanguage !== "python") next.searchParams.set("lang", exampleLanguage);
       if (preview) next.searchParams.set("model", "exa/search");
       else if (keepModel) {
@@ -1388,6 +1397,8 @@
   window.addEventListener("pageshow", event => {
     if (event.persisted) restoreLocation();
   });
+  // The runner is bound before the language links and pricing data are initialized.
+  syncRunnerLinks = syncLanguageLinks;
   restoreLocation();
   const picker = document.querySelector("#client-picker");
   const fallback = document.querySelector("#client-fallback");

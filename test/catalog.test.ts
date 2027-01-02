@@ -682,9 +682,11 @@ test("homepage derives inspection commands from public links without copying oth
   assert.equal(previewCommand, "sandbase catalog --client codex");
   assert.ok(switchPreview);
   switchPreview();
+  assert.equal(location.searchParams.get("runner"), "npx");
   assert.equal(previewCommand, "npx -y @sandbaseai/cli@latest catalog --client codex");
   assert.equal(npx.checked, true);
   connectRunner.click();
+  assert.equal(location.searchParams.has("runner"), false);
   assert.equal(previewCommand, "sandbase catalog --client codex");
   Object.assign(picker, { selectedOptions: [] });
   assert.equal(picker.value, "codex");
@@ -4472,9 +4474,11 @@ test("switching guide launchers clears completed and pending copy feedback", asy
       return node;
     }
   };
+  const guideLocation = new URL("https://example.org/guides/codex/#verify");
   let write = async () => {};
   runInNewContext(await readFile("docs/assets/setup.js", "utf8"), {
-    document, URL, URLSearchParams, location: new URL("https://example.org/guides/codex/"),
+    document, URL, URLSearchParams, location: guideLocation,
+    history: { replaceState(_: unknown, title: string, url: URL) { guideLocation.href = url.href; } },
     window: { addEventListener() {} }, navigator: { clipboard: { writeText: () => write() } },
     setTimeout: () => 1, clearTimeout() {}
   });
@@ -4486,6 +4490,7 @@ test("switching guide launchers clears completed and pending copy feedback", asy
   toggle.onchange();
   assert.equal(check.textContent, label);
   assert.equal(version.textContent, "npx -y @sandbaseai/cli@latest --version");
+  assert.equal(guideLocation.href, "https://example.org/guides/codex/?runner=npx#verify");
   assert.equal(alternate.href, "https://example.org/zh/guides/codex/?runner=npx");
   assert.equal(setupLink.href, "https://example.org/?client=codex&runner=npx#connect");
   assert.equal(unrelated.href, "https://example.org/api-key/?client=codex");
