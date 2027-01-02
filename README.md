@@ -87,7 +87,7 @@ If PowerShell blocks `npx.ps1`, use `npx.cmd`. [Check Node.js and installation p
 
 </details>
 
-For another client, replace `codex` with its full name, such as `"Claude Code"`. To connect, copy the command from the preview. It includes the required client ID.
+For another client, replace `codex` with its full name, such as `"Claude Code"`. To connect, copy the command from the preview. It includes the required client ID. [Getting E404 from an npm mirror?](https://github.com/sandbaseai/cli/blob/main/handbook/first-client.md#npm-mirror-e404)
 
 For a global install, use npm or Homebrew.
 

@@ -81,7 +81,7 @@ npx.cmd -y @sandbaseai/cli@latest catalog --client codex
 
 </details>
 
-使用其他客户端时，把 `codex` 换成完整名称，例如 `"Claude Code"`。连接时请复制预览中的命令，其中已填好客户端 ID。
+使用其他客户端时，把 `codex` 换成完整名称，例如 `"Claude Code"`。连接时请复制预览中的命令，其中已填好客户端 ID。 [npm 镜像报 E404？](https://github.com/sandbaseai/cli/blob/main/handbook/first-client.zh-CN.md#npm-镜像-e404)
 
 如需全局安装，选择 npm 或 Homebrew 即可。
 
