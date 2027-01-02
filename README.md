@@ -91,8 +91,10 @@ For another client, replace `codex` with its full name, such as `"Claude Code"`.
 
 For a global install, use npm or Homebrew.
 
+macOS / Linux · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=codex#install)
+
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g @sandbaseai/cli@latest &&
 sandbase --version
 ```
 
@@ -101,7 +103,7 @@ If a mirror returns `E404` for the CLI archive and your network permits public n
 Or install the official Homebrew formula on macOS or Linux:
 
 ```sh
-brew install sandbaseai/tap/sandbaseai-cli
+brew install sandbaseai/tap/sandbaseai-cli &&
 sandbase --version
 ```
 

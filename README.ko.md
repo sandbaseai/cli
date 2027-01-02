@@ -33,8 +33,10 @@ set up https://www.sandbase.ai/SKILL.md
 
 npm으로 설치하려면 **Node.js 20 이상**이 필요합니다. 버전 확인 명령은 `node --version`입니다.
 
+macOS / Linux · [Windows PowerShell](https://sandbaseai.github.io/cli/windows/?client=minimax-code#install)
+
 ```sh
-npm install -g @sandbaseai/cli@latest
+npm install -g @sandbaseai/cli@latest &&
 sandbase --version
 ```
 
@@ -54,7 +56,7 @@ npx.cmd -y @sandbaseai/cli@latest catalog --client minimax-code
 macOS 또는 Linux에서는 공식 Homebrew Formula로 설치할 수도 있습니다.
 
 ```sh
-brew install sandbaseai/tap/sandbaseai-cli
+brew install sandbaseai/tap/sandbaseai-cli &&
 sandbase --version
 ```
 
