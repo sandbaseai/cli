@@ -3872,6 +3872,14 @@ test("data API quota guides distinguish eligibility from remaining calls without
     for (const text of ["upstream_error", "inspect", "sandbase runs list", "sandbase runs get -r RUN_ID", "UTC", "upstream_trace", 'id="trace-reader" hidden', 'id="trace-paste"', 'id="trace-result" hidden']) {
       assert.ok(recovery.includes(text), text);
     }
+    const sdkExamples = (html: string) => [...html.split('id="trace-help"')[1]!.split('<label for="trace-paste">')[0]!
+      .matchAll(/<pre data-copy="[^"]+"><code>([\s\S]*?)<\/code><\/pre>/g)].map(match => match[1]);
+    const snippets = sdkExamples(recovery);
+    assert.deepEqual(snippets, sdkExamples(freePage));
+    assert.equal(snippets.length, 3);
+    for (const key of ["err.request_utc", "err.requestUtc", "err.RequestUTC"]) {
+      assert.ok(snippets.some(code => code?.includes(key)));
+    }
     assert.ok(guide.includes('assets/free-trace.js?v='));
     for (const key of ["pricing.free_quota", "free_api_quota", "remaining", "daily_limit", "resets_at"]) {
       assert.ok(guide.includes("<code>" + key + "</code>"));

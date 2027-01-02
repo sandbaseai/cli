@@ -73,7 +73,7 @@
   const originals = new Map();
   function renderLaunchers() {
     for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .search-guide pre[data-copy] code, .client-guide main code, .install-commands code, #compat pre code")) {
-      if (code.closest?.("#trace-result")) continue;
+      if (code.closest?.("#trace-reader")) continue;
       if (!originals.has(code)) originals.set(code, code.textContent);
       const text = originals.get(code);
       code.textContent = windows ? text.replace(/^(npm|npx|sandbase) /gm, "$1.cmd ") : text;
@@ -294,7 +294,7 @@
   if (knownClients.has(selected)) {
     const commands = document.querySelectorAll(".quota-guide pre[data-copy] code, .quota-guide code[data-run-check], .search-guide pre[data-copy] code");
     for (const code of commands) {
-      if (code.closest?.("#trace-result")) continue;
+      if (code.closest?.("#trace-reader")) continue;
       const command = originals.get(code) ?? code.textContent;
       originals.set(code, command + " --client " + selected);
     }
