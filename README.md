@@ -17,7 +17,8 @@
 
 <p align="center">
   <a href="https://sandbaseai.github.io/cli/#install">Install CLI</a> ·
-  <a href="https://sandbaseai.github.io/cli/guides/">Find your client</a> ·
+  <a href="https://sandbaseai.github.io/cli/guides/">Connect MCP tools</a> ·
+  <a href="https://github.com/sandbaseai/cli#use-sandbase-as-your-agents-model-provider">Configure a model</a> ·
   <a href="https://sandbaseai.github.io/cli/catalog/">Search without sign-in</a>
 </p>
 

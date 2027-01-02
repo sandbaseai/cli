@@ -27,8 +27,18 @@
     return { row, link, name: normalize(link.textContent), id, normalizedId: normalize(id) };
   });
 
+  const providerGuides = new Map([
+    ["codex", "codex"], ["claude", "claude-code"], ["gemini", "gemini-cli"],
+    ["hermes", "hermes"], ["openclaw", "openclaw"]
+  ]);
+
   // Match only a standalone command. Navigation always uses the existing guide links.
   function pastedCommand() {
+    const preview = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+llm[ \t]+([a-z0-9-]+)[ \t]+--dry-run$/.exec(input.value.trim());
+    if (preview) {
+      const id = providerGuides.get(preview[1]);
+      return id ? [preview[0], "llm", id] : null;
+    }
     return /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor|runs list)[ \t]+--client(?:=|[ \t]+)([a-z0-9-]+)$/.exec(input.value.trim());
   }
 
@@ -47,7 +57,7 @@
   // Match a public setup URL to a local row. Never navigate to the pasted URL.
   function selection() {
     const command = pastedCommand();
-    if (command) return { id: command[2], verify: command[1] === "doctor", interrupted: command[1] === "runs list",
+    if (command) return { id: command[2], provider: command[1] === "llm", verify: command[1] === "doctor", interrupted: command[1] === "runs list",
       npx: command[0].startsWith("npx"), windows: /\.cmd\s/.test(command[0]) };
     const value = input.value.trim();
     if (!/^https:\/\//i.test(value) || /\s/.test(value)) return;
@@ -62,6 +72,7 @@
     if (!rows.some(item => item.id === id && (!path[1] || guides.contains(item.row)))) return;
     const shells = url.searchParams.getAll("shell");
     return { id, verify: url.hash === "#verify", missing: url.hash === "#missing-tools",
+      provider: url.hash === "#model-provider" && [...providerGuides.values()].includes(id),
       interrupted: url.hash === "#interrupted-run",
       npx: url.searchParams.getAll("runner").length === 1 && url.searchParams.get("runner") === "npx",
       windows: shells.length === 1 && shells[0] === "cmd" };
@@ -83,15 +94,16 @@
     const query = clientQuery(input.value);
     const exact = match?.id || aliases.get(query);
     let count = 0;
-    for (const { row, name, id, normalizedId } of rows) {
+    for (const { row, link: primary, name, id, normalizedId } of rows) {
       row.hidden = exact ? id !== exact : !(name.includes(query) || normalizedId.includes(query));
       if (row.closest("[data-diagnostics]")) {
         row.hash = match?.verify && !row.hidden ? "#verify" : "#connect";
       }
-      if (!row.hidden && (match?.windows || match?.npx)) {
+      if (!row.hidden && (match?.windows || match?.npx || match?.provider)) {
         for (const link of row.matches("a") ? [row] : row.querySelectorAll("a")) {
           const url = new URL(link.href);
           inferredLinks.set(link, link.href);
+          if (match.provider && link === primary) url.hash = "model-provider";
           if (match.windows) url.searchParams.set("shell", "cmd");
           if (match.npx) url.searchParams.set("runner", "npx");
           link.href = url.href;
@@ -115,7 +127,9 @@
       const { row, link } = rows.find(({ row }) => !row.hidden);
       const name = link.textContent.trim();
       const section = sectionLink(row, match);
-      openGuide.textContent = section && match.interrupted
+      openGuide.textContent = match?.provider
+        ? (zh ? "预览 " + name + " 模型配置" : "Preview model setup for " + name)
+        : section && match.interrupted
         ? (zh ? "查看 " + name + " 中断任务的查询步骤" : "Check interrupted runs for " + name)
         : section && match.missing
         ? (zh ? "排查 " + name + " 工具缺失" : "Find missing tools in " + name)

@@ -4422,6 +4422,43 @@ test("opening a client command keeps its runner without saving the query", async
   assert.equal(prefs.size, 0);
 });
 
+test("model preview commands lead to the matching local provider guide", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const { readFile } = await import("node:fs/promises");
+  const script = await readFile("docs/assets/client-directory.js", "utf8");
+  for (const [slug, agent] of guideProviders) {
+    let filter = () => {};
+    const input = { value: "", addEventListener(name: string, fn: () => void) {
+      if (name === "input") filter = fn;
+    } };
+    const open = { hidden: false, textContent: "" };
+    const href = "https://sandbaseai.github.io/cli/guides/" + slug + "/";
+    const link = { href, textContent: slug };
+    const row = { querySelector: () => link, querySelectorAll: () => [link],
+      matches: () => false, closest() {}, addEventListener() {} };
+    const guides = { children: [row], querySelector: () => row, contains: () => true };
+    const document = {
+      documentElement: { lang: "en" },
+      getElementById: (id: string) => id === "client-query" ? input : id === "client-open" ? open : { nextElementSibling: {} },
+      querySelector: (s: string) => s === ".walkthroughs" ? guides : { nextElementSibling: {} },
+      querySelectorAll: () => []
+    };
+    runInNewContext(script, { document, URL, window: { addEventListener() {} } });
+    const cmd = "npx.cmd -y @sandbaseai/cli@latest llm " + agent + " --dry-run";
+    input.value = cmd;
+    filter();
+    assert.equal(link.href, href + "?shell=cmd&runner=npx#model-provider");
+    assert.match(open.textContent, /Preview model setup/);
+    input.value = href + "#model-provider";
+    filter();
+    assert.equal(link.href, input.value);
+    input.value = cmd + " --test";
+    filter();
+    assert.equal(open.hidden, true);
+    assert.equal(link.href, href);
+  }
+});
+
 test("npm exec catalog hints work without a global CLI", () => {
   const previous = process.env.npm_command;
   try {
