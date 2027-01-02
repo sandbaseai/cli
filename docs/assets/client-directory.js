@@ -39,7 +39,11 @@
       const id = providerGuides.get(preview[1]);
       return id ? [preview[0], "llm", id] : null;
     }
-    return /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor|runs list)[ \t]+--client(?:=|[ \t]+)([a-z0-9-]+)$/.exec(input.value.trim());
+    const match = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor|runs list)[ \t]+(?:(--dry-run)[ \t]+)?--client(?:=|[ \t]+)([a-z0-9-]+)(?:[ \t]+(--dry-run))?$/.exec(input.value.trim());
+    if (!match) return null;
+    const [command, action, before, id, after] = match;
+    if ((before && after) || ((before || after) && action !== "connect")) return null;
+    return [command, action, id];
   }
 
   // Apply the runner only when the matching guide is opened. Never store the pasted text.
