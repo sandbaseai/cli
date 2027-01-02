@@ -1529,6 +1529,12 @@
     }
     const amazon = /^(?:亚马逊|amazon)(商品搜索|商品详情|商品评论|商品评价|评论|评价)$/.exec(tokens.join(""));
     if (amazon) tokens.splice(0, tokens.length, amazon[1].startsWith("商品") ? amazon[1] : "商品" + amazon[1], "vendor:amazon");
+    // Scope free DeepSeek requests to its namespace, even without Chinese word breaks.
+    const deepseek = tokens.join(" ").replace("深度求索", "deepseek");
+    const version = /^(?:免费版? *|free )deepseek *(v\d+(?:\.\d+)?(?: flash)?)$/.exec(deepseek);
+    if (version || /^(?:(?:免费版? *|free )deepseek(?: *模型| models?)?|deepseek(?: *免费(?:版|模型)?| free(?: models?)?|:free))$/.test(deepseek)) {
+      tokens = ["免费大模型", ...(version ? version[1].split(" ") : []), "vendor:deepseek"];
+    }
     const vendorSlug = /^vendor:([a-z0-9][a-z0-9._-]*)$/.exec(tokens.at(-1))?.[1];
     if (vendorSlug) tokens.pop();
     // Match generated GitHub headings before interpreting words such as "free" as filters.
