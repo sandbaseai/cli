@@ -20,11 +20,13 @@ const usage = `Usage:
   sandbase setup [--client <client>]            Refresh the local MCP bridge and SandBase Skill after an update, then test connectivity
   sandbase doctor [--client <client>]           Check local configuration and make one real round trip to SandBase
   sandbase unregister [--client <client>]       Remove SandBase-managed local state
+  sandbase docs [--zh]                        Print English or Chinese documentation links
   sandbase help <command>                     Show command help without running it
   sandbase --version
 
 ${agentUsage}
 
+Guides: https://sandbaseai.github.io/cli/
 Clients: ${clientList()}`;
 
 if (command === "--version" || command === "-v" || command === "version") { console.log(cliVersion()); process.exit(0); }
@@ -34,6 +36,26 @@ if (!command && process.stdin.isTTY && process.stdout.isTTY) {
   process.exit(0);
 }
 if (!command || command === "--help" || command === "-h" || command === "help") { console.log(usage); process.exit(command ? 0 : 2); }
+if (command === "docs") {
+  const zh = args.length === 1 && args[0] === "--zh";
+  if (args.length && !zh) {
+    const help = args.includes("--help") || args.includes("-h");
+    const message = "Usage: sandbase docs [--zh]\nPrint documentation links without opening a browser. Use --zh for Chinese.";
+    if (help) console.log(message);
+    else console.error(message);
+    process.exit(help ? 0 : 2);
+  }
+  const root = "https://sandbaseai.github.io/cli/" + (zh ? "zh/" : "");
+  const topics = [
+    ["Install or upgrade", "安装与升级", "#install"],
+    ["Windows PowerShell", "Windows PowerShell", "windows/"],
+    ["Connect an MCP client", "连接 MCP 客户端", "guides/"],
+    ["Browse models and APIs", "搜索模型和 API", "catalog/"],
+    ["Check SDKs offline", "离线检查 SDK", "sdk-offline/"],
+  ];
+  for (const [en, cn, path] of topics) console.log((zh ? cn : en) + "  " + root + path);
+  process.exit(0);
+}
 const commandHelp = new Map([
   ["catalog", "sandbase catalog [--client <id> | --json]\nExample: sandbase catalog --client codex\nYou can also preview an exact display name, such as sandbase catalog --client \"MiniMax Code\".\nList supported AI clients offline. Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\"."],
   ["setup", "sandbase setup [--client <id>]\nRefresh the shared MCP bridge, update managed Skills and test connected clients. To sign in, use sandbase connect."],
