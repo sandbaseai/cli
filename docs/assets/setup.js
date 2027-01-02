@@ -87,6 +87,11 @@
   if (windows) renderLaunchers();
   const validId = value => value.length <= 160 && /^[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\/[a-zA-Z0-9._:-]+)+$/.test(value)
     && !value.split("/").some(part => part === "." || part === "..");
+  const validReference = value => validId(value) ||
+    (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
+  function toolFor(name) {
+    return "sandbase_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "");
+  }
   const freeLookup = document.querySelector("#free-lookup");
   const model = ids.length === 1 && validId(ids[0]) && (!freeLookup || ids[0].endsWith(":free")) ? ids[0] : "";
   const clients = params.getAll("client");
@@ -301,7 +306,9 @@
     const snapshot = document.querySelector("#quota-eligibility");
     if (picker && snapshot) {
       const select = picker.querySelector("select");
-      const { ids, vendors } = JSON.parse(snapshot.textContent);
+      const { ids, vendors, ambiguousTools = [] } = JSON.parse(snapshot.textContent);
+      const tools = new Map(ids.map(id => [toolFor(id), id]));
+      for (const tool of ambiguousTools) tools.delete(tool);
       const filter = picker.querySelector("#quota-filter");
       const matches = picker.querySelector("#quota-matches");
       const submit = picker.querySelector("button");
@@ -312,18 +319,22 @@
         if (query?.endsWith(" free API")) labels.set(query.slice(0, -" free API".length), link.firstChild.textContent.trim());
       }
       function showOptions() {
-        const query = filter.value.trim().toLowerCase();
+        const raw = filter.value.trim();
+        const ref = raw && inspectionId(raw);
+        const query = raw.toLowerCase();
         const terms = query
           .replaceAll("评论", " comment ").replaceAll("视频", " video ").replaceAll("搜索", " search ")
           .split(/\s+/).filter(Boolean);
         const groups = new Map();
-        const exact = ids.find(id => id.toLowerCase() === query);
+        const exact = tools.get(ref) || ids.find(id => id.toLowerCase() === (ref || raw).toLowerCase());
+        // A pasted command or URL must never select an API by partial match.
+        const strict = (ref && ref !== raw) || /^(?:sandbase_|https?:|(?:sandbase|npx|py|python3)\b)/i.test(raw);
         ids.forEach((id, i) => {
           if (!validId(id)) return;
           const vendor = vendors[i];
           const label = labels.get(vendor) || vendor;
           const text = (id + " " + vendor + " " + label).toLowerCase();
-          if (exact ? id !== exact : !terms.every(term => text.includes(term))) return;
+          if (exact ? id !== exact : strict || !terms.every(term => text.includes(term))) return;
           if (!groups.has(vendor)) {
             const group = document.createElement("optgroup");
             group.label = label;
@@ -755,8 +766,6 @@
     publicNpm.onchange();
   }
   // Parse public links as text only. Never follow a URL or run a pasted command.
-  const validReference = value => validId(value) ||
-    (value.length <= 169 && /^sandbase_[a-z0-9]+(?:_[a-z0-9]+)*$/.test(value));
   function validModelFields(fields) {
     for (const [key, item] of fields) {
       if (!["model", "lang", "python", "client", "shell"].includes(key) || fields.getAll(key).length !== 1 ||
@@ -854,7 +863,7 @@
     if (!toolOwners) {
       toolOwners = new Map();
       for (const name of examples.keys()) {
-        const tool = "sandbase_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "");
+        const tool = toolFor(name);
         toolOwners.set(tool, toolOwners.has(tool) ? null : name);
       }
     }
