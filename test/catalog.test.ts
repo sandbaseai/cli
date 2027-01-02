@@ -4094,6 +4094,9 @@ test("both offline SDK guides keep every copied check at the repository root", a
   const { readFile } = await import("node:fs/promises");
   for (const lang of ["", "zh/"]) {
     const page = await readFile("docs/" + lang + "sdk-offline/index.html", "utf8");
+    assert.ok(page.includes("go -C sdk/go env GOWORK"));
+    assert.ok(page.includes("GOWORK=off go -C sdk/go test ./..."));
+    assert.ok(page.includes("https://github.com/sandbaseai/sandbase/tree/main/sdk/go#go-get-timeout"));
     assert.deepEqual([...page.matchAll(/<pre data-copy="[^"]+"><code>([^<]+)<\/code>/g)].map(m => m[1]), [
       "python3 -S -m unittest discover -s sdk/python/tests",
       "py -3 -S -m unittest discover -s sdk/python/tests",

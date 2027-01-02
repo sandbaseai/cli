@@ -60,6 +60,9 @@
 <h2 id="go">Go 1.21+ 无需模块代理</h2>
 <pre data-copy="复制 Go 测试命令"><code>go -C sdk/go test ./...</code></pre>
 <p>SDK 包名旁应显示 <code>ok</code>，示例目录显示 <code>no test files</code> 属正常情况。若找不到模块，请检查 <code>sdk/go/go.mod</code> 是否存在。</p>
+<details><summary>遇到 <code>go.work</code> 报错或源码包下载超时？</summary>
+<p>在仓库根目录运行 <code>go -C sdk/go env GOWORK</code>。如果路径指向其他项目，请将解压目录移到该工作区外再试。Bash 或 Zsh 也可以只对本次测试运行 <code>GOWORK=off go -C sdk/go test ./...</code>。</p>
+<p>只需要 Go SDK？可以<a href="https://github.com/sandbaseai/sandbase/tree/main/sdk/go#go-get-timeout">用 Git 下载指定版本的 Go SDK</a>，跳过完整模型目录。请按链接中的步骤测试该版本。</p></details>
 <h2 id="examples">离线检查目录里的调用示例</h2>
 <p><a href="https://github.com/sandbaseai/sandbase/archive/refs/heads/main.zip">下载 ZIP</a> 并解压，在 <code>sandbase-main</code> 目录用 Python 3.9+ 检查示例。成功时显示 <code>OK</code>，不会运行示例或验证密钥。</p>
 <p><code id="example-id">exa/search</code> <a id="example-source" href="https://github.com/sandbaseai/sandbase/blob/main/docs/models/exa/search.md#call-it">查看调用示例</a> <span id="example-status" role="status"></span></p>
