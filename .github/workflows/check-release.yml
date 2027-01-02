@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - llms-install.md
+      - scripts/check-release.sh
       - .github/workflows/check-release.yml
   workflow_dispatch:
     inputs:
