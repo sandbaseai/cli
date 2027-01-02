@@ -1451,8 +1451,20 @@
     哔哩哔哩: "bilibili", b站: "bilibili", 油管: "youtube", 推特: "twitter"
   };
   const platformAliases = { ...platforms, "谷歌": "google", "必应": "bing", "亚马逊": "amazon", "谷歌地图": "google maps" };
-  function platformMatches(name) {
-    const names = new Set(index.models.map(row => row.vendor));
+  function addPlatformChoice(name, label) {
+    const button = element("button", label);
+    button.type = "button";
+    button.onclick = event => {
+      const query = get("query");
+      query.value = query.value.trim().replace(/^platform:"[^"]+"/i, () => 'platform:"' + name + '"');
+      detachFilters();
+      updateShare();
+      return submit(event);
+    };
+    get("platform-choices").append(button);
+  }
+
+  function platformMatches(name, names = new Set(index.models.map(row => row.vendor))) {
     if (names.has(name)) return [name];
     const compact = name.trim().replace(/\s+/g, " ");
     if (names.has(compact)) return [compact];
@@ -1962,7 +1974,8 @@
     const parsed = parseQuery(get("query").value);
     const { words, free, types, query, quotaApi } = parsed;
     const onlyFree = free || get("free").checked;
-    const choices = parsed.platform ? platformMatches(parsed.platform) : [];
+    const names = parsed.platform && new Set(index.models.map(row => row.vendor));
+    const choices = parsed.platform ? platformMatches(parsed.platform, names) : [];
     if (choices.length === 1) parsed.platform = choices[0];
     const groups = rankModels(index.models, parsed, type, onlyFree);
     if (pendingId) {
@@ -1993,6 +2006,16 @@
       " · 适用组织共享额度。调用前用 sandbase balance 查剩余次数，超额可能收费。");
     emptyNotice = "";
     resetRecovery();
+    // Keep exact platform results separate. Only offer variants with matching rows.
+    if (choices.length === 1 && /^platform:"[^"]+"/i.test(get("query").value.trim())) {
+      const key = parsed.platform.toLowerCase();
+      for (const name of names) {
+        if (name === parsed.platform || name?.toLowerCase() !== key || name.includes('"')) continue;
+        const related = rankModels(index.models, { ...parsed, platform: name }, type, onlyFree);
+        const count = comparePrices(related.flat()).length;
+        if (count) addPlatformChoice(name, t("Also listed under ", "查看同名平台 ") + name + " (" + count + ")");
+      }
+    }
     if (!matches.length) {
       // Prefer the exact ID over a spelling suggestion when only the type is wrong.
       const hiddenId = type && !excluded && query.includes("/") &&
@@ -2006,18 +2029,7 @@
       const platform = onlyFree && type === "api" && !quotaApi ? quotaScope(get("query").value) : null;
       if (choices.length > 1) {
         offerRecovery(t("Several platform names match. Choose the exact spelling.", "有多个平台名称匹配，请选择准确的名称。"));
-        for (const name of choices) {
-          const button = element("button", name);
-          button.type = "button";
-          button.onclick = event => {
-            const query = get("query");
-            query.value = query.value.trim().replace(/^platform:"[^"]+"/i, () => 'platform:"' + name + '"');
-            detachFilters();
-            updateShare();
-            return submit(event);
-          };
-          get("platform-choices").append(button);
-        }
+        for (const name of choices) addPlatformChoice(name, name);
       } else if (parsed.platform && !choices.length && !onlyFree) {
         offerRecovery(t("Platform not found. Check the name or search without the platform filter.",
           "未找到此平台，请检查名称或移除平台筛选。"), t("Search without platform", "移除平台筛选"), () => {

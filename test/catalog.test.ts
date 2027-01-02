@@ -1512,9 +1512,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["exa/search"]);
   }
+  const choices = nodes.get("platform-choices") as Element;
+  query.value = 'platform:"App Store" other';
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children.length, 0);
+  assert.deepEqual(choices.children.map(item => item.textContent), ["查看同名平台 App store (1)"]);
+  await (choices.children[0] as unknown as { onclick(event: object): Promise<void> }).onclick({ preventDefault() {} });
+  assert.equal(query.value, 'platform:"App store" other');
+  assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["exa/other"]);
+  assert.equal(choices.children.length, 0);
   query.value = 'platform:"APP STORE" search';
   await lookup.onsubmit({ preventDefault() {} });
-  const choices = nodes.get("platform-choices") as Element;
   assert.deepEqual(choices.children.map(item => item.textContent), ["App Store", "App store"]);
   assert.equal(results.children.length, 0);
   items.pop();
