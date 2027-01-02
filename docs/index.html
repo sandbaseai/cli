@@ -66,7 +66,6 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       background: var(--bg);
@@ -109,7 +108,7 @@
     .button:not(.primary):hover { color: var(--accent-text); background: var(--accent); }
     .button.primary { border-color: var(--text); background: var(--text); color: var(--bg); }
     .button.primary:hover { color: #18181b; background: #d9ff43; border-color: #d9ff43; }
-    .button:hover, .button:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+    .button:hover, .button:focus-visible { border-color: var(--accent); }
 
     section { padding-block: clamp(36px, 5vw, 60px); }
     .intro { margin-bottom: 24px; }
@@ -168,6 +167,8 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      .button:hover, .button:focus-visible { transform: translateY(-1px); }
       .button { transition: transform 160ms ease, border-color 160ms ease; }
     }
     #install select, #install button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--text); cursor: pointer; }
