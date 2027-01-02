@@ -3208,6 +3208,10 @@
         resetDirectory();
         return;
       }
+      if (location.hash === "#sdk") {
+        if (language) language.href = alternate + "#sdk";
+        return;
+      }
       if (location.hash === "#filters") return invalidLink();
       if (!location.hash.startsWith("#filters=")) return;
       const raw = location.hash.slice(9);

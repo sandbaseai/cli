@@ -3427,6 +3427,12 @@ test("catalog shares only explicit filters and restores validated fragments", as
   assert.equal(free.checked, false);
   assert.equal(language.href, alternate);
   assert.equal(links.length, 0);
+  location.hash = "#sdk";
+  restore();
+  assert.equal(language.href, alternate + "#sdk");
+  location.hash = "#sdk-private";
+  restore();
+  assert.equal(language.href, alternate);
   location.hash = "#filters=free=1";
   restore();
   assert.equal(free.checked, true);
