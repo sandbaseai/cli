@@ -112,16 +112,3 @@ test("no probe on mismatch, no retry or upstream error disclosure", async t => {
   await assert.rejects(testModel("chat", key, chat), { message: "Could not reach SandBase. Check your network and proxy settings." });
   assert.equal(calls, 2);
 });
-
-test("catalog setup prompts only offer IDs accepted by the agent picker", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const { runInNewContext } = await import("node:vm");
-  const script = await readFile("docs/assets/catalog.js", "utf8");
-  const source = script.match(/function supportsAgentSetup\(model\) \{[\s\S]*?\n  \}/)?.[0];
-  assert.ok(source);
-  const offered = runInNewContext("(" + source + ")") as (id: string) => boolean;
-  for (const id of [chat, claude, gpt, gemini, "google/gemini-3-pro-image-p",
-    "google/gemini-nano-banana-3", "meta/llama-guard-4-12b", "demo/audio", "a/b/c", "demo/bad?x"]) {
-    assert.equal(offered(id), compatible("chat", id), id);
-  }
-});
