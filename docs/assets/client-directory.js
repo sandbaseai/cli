@@ -68,7 +68,8 @@
   // Match a public setup URL to a local row. Never navigate to the pasted URL.
   function selection() {
     const command = pastedCommand();
-    if (command) return { id: command[2], provider: command[1] === "llm", verify: command[1] === "doctor", interrupted: command[1] === "runs list",
+    if (command) return { id: command[2], preview: command[1] === "catalog" || (command[1] === "connect" && command[0].includes("--dry-run")),
+      provider: command[1] === "llm", verify: command[1] === "doctor", interrupted: command[1] === "runs list",
       npx: command[0].startsWith("npx"), windows: /\.cmd\s/.test(command[0]) };
     const value = input.value.trim();
     if (!/^https:\/\//i.test(value) || /\s/.test(value)) return;
@@ -82,7 +83,7 @@
     const id = path[1] || ids[0];
     if (!rows.some(item => item.id === id && (!path[1] || guides.contains(item.row)))) return;
     const shells = url.searchParams.getAll("shell");
-    return { id, verify: url.hash === "#verify", missing: url.hash === "#missing-tools",
+    return { id, preview: url.hash === "#client-preview", verify: url.hash === "#verify", missing: url.hash === "#missing-tools",
       provider: url.hash === "#model-provider" && [...providerGuides.values()].includes(id),
       interrupted: url.hash === "#interrupted-run",
       npx: url.searchParams.getAll("runner").length === 1 && url.searchParams.get("runner") === "npx",
@@ -110,10 +111,11 @@
       if (row.closest("[data-diagnostics]")) {
         row.hash = match?.verify && !row.hidden ? "#verify" : "#connect";
       }
-      if (!row.hidden && (match?.windows || match?.npx || match?.provider)) {
+      if (!row.hidden && (match?.windows || match?.npx || match?.provider || match?.preview)) {
         for (const link of row.matches("a") ? [row] : row.querySelectorAll("a")) {
           const url = new URL(link.href);
           inferredLinks.set(link, link.href);
+          if (match.preview && link === primary) url.hash = "client-preview";
           if (match.provider && link === primary) url.hash = "model-provider";
           if (match.windows) url.searchParams.set("shell", "cmd");
           if (match.npx) url.searchParams.set("runner", "npx");
@@ -138,7 +140,9 @@
       const { row, link } = rows.find(({ row }) => !row.hidden);
       const name = link.textContent.trim();
       const section = sectionLink(row, match);
-      openGuide.textContent = match?.provider
+      openGuide.textContent = match?.preview
+        ? (zh ? "预览 " + name + " 接入步骤" : "Preview setup for " + name)
+        : match?.provider
         ? (zh ? "预览 " + name + " 模型配置" : "Preview model setup for " + name)
         : section && match.interrupted
         ? (zh ? "查看 " + name + " 中断任务的查询步骤" : "Check interrupted runs for " + name)
