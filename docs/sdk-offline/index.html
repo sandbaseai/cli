@@ -54,10 +54,10 @@
 <pre data-copy="Copy Python · PowerShell"><code>py -3 -S -m unittest discover -s sdk/python/tests</code></pre>
 <p>Look for <code>OK</code> after the tests. If zero tests run, check that <code>sdk/python/tests</code> exists in the current folder.</p>
 <h2 id="js">JavaScript without npm</h2>
-<p>Use a recent Node.js 22 or newer with <code>stripTypeScriptTypes</code>.</p>
+<p>Check <code>node --version</code> first. Offline builds use <code>stripTypeScriptTypes</code> and require Node.js 22.x (22.13 or later) or Node.js 23.2+.</p>
 <pre data-copy="Copy JavaScript checks"><code>node sdk/typescript/build-offline.mjs
 node --test sdk/typescript/test/client.test.mjs</code></pre>
-<p>Expect <code>sdk/typescript/dist/index.js</code> and zero failures. Some Node.js versions print <code>ExperimentalWarning</code>. Check the test summary for failures. If the type stripping function is unavailable, update Node.js. Use the regular TypeScript build for type declarations.</p>
+<p>Expect <code>sdk/typescript/dist/index.js</code> and zero failures. Some Node.js versions print <code>ExperimentalWarning</code>. Check the test summary for failures. For older versions or type declarations, use the <a href="https://github.com/sandbaseai/sandbase/tree/main/sdk/typescript#install-from-source">npm build</a> (Node.js 18+ with registry access).</p>
 <h2 id="go">Go 1.21+ without a module proxy</h2>
 <pre data-copy="Copy Go checks"><code>go -C sdk/go test ./...</code></pre>
 <p>Look for <code>ok</code> beside the SDK package. The examples may report <code>no test files</code>. If Go cannot find the module, check for <code>sdk/go/go.mod</code>.</p>

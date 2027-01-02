@@ -54,10 +54,10 @@
 <pre data-copy="复制 Python · PowerShell"><code>py -3 -S -m unittest discover -s sdk/python/tests</code></pre>
 <p>测试结束应显示 <code>OK</code>。如果运行了 0 项测试，请确认当前目录下有 <code>sdk/python/tests</code> 文件夹。</p>
 <h2 id="js">JavaScript 无需 npm</h2>
-<p>使用支持 <code>stripTypeScriptTypes</code> 的较新 Node.js 22 或更高版本。</p>
+<p>先运行 <code>node --version</code>。离线构建需要 <code>stripTypeScriptTypes</code>，请使用 Node.js 22.x（至少 22.13）或 23.2 及以上版本。</p>
 <pre data-copy="复制 JavaScript 测试命令"><code>node sdk/typescript/build-offline.mjs
 node --test sdk/typescript/test/client.test.mjs</code></pre>
-<p>应生成 <code>sdk/typescript/dist/index.js</code> 且失败数为 0。部分 Node.js 版本会显示 <code>ExperimentalWarning</code>，请以测试结果为准。若缺少类型擦除功能，请升级 Node.js。需要类型声明时请使用常规 TypeScript 构建。</p>
+<p>应生成 <code>sdk/typescript/dist/index.js</code> 且失败数为 0。部分 Node.js 版本会显示 <code>ExperimentalWarning</code>，请以测试结果为准。若版本较旧或需要类型声明，可用 <a href="https://github.com/sandbaseai/sandbase/tree/main/sdk/typescript#install-from-source">npm 构建</a>（Node.js 18 起支持，需能访问 npm 仓库）。</p>
 <h2 id="go">Go 1.21+ 无需模块代理</h2>
 <pre data-copy="复制 Go 测试命令"><code>go -C sdk/go test ./...</code></pre>
 <p>SDK 包名旁应显示 <code>ok</code>，示例目录显示 <code>no test files</code> 属正常情况。若找不到模块，请检查 <code>sdk/go/go.mod</code> 是否存在。</p>
