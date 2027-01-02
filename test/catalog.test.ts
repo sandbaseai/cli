@@ -2370,7 +2370,16 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     }
     const eligibility = quotaPage.match(/id="quota-eligibility">(.+?)<\/script>/)?.[1];
     assert.ok(eligibility);
+    const aliases = snapshot.models.map(({ name }: { name: string }) =>
+      "sandbase_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, ""));
+    const seen = new Set<string>();
+    const collisions = new Set<string>();
+    for (const alias of aliases) {
+      if (seen.has(alias)) collisions.add(alias);
+      seen.add(alias);
+    }
     assert.deepEqual(JSON.parse(eligibility), {
+      ambiguousTools: [...collisions],
       date: snapshot.generated_at.slice(0, 10),
       ids: JSON.parse(quotas).map((row: { name: string }) => row.name),
       vendors: JSON.parse(quotas).map((row: { vendor: string }) => row.vendor)

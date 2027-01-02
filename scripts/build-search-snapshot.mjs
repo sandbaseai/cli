@@ -100,6 +100,14 @@ const routes = JSON.stringify({
   namespaces: [...new Set(apis.map(namespace).filter(name => !otherNamespaces.has(name)))],
   ids: apis.filter(row => otherNamespaces.has(namespace(row))).map(row => row.name)
 }).replaceAll("<", "\\u003c");
+// A quota tool name must identify exactly one entry in the entire catalog.
+const seenTools = new Set();
+const ambiguousTools = new Set();
+for (const { name } of rows) {
+  const tool = "sandbase_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "");
+  if (seenTools.has(tool)) ambiguousTools.add(tool);
+  seenTools.add(tool);
+}
 const vendorCounts = new Map();
 for (const { vendor } of quotaRows) vendorCounts.set(vendor, (vendorCounts.get(vendor) || 0) + 1);
 const labels = new Map(Object.entries({
@@ -122,7 +130,7 @@ for (const zh of [false, true]) {
     lines.push(`<a data-model-link data-fixed-model href="../catalog/#filters=q=${filter}">${name} <span>${vendorCounts.get(vendor)}</span></a>`);
   }
   const eligibility = JSON.stringify({ date: generated_at.slice(0, 10), ids: quotaRows.map(row => row.name),
-    vendors: quotaRows.map(row => row.vendor) })
+    vendors: quotaRows.map(row => row.vendor), ambiguousTools: [...ambiguousTools] })
     .replaceAll("<", "\\u003c");
   lines.push("</nav>", '<script type="application/json" id="quota-eligibility">' + eligibility + '</script>');
   outputs.set(url, template.replace(block, () => "<!-- quota platforms -->\n" + lines.join("\n") + "\n<!-- end quota platforms -->"));
