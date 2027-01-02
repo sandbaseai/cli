@@ -3882,8 +3882,8 @@ test("guide directories lead to client checks and the error page has working rec
       assert.ok(missing.includes('href="/cli/' + lang + route + '"'));
       await readFile("docs/" + lang + route + "index.html");
     }
-    const links = [...hub.matchAll(/href="([a-z-]+)\/#(verify|missing-tools)"/g)];
-    assert.equal(links.length, 16);
+    const links = [...hub.matchAll(/href="([a-z-]+)\/#(verify|missing-tools|interrupted-run)"/g)];
+    assert.equal(links.length, 24);
     for (const [, client, section] of links) {
       const page = await readFile(dir + client + "/index.html", "utf8");
       assert.ok(page.includes('id="' + section + '"'));
@@ -4381,6 +4381,7 @@ test("opening a client command keeps its runner without saving the query", async
   assert.equal(windowsUrl.searchParams.get("shell"), "cmd");
   assert.equal(windowsUrl.searchParams.get("client"), "chatgpt");
   assert.equal(windowsUrl.hash, "#connect");
+  assert.equal(windowsUrl.searchParams.get("runner"), "npx");
   assert.equal(prefs.size, 0);
   open();
   for (const query of ["ChatGPT", "sandbase connect --client cursor", "sandbase connect --client chatgpt --extra"]) {

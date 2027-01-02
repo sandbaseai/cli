@@ -29,7 +29,7 @@
 
   // Match only a standalone command. Navigation always uses the existing guide links.
   function pastedCommand() {
-    return /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor)[ \t]+--client(?:=|[ \t]+)([a-z0-9-]+)$/.exec(input.value.trim());
+    return /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? -y @sandbaseai\/cli@latest)[ \t]+(catalog|connect|setup|doctor|runs list)[ \t]+--client(?:=|[ \t]+)([a-z0-9-]+)$/.exec(input.value.trim());
   }
 
   // Apply the runner only when the matching guide is opened. Never store the pasted text.
@@ -47,7 +47,8 @@
   // Match a public setup URL to a local row. Never navigate to the pasted URL.
   function selection() {
     const command = pastedCommand();
-    if (command) return { id: command[2], verify: command[1] === "doctor", windows: /\.cmd\s/.test(command[0]) };
+    if (command) return { id: command[2], verify: command[1] === "doctor", interrupted: command[1] === "runs list",
+      npx: command[0].startsWith("npx"), windows: /\.cmd\s/.test(command[0]) };
     const value = input.value.trim();
     if (!/^https:\/\//i.test(value) || /\s/.test(value)) return;
     let url;
@@ -61,24 +62,23 @@
     if (!rows.some(item => item.id === id && (!path[1] || guides.contains(item.row)))) return;
     const shells = url.searchParams.getAll("shell");
     return { id, verify: url.hash === "#verify", missing: url.hash === "#missing-tools",
+      interrupted: url.hash === "#interrupted-run",
+      npx: url.searchParams.getAll("runner").length === 1 && url.searchParams.get("runner") === "npx",
       windows: shells.length === 1 && shells[0] === "cmd" };
   }
 
   function sectionLink(row, match) {
+    if (match?.interrupted) return row.querySelector('a[href$="#interrupted-run"]');
     if (match?.missing) return row.querySelector('a[href$="#missing-tools"]');
     if (!match?.verify) return null;
     return row.hash === "#verify" ? row : row.querySelector('a[href$="#verify"]');
   }
 
-  // Remove only shell hints added by this filter, preserving Windows setup links.
-  const inferredWindows = new Set();
+  // Restore the original links when the query changes, including any existing shell choice.
+  const inferredLinks = new Map();
   function filter() {
-    for (const link of inferredWindows) {
-      const url = new URL(link.href);
-      url.searchParams.delete("shell");
-      link.href = url.href;
-    }
-    inferredWindows.clear();
+    for (const [link, href] of inferredLinks) link.href = href;
+    inferredLinks.clear();
     const match = selection();
     const query = clientQuery(input.value);
     const exact = match?.id || aliases.get(query);
@@ -88,13 +88,13 @@
       if (row.closest("[data-diagnostics]")) {
         row.hash = match?.verify && !row.hidden ? "#verify" : "#connect";
       }
-      if (!row.hidden && match?.windows) {
+      if (!row.hidden && (match?.windows || match?.npx)) {
         for (const link of row.matches("a") ? [row] : row.querySelectorAll("a")) {
           const url = new URL(link.href);
-          if (url.searchParams.has("shell")) continue;
-          url.searchParams.set("shell", "cmd");
+          inferredLinks.set(link, link.href);
+          if (match.windows) url.searchParams.set("shell", "cmd");
+          if (match.npx) url.searchParams.set("runner", "npx");
           link.href = url.href;
-          inferredWindows.add(link);
         }
       }
       if (!row.hidden) count++;
@@ -115,7 +115,9 @@
       const { row, link } = rows.find(({ row }) => !row.hidden);
       const name = link.textContent.trim();
       const section = sectionLink(row, match);
-      openGuide.textContent = section && match.missing
+      openGuide.textContent = section && match.interrupted
+        ? (zh ? "查看 " + name + " 中断任务的查询步骤" : "Check interrupted runs for " + name)
+        : section && match.missing
         ? (zh ? "排查 " + name + " 工具缺失" : "Find missing tools in " + name)
         : section
         ? (zh ? "查看 " + name + " 验证步骤" : "View " + name + " verification steps")
