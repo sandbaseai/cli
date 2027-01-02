@@ -41,6 +41,7 @@
 <nav class="guide-sections" aria-label="本页导航">
 <a href="#snapshot">目录示例</a>
 <a href="#terminal">终端搜索</a>
+<a href="#media">多媒体模型</a>
 <a href="#exa">网页搜索</a>
 <a href="#inspect">查价与参数</a>
 <a href="#embeddings">文本向量</a>
@@ -67,8 +68,12 @@
 <p>也可把这条命令或 SandBase 目录分享链接粘贴到<a data-search-context href="../catalog/#filters=q=web+search+vendor%3Aexa&amp;type=api&amp;limit=3">免登录目录</a>。目录只解析筛选条件，用 <code>vendor:exa</code> 限定 ID 前缀。快照结果可能与实时搜索不同。</p>
 <p>在 TOOL 列找到 <code>sandbase_exa_search</code>。这个工具名和模型 ID <code>exa/search</code> 指向同一个接口。去掉 <code>--vendor exa</code> 可查看其他厂商。<code>search</code> 是 <code>discover</code> 的别名，参数相同。</p>
 <p>将 MCP 工具名直接粘贴到目录，例如 <a data-search-context href="../catalog/#filters=q=sandbase_bing_reverse_image">sandbase_bing_reverse_image</a> 对应 <code>bing/reverse-image</code>。已知 ID 时，在目录结果中展开查价命令，点击「复制工具名」。如果多个 ID 匹配，请用完整 ID 查价。</p>
+<h2 id="media">按任务查找图片、视频和音频模型</h2>
 <p><a data-search-context href="../catalog/#filters=type=multimodal">浏览图像、视频和音频模型</a>。网页目录和 Python 离线工具将 <code>multimodal</code> 作为这三类的合并筛选。可分别选择 <code>image</code>、<code>video</code> 或 <code>audio</code> 缩小范围。实时 CLI 搜索使用服务端分类，结果可能不同。</p>
-<p>想生成图片？试试<a data-search-context href="../catalog/#filters=q=文生图">文生图</a>。已有图片，想提取提示词？试试<a data-search-context href="../catalog/#filters=q=图片反推提示词">图片反推提示词</a>。</p>
+<ul>
+<li>生成图片或提取提示词，选择<a data-search-context href="../catalog/#filters=q=文生图">文生图</a>或<a data-search-context href="../catalog/#filters=q=图片反推提示词">图片反推提示词</a>。</li>
+<li>移除背景时，按素材类型选择<a data-search-context href="../catalog/#filters=q=图片去背景">图片去背景</a>或<a data-search-context href="../catalog/#filters=q=视频去背景">视频去背景</a>。</li>
+</ul>
 <p>动手实践 · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.zh-CN.md">按输入和输出选择多媒体模型</a></p>
 <h2 id="exa">搜索网页、读取全文还是直接提问？</h2>
 <p>用 <a data-search-context href="../catalog/#filters=q=exa%2Fsearch">Exa Search</a> 搜索时，把关键词填入 <code>query</code>。已有网址时，可直接用 <a data-search-context href="../catalog/#filters=q=网页全文">Exa Contents 提取网页全文</a>。把一个或多个网址放进 <code>ids</code> 数组，并设置 <code>text: true</code>。想要带来源的回答时，用 <a data-search-context href="../catalog/#filters=q=联网问答">Exa Answer 联网问答</a>，把问题填入 <code>query</code>。</p>

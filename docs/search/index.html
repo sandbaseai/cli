@@ -41,6 +41,7 @@
 <nav class="guide-sections" aria-label="On this page">
 <a href="#snapshot">Catalog examples</a>
 <a href="#terminal">Search in CLI</a>
+<a href="#media">Media models</a>
 <a href="#exa">Web search</a>
 <a href="#inspect">Price and inputs</a>
 <a href="#embeddings">Embeddings</a>
@@ -67,8 +68,12 @@
 <p>Paste this command or a shared SandBase catalog link into the <a data-search-context href="../catalog/#filters=q=web+search+vendor%3Aexa&amp;type=api&amp;limit=3">public catalog</a> to try it without sign-in. The catalog reads only the filters and uses <code>vendor:exa</code> to match the ID prefix. Snapshot results may differ from live search.</p>
 <p>Look for <code>sandbase_exa_search</code> in the TOOL column. This tool name and the model ID <code>exa/search</code> refer to the same API. Remove <code>--vendor exa</code> to include other providers. The <code>search</code> command is an alias for <code>discover</code>. Both accept the same options.</p>
 <p>Paste an MCP tool name into the catalog. For example, <a data-search-context href="../catalog/#filters=q=sandbase_bing_reverse_image">sandbase_bing_reverse_image</a> matches <code>bing/reverse-image</code>. To go from an ID to a tool name, expand the inspection commands in a catalog result and select <strong>Copy tool name</strong>. If several IDs match, inspect the exact ID.</p>
+<h2 id="media">Find image, video and audio models by task</h2>
 <p><a data-search-context href="../catalog/#filters=type=multimodal">Browse image, video and audio models</a>. The web and offline catalogs group these under <code>multimodal</code>. Choose <code>image</code>, <code>video</code> or <code>audio</code> to narrow the results. Live CLI searches use server categories and may differ.</p>
-<p>To create an image from a prompt, try <a data-search-context href="../catalog/#filters=q=text-to-image">text to image</a>. To describe an existing picture as a prompt, try <a data-search-context href="../catalog/#filters=q=image-to-prompt">image to prompt</a>.</p>
+<ul>
+<li>Use <a data-search-context href="../catalog/#filters=q=text-to-image">text to image</a> to generate a picture or <a data-search-context href="../catalog/#filters=q=image-to-prompt">image to prompt</a> to describe one.</li>
+<li>Choose a background remover for <a data-search-context href="../catalog/#filters=q=remove+background">still images</a> or <a data-search-context href="../catalog/#filters=q=video+background+removal">video clips</a>.</li>
+</ul>
 <p>Tutorial · <a href="https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md">Choose a media model by input and output</a></p>
 <h2 id="exa">Search the web, read a page or ask a question?</h2>
 <p>Use <a data-search-context href="../catalog/#filters=q=exa%2Fsearch">Exa Search</a> with keywords in <code>query</code> to find pages. Already have URLs? Pass them as an <code>ids</code> array to <a data-search-context href="../catalog/#filters=q=exa%2Fcontents">Exa Contents</a> with <code>text: true</code> for full text. For an answer with sources, pass your question in <code>query</code> to <a data-search-context href="../catalog/#filters=q=exa%2Fanswer">Exa Answer</a>.</p>
