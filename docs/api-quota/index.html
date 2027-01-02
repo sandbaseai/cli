@@ -76,8 +76,13 @@
 <p>Tutorial · <a href="https://github.com/sandbaseai/cli/blob/main/handbook/price-check.md">Estimate costs from prices and remaining quota</a></p>
 <h2 id="http-503">Does HTTP 503 mean my data API quota ran out?</h2>
 <p>HTTP 503 or <code>upstream_error</code> alone cannot tell you how many calls are left. One endpoint may be unavailable even when others work with the same key. Check <a href="#remaining">remaining calls</a>.</p>
-<p>If <code>inspect</code> failed, try again later. It did not submit a run. If <code>run</code> failed, the job may already have started. Check <code data-run-check>sandbase runs list</code> with the same account. If you have a run ID, replace <code>RUN_ID</code> in <code data-run-check>sandbase runs get -r RUN_ID</code>. Avoid resubmitting while the outcome is unclear.</p>
-<p>For support, share the endpoint ID, UTC time and request ID. Keep keys, headers and full responses private.</p>
+<p>If <code>inspect</code> failed, try again later. It did not submit a run. If <code>run</code> failed, the job may have started. Avoid resubmitting while its status is unknown.</p>
+<p><strong>Missing the run ID?</strong> Check recent runs in the same account. A nonempty <code>SANDBASE_API_KEY</code> overrides client credentials. A missing entry alone does not prove submission failed.</p>
+<label class="quota-shell" hidden><input type="checkbox" autocomplete="off">Windows PowerShell (.cmd)</label>
+<pre data-copy="Copy recent runs command"><code>npx -y @sandbaseai/cli@latest runs list</code></pre>
+<p>Replace <code>RUN_ID</code> with the existing job’s <code>run_id</code> to check its status.</p>
+<pre data-copy="Copy run status template"><code>npx -y @sandbaseai/cli@latest runs get -r RUN_ID</code></pre>
+<p>The <code>request_id</code> identifies a request for support. It cannot look up a run. Share only the endpoint ID, UTC time and request ID. Keep keys, headers and full responses private.</p>
 <details id="trace-reader" hidden><summary>Extract time and request ID from an SDK or CLI error</summary>
 <p id="trace-help">Paste only the SDK fields shown below or CLI error JSON containing upstream_trace (up to 64 KiB). Processing stays on this device. Pasted text clears immediately. Omit full exceptions, keys and headers.</p>
 <details><summary>Extract time and request ID from an SDK error</summary>

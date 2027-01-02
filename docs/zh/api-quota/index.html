@@ -76,8 +76,13 @@
 <p>动手实践 · <a href="https://github.com/sandbaseai/cli/blob/main/handbook/price-check.zh-CN.md">根据单价和剩余额度估算费用</a></p>
 <h2 id="http-503">数据 API 返回 HTTP 503，额度用完了吗？</h2>
 <p>仅凭 HTTP 503 或 <code>upstream_error</code> 无法判断额度。即使用同一把密钥能调用其他接口，某个接口也可能暂时不可用。请查看<a href="#remaining">剩余次数</a>。</p>
-<p>如果是 <code>inspect</code> 失败，稍后可重新查询，它不会提交任务。如果是 <code>run</code> 失败，任务可能已启动。先用同一账户执行 <code data-run-check>sandbase runs list</code>。已有任务 ID 时，将 <code>RUN_ID</code> 替换为实际值，执行 <code data-run-check>sandbase runs get -r RUN_ID</code>。状态不明时请勿重复提交。</p>
-<p>如需帮助，请提供接口 ID、UTC 时间和请求 ID。请勿公开密钥、请求头或完整响应。</p>
+<p>如果 <code>inspect</code> 查价失败，稍后可以重试。它不会提交任务。如果 <code>run</code> 失败，任务可能已启动。状态不明时请勿重复提交。</p>
+<p><strong>找不到任务 ID？</strong>用提交任务时的账户查看最近记录。若已设置 <code>SANDBASE_API_KEY</code>，它会优先于客户端登录凭据。列表中没有记录也不能证明提交失败。</p>
+<label class="quota-shell" hidden><input type="checkbox" autocomplete="off">Windows PowerShell (.cmd)</label>
+<pre data-copy="复制最近任务查询命令"><code>npx -y @sandbaseai/cli@latest runs list</code></pre>
+<p>用任务 ID（<code>run_id</code>）替换下方的 <code>RUN_ID</code>，查询已有任务。</p>
+<pre data-copy="复制任务查询模板"><code>npx -y @sandbaseai/cli@latest runs get -r RUN_ID</code></pre>
+<p>请求 ID（<code>request_id</code>）仅用于排障，不能用来查询任务。如需帮助，请提供接口 ID、UTC 时间和请求 ID。请勿公开密钥、请求头或完整响应。</p>
 <details id="trace-reader" hidden><summary>从 SDK 或 CLI 错误中提取时间和请求 ID</summary>
 <p id="trace-help">只粘贴下方 SDK 示例输出的两个字段，或含 upstream_trace 的 CLI 错误 JSON（最大 64 KiB）。仅在本机处理，粘贴后立即清空。请勿粘贴完整异常、密钥或请求头。</p>
 <details><summary>从 SDK 错误中提取时间和请求 ID</summary>
