@@ -1514,6 +1514,10 @@
         break;
       }
     }
+    // Match endpoint names, not incidental mentions of comments in descriptions.
+    if ((quotaApi || selectedPlatform || vendorSlug) && ["comment", "comments"].includes(tokens.at(-1))) {
+      tokens[tokens.length - 1] = "评论";
+    }
     // Split only a known family followed by a complete task. Leave literal IDs alone.
     for (let i = 0; i < tokens.length; i++) {
       const family = Object.keys(families).find(key => tokens[i].startsWith(key) &&

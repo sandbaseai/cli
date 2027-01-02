@@ -1391,13 +1391,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   items.push({ ...eligible, name: "douyin/video-comments" },
     Object.assign({}, eligible, { name: "douyin/metrics", description: "Count video comments" }),
     Object.assign({}, eligible, { name: "other/video-comments", vendor: "Other", description: "Douyin" }));
-  for (const term of ["抖音免费接口评论", "Douyin free API 视频评论", "抖音 免费 API 评论"]) {
+  for (const term of ["抖音免费接口评论", "Douyin free API 视频评论", "抖音 免费 API 评论", "Douyin free API comments", "Douyin free API comment"]) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(child => child.children[0]?.textContent), ["douyin/video-comments"]);
   }
   items.push(Object.assign({}, eligible, { name: "douyin/paid-comments", price: {} }));
-  for (const term of ['platform:"Douyin" 评论', "抖音评论", "Douyin 评论", "评论 vendor:douyin"]) {
+  for (const term of ['platform:"Douyin" 评论', "抖音评论", "Douyin 评论", "评论 vendor:douyin", 'platform:"Douyin" comments']) {
     query.value = term;
     await lookup.onsubmit({ preventDefault() {} });
     assert.deepEqual(results.children.map(child => child.children[0]?.textContent),
@@ -2444,7 +2444,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       assert.deepEqual(results.children.map(row => row.children[0]!.textContent),
         expected.slice(0, 15).map((row: { name: string }) => row.name));
     }
-    for (const term of ["free API", "抖音免费接口", "App Store free API"]) {
+    for (const term of ["free API", "抖音免费接口", "App Store free API", "free API comments", "Douyin free API comments"]) {
       query.value = term;
       await lookup.onsubmit({ preventDefault() {} });
       assert.equal(requests.length, beforeSearch);
