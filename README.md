@@ -355,17 +355,13 @@ Set `SANDBASE_API_KEY` in your shell or secret manager using a [workspace key](h
 ```sh
 sandbase llm list --json
 sandbase llm opencode --model deepseek/deepseek-v4.1-flash-1214 --default --dry-run
-sandbase llm codex --model openai/gpt-5.4-mini --add
-sandbase llm claude --model anthropic/claude-sonnet-5 --once
-sandbase llm codex --test
-sandbase llm codex --undo
 ```
 
 - **Preview** with `--dry-run` or discover with `list`. Both work offline. Detection checks executables, known installation directories and config files. A config or desktop app alone cannot launch a CLI.
-- **Save** with `--add` to keep the default where supported, or `--default` to switch it. Use `codex --profile sandbase` after adding a Codex profile. Repeat with another model to switch. Use `--undo` before changing a managed default to add-only. In scripts, supply the client ID, model, mode and `--yes`. No prompts are sent to models during setup.
+- **Save** with `sandbase llm codex --model openai/gpt-5.4-mini --add` to keep the default where supported, or `--default` to switch it. Use `codex --profile sandbase` after adding a Codex profile. Repeat with another model to switch. Use `--undo` before changing a managed default to add-only. In scripts, supply the client ID, model, mode and `--yes`. No prompts are sent to models during setup.
 - **Launch** with `--once` to use process options or a temporary home. Only launch trusted clients in trusted projects. Client activity can incur charges. Windows batch launchers need a native executable or WSL for this mode.
-- **Verify** with `--test` to make one billable streaming request using the saved or specified model and the client's protocol. This checks the API directly. Restart the actual client to verify its local configuration.
-- **Restore** with `--undo`. Files are written privately and the original configuration is backed up under `$SANDBASE_HOME/llm` (default `~/.sandbase/llm`). Treat backups as sensitive. Conflicts and manual edits to key-bearing files may require review. Restore before switching home directories or uninstalling.
+- **Optional billable test.** Specify one agent. For example, `sandbase llm codex --test` sends one streaming request using the saved model. This checks the API directly. Restart the actual client to verify its local configuration.
+- **Restore** with `sandbase llm codex --undo` for Codex or replace `codex` with your agent ID. Files are written privately and the original configuration is backed up under `$SANDBASE_HOME/llm` (default `~/.sandbase/llm`). Treat backups as sensitive. Conflicts and manual edits to key-bearing files may require review. Restore before switching home directories or uninstalling.
 
 | Protocol | Client IDs |
 | --- | --- |

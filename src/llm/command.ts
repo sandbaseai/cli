@@ -17,7 +17,7 @@ const help = `Usage: ${catalogRunner()} llm [list | <agent>] [options]
   --add                  Register a provider without changing the default
   --default              Set the default model
   --once                 Launch the CLI for one session
-  --test                 Send one billable protocol probe only
+  --test                 Send one billable probe for one named agent
   --undo                 Restore the previous configuration
   --dry-run              Offline preview without changes
   -y, --yes              Confirm persistent changes without prompting
@@ -89,7 +89,7 @@ async function choose(t: Target, env: Env, opts: ReturnType<typeof options>, tty
     console.log("Received text and a complete stream. No configuration changed.");
     return 0;
   }
-  if (t.id === "claude" && !opts.undo && mode !== "once" && !dry && (env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_API_KEY))
+  if (t.id === "claude" && !opts.undo && mode !== "once" && (env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_API_KEY))
     throw new Error("Unset ANTHROPIC_AUTH_TOKEN and ANTHROPIC_API_KEY first, or use --once.");
   if (t.note && !opts.undo) console.log(t.note);
   if (mode === "once") {
@@ -120,6 +120,10 @@ export async function runLLM(args: string[]) {
   if (args.includes("--help") || args.includes("-h")) { console.log(help); return 0; }
   let opts;
   try { opts = options(args); } catch { console.error(help); return 2; }
+  if (opts.test && !opts.agent) {
+    console.error("--test sends one billable request. Specify one agent: " + catalogRunner() + " llm <agent> --test");
+    return 2;
+  }
   const tty = !!(process.stdin.isTTY && process.stdout.isTTY);
   const env: Env = { ...process.env, HOME: process.env.HOME || homedir() };
   if (opts["dry-run"] && !opts.undo) env.SANDBASE_API_KEY ||= "preview-only";

@@ -139,3 +139,26 @@ test("npm exec users can copy the undo example without installing globally", asy
   const runner = process.platform === "win32" ? "npx.cmd" : "npx";
   assert.ok(result.stdout.includes(runner + " -y @sandbaseai/cli@latest llm claude --undo"));
 });
+
+test("a billable test requires one named agent before discovery or requests", async t => {
+  const { home, env } = await fixture(t);
+  const result = spawnSync(process.execPath, ["dist/cli.js", "llm", "--test", "--model", "openai/gpt-5.4-mini"], {
+    encoding: "utf8", env,
+  });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /one billable request.*one agent/);
+  assert.deepEqual(await readdir(home), []);
+});
+
+test("Claude previews report the same conflicting shell credentials as persistent setup", async t => {
+  const { home, env } = await fixture(t);
+  for (const name of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]) {
+    const result = spawnSync(process.execPath, ["dist/cli.js", "llm", "claude", "--default", "--dry-run"], {
+      encoding: "utf8", env: { ...env, [name]: "fixture-conflict" },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Unset ANTHROPIC_AUTH_TOKEN/);
+    assert.ok(!result.stderr.includes("fixture-conflict"));
+  }
+  assert.deepEqual(await readdir(home), []);
+});
