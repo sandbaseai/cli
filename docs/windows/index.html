@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install SandBase CLI on Windows without admin rights</title>
-<meta name="description" content="Fix npm.ps1 script errors and EPERM in PowerShell. Try SandBase CLI with npx.cmd or install it in your Windows profile and check the offline catalog.">
+<meta name="description" content="Preview SandBase MCP setup with npx.cmd in Windows PowerShell without a global install. Fix npm.ps1 script errors, E404, EPERM and missing PATH entries.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Install SandBase CLI on Windows without admin rights">
-<meta property="og:description" content="Fix npm.ps1 script errors and EPERM in PowerShell. Try SandBase CLI with npx.cmd or install it in your Windows profile and check the offline catalog.">
+<meta property="og:description" content="Preview SandBase MCP setup with npx.cmd in Windows PowerShell without a global install. Fix npm.ps1 script errors, E404, EPERM and missing PATH entries.">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/social/windows.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Install SandBase CLI on Windows without admin rights">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Install SandBase CLI on Windows without admin rights">
-<meta name="twitter:description" content="Fix npm.ps1 script errors and EPERM in PowerShell. Try SandBase CLI with npx.cmd or install it in your Windows profile and check the offline catalog.">
+<meta name="twitter:description" content="Preview SandBase MCP setup with npx.cmd in Windows PowerShell without a global install. Fix npm.ps1 script errors, E404, EPERM and missing PATH entries.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/windows.png">
 <meta name="twitter:image:alt" content="Install SandBase CLI on Windows without admin rights">
 <script defer src="../assets/setup.js?v=9c738a52304f"></script>
@@ -49,6 +49,7 @@
 <pre data-copy="Copy version check"><code>node.exe --version
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <p>Expect Node.js 20 or later and a CLI version. If node.exe or npx.cmd is missing, install <a href="https://nodejs.org/en/download">Node.js LTS with npm</a> and open a new terminal. The first download needs internet access.</p>
+<p>Got a version number? <a data-model-link href="../?shell=cmd&amp;runner=npx#connect">Preview client setup with npx.cmd</a> without a global install. Opening the preview leaves client settings unchanged.</p>
 <p>If a mirror returns E404 and public npm access is permitted, retry just the version check without installing in your profile.</p>
 <pre data-copy="Copy version check using the public npm registry"><code>npx.cmd <span><span>--registry=</span>https://registry.npmjs.org</span> -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">Fix EPERM or access denied</h2>
@@ -56,6 +57,7 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <pre data-copy="Copy installation"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
 <p>Installed successfully? <a href="#path">Set PATH and check the version</a>. Only retry below if the mirror returned E404.</p>
 <h2 id="registry">Fix npm mirror E404 errors</h2>
+<p>Using npx.cmd only? If public npm is permitted, follow the <a href="https://github.com/sandbaseai/cli/blob/main/handbook/first-client.md#npm-mirror-e404">E404 steps without a global install</a>.</p>
 <p>If the download URL points to a mirror and returns E404, retry the profile installation below. This selects the public npm registry for one command. Keep using your approved registry if required. If the previous install succeeded, skip to <a href="#path">the PATH check</a>.</p>
 <pre data-copy="Copy npm mirror recovery"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" <span><span>--registry=</span>https://registry.npmjs.org</span> @sandbaseai/cli@latest</code></pre>
 <h2 id="archive">Verify and install a GitHub release in PowerShell</h2>
