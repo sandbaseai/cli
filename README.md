@@ -34,6 +34,8 @@
 
 Run `sandbase docs` (CLI v0.3.53+) to list installation, MCP, catalog and SDK links in your terminal without signing in or opening a browser. Use `--zh` for Chinese.
 
+For MCP setup, run `sandbase help mcp` (CLI v0.3.54+) to preview client options and find the [client guides](https://sandbaseai.github.io/cli/guides/).
+
 **Free access** · [Find a free DeepSeek model](https://sandbaseai.github.io/cli/free-models/) and keep the `:free` suffix in its ID. For data APIs, [check which endpoints share your organization’s free quota](https://sandbaseai.github.io/cli/api-quota/).
 
 <details>
