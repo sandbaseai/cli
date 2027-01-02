@@ -256,6 +256,10 @@
     视频剪辑: "video-edit",
     视频延长: "video-extend",
     生成音乐: "text-to-music",
+    "视频去背景": "video-background-removal", "视频抠像": "video-background-removal",
+    "视频移除背景": "video-background-removal", "视频去除背景": "video-background-removal",
+    "video background removal": "video-background-removal", "video background remover": "video-background-removal",
+    "remove video background": "video-background-removal", "remove background from video": "video-background-removal",
     "background removal": "remove-background",
     "remove background": "remove-background",
     "image generation": "text-to-image",
@@ -297,9 +301,9 @@
   const outputTypes = {
     "virtual-try-on": "image", "image-segmentation": "image", "image-outpaint": "image", "viewpoint-change": "image",
     "text-to-image": "image", "image-to-image": "image",
-    "text-to-video": "video", "image-to-video": "video", "remove-background": "image" };
+    "text-to-video": "video", "image-to-video": "video", "remove-background": "image", "video-background-removal": "video" };
   const taggedTasks = new Set(["image-segmentation", "image-outpaint", "virtual-try-on", "viewpoint-change",
-    "voice-cloning", "audio-denoising", "stem-separation", "dubbing"]);
+    "voice-cloning", "audio-denoising", "stem-separation", "dubbing", "video-background-removal"]);
   const taskTags = new Set(Object.values(aliases));
   let index, matches, shown, localIndex;
   let linkedFilters = false;
@@ -1797,6 +1801,7 @@
       }
       if (name.endsWith("/video-dubbing")) tags.push("dubbing");
       if (name.endsWith("/stem-separation")) tags.push("stem-separation");
+      if (item.type === "video" && tags.includes("background-removal")) tags.push("video-background-removal");
       if (tags.includes("segmentation")) tags.push("image-segmentation");
       if (name.endsWith("/outpaint")) tags.push("image-outpaint");
       if (terms.some(term => taggedTasks.has(term) && !tags.includes(term))) continue;

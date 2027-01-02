@@ -1635,6 +1635,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0]?.children[0]?.textContent, "demo/remove-bg");
   }
   items.splice(-2);
+  items.push({ ...items[0]!, type: "video", name: "pixelcut/video-background-removal", tags: ["background-removal"] },
+    { ...items[0]!, type: "image", name: "pixelcut/image", tags: ["background-removal"] });
+  for (const term of ["视频去背景", "视频抠像", "Pixelcut Video Background Removal", "remove background from video"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 1, term);
+    assert.equal(results.children[0]?.children[0]?.textContent, "pixelcut/video-background-removal");
+  }
+  items.splice(-2);
   const mesh = "tencent/hunyuan-3d/demo";
   items.push({ ...items[0]!, type: "image", name: mesh, tags: ["multiview-to-3d"] },
     { ...items[0]!, type: "image", name: "demo/motion", vendor: "multiview-to-3d", tags: ["text-to-3d", "character-animation"] });
