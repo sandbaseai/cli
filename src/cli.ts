@@ -21,6 +21,7 @@ const usage = `Usage:
   sandbase doctor [--client <client>]           Check local configuration and make one real round trip to SandBase
   sandbase unregister [--client <client>]       Remove SandBase-managed local state
   sandbase docs [--zh]                        Print English or Chinese documentation links
+  sandbase help mcp                           Find MCP client setup and troubleshooting guides
   sandbase help <command>                     Show command help without running it
   sandbase --version
 
@@ -36,6 +37,19 @@ if (!command && process.stdin.isTTY && process.stdout.isTTY) {
   process.exit(0);
 }
 if (!command || command === "--help" || command === "-h" || command === "help") { console.log(usage); process.exit(command ? 0 : 2); }
+if (command === "mcp") {
+  // A help topic only. Never start a bridge or configure a client here.
+  const help = args.includes("--help") || args.includes("-h");
+  const message = `MCP client setup
+  sandbase catalog                 List supported clients offline
+  sandbase catalog --client codex  Preview Codex setup offline
+  sandbase connect --help          Review connection options before signing in
+
+Client guides: https://sandbaseai.github.io/cli/guides/`;
+  if (help) console.log(message);
+  else console.error("Use sandbase help mcp for setup instructions.\n" + message);
+  process.exit(help ? 0 : 2);
+}
 if (command === "docs") {
   const zh = args.length === 1 && args[0] === "--zh";
   if (args.length && !zh) {
