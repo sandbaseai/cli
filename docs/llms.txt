@@ -94,8 +94,8 @@ Skip upcoming listings when `inspect --json` reports `"status": "coming_soon"`. 
 
 ## Data API eligibility, remaining quota and daily reset
 
-- [English](https://sandbaseai.github.io/cli/api-quota/)
-- [中文](https://sandbaseai.github.io/cli/zh/api-quota/)
+- [Find quota-eligible APIs by platform or MCP tool](https://sandbaseai.github.io/cli/api-quota/) · [Check remaining calls](https://sandbaseai.github.io/cli/api-quota/#remaining)
+- [按平台或 MCP 工具名查找共享额度接口](https://sandbaseai.github.io/cli/zh/api-quota/) · [查看剩余次数](https://sandbaseai.github.io/cli/zh/api-quota/#remaining)
 
 - [Data API HTTP 503 recovery](https://sandbaseai.github.io/cli/api-quota/#http-503) · [数据 API 503 排障](https://sandbaseai.github.io/cli/zh/api-quota/#http-503). Check run history before resubmitting. A request ID is for support and cannot replace a run ID.
 
