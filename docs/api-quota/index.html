@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
 <link rel="stylesheet" href="../assets/quota.css?v=ebcce0f11214">
-<script defer src="../assets/setup.js?v=e3c3c8b8bebc"></script>
+<script defer src="../assets/setup.js?v=20a8037095b1"></script>
 <link rel="stylesheet" href="../assets/trace.css?v=a00a13d831f7">
 <script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
@@ -78,8 +78,34 @@
 <p>HTTP 503 or <code>upstream_error</code> alone cannot tell you how many calls are left. One endpoint may be unavailable even when others work with the same key. Check <a href="#remaining">remaining calls</a>.</p>
 <p>If <code>inspect</code> failed, try again later. It did not submit a run. If <code>run</code> failed, the job may already have started. Check <code data-run-check>sandbase runs list</code> with the same account. If you have a run ID, replace <code>RUN_ID</code> in <code data-run-check>sandbase runs get -r RUN_ID</code>. Avoid resubmitting while the outcome is unclear.</p>
 <p>For support, share the endpoint ID, UTC time and request ID. Keep keys, headers and full responses private.</p>
-<details id="trace-reader" hidden><summary>Extract time and request ID from CLI error JSON</summary>
-<p id="trace-help">Use error JSON containing upstream_trace (up to 64 KiB). Processing stays on this device. Pasted text clears immediately. Review the result before sharing.</p>
+<details id="trace-reader" hidden><summary>Extract time and request ID from an SDK or CLI error</summary>
+<p id="trace-help">Paste only the SDK fields shown below or CLI error JSON containing upstream_trace (up to 64 KiB). Processing stays on this device. Pasted text clears immediately. Omit full exceptions, keys and headers.</p>
+<details><summary>Extract time and request ID from an SDK error</summary>
+<p>Use the SDK error already caught as <code>err</code>. Paste only the printed JSON. No new request is needed.</p>
+<details><summary>Python</summary>
+<p><code>SandBaseError</code></p>
+<pre data-copy="Copy extraction code · Python"><code>import json
+print(json.dumps({
+    "request_utc": err.request_utc,
+    "request_id": err.request_id
+}))</code></pre>
+</details>
+<details><summary>JavaScript / TypeScript</summary>
+<p><code>SandBaseError</code></p>
+<pre data-copy="Copy extraction code · JavaScript / TypeScript"><code>console.log(JSON.stringify({
+  requestUtc: err.requestUtc,
+  requestId: err.requestId
+}));</code></pre>
+</details>
+<details><summary>Go</summary>
+<p><code>*sandbase.Error · encoding/json, fmt</code></p>
+<pre data-copy="Copy extraction code · Go"><code>trace, _ := json.Marshal(map[string]string{
+    "RequestUTC": err.RequestUTC,
+    "RequestID": err.RequestID,
+})
+fmt.Println(string(trace))</code></pre>
+</details>
+</details>
 <label for="trace-paste">Paste diagnostic JSON</label>
 <textarea id="trace-paste" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="trace-help"></textarea>
 <label for="trace-file">Or choose a JSON file</label>
