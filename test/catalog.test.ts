@@ -1253,15 +1253,17 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   });
   assert.deepEqual(commands[1]!.children.map(node => node.textContent), ["--show", "--json"]);
   assert.equal(commands[7]!.textContent, "sandbase_demo_chat_free");
-  const copyControls = [firstRow[1]!, commands[2]!, commands[5]!, commands[8]!];
+  const setup = "npx -y @sandbaseai/cli@latest llm --model demo/chat:free";
+  assert.equal(commands[10]!.textContent, setup);
+  const copyControls = [firstRow[1]!, commands[2]!, commands[5]!, commands[8]!, commands[11]!];
   const originalLabels = copyControls.map(button => button.textContent);
   for (const button of copyControls) {
     await (button as unknown as { onclick(): Promise<void> }).onclick();
   }
-  assert.deepEqual(copyControls.map(button => button.textContent), [...originalLabels.slice(0, 3), "已复制"]);
+  assert.deepEqual(copyControls.map(button => button.textContent), [...originalLabels.slice(0, 4), "已复制"]);
   assert.deepEqual(copied, ["demo/chat:free",
     "python3 examples/python/import_catalog.py --show demo/chat:free --json", "sandbase inspect demo/chat:free",
-    "sandbase_demo_chat_free"]);
+    "sandbase_demo_chat_free", setup]);
   Object.assign(items[0]!, { description: "reasoning function_calling", tags: ["chat", "vision"] });
   items[1]!.tags.push("vision", "reasoning", "function_calling");
   for (const term of ["推理 视觉", "免费推理", "工具调用", "视觉模型 函数调用",
