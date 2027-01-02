@@ -596,13 +596,15 @@ test("homepage derives inspection commands from public links without copying oth
   const queryReset = { disabled: true, onclick() {} };
   const queryJson = new Block();
   let switchPreview: (() => void) | undefined;
+  let changeClient = () => {};
   let previewPanel: Block | undefined;
   let previewCommand: string | undefined;
   let notice = "";
   let scrolled = false;
   const queryFormat = { value: "sdk", onchange() {} };
   const nodes: Record<string, unknown> = {
-    "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [], addEventListener() {} },
+    "#client": { options: [{ value: "cursor" }, { value: "codex" }], selectedOptions: [],
+      addEventListener(name: string, callback: () => void) { if (name === "change") changeClient = callback; } },
     "#key-help": new URL("https://sandbaseai.github.io/cli/api-key/#format"),
     "#offline-help": new URL("https://sandbaseai.github.io/cli/sdk-offline/"),
     "#api-routes": { textContent: JSON.stringify({ namespaces: ["exa"], ids: [] }) },
@@ -732,12 +734,19 @@ test("homepage derives inspection commands from public links without copying oth
   connectRunner.click();
   assert.equal(previewCommand, "npx -y @sandbaseai/cli@latest connect --dry-run");
   connectRunner.click();
-  location.searchParams.set("client", "codex");
-  Object.assign(picker, { selectedOptions: [{ value: "codex", dataset: { delivery: "adapter" } }] });
-  restore();
+  nodes["#client-preview"] = { open: true };
+  location.hash = "#client-preview";
+  Object.assign(picker, { value: "codex", selectedOptions: [{ value: "codex", dataset: { delivery: "adapter" } }] });
+  changeClient();
+  assert.equal(location.searchParams.get("client"), "codex");
+  assert.equal(location.hash, "#client-preview");
+  delete nodes["#client-preview"];
   assert.equal(previewCommand, "sandbase catalog --client codex");
   assert.ok(previewPanel);
   const panel = previewPanel as Block & { open: boolean; ontoggle(): void };
+  panel.open = false;
+  panel.ontoggle();
+  assert.equal(location.hash, "#connect");
   panel.open = true;
   panel.ontoggle();
   assert.equal(location.hash, "#client-preview");

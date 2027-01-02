@@ -1417,7 +1417,7 @@
     if (model && currentId !== model) url.searchParams.delete("model");
     if (client.value) {
       url.searchParams.set("client", client.value);
-      url.hash = "#connect";
+      url.hash = document.querySelector("#client-preview")?.open ? "#client-preview" : "#connect";
     } else {
       url.searchParams.delete("client");
       if (url.hash === "#verify") url.hash = "#connect";
