@@ -1831,6 +1831,21 @@
       else if (text.includes(query) || text.includes(phrase)) groups[2].push(item);
       else if (all) groups[3].push(item);
     }
+    // Prefer a full model slug over aliases that mention it in their description.
+    if (query.includes(" ")) {
+      const slug = query.replace(/\s+/g, "-") + (onlyFree && !query.endsWith(":free") ? ":free" : "");
+      const suffixes = ["/" + slug];
+      if (vendorSlug) suffixes.push("/" + vendorSlug + "-" + slug);
+      const preferred = [];
+      for (let i = 1; i < groups.length; i++) {
+        groups[i] = groups[i].filter(item => {
+          if (item.type === "api" || !suffixes.some(suffix => item.name.toLowerCase().endsWith(suffix))) return true;
+          preferred.push(item);
+          return false;
+        });
+      }
+      groups[1].unshift(...preferred);
+    }
     return groups;
   }
 

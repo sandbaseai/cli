@@ -1489,6 +1489,15 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     assert.equal(results.children[0]?.children[0]?.textContent, name, term);
     items.pop();
   }
+  const targetModel = "deepseek/deepseek-v4.1-flash";
+  for (const name of ["deepseek/deepseek-chat", targetModel]) {
+    const model = { ...items[0]!, name, type: "llm", display_name: "DeepSeek: DeepSeek V4.1 Flash" };
+    items.push(model);
+  }
+  query.value = "DeepSeek V4.1 Flash";
+  await lookup.onsubmit({ preventDefault() {} });
+  assert.equal(results.children[0]?.children[0]?.textContent, targetModel);
+  items.splice(-2);
   const eligible = items.find(item => item.name === "exa/search")!;
   const videos = [
     ["douyin/transcript", "Douyin", "Douyin Video Transcripts"],
