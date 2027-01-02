@@ -509,7 +509,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=9", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=10", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -736,9 +736,6 @@
           const mediaOption = Object.hasOwn(mediaOptions, key);
           if (mediaOption) {
             if (zh) text += " · " + mediaOptions[key];
-            if (Number.isFinite(field.default) || typeof field.default === "string" || typeof field.default === "boolean") {
-              parts.push(t("Default ", "默认值 ") + JSON.stringify(field.default));
-            }
             if (typeof field.description === "string" && field.description.trim()) {
               description = field.description.trim();
             }
@@ -784,6 +781,19 @@
           copy.title = t("Copy field name", "复制字段名");
           line.append(fieldName, element("span", text));
           if (parts.length) line.append(element("span", parts.join(" · ")));
+          if (field.default != null) {
+            const value = JSON.stringify(field.default);
+            const label = t("Default", "默认值");
+            if (value.length <= 80) {
+              line.append(element("span", label + " " + value));
+            } else {
+              const details = element("details", "");
+              const summary = element("summary", label);
+              summary.ariaLabel = label + " · " + key + " · " + item.name;
+              details.append(summary, element("p", value));
+              line.append(details);
+            }
+          }
           const choices = field.enum || field.items?.enum;
           if (Array.isArray(choices) && choices.length) {
             const values = choices.map(value => JSON.stringify(value)).join(", ");
@@ -820,7 +830,7 @@
           disclosure.ariaLabel = heading + " · " + item.name;
           extra.append(disclosure);
           const lines = others.map(renderField);
-          if (initial || others.length >= 12) {
+          if (initial || others.length >= 5) {
             if (initial) extra.open = true;
             extra.append(...fieldFilter(others, lines, item, initial, schema.required));
           }
