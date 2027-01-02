@@ -3,7 +3,7 @@ set -euo pipefail
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
-get() { curl -fsSL --max-time 40 --retry 3 "$1"; }
+get() { curl -fsSL --max-time 40 --retry 3 --retry-all-errors --retry-max-time 60 "$1"; }
 echo "Checking GitHub release and archive"
 tag=${1:-$(get https://api.github.com/repos/sandbaseai/cli/releases/latest | jq -er .tag_name)}
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -52,14 +52,52 @@ get 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sandbaseai%
   jq -e --arg v "$version" '.server | .name == "io.github.sandbaseai/cli" and .version == $v and
     any(.packages[]; .registryType == "npm" and .identifier == "@sandbaseai/cli" and .version == $v)'
 echo "Checking Homebrew URL and SHA-256"
-get https://raw.githubusercontent.com/sandbaseai/homebrew-tap/main/Formula/sandbaseai-cli.rb > formula
+get https://raw.githubusercontent.com/sandbaseai/homebrew-tap/main/Formula/sandbaseai-cli.rb > formula || {
+  status=$?
+  # Only retry transport failures via the public Contents API. A missing
+  # formula or an unexpected version or digest must still fail the check.
+  case "$status" in
+    6|7|18|28|35|52|55|56)
+      echo "Retrying Homebrew formula via the GitHub Contents API" >&2
+      curl -fsSL --max-time 40 --retry 2 -H 'Accept: application/vnd.github.raw+json' \
+        'https://api.github.com/repos/sandbaseai/homebrew-tap/contents/Formula/sandbaseai-cli.rb?ref=main' > formula
+      ;;
+    *) exit "$status" ;;
+  esac
+}
 grep -Fx "  url \"$url\"" formula
 grep -Fx "  sha256 \"$hash\"" formula
-echo "Checking both published recovery guides"
+echo "Checking npm homepage and packaged README"
+site=https://sandbaseai.github.io/cli/
+homepage=$(npm view "@sandbaseai/cli@$version" homepage)
+[[ $homepage == "$site" ]] || { echo "Unexpected npm homepage: $homepage" >&2; exit 1; }
+tar -xOf cli.tgz package/README.md > README.md
+tar -xOf cli.tgz package/package.json | jq -e --rawfile doc README.md '
+  .readmeFilename == "README.md" and .readme == $doc and ($doc | length > 0)
+' || { echo "Missing or inconsistent README in $tag" >&2; exit 1; }
+
+echo "Checking published documentation links and recovery guides"
 for path in en zh; do
-  page=https://sandbaseai.github.io/cli/
-  if [[ $path == zh ]]; then page+=zh/; fi
-  get "$page?release=$version" > "$path.html"
+  page=$site
+  if [[ $path == zh ]]; then
+    page+=zh/
+    npx -y @sandbaseai/cli@latest docs --zh > links.txt
+  else
+    npx -y @sandbaseai/cli@latest docs > links.txt
+  fi
+  for section in '#install' windows/ guides/ catalog/ sdk-offline/; do
+    target=$page$section
+    awk -v target="$target" '$NF == target { found=1 } END { exit !found }' links.txt ||
+      { echo "Missing CLI docs link: $target" >&2; exit 1; }
+    canonical=${target%%#*}
+    get "$canonical?release=$version" > guide.html
+    grep -Fq "rel=\"canonical\" href=\"$canonical\"" guide.html ||
+      { echo "Unexpected canonical URL for $target" >&2; exit 1; }
+    if [[ $section == '#install' ]]; then
+      grep -Fq 'id="install"' guide.html || { echo "Missing $target" >&2; exit 1; }
+      cp guide.html "$path.html"
+    fi
+  done
   grep -Fq "$url" "$path.html" || { echo "$page is missing $url"; exit 1; }
   grep -Fq "$hash" "$path.html" || { echo "$page has a stale SHA-256"; exit 1; }
 done
