@@ -28,8 +28,8 @@
 <meta name="twitter:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
-<link rel="stylesheet" href="../assets/quota.css?v=13b8eb097455">
-<script defer src="../assets/setup.js?v=14ffbd4d1323"></script>
+<link rel="stylesheet" href="../assets/quota.css?v=ebcce0f11214">
+<script defer src="../assets/setup.js?v=dd567475f722"></script>
 <link rel="stylesheet" href="../assets/trace.css?v=a00a13d831f7">
 <script defer src="../assets/free-trace.js?v=6e272c49427e"></script>
 </head>
@@ -42,6 +42,9 @@
 <p id="quota-status" hidden><strong></strong> <small></small><span></span></p>
 <p>SandBase offers 100 free calls a day per organization across eligible data APIs. Before a request, check both the API and the shared counter. Neither command below runs a data API.</p>
 <form id="quota-picker" hidden>
+<label for="quota-filter">Filter by platform or API ID</label>
+<input id="quota-filter" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="e.g. Douyin comments" aria-controls="quota-api">
+<small id="quota-matches" role="status"></small>
 <label for="quota-api">Choose an API listed for shared quota</label>
 <select id="quota-api" required autocomplete="off"><option value="">Select an API by platform</option></select>
 <button type="submit">Show inspect command</button>

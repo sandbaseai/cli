@@ -3755,6 +3755,8 @@ test("data API quota guides distinguish eligibility from remaining calls without
     ]);
     assert.ok(guide.includes('<form id="quota-picker" hidden>'));
     assert.ok(guide.includes('<label for="quota-api">'));
+    assert.ok(guide.includes('<label for="quota-filter">'));
+    assert.ok(guide.includes('id="quota-matches" role="status"'));
     assert.ok(guide.includes('<select id="quota-api" required'));
     assert.ok(guide.includes('id="catalog-entry" data-model-link data-fixed-model'));
     assert.ok(guide.includes('data-model-link data-fixed-model href="../free-models/"'));

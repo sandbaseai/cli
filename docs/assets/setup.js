@@ -302,20 +302,47 @@
     if (picker && snapshot) {
       const select = picker.querySelector("select");
       const { ids, vendors } = JSON.parse(snapshot.textContent);
-      const groups = new Map();
-      ids.forEach((id, i) => {
-        if (!validId(id)) return;
-        const vendor = vendors[i];
-        if (!groups.has(vendor)) {
-          const group = document.createElement("optgroup");
-          group.label = vendor;
-          groups.set(vendor, group);
-        }
-        groups.get(vendor).append(new Option(id, id));
-      });
-      for (const name of [...groups.keys()].sort()) select.append(groups.get(name));
+      const filter = picker.querySelector("#quota-filter");
+      const matches = picker.querySelector("#quota-matches");
+      const submit = picker.querySelector("button");
+      const placeholder = select.options[0];
+      const labels = new Map();
+      for (const link of document.querySelectorAll(".quota-platforms a")) {
+        const query = new URLSearchParams(link.hash.slice("#filters=".length)).get("q");
+        if (query?.endsWith(" free API")) labels.set(query.slice(0, -" free API".length), link.firstChild.textContent.trim());
+      }
+      function showOptions() {
+        const query = filter.value.trim().toLowerCase();
+        const terms = query
+          .replaceAll("评论", " comment ").replaceAll("视频", " video ").replaceAll("搜索", " search ")
+          .split(/\s+/).filter(Boolean);
+        const groups = new Map();
+        const exact = ids.find(id => id.toLowerCase() === query);
+        ids.forEach((id, i) => {
+          if (!validId(id)) return;
+          const vendor = vendors[i];
+          const label = labels.get(vendor) || vendor;
+          const text = (id + " " + vendor + " " + label).toLowerCase();
+          if (exact ? id !== exact : !terms.every(term => text.includes(term))) return;
+          if (!groups.has(vendor)) {
+            const group = document.createElement("optgroup");
+            group.label = label;
+            groups.set(vendor, group);
+          }
+          groups.get(vendor).append(new Option(id, id));
+        });
+        select.replaceChildren(placeholder, ...[...groups.keys()].sort().map(name => groups.get(name)));
+        const count = select.options.length - 1;
+        select.value = count === 1 ? select.options[1].value : "";
+        if (select.selectedIndex < 0) select.selectedIndex = 0;
+        select.disabled = submit.disabled = !count;
+        matches.textContent = !terms.length ? "" : count ? t(count + " matching APIs", "匹配 " + count + " 个接口")
+          : t("No matches in this snapshot. Try a shorter ID or clear the filter.", "当前快照无匹配接口，请缩短 ID 或清空筛选。");
+      }
+      filter.oninput = showOptions;
+      showOptions();
       if (ids.includes(model)) select.value = model;
-      picker.hidden = !groups.size;
+      picker.hidden = !ids.length;
       picker.onsubmit = event => {
         event.preventDefault();
         if (!validId(select.value) || !ids.includes(select.value)) return;
