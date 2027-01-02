@@ -17,7 +17,8 @@
 
 <p align="center">
   <a href="https://sandbaseai.github.io/cli/zh/#install">安装 CLI</a> ·
-  <a href="https://sandbaseai.github.io/cli/zh/guides/">按客户端接入</a> ·
+  <a href="https://sandbaseai.github.io/cli/zh/guides/">连接 MCP 工具</a> ·
+  <a href="https://github.com/sandbaseai/cli/blob/main/README.zh-CN.md#将编程助手接入-sandbase-模型">配置模型</a> ·
   <a href="https://sandbaseai.github.io/cli/zh/catalog/">免登录搜索</a>
 </p>
 

@@ -56,6 +56,10 @@ sandbase connect --client minimax-code
 
 For reproducible installation and the published SHA-256 checksum, follow the installation instructions linked above.
 
+## Model provider or MCP tools?
+
+Use `sandbase llm list --json` to list coding agents. Preview [Codex model configuration](https://sandbaseai.github.io/cli/guides/codex/#model-provider) with `sandbase llm codex --dry-run` on CLI v0.3.51 or later. The preview requires no key and makes no model call. Saving a model provider requires a workspace key. MCP sign-in grants tool access separately.
+
 ## Check an API price before execution
 
 `sandbase catalog --json` lists supported AI clients without signing in. To search models and APIs after authentication, use discovery and inspection.

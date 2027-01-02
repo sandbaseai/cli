@@ -419,7 +419,8 @@
     }
     function syncSection() {
       const section = document.getElementById(location.hash.slice(1));
-      alternate.hash = section?.matches("h2, h3, details#trace-reader") ? location.hash : "";
+      if (section?.id === "model-provider") section.open = true;
+      alternate.hash = section?.matches("h2, h3, details#trace-reader, details#model-provider") ? location.hash : "";
     }
     window.addEventListener("hashchange", syncSection);
     syncSection();
