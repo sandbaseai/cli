@@ -125,3 +125,19 @@ test("catalog setup prompts only offer IDs accepted by the agent picker", async 
     assert.equal(offered(id), compatible("chat", id), id);
   }
 });
+
+test("catalog agent examples follow the CLI protocol picker", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const script = await readFile("docs/assets/catalog.js", "utf8");
+  const source = script.match(/function agentExamples\(model\) \{[\s\S]*?\n  \}/)?.[0];
+  assert.ok(source);
+  const examples = runInNewContext("(" + source + ")") as (id: string) => string[];
+  for (const id of [chat, claude, gpt, gemini, gemini + ":free", "openai/o3", "openai/other"]) {
+    const names = examples(id);
+    for (const [name, protocol] of [["Codex", "responses"], ["Claude Code", "messages"],
+      ["Gemini CLI", "gemini"], ["OpenCode", "chat"], ["OpenClaw", "chat"]] as const) {
+      assert.equal(names.includes(name), compatible(protocol, id), name + " " + id);
+    }
+  }
+});
