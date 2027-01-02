@@ -4510,6 +4510,21 @@ test("opening a client command keeps its runner without saving the query", async
     filter();
     assert.equal(openGuide.hidden, true, term);
   }
+  for (const term of ["sandbase connect --client chatgpt --dry-run",
+    "npx.cmd -y @sandbaseai/cli@latest connect --dry-run --client=chatgpt"]) {
+    input.value = term;
+    filter();
+    assert.equal(openGuide.hidden, false, term);
+    const url = new URL(row.href);
+    assert.equal(url.searchParams.get("runner"), term.startsWith("npx") ? "npx" : null);
+    assert.equal(url.searchParams.get("shell"), term.startsWith("npx") ? "cmd" : null);
+  }
+  for (const term of ["sandbase connect --dry-run --client chatgpt --dry-run",
+    "sandbase setup --client chatgpt --dry-run", "sandbase connect --client chatgpt --dry-run --extra"]) {
+    input.value = term;
+    filter();
+    assert.equal(openGuide.hidden, true, term);
+  }
   const setup = "https://sandbaseai.github.io/cli/zh/?client=chatgpt";
   input.value = setup + "&shell=cmd&ignored=private#connect";
   filter();
