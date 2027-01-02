@@ -70,7 +70,7 @@ sandbase catalog --client minimax-code
 sandbase connect --client minimax-code
 ```
 
-**또는 감지된 호환 클라이언트 자동 설정**
+**자동 설정**은 감지된 여러 클라이언트를 구성할 수 있으며 브라우저 로그인 전에 로컬에 Skill을 설치할 수 있습니다. 하나만 설정하려면 `--client`를 사용하세요.
 
 ```sh
 sandbase connect

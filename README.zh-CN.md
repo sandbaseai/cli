@@ -111,7 +111,7 @@ sandbase catalog --client minimax-code
 sandbase connect --client minimax-code
 ```
 
-**也可以自动配置检测到且支持自动配置的客户端**
+**自动接入**可能配置多个已检测到的客户端，并在浏览器登录前安装本地 Skill。只想接入一个客户端时，请用上面的 `--client` 命令。
 
 ```sh
 sandbase connect

@@ -117,7 +117,7 @@ sandbase catalog --client minimax-code
 sandbase connect --client minimax-code
 ```
 
-**Alternatively, set up eligible detected clients automatically**
+**Automatic setup** can configure multiple detected clients and install local Skills before browser sign-in. Use `--client` to target just one client.
 
 ```sh
 sandbase connect
