@@ -4396,7 +4396,13 @@ test("npm exec catalog hints work without a global CLI", () => {
       assert.ok(readableCatalog("codex").includes(catalogRunner() + " " + action + " --client codex"));
     }
     assert.ok(!readableCatalog("chatgpt").includes("doctor"));
+    const link = () => new URL(readableCatalog("codex").trim().split("\n").at(-1)!);
+    assert.equal(link().searchParams.get("runner"), "npx");
+    assert.equal(link().searchParams.get("client"), "codex");
+    assert.equal(link().hash, "#connect");
+    assert.equal(link().searchParams.get("shell"), process.platform === "win32" ? "cmd" : null);
     process.env.npm_command = "run-script";
+    assert.equal(link().searchParams.has("runner"), false);
     assert.ok(readableCatalog("codex").includes("  sandbase connect --client codex"));
   } finally {
     if (previous === undefined) delete process.env.npm_command;

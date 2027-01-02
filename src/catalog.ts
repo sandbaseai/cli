@@ -60,7 +60,11 @@ export function readableCatalog(id?: CatalogClient): string {
     if (entry.delivery === "adapter") {
       lines.push("To check the connection after setup:", "  " + runner + " doctor --client " + id);
     }
-    lines.push("", "https://sandbaseai.github.io/cli/?client=" + id + "#connect");
+    const link = new URL("https://sandbaseai.github.io/cli/#connect");
+    link.searchParams.set("client", id);
+    if (runner !== "sandbase") link.searchParams.set("runner", "npx");
+    if (process.platform === "win32") link.searchParams.set("shell", "cmd");
+    lines.push("", link.href);
     return lines.join("\n") + "\n";
   }
   const lines = [clientCatalog.length + " supported clients (not a scan of installed apps)"];
