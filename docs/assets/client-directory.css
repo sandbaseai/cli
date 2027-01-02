@@ -14,15 +14,15 @@ ul { padding: 0; list-style: none; }
 li { border-bottom: 1px solid var(--line); padding: .35rem 0; }
 .walkthroughs li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 7rem 9rem;
+  grid-template-columns: minmax(0, 1fr) 4rem 7rem 8rem;
   gap: .25rem 1rem;
 }
 .walkthroughs a:first-child { font-size: 1.2rem; }
 .walkthroughs a:not(:first-child) { font-size: 1rem; font-weight: 500; }
 h3 { margin: 1.6rem 0 .25rem; }
 .clients { margin: 0; }
-@media (max-width: 36rem) {
-  .walkthroughs li { grid-template-columns: 1fr 1.4fr; }
+@media (max-width: 40rem) {
+  .walkthroughs li { grid-template-columns: .8fr 1fr 1.2fr; column-gap: .5rem; }
   .walkthroughs a:first-child { grid-column: 1 / -1; }
 }
 
