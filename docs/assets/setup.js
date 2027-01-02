@@ -861,7 +861,8 @@
     const offline = /^(?:python3|py -3) examples\/python\/import_catalog\.py --show ([^\s]+)(?: --field [a-zA-Z0-9_][a-zA-Z0-9_-]*)?(?: --json)?$/.exec(value);
     if (offline) return validReference(offline[1]) ? offline[1] : "";
     const cli = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+([^\r\n]+)$/.exec(value)?.[1];
-    const agent = /^llm[ \t]+--model[ \t]+([^\s]+)$/.exec(cli || "");
+    const agent = /^llm[ \t]+--model[ \t]+([^\s]+)$/.exec(cli || "") ||
+      /^llm[ \t]+[a-z0-9-]+[ \t]+--model[ \t]+([^\s]+)[ \t]+--dry-run$/.exec(cli || "");
     if (agent) return validReference(agent[1]) ? agent[1] : "";
     const inspect = /^inspect([ \t].+)$/.exec(cli || "");
     // A client selects credentials in the CLI, never a different catalog ID.
