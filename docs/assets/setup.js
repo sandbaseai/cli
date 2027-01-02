@@ -698,31 +698,34 @@
     const previewOpen = document.querySelector("#client-preview")?.open;
     steps.replaceChildren();
     const option = client.selectedOptions[0];
-    if (!option?.value) {
-      if (!client.value && new URLSearchParams(location.search).has("client")) {
-        const note = document.createElement("p");
-        note.textContent = t("This link has an unknown or repeated client. Choose an app to continue.", "链接中的客户端无效或重复，请重新选择应用。");
-        steps.append(note);
-      }
+    const id = option?.value || "";
+    if (!id && !client.value && new URLSearchParams(location.search).has("client")) {
+      const note = document.createElement("p");
+      note.textContent = t("This link has an unknown or repeated client. Choose an app to continue.", "链接中的客户端无效或重复，请重新选择应用。");
+      steps.append(note);
       return;
     }
-    const id = option.value;
-    if (!knownClients.has(id)) return;
+    if (id ? !knownClients.has(id) : client.value) return;
     const preview = document.createElement("details");
     preview.id = "client-preview";
     preview.className = "compat";
     preview.open = Boolean(previewOpen);
     const summary = document.createElement("summary");
-    summary.textContent = t("Preview setup without signing in", "预览接入步骤（无需登录）");
+    summary.textContent = id
+      ? t("Preview setup without signing in", "预览接入步骤（无需登录）")
+      : t("Which clients can I set up automatically?", "哪些客户端可以自动接入？");
     const note = document.createElement("p");
-    note.textContent = npx?.checked
+    note.textContent = !id
+      ? t("Run this in your terminal with CLI v0.3.52+ to list candidates. SandBase runs client detection commands without signing in, installing Skills or writing configuration.",
+          "在终端运行以下命令，查看可自动接入的客户端（CLI v0.3.52 起支持）。SandBase 会运行客户端检测命令，不登录、不安装 Skill，也不写入配置。")
+      : npx?.checked
       ? t("This preview leaves client settings unchanged. The first run may download the CLI.",
           "预览不会修改客户端配置。首次运行可能下载 CLI。")
       : t("CLI v0.3.30+ previews setup without changing client settings. If you only see Usage, switch to npx below.",
           "CLI v0.3.30 起支持预览，不会修改客户端配置。若只看到 Usage 提示，请在下方切换到 npx。");
     const readOnly = document.createElement("pre");
     readOnly.className = "command";
-    readOnly.textContent = runner() + " catalog --client " + id;
+    readOnly.textContent = runner() + (id ? " catalog --client " + id : " connect --dry-run");
     preview.append(summary, note, readOnly);
     steps.append(preview);
     addCopy(readOnly, t("Copy preview command", "复制预览命令"));
@@ -739,6 +742,7 @@
       preview.append(useNpx);
     }
 
+    if (!id) return;
     const hints = {
       adapter: t("Complete any browser sign-in, then restart the client.", "按提示完成浏览器登录，再重启客户端。"),
       prompt: t("Paste the generated prompt into your client.", "将生成的提示词粘贴到客户端。"),
