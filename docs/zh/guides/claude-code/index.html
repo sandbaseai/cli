@@ -53,6 +53,7 @@
 <a href="#sign-in">登录</a>
 <a href="#verify">验证连接</a>
 <a href="#missing-tools">工具缺失</a>
+<a href="#interrupted-run">任务中断</a>
 <a href="#explore">免登录试用</a></nav>
 <p>本指南适用于终端里的 Claude Code。如果使用的是桌面应用，请改用 <a data-model-link href="../../?client=claude-desktop#connect">Claude Desktop 导入步骤</a>。</p>
 <h2 id="compatibility">1. 检查兼容性</h2>
@@ -78,10 +79,14 @@
 <blockquote id="inspection-prompt" data-copy="复制查价提示词">请用 sandbase_inspect 查看 sandbase_exa_search 的必填参数与当前价格。不要执行搜索。</blockquote>
 <p id="return-to-price" hidden><a data-model-link href="../../?client=claude-code#inspect">返回当前模型的查价命令</a></p>
 <p>预期得到参数说明和价格。实际执行搜索可能扣费。</p>
-<h2 id="missing-tools">工具没有出现怎么办？</h2>
+<h2 id="missing-tools">Claude Code 中找不到 MCP 工具怎么办？</h2>
 <p>确认打开的是安装时使用的系统账户。Claude Desktop 和 Claude Code 的配置不会自动互通。</p>
 <p>使用 CLI 0.3.17 或更新版本时，升级后可运行 <code>sandbase setup --client claude-code</code> 刷新配置，再重启 Claude Code。</p>
-<p>任务中断后，先用 <code>sandbase runs list --client claude-code</code> 查看最近的记录，避免重复提交。将 <code>sandbase runs get RUN_ID --client claude-code -w</code> 中的 <code>RUN_ID</code> 换成实际任务 ID，即可继续等待结果。若已设置 <code>SANDBASE_API_KEY</code>，CLI 会优先使用该密钥。</p>
+<h2 id="interrupted-run">终端中断后如何找回任务结果？</h2>
+<p>先查看最近的任务，确认原任务的状态，避免重复提交。 若已设置 <code>SANDBASE_API_KEY</code>，CLI 会优先使用该密钥。</p>
+<pre data-copy="复制任务列表命令"><code>sandbase runs list --client claude-code</code></pre>
+<p>将 <code>RUN_ID</code> 替换为列表中对应的任务 ID。以下命令会继续等待原任务的结果。</p>
+<pre data-copy="复制查询模板，需替换 RUN_ID"><code>sandbase runs get RUN_ID --client claude-code -w</code></pre>
 <h2 id="explore">免登录查看 API 参数</h2>
 <nav aria-label="查找模型和 API"><a data-search-context="claude-code" href="../../catalog/">浏览模型、API 和价格快照</a>
 <a data-search-context="claude-code" href="../../search/#snapshot">按任务查找必填参数</a></nav>
