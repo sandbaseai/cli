@@ -4459,10 +4459,13 @@ test("switching guide launchers clears completed and pending copy feedback", asy
     querySelector: () => version, after() {}, replaceChildren() {}
   };
   const buttons: { textContent: string; onclick(): Promise<void> }[] = [];
+  const alternate = { href: "https://example.org/zh/guides/codex/", lang: "zh-CN" };
+  const setupLink = { href: "https://example.org/?client=codex#connect" };
+  const unrelated = { href: "https://example.org/api-key/?client=codex" };
   const document = {
     documentElement: { lang: "en" },
-    querySelector: (s: string) => s === "#guide-npx" ? toggle : null,
-    querySelectorAll: (s: string) => s === "[data-copy]" ? [install] : s === ".client-guide main code" ? [version] : [],
+    querySelector: (s: string) => s === "#guide-npx" ? toggle : s === "body.client-guide" ? {} : null,
+    querySelectorAll: (s: string) => s === "a[data-model-link]" ? [alternate, setupLink, unrelated] : s === "[data-copy]" ? [install] : s === ".client-guide main code" ? [version] : [],
     createElement(tag: string) {
       const node = { getClientRects: () => [{}], textContent: "", async onclick() {}, setAttribute() {}, append() {}, after() {} };
       if (tag === "button") buttons.push(node);
@@ -4483,11 +4486,15 @@ test("switching guide launchers clears completed and pending copy feedback", asy
   toggle.onchange();
   assert.equal(check.textContent, label);
   assert.equal(version.textContent, "npx -y @sandbaseai/cli@latest --version");
+  assert.equal(alternate.href, "https://example.org/zh/guides/codex/?runner=npx");
+  assert.equal(setupLink.href, "https://example.org/?client=codex&runner=npx#connect");
+  assert.equal(unrelated.href, "https://example.org/api-key/?client=codex");
   let finish!: () => void;
   write = () => new Promise<void>(resolve => { finish = resolve; });
   const pending = check.onclick();
   toggle.checked = false;
   toggle.onchange();
+  assert.equal(setupLink.href, "https://example.org/?client=codex#connect");
   toggle.checked = true;
   toggle.onchange();
   finish();
