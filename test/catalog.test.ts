@@ -2081,6 +2081,24 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(fieldText(otherFields[0]!), /默认值 5.*允许值.*10.*Seconds/);
   assert.match(fieldText(otherFields[5]!), /生成音频.*默认值 false.*Toggle audio/);
   assert.match(fieldText(otherFields[6]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
+  for (const second of ["limit", "cookie", "missing"]) {
+    const name = "demo/combined";
+    const required = ["tags", second];
+    const properties = { tags: { example: ["coffee"] }, [second]: second === "missing" ? {} : { example: 0 }, optional: { example: 5 } };
+    runInNewContext(script, { ...context, fetch: async (url: string) => Response.json(url.endsWith("/index.json")
+      ? { generated_at: "now", models: [{ ...items[0], name, required_inputs: required, record: "catalog/models/demo/combined.json" }] }
+      : { name, input_schema: { required, properties } }) });
+    query.value = name;
+    await lookup.onsubmit({ preventDefault() {} });
+    const panel: Element[] = results.children[0]!.children.at(-1)!.children;
+    await Reflect.get(panel[1]!, "onclick")();
+    const first: Element = panel[2]!.children[1]!.children[0]!;
+    if (second === "limit") {
+      assert.equal(first.children[0]!.textContent, "全部必填字段的 JSON 示例");
+      await Reflect.get(first.children.at(-1)!, "onclick")();
+      assert.equal(copied.at(-1), '{"tags":["coffee"],"limit":0}');
+    } else assert.equal(first.children[0]!.textContent, "tags");
+  }
   for (const requiredOnly of [true, false]) {
     const name = "demo/short";
     const required = ["query"];
