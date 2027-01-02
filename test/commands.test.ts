@@ -328,9 +328,25 @@ test("older OpenClaw gets upgrade guidance without a contradictory login prompt"
   }
 });
 
+test("offline previews accept exact display names and print canonical commands", () => {
+  for (const [args, id] of [
+    [["--client", "MiniMax Code"], "minimax-code"],
+    [["--client=Claude", "Code"], "claude-code"],
+    [["--client", "kiro", "ide"], "kiro"],
+    [["--client", "Cursor", "CLI"], "cursor-cli"],
+    [["--client", "Pi"], "pi"],
+  ] as const) {
+    const preview = (...flags: string[]) =>
+      spawnSync(process.execPath, [cli, "catalog", ...flags], { encoding: "utf8" });
+    const result = preview(...args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, preview("--client", id).stdout);
+  }
+});
+
 test("invalid client IDs suggest only offline previews without running a guess", () => {
   for (const [command, value, ids] of [
-    ["catalog", "Claude Code", ["claude-code"]],
+    ["connect", "Claude Code", ["claude-code"]],
     ["connect", "claude", ["claude-code", "claude-desktop"]],
     ["doctor", "gemini", ["gemini-cli"]],
     ["setup", "Kiro IDE", ["kiro"]],
@@ -349,7 +365,7 @@ test("invalid client IDs suggest only offline previews without running a guess",
 
 test("unquoted client labels offer exact offline previews only", () => {
   for (const [command, args, id] of [
-    ["catalog", ["--client", "Claude", "Code"], "claude-code"],
+    ["connect", ["--client", "Claude", "Code"], "claude-code"],
     ["connect", ["--client=MiniMax", "Code"], "minimax-code"],
     ["setup", ["--client", "Kiro", "IDE"], "kiro"],
     ["unregister", ["--client", "Cursor", "CLI"], "cursor-cli"],

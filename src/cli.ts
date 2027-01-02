@@ -34,7 +34,7 @@ if (!command && process.stdin.isTTY && process.stdout.isTTY) {
 }
 if (!command || command === "--help" || command === "-h" || command === "help") { console.log(usage); process.exit(command ? 0 : 2); }
 const commandHelp = new Map([
-  ["catalog", "sandbase catalog [--client <id> | --json]\nExample: sandbase catalog --client codex\nList supported AI clients offline. Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\"."],
+  ["catalog", "sandbase catalog [--client <id> | --json]\nExample: sandbase catalog --client codex\nYou can also preview an exact display name, such as sandbase catalog --client \"MiniMax Code\".\nList supported AI clients offline. Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\"."],
   ["setup", "sandbase setup [--client <id>]\nRefresh the shared MCP bridge, update managed Skills and test connected clients. To sign in, use sandbase connect."],
   ["connect", "sandbase connect [--client <id>]\nSign in through the browser. Choose one client with --client or omit it for automatic setup."],
   ["doctor", "sandbase doctor [--client <id>]\nCheck configuration and connectivity. Example: sandbase doctor --client codex"],
@@ -49,6 +49,13 @@ if (isAgentCommand(command)) { process.exitCode = await runAgentCommand(command,
 else {
   if (["catalog", "connect", "doctor", "unregister"].includes(command) && args[0]?.startsWith("--client=")) {
     args.splice(0, 1, "--client", args[0].slice("--client=".length));
+  }
+  // Only offline previews accept display names, including shell-split labels.
+  if (command === "catalog" && args[0] === "--client" && args.length > 1 &&
+      args.slice(1).every(word => word && !word.startsWith("-"))) {
+    const name = args.slice(1).join(" ").toLowerCase();
+    const matches = clientCatalog.filter(({ label }) => label.toLowerCase() === name);
+    if (matches.length === 1 && matches[0]) args.splice(1, args.length - 1, matches[0].id);
   }
   const at = args.indexOf("--client"); const value = at >= 0 ? args[at + 1] : undefined;
   const client: ConnectClient | undefined = value === undefined || value === "auto" ? "auto" : isClient(value) ? value : undefined;
