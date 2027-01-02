@@ -477,9 +477,10 @@
       } catch { /* Keep the switch usable without storage. */ }
       refresh();
     };
-    // A catalog preview can open in a new tab without the original runner preference.
-    const validClient = client && params.getAll("client").length === 1 && knownClients.has(params.get("client"));
-    if ((validClient || clientGuide) &&
+    // Pricing links from the SDK catalog do not require a client selection.
+    const clients = params.getAll("client");
+    const validSetup = client && (!clients.length || (clients.length === 1 && knownClients.has(clients[0])));
+    if ((validSetup || clientGuide) &&
         params.getAll("runner").length === 1 && params.get("runner") === "npx") {
       toggle.checked = true;
       toggle.onchange();
@@ -1225,7 +1226,7 @@
       if (enabled && (values.length !== 1 || values[0] !== value)) url.searchParams.set(key, value);
       else if (!enabled && values.includes(value)) url.searchParams.delete(key);
     }
-    setRunnerParam(url, client.value && npx?.checked);
+    setRunnerParam(url, npx?.checked && (client.value || !url.searchParams.has("client")));
     // Carry only known setup choices across languages, never arbitrary query strings.
     const keepModel = model && currentId === model;
     if (fromQuota) {
@@ -1302,7 +1303,7 @@
       const next = new URL(base);
       if (quotaReturn() && !preview) next.searchParams.set("return", "quota");
       if (client.value) next.searchParams.set("client", client.value);
-      setRunnerParam(next, client.value && npx?.checked);
+      setRunnerParam(next, npx?.checked);
       if (exampleLanguage !== "python") next.searchParams.set("lang", exampleLanguage);
       if (preview) next.searchParams.set("model", "exa/search");
       else if (keepModel) {
