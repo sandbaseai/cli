@@ -65,6 +65,11 @@
     "provenance": true
   },
   "dependencies": {
+    "@inquirer/checkbox": "3.0.1",
+    "@inquirer/confirm": "4.0.1",
+    "@inquirer/search": "2.0.1",
+    "@inquirer/select": "3.0.1",
+    "json5": "2.2.3",
     "jsonc-parser": "3.3.1",
     "smol-toml": "1.9.1",
     "yaml": "2.9.0"

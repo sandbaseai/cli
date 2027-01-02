@@ -285,6 +285,23 @@ sandbase inspect sandbase_twitter_web_search_timeline
 
 升级后运行 `sandbase setup`，再检查客户端连接（以 Codex 为例，运行 `sandbase doctor --client codex`），然后重启 AI 客户端或新开会话。需要登录时由你在浏览器中确认；没有本地 AI 客户端时，可使用 [API Key](https://www.sandbase.ai/console/keys) 配置 `SANDBASE_API_KEY`，直接运行终端命令。异步任务保留 run ID，用 `sandbase runs get -r <run_id> -w` 继续查询，避免重复执行。
 
+## 将编程助手接入 SandBase 模型
+
+在终端或密钥管理器中设置 [工作区密钥](https://www.sandbase.ai/console/keys) `SANDBASE_API_KEY`。已有的 MCP 登录授权仅用于工具。运行 `sandbase llm`，用空格选择一个或多个客户端，回车后搜索模型，查看价格快照和配置文件路径，再逐项确认。
+
+```sh
+sandbase llm list --json
+sandbase llm opencode --model deepseek/deepseek-v4.1-flash-1214 --default --dry-run
+```
+
+- `list` 和 `--dry-run` 支持离线检查。发现配置文件或桌面应用不代表已安装命令行程序。
+- 部分客户端支持只添加提供商。例如，运行 `sandbase llm codex --model openai/gpt-5.4-mini --add` 后，使用 `codex --profile sandbase` 启动。用 `--default` 切换默认模型。脚本使用 `--yes` 时，需明确指定 `--add`、`--default` 或 `--undo`。
+- `--once` 通过启动参数或临时主目录运行。只在可信项目中启动可信程序。Windows 批处理启动器需使用原生程序或 WSL。
+- **可选的计费测试**需指定一个客户端。例如，`sandbase llm codex --test` 会使用已保存的模型发送一次可计费的流式请求。验证本地配置还需重启客户端。
+- 用 `sandbase llm codex --undo` 恢复原配置，其他客户端请替换 `codex`。备份默认位于 `~/.sandbase/llm`，请妥善保管。如有冲突或用户修改了含密钥的文件，可能需要手动核对。
+
+支持 Codex、Claude Code、OpenCode、DSH、Gemini CLI、Antigravity、OpenClaw、Hermes、Kilo、Qwen、Crush、Droid、Cline、Aider、Mini-Agent、Continue 和 Goose。Aider、Cline、Mini-Agent 和 Gemini CLI 在持久化配置时会将密钥写入仅当前用户可读写的文件。可选择临时运行以避免长期保存。Continue 需要设置同名密钥，Antigravity 需要按命令提示设置 Gemini 环境变量。超出 JSONC 语法的 JSON5 配置保存时会规范化为 JSON。
+
 ## 命令
 
 ### CLI 命令

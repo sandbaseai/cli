@@ -348,6 +348,30 @@ Discovery and inspection do not start billable work. Review the inputs and curre
 
 After upgrading, run `sandbase setup` and check your client (for Codex, use `sandbase doctor --client codex`), then restart your AI client or open a new session. Complete any requested sign-in in your browser. Without a local AI client, obtain an [API key](https://www.sandbase.ai/console/keys), supply it as `SANDBASE_API_KEY`, and use terminal commands directly. Keep the run ID for async work and resume with `sandbase runs get -r <run_id> -w` instead of submitting it again.
 
+## Use SandBase as your agent's model provider
+
+Set `SANDBASE_API_KEY` in your shell or secret manager using a [workspace key](https://www.sandbase.ai/console/keys). The MCP login from `sandbase connect` does not grant model API access. Run `sandbase llm` in a terminal, press Space to select one or more clients, then search models by ID and review each change. The public price snapshot shows input and output rates per million tokens where available. Model families narrow the list but do not guarantee tool support.
+
+```sh
+sandbase llm list --json
+sandbase llm opencode --model deepseek/deepseek-v4.1-flash-1214 --default --dry-run
+```
+
+- **Preview** with `--dry-run` or discover with `list`. Both work offline. Detection checks executables, known installation directories and config files. A config or desktop app alone cannot launch a CLI.
+- **Save** with `sandbase llm codex --model openai/gpt-5.4-mini --add` to keep the default where supported, or `--default` to switch it. Use `codex --profile sandbase` after adding a Codex profile. Repeat with another model to switch. Use `--undo` before changing a managed default to add-only. In scripts, supply the client ID, model, mode and `--yes`. No prompts are sent to models during setup.
+- **Launch** with `--once` to use process options or a temporary home. Only launch trusted clients in trusted projects. Client activity can incur charges. Windows batch launchers need a native executable or WSL for this mode.
+- **Optional billable test.** Specify one agent. For example, `sandbase llm codex --test` sends one streaming request using the saved model. This checks the API directly. Restart the actual client to verify its local configuration.
+- **Restore** with `sandbase llm codex --undo` for Codex or replace `codex` with your agent ID. Files are written privately and the original configuration is backed up under `$SANDBASE_HOME/llm` (default `~/.sandbase/llm`). Treat backups as sensitive. Conflicts and manual edits to key-bearing files may require review. Restore before switching home directories or uninstalling.
+
+| Protocol | Client IDs |
+| --- | --- |
+| Responses | `codex` |
+| Anthropic Messages | `claude` |
+| Gemini | `gemini`, `antigravity` |
+| Chat Completions | `opencode`, `dsh`, `openclaw`, `hermes`, `kilo`, `qwen`, `crush`, `droid`, `cline`, `aider`, `miniagent`, `continue`, `goose` |
+
+Keep the key available to the client. Persistent Aider, Cline, Mini-Agent and Gemini CLI configurations store the key in plaintext in a private file. Use `--once` to avoid persistent key storage. For Continue, configure the `SANDBASE_API_KEY` secret. Antigravity needs Gemini environment settings as shown by the CLI. JSON5 syntax outside JSONC is normalized on write. For manual examples see the [coding agents guide](https://www.sandbase.ai/docs/guides/coding-agents).
+
 ## Commands
 
 ### CLI Commands
