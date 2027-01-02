@@ -397,11 +397,11 @@
     if (owners.get(tool) === item.name) return tool;
   }
 
-  function commands(item, showInputs) {
+  function commands(item, showInputs, agentSetup = false) {
     const launcher = lookupLauncher(item);
     const name = item.name;
     const panel = element("details", "");
-    const heading = element("summary", showInputs ? t("Input types and inspection commands", "参数类型与查价命令") :
+    const heading = element("summary", agentSetup ? t("Agent setup and inspection commands", "编程助手配置与查价命令") : showInputs ? t("Input types and inspection commands", "参数类型与查价命令") :
       t("Inspection commands", "查看参数和查价命令"));
     heading.ariaLabel = heading.textContent + " · " + name;
     panel.append(heading);
@@ -1110,8 +1110,9 @@
       if (preview && item.type === "llm" && !upcoming) {
         row.append(element("a", t("Preview offline", "离线预览请求"), freeGuide + "#" + preview[1]));
       }
-      const panel = commands(item, validRecord);
-      if (!upcoming && item.type === "llm" && supportsAgentSetup(item.name)) {
+      const agentSetup = !upcoming && item.type === "llm" && supportsAgentSetup(item.name);
+      const panel = commands(item, validRecord, agentSetup);
+      if (agentSetup) {
         const code = element("code", (windows ? "npx.cmd" : "npx") + " -y @sandbaseai/cli@latest llm --model " + item.name);
         panel.append(element("p", t("Use this model with a coding agent. Set SANDBASE_API_KEY in your terminal, then select an agent.",
           "将此模型接入编程助手。在终端设置 SANDBASE_API_KEY，再运行命令选择客户端。")),
@@ -1318,7 +1319,10 @@
       if (safeId(inner) || toolName.test(inner)) return inner;
     }
     if (offlinePrefix.test(value)) return offlineInspection(value)?.id || value;
-    const inspect = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+inspect([ \t][^\r\n]+)$/.exec(value);
+    const cli = /^(?:sandbase(?:\.cmd)?|npx(?:\.cmd)? (?:--registry=https:\/\/registry\.npmjs\.org )?-y @sandbaseai\/cli@latest)[ \t]+([^\r\n]+)$/.exec(value)?.[1];
+    const agent = /^llm[ \t]+--model[ \t]+([^\s]+)$/.exec(cli || "");
+    if (agent) return safeId(agent[1]) ? agent[1] : value;
+    const inspect = /^inspect([ \t].+)$/.exec(cli || "");
     // A client selects credentials in the CLI, never a different catalog ID.
     const args = inspect?.[1].replace(/[ \t]--client(?:=|[ \t]+)[a-z0-9][a-z0-9-]{0,47}(?=[ \t]|$)/, "").trimEnd();
     const command = args && /^[ \t]+(?:(?:--json|-j)[ \t]+)?(?:--name(?:[ \t]+|=)|-n[ \t]*)?(["']?)([^\s"']+)\1(?:[ \t]+(?:--json|-j))?$/.exec(args);
@@ -2617,7 +2621,7 @@
   function unsafeToShare(value) {
     const text = searchText(value);
     return /:\/\/|\b(?:bearer\s+|authorization\s*:|cookie\s*:|(?:[a-z0-9]+_)*(?:api[-_]?key|access[-_]?token|token|password|secret)["']?\s*[:=])|(?:^|[^\w])(?:sk-|sb_|npm_|ghp_|github_pat_)[\w-]{6,}/i.test(text) ||
-      /^(?:\$\s*)?(?:sandbase(?:\.cmd)?\s+inspect|npx(?:\.cmd)?|curl|python3?|py -3)\s+.*(?:--|@sandbaseai\/cli|examples\/python\/)/i.test(text) ||
+      /^(?:\$\s*)?(?:sandbase(?:\.cmd)?\s+(?:inspect|llm)|npx(?:\.cmd)?|curl|python3?|py -3)\s+.*(?:--|@sandbaseai\/cli|examples\/python\/)/i.test(text) ||
       /(?:^|\s)--(?:api-key|key|token|password)(?:=|\s)/i.test(text);
   }
 
