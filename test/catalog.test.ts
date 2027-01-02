@@ -213,7 +213,7 @@ test("client guides are discoverable and include targeted setup and diagnosis", 
   for (const id of ["codex", "claude-code", "cursor", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
     const path = "guides/" + id + "/";
     const guide = await readFile("docs/" + path + "index.html", "utf8");
-    assert.equal(guide.match(/data-copy=/g)?.length, 5);
+    assert.equal(guide.match(/data-copy=/g)?.length, 7);
     assert.ok(guide.includes("../../assets/setup.js"));
     assert.equal(guide.match(/offline-catalog\.md/g)?.length, 1);
     assert.ok(guide.includes('rel="canonical" href="https://sandbaseai.github.io/cli/' + path + '"'));
@@ -318,8 +318,13 @@ test("input previews include a usable fallback and offline inspection command", 
     for (const id of ["codex", "cursor", "claude-code", "minimax-code", "rovo", "hermes", "openclaw", "gemini-cli"]) {
       const guide = await readFile("docs/" + lang + "guides/" + id + "/index.html", "utf8");
       assert.ok(guide.includes("?client=" + id + "#preview"));
-      assert.ok(guide.includes(`<code>sandbase runs list --client ${id}</code>`));
-      assert.ok(guide.includes(`<code>sandbase runs get RUN_ID --client ${id} -w</code>`));
+      assert.ok(guide.includes('href="#interrupted-run"'));
+      const recovery = guide.split('<h2 id="interrupted-run">')[1]!.split("<h2")[0]!;
+      const commands = [...recovery.matchAll(/<pre data-copy="[^"]+"><code>([^<]+)<\/code><\/pre>/g)];
+      assert.deepEqual(commands.map(match => match[1]), [
+        `sandbase runs list --client ${id}`, `sandbase runs get RUN_ID --client ${id} -w`,
+      ]);
+      assert.ok(recovery.includes("<code>RUN_ID</code>"));
       assert.ok(guide.includes("<code>SANDBASE_API_KEY</code>"));
       assert.ok(guide.split("<footer>")[1]?.includes("?client=" + id + "#connect"));
       if (id === "gemini-cli") {
@@ -3879,8 +3884,8 @@ test("guide directories lead to client checks and the error page has working rec
       assert.ok(missing.includes('href="/cli/' + lang + route + '"'));
       await readFile("docs/" + lang + route + "index.html");
     }
-    const links = [...hub.matchAll(/href="([a-z-]+)\/#(verify|missing-tools)"/g)];
-    assert.equal(links.length, 16);
+    const links = [...hub.matchAll(/href="([a-z-]+)\/#(verify|missing-tools|interrupted-run)"/g)];
+    assert.equal(links.length, 24);
     for (const [, client, section] of links) {
       const page = await readFile(dir + client + "/index.html", "utf8");
       assert.ok(page.includes('id="' + section + '"'));
@@ -4378,6 +4383,7 @@ test("opening a client command keeps its runner without saving the query", async
   assert.equal(windowsUrl.searchParams.get("shell"), "cmd");
   assert.equal(windowsUrl.searchParams.get("client"), "chatgpt");
   assert.equal(windowsUrl.hash, "#connect");
+  assert.equal(windowsUrl.searchParams.get("runner"), "npx");
   assert.equal(prefs.size, 0);
   open();
   for (const query of ["ChatGPT", "sandbase connect --client cursor", "sandbase connect --client chatgpt --extra"]) {

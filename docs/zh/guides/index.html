@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/guides/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/guides/">
 <link rel="stylesheet" href="../../assets/guide.css?v=76b8b1e7e394">
-<link rel="stylesheet" href="../../assets/client-directory.css?v=c4695aac43f9">
+<link rel="stylesheet" href="../../assets/client-directory.css?v=523fa960c60a">
 <link rel="alternate" hreflang="x-default" href="https://sandbaseai.github.io/cli/guides/">
 <link rel="icon" href="../../assets/sandbase.svg" type="image/svg+xml">
 <meta property="og:site_name" content="SandBase CLI">
@@ -30,7 +30,7 @@
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides.png">
 <meta name="twitter:image:alt" content="MCP 客户端安装、登录与工具排错指南 | SandBase CLI">
 <script defer src="../../assets/setup.js?v=008aad89dd7e"></script>
-<script defer src="../../assets/client-directory.js?v=d3fd2c29968b"></script>
+<script defer src="../../assets/client-directory.js?v=b623d538e4e2"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
@@ -53,28 +53,36 @@
 <ul class="walkthroughs">
 <li><a data-model-link href="codex/">Codex</a>
 <a data-model-link href="codex/#verify" aria-label="验证连接 · Codex">验证连接</a>
-<a data-model-link href="codex/#missing-tools" aria-label="工具未显示 · Codex">工具未显示</a></li>
+<a data-model-link href="codex/#missing-tools" aria-label="工具未显示 · Codex">工具未显示</a>
+<a data-model-link href="codex/#interrupted-run" aria-label="任务中断 · Codex">任务中断</a></li>
 <li><a data-model-link href="claude-code/">Claude Code</a>
 <a data-model-link href="claude-code/#verify" aria-label="验证连接 · Claude Code">验证连接</a>
-<a data-model-link href="claude-code/#missing-tools" aria-label="工具未显示 · Claude Code">工具未显示</a></li>
+<a data-model-link href="claude-code/#missing-tools" aria-label="工具未显示 · Claude Code">工具未显示</a>
+<a data-model-link href="claude-code/#interrupted-run" aria-label="任务中断 · Claude Code">任务中断</a></li>
 <li><a data-model-link href="cursor/">Cursor</a>
 <a data-model-link href="cursor/#verify" aria-label="验证连接 · Cursor">验证连接</a>
-<a data-model-link href="cursor/#missing-tools" aria-label="工具未显示 · Cursor">工具未显示</a></li>
+<a data-model-link href="cursor/#missing-tools" aria-label="工具未显示 · Cursor">工具未显示</a>
+<a data-model-link href="cursor/#interrupted-run" aria-label="任务中断 · Cursor">任务中断</a></li>
 <li><a data-model-link href="gemini-cli/">Gemini CLI</a>
 <a data-model-link href="gemini-cli/#verify" aria-label="验证连接 · Gemini CLI">验证连接</a>
-<a data-model-link href="gemini-cli/#missing-tools" aria-label="工具未显示 · Gemini CLI">工具未显示</a></li>
+<a data-model-link href="gemini-cli/#missing-tools" aria-label="工具未显示 · Gemini CLI">工具未显示</a>
+<a data-model-link href="gemini-cli/#interrupted-run" aria-label="任务中断 · Gemini CLI">任务中断</a></li>
 <li><a data-model-link href="hermes/">Hermes</a>
 <a data-model-link href="hermes/#verify" aria-label="验证连接 · Hermes">验证连接</a>
-<a data-model-link href="hermes/#missing-tools" aria-label="工具未显示 · Hermes">工具未显示</a></li>
+<a data-model-link href="hermes/#missing-tools" aria-label="工具未显示 · Hermes">工具未显示</a>
+<a data-model-link href="hermes/#interrupted-run" aria-label="任务中断 · Hermes">任务中断</a></li>
 <li><a data-model-link href="minimax-code/">MiniMax Code</a>
 <a data-model-link href="minimax-code/#verify" aria-label="验证连接 · MiniMax Code">验证连接</a>
-<a data-model-link href="minimax-code/#missing-tools" aria-label="工具未显示 · MiniMax Code">工具未显示</a></li>
+<a data-model-link href="minimax-code/#missing-tools" aria-label="工具未显示 · MiniMax Code">工具未显示</a>
+<a data-model-link href="minimax-code/#interrupted-run" aria-label="任务中断 · MiniMax Code">任务中断</a></li>
 <li><a data-model-link href="rovo/">Rovo CLI</a>
 <a data-model-link href="rovo/#verify" aria-label="验证连接 · Rovo CLI">验证连接</a>
-<a data-model-link href="rovo/#missing-tools" aria-label="工具未显示 · Rovo CLI">工具未显示</a></li>
+<a data-model-link href="rovo/#missing-tools" aria-label="工具未显示 · Rovo CLI">工具未显示</a>
+<a data-model-link href="rovo/#interrupted-run" aria-label="任务中断 · Rovo CLI">任务中断</a></li>
 <li><a data-model-link href="openclaw/">OpenClaw</a>
 <a data-model-link href="openclaw/#verify" aria-label="验证连接 · OpenClaw">验证连接</a>
-<a data-model-link href="openclaw/#missing-tools" aria-label="工具未显示 · OpenClaw">工具未显示</a></li>
+<a data-model-link href="openclaw/#missing-tools" aria-label="工具未显示 · OpenClaw">工具未显示</a>
+<a data-model-link href="openclaw/#interrupted-run" aria-label="任务中断 · OpenClaw">任务中断</a></li>
 </ul>
 <h2 id="more">其他客户端和工作区设置</h2>
 <p>点击客户端名称可查看对应的连接命令。iFlow CLI 仅适用于已安装的用户。</p>
