@@ -68,7 +68,7 @@ CLI v0.3.53 起，运行 `sandbase docs --zh` 可在终端列出中文指南链�
 set up https://www.sandbase.ai/SKILL.md
 ```
 
-**先预览接入步骤**（Node.js 20+）。首次运行可能下载 CLI，无需全局安装，不会登录或修改配置。
+**[查看 Codex 接入预览命令](https://sandbaseai.github.io/cli/zh/?client=codex&runner=npx#client-preview)**，或在终端用 Node.js 20+ 运行下方命令。首次运行可能下载 CLI，无需全局安装，不会登录或修改配置。
 
 ```sh
 npx -y @sandbaseai/cli@latest catalog --client codex
