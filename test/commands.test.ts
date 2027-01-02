@@ -455,8 +455,21 @@ test("first-time login and models guesses give safe next steps without running c
   }
 });
 
+test("MCP setup guidance never forwards client arguments to the bridge", () => {
+  for (const flag of [[], ["-h"]]) {
+    const result = spawnSync(process.execPath, [cli, "mcp", "--client", "private-value", ...flag], { encoding: "utf8" });
+    assert.equal(result.status, flag.length ? 0 : 2);
+    assert.equal(flag.length ? result.stderr : result.stdout, "");
+    const text = result.stdout + result.stderr;
+    assert.match(text, /sandbase catalog --client codex/);
+    assert.match(text, /sandbase connect --help/);
+    assert.ok(text.includes("https://sandbaseai.github.io/cli/guides/"));
+    assert.doesNotMatch(text, /private-value/);
+  }
+});
+
 test("help topics match --help and discard trailing arguments", () => {
-  for (const topic of ["search", "inspect", "run", "keys", "connect", "unregister", "catalog", "docs"]) {
+  for (const topic of ["search", "inspect", "run", "keys", "connect", "unregister", "catalog", "docs", "mcp"]) {
     const expected = spawnSync(process.execPath, [cli, topic, "--help"], { encoding: "utf8" });
     const result = spawnSync(process.execPath, [cli, "help", topic, "ignored"], { encoding: "utf8" });
     assert.equal(result.status, 0);
