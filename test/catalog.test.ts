@@ -1286,7 +1286,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   requests.length = 0;
   query.value = "";
   runInNewContext(script, context);
+  for (const term of ["free image models", "free AI video model", "free audio models", "free embedding models"]) {
+    query.value = term;
+    await lookup.onsubmit({ preventDefault() {} });
+    assert.equal(results.children.length, 0, term);
+  }
   for (const term of ["免费聊天", "免费对话模型", "免费 模型", "free chat demo",
+    "free AI models", "free AI model", "免费AI模型", "免费 AI 模型", "demo free AI models", "free text models",
     "free llm", "Free LLMs", "免费大模型", "免费 大模型", "免费语言模型", "免费LLM", "demo free LLMs", "free chat models", "free language model", "demo/chat:free",
     "https://sandbaseai.github.io/cli/zh/free-models/?model=demo%2Fchat%3Afree&lang=go#http-402"]) {
     query.value = term;
