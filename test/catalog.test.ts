@@ -1962,14 +1962,14 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
     return Response.json({name: "demo/batch", input_schema: {required: ["targets", "cookie", "audio", "images", "video"], properties: {
       images: {type: "array", description: "Up to 3 images."},
       video: {type: "string", description: "MP4 or MOV."},
-      audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10, default: 5, description: "Seconds.", enum: [3, 4, 5, 6, 7, 8, 9, 10]},
+      audio: {type: "string", description: "MP3 up to 250 MB."}, cookie: {type: "string", example: "private"}, duration: {type: "number", multipleOf: 0.5, minimum: 2, maximum: 10, default: 5, description: "Seconds.", enum: [3, 4, 5, 6, 7, 8, 9, 10]},
       human_image_url: {type: "string", description: "Person photo."},
       garment_image_url: {type: "string", description: "Garment photo."},
       model_url: {type: "string", description: "Only GLB."},
       url: {type: "string", description: "Generic webpage."},
       generate_audio: {type: "boolean", default: false, description: "Toggle audio."},
       resolution: {default: "720p", enum: ["720p", "1080p"]},
-      max_price: {default: 0}, min_price: {default: false}, price_unit: { default: "USD", enum: ["USD", "EUR", "JPY", "CNY", "GBP", "CAD", "AUD"] }, sort_order: {default: "x".repeat(81)}, max_items: {default: null},
+      max_price: {default: 0, example: 3}, min_price: {default: false, example: false}, price_unit: { default: "USD", enum: ["USD", "EUR", "JPY", "CNY", "GBP", "CAD", "AUD"] }, sort_order: {default: "x".repeat(81)}, max_items: {default: null},
       targets: {type: "array", minItems: 1, maxItems: 50, items: {type: "object", required: ["url"]}}
     }}});
   }});
@@ -2024,6 +2024,13 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   const unitField = otherFields.find(field => field.children[0]?.textContent === "price_unit")!;
   const unitChoice = unitField.children.find(node => node.children.length > 0)!.children[0]!;
   assert.equal(Reflect.get(unitChoice, "ariaLabel"), "允许值 (7) · price_unit · demo/batch");
+  assert.equal(content.children[1]!.children.length, 3);
+  for (const [pos, expected] of [[7, '{"max_price":3}'], [8, '{"min_price":false}']] as const) {
+    const example = otherFields[pos]!.children.at(-2)!;
+    assert.equal(example.children[0]!.textContent, "此字段的 JSON 示例");
+    await Reflect.get(example.children[2]!, "onclick")();
+    assert.equal(copied.at(-1), expected);
+  }
   assert.match(fieldText(otherFields[7]!), /默认值 0/);
   assert.match(fieldText(otherFields[8]!), /默认值 false/);
   assert.match(fieldText(unitField), /默认值 "USD"/);
@@ -2233,6 +2240,7 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.equal(inputs.revision, snapshot.revision);
   const resultCount = inputs.constraints["exa/search"][2].find(([key]: [string]) => key === "numResults");
   assert.equal(typeof resultCount[1].default, "number");
+  assert.equal(typeof resultCount[1].example, "number");
   for (const [id, key] of [["meshy/rigging", "model_url"], ["1688/search/by-image", "imgUrl"],
     ["channel3-catalog/products-search-by-image", "base64_image"], ["google/lens", "url"]] as const) {
     const [required, fields, others] = inputs.constraints[id];

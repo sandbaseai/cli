@@ -64,6 +64,9 @@ for (const { name, required_inputs, record } of rows) {
   function keepFieldDetails(key, field) {
     const { description, default: value } = schema.properties[key];
     if (value != null) field.default = value;
+    const example = schema.properties[key].example;
+    if (example != null && JSON.stringify(example).length <= 256 &&
+        !/cookie|password|secret|token|authorization|api[_-]?key/i.test(key)) field.example = example;
     const source = ["model_url", "imgUrl", "base64_image", "voice_url", "upload_audio_id",
       "mask", "img_pos", "mask_start_seconds", "mask_end_seconds"].includes(key) ||
       (key === "url" && ["google/lens", "yandex/reverse-image"].includes(name)) ||
