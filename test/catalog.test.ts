@@ -37,6 +37,9 @@ test("installation copy blocks stop before optional client checks", async () => 
     assert.ok(plain.includes("npx.cmd --registry=https://registry.npmjs.org -y @sandbaseai/cli@latest --version</code></pre>"));
     assert.ok(windows.includes("sandbase.cmd --version</code></pre>"));
     assert.ok(windows.includes("<code>sandbase.cmd catalog --json</code></pre>"));
+    const trial = windows.split('id="try">')[1]!.split('<h2')[0]!;
+    assert.ok(trial.includes('data-model-link href="../?shell=cmd&amp;runner=npx#connect"'));
+    assert.ok(windows.includes(lang ? "first-client.zh-CN.md#npm-镜像-e404" : "first-client.md#npm-mirror-e404"));
     assert.ok(windows.includes('href="../?shell=cmd#connect"'));
     assert.ok(windows.includes('data-model-link href="../api-key/?shell=cmd#powershell"'));
     for (const section of ["try", "install", "registry", "archive", "path"]) {
@@ -1038,12 +1041,13 @@ test("Windows recovery keeps one client and model across language switches", asy
     const origin = value === "codex" ? "return=quota" : "return=quota&return=other";
     const location = new URL("https://example.org/windows/?model=a/b:free&private=ignored&" + origin + "&client=" + value + "#path");
     const back = { href: "https://example.org/?shell=cmd#connect" };
+    const trial = new URL("https://example.org/?shell=cmd&runner=npx#connect");
     const key = new URL("https://example.org/api-key/?shell=cmd#powershell");
     const language = Object.assign(new URL("https://example.org/zh/windows/"), { lang: "zh-CN" });
     const document = {
       documentElement: { lang: "en" },
       querySelector: (s: string) => s === "#windows-return" ? back : s === "header a[lang]" ? language : null,
-      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, key] : [],
+      querySelectorAll: (s: string) => s === "a[data-model-link]" ? [back, language, key, trial] : [],
       getElementById: () => ({ matches: () => true })
     };
     runInNewContext(script, { document, location, URL, URLSearchParams, window: { addEventListener() {} } });
@@ -1053,7 +1057,9 @@ test("Windows recovery keeps one client and model across language switches", asy
     assert.equal(new URL(back.href).searchParams.get("return"), value === "codex" ? "quota" : null);
     assert.equal(language.searchParams.get("return"), value === "codex" ? "quota" : null);
     assert.equal(key.searchParams.has("return"), false);
-    for (const link of [new URL(back.href), language, key]) {
+    assert.equal(trial.searchParams.get("runner"), "npx");
+    assert.equal(trial.searchParams.get("shell"), "cmd");
+    for (const link of [new URL(back.href), language, key, trial]) {
       assert.equal(link.searchParams.get("client"), ["codex", "rovo", "claude-code"].includes(value) ? value : null);
       assert.equal(link.searchParams.get("model"), "a/b:free");
       assert.equal(link.searchParams.has("private"), false);

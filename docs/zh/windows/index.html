@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误</title>
-<meta name="description" content="在 Windows PowerShell 中解决 npm.ps1 禁止运行脚本、EPERM 和找不到 sandbase 命令的问题。使用 npx.cmd 试用，或在用户目录安装并验证离线目录。">
+<meta name="description" content="在 Windows PowerShell 中用 npx.cmd 预览 SandBase MCP 接入，无需全局安装。排查 npm.ps1 脚本限制、E404、EPERM 和找不到 sandbase 命令的问题。">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/windows/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/windows/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/windows/">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
-<meta property="og:description" content="在 Windows PowerShell 中解决 npm.ps1 禁止运行脚本、EPERM 和找不到 sandbase 命令的问题。使用 npx.cmd 试用，或在用户目录安装并验证离线目录。">
+<meta property="og:description" content="在 Windows PowerShell 中用 npx.cmd 预览 SandBase MCP 接入，无需全局安装。排查 npm.ps1 脚本限制、E404、EPERM 和找不到 sandbase 命令的问题。">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/social/zh-windows.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
-<meta name="twitter:description" content="在 Windows PowerShell 中解决 npm.ps1 禁止运行脚本、EPERM 和找不到 sandbase 命令的问题。使用 npx.cmd 试用，或在用户目录安装并验证离线目录。">
+<meta name="twitter:description" content="在 Windows PowerShell 中用 npx.cmd 预览 SandBase MCP 接入，无需全局安装。排查 npm.ps1 脚本限制、E404、EPERM 和找不到 sandbase 命令的问题。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-windows.png">
 <meta name="twitter:image:alt" content="Windows 安装 SandBase CLI｜解决 PowerShell 脚本和权限错误">
 <script defer src="../../assets/setup.js?v=9c738a52304f"></script>
@@ -49,6 +49,7 @@
 <pre data-copy="复制版本检查"><code>node.exe --version
 npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <p>应依次显示 Node.js 版本（至少 20）和 CLI 版本。找不到 node.exe 或 npx.cmd 时，安装含 npm 的 <a href="https://nodejs.org/zh-cn/download">Node.js LTS</a> 并重新打开终端。首次下载需要联网。</p>
+<p>看到版本号后，<a data-model-link href="../?shell=cmd&amp;runner=npx#connect">用 npx.cmd 预览客户端接入命令</a>。无需全局安装，打开页面不会修改客户端配置。</p>
 <p>只想检查版本时，若镜像返回 E404 且允许访问 npm 官方源，可用以下命令重试。无需安装到用户目录。</p>
 <pre data-copy="复制官方源版本检查命令"><code>npx.cmd <span><span>--registry=</span>https://registry.npmjs.org</span> -y @sandbaseai/cli@latest --version</code></pre>
 <h2 id="install">解决 EPERM 或拒绝访问</h2>
@@ -56,6 +57,7 @@ npx.cmd -y @sandbaseai/cli@latest --version</code></pre>
 <pre data-copy="复制安装命令"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" @sandbaseai/cli@latest</code></pre>
 <p>安装成功后，直接<a href="#path">设置 PATH 并检查版本</a>。仅当镜像返回 E404 时才需要重试。</p>
 <h2 id="registry">npm 镜像返回 E404</h2>
+<p>只用 npx.cmd？如果允许使用 npm 官方源，请查看<a href="https://github.com/sandbaseai/cli/blob/main/handbook/first-client.zh-CN.md#npm-镜像-e404">免全局安装的 E404 排障步骤</a>。</p>
 <p>如果下载地址指向镜像且返回 E404，可用下面的命令重试用户目录安装。仅本次使用 npm 官方源。若组织要求使用内部源，请遵循组织规定。前一步已安装成功时，请直接<a href="#path">检查 PATH</a>。</p>
 <pre data-copy="复制镜像故障恢复命令"><code>npm.cmd install -g <span>--prefix</span> "$env:LOCALAPPDATA\SandBase\cli" <span><span>--registry=</span>https://registry.npmjs.org</span> @sandbaseai/cli@latest</code></pre>
 <h2 id="archive">用 PowerShell 校验并安装 GitHub 发布包</h2>
