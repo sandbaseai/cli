@@ -726,6 +726,15 @@ test("homepage derives inspection commands from public links without copying oth
   restore();
   assert.equal(picker.value, "");
   assert.equal(upgradeWindows.searchParams.has("client"), false);
+  npx.checked = true;
+  npx.onchange();
+  assert.equal(location.searchParams.has("client"), false);
+  assert.equal(location.searchParams.get("model"), "exa/search");
+  assert.equal(location.searchParams.get("runner"), "npx");
+  assert.equal(live.textContent, "npx -y @sandbaseai/cli@latest inspect exa/search");
+  npx.checked = false;
+  npx.onchange();
+  assert.equal(location.searchParams.has("runner"), false);
   assert.equal(live.textContent, "sandbase inspect exa/search");
   const keyHelp = nodes["#key-help"] as URL;
   assert.equal(keyHelp.searchParams.get("model"), "exa/search");
