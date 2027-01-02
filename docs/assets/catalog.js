@@ -509,7 +509,7 @@
       const controller = new AbortController();
       // Let download enforce the 25s idle deadline while bytes keep arriving.
       const timer = setTimeout(() => controller.abort(), 90000);
-      inputSnapshot = download(assets + "search-inputs.json.gz?v=10", true, controller.signal)
+      inputSnapshot = download(assets + "search-inputs.json.gz?v=11", true, controller.signal)
         .then(data => {
           if (data.generated_at !== page.generatedAt || data.revision !== page.revision ||
               !data.constraints) throw new Error("Input snapshot changed");
@@ -813,6 +813,18 @@
             note.className = "field-note";
             if (!choice && (mediaOption || source)) note.lang = "en";
             line.append(note);
+          }
+          if (field.example != null && JSON.stringify(field.example).length <= 256 &&
+              !/cookie|password|secret|token|authorization|api[_-]?key/i.test(key)) {
+            const example = element("details", "");
+            const title = element("summary", t("JSON example for this field", "此字段的 JSON 示例"));
+            const context = key + " · " + item.name;
+            title.ariaLabel = title.textContent + " · " + context;
+            const code = element("code", JSON.stringify({ [key]: field.example }));
+            const body = element("p", "");
+            body.append(code);
+            example.append(title, body, copyButton(t("Copy JSON example", "复制 JSON 示例"), code, context));
+            line.append(example);
           }
           line.append(copy);
           return line;
