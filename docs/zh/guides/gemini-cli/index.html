@@ -29,7 +29,7 @@
 <meta name="twitter:description" content="在 Gemini CLI 中接入 SandBase MCP，检查 gemini 命令、用户级配置和项目冲突，诊断工具未出现的问题，并在调用 API 前查询价格。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-guides-gemini-cli.png">
 <meta name="twitter:image:alt" content="Gemini CLI 接入 SandBase MCP 教程与故障排查">
-<script defer src="../../../assets/setup.js?v=9c738a52304f"></script>
+<script defer src="../../../assets/setup.js?v=a3cb7715c1ea"></script>
 </head>
 <body class="client-guide">
 <a class="skip" href="#main">跳到主要内容</a>
@@ -59,8 +59,8 @@
 <h2 id="compatibility">1. 检查兼容性</h2>
 <p>需要 Node.js 20 或更新版本。已用 Homebrew 安装？只需检查版本。</p>
 <label class="guide-runner" hidden><input type="checkbox" id="guide-npx" autocomplete="off">用 npx 临时运行（无需全局安装）</label>
-<pre class="install-commands" data-copy="复制安装和检查命令"><code>npm install -g @sandbaseai/cli@latest</code>
-<code class="version-check">sandbase --version</code></pre>
+<pre class="install-commands" data-copy="复制安装和检查命令"><code>npm install -g @sandbaseai/cli@latest</code><span class="install-join"> &amp;&amp;</span>
+<code class="version-check">sandbase --version</code><span class="install-end"></span></pre>
 <details class="compat">
 <summary>可选：检查当前版本是否支持 <code>gemini-cli</code></summary>
 <p>无需登录。预览连接和诊断命令，不会修改配置。</p>

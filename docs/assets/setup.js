@@ -72,6 +72,11 @@
   let windows = params.getAll("shell").length === 1 && params.get("shell") === "cmd";
   const originals = new Map();
   function renderLaunchers() {
+    // Keep the guard outside the separately copyable version command.
+    for (const join of document.querySelectorAll(".install-commands .install-join")) {
+      join.textContent = windows ? "; if ($?) {" : " &&";
+      join.parentElement.querySelector(".install-end").textContent = windows ? " }" : "";
+    }
     for (const code of document.querySelectorAll("code[data-windows-launcher], .quota-guide code, .search-guide pre[data-copy] code, .client-guide main code, .install-commands code, #compat pre code")) {
       if (code.closest?.("#trace-reader")) continue;
       if (!originals.has(code)) originals.set(code, code.textContent);

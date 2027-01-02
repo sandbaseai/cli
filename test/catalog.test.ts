@@ -20,7 +20,7 @@ test("installation copy blocks stop before optional client checks", async () => 
     const home = await readFile("docs/" + lang + "index.html", "utf8");
     const install = home.split('<section id="install"')[1]!;
     const commands = install.match(/<pre class="command install-commands">([\s\S]*?)<\/pre>/)?.[1];
-    assert.equal(commands, "<code>npm install -g @sandbaseai/cli@latest</code>\n<code>sandbase --version</code>");
+    assert.equal(commands, "<code>npm install -g @sandbaseai/cli@latest</code><span class=\"install-join\"> &amp;&amp;</span>\n<code>sandbase --version</code><span class=\"install-end\"></span>");
     const upgrade = install.split('id="upgrade">')[1]!.split("</details>")[0]!;
     assert.deepEqual([...upgrade.matchAll(/<h3>([^<]+)<\/h3>\s*<pre class="command" data-copy=/g)].map(match => match[1]),
       ["macOS / Linux", "Windows PowerShell", "Homebrew"]);
@@ -291,7 +291,7 @@ test("localized guides preserve the selected client and language during recovery
       const provider = guideProviders.get(id);
       assert.equal(setup.includes('id="model-provider"'), Boolean(provider), path);
       assert.deepEqual(commands, [
-        '<code>npm install -g @sandbaseai/cli@latest</code>\n<code class="version-check">sandbase --version</code>',
+        '<code>npm install -g @sandbaseai/cli@latest</code><span class="install-join"> &amp;&amp;</span>\n<code class="version-check">sandbase --version</code><span class="install-end"></span>',
         `<code>sandbase catalog --client ${id}</code>`,
         ...(provider ? [`<code>sandbase llm ${provider} --dry-run</code>`] : []),
       ], id);
