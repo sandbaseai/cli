@@ -2384,6 +2384,12 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
       ids: JSON.parse(quotas).map((row: { name: string }) => row.name),
       vendors: JSON.parse(quotas).map((row: { vendor: string }) => row.vendor)
     });
+    const intro = quotaPage.match(/<p id="quota-summary">(.+?)<\/p>/)?.[1];
+    assert.ok(intro?.includes(snapshot.generated_at.slice(0, 10)));
+    assert.ok(intro?.includes(String(JSON.parse(quotas).length)));
+    const descriptions = [...quotaPage.matchAll(/<meta (?:name="(?:twitter:)?description"|property="og:description") content="([^"]+)"/g)];
+    assert.equal(descriptions.length, 3);
+    for (const match of descriptions) assert.ok(match[1]!.includes(String(JSON.parse(quotas).length)));
     const directory = quotaPage.split("<!-- quota platforms -->")[1]?.split("<!-- end quota platforms -->")[0];
     assert.ok(directory?.includes(snapshot.generated_at.slice(0, 10)));
     const counts = new Map<string, number>();

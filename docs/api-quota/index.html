@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to check your free data API quota | SandBase CLI</title>
-<meta name="description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
+<meta name="description" content="Search 203 data APIs listed for shared free quota across 27 platforms. Check eligibility, remaining calls and reset time with SandBase CLI.">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="How to check your free data API quota | SandBase CLI">
-<meta property="og:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
+<meta property="og:description" content="Search 203 data APIs listed for shared free quota across 27 platforms. Check eligibility, remaining calls and reset time with SandBase CLI.">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="How to check your free data API quota | SandBase CLI">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How to check your free data API quota | SandBase CLI">
-<meta name="twitter:description" content="Check whether a SandBase data API qualifies for free calls, read your organization’s remaining quota and reset time, and avoid accidental paid requests.">
+<meta name="twitter:description" content="Search 203 data APIs listed for shared free quota across 27 platforms. Check eligibility, remaining calls and reset time with SandBase CLI.">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/api-quota.png">
 <meta name="twitter:image:alt" content="How to check your free data API quota | SandBase CLI">
 <link rel="stylesheet" href="../assets/quota.css?v=ebcce0f11214">
@@ -40,7 +40,7 @@
 <p class="label">SandBase CLI</p>
 <h1>Check free data API calls and reset time</h1>
 <p id="quota-status" hidden><strong></strong> <small></small><span></span></p>
-<p>SandBase offers 100 free calls a day per organization across eligible data APIs. Before a request, check both the API and the shared counter. Neither command below runs a data API.</p>
+<p id="quota-summary">The 2027-01-01 snapshot lists 203 APIs across 27 platforms. Each organization shares 100 free calls per day. Extra calls may be billed. Both commands below are read-only.</p>
 <form id="quota-picker" hidden>
 <label for="quota-filter">Find a platform or paste an API ID, MCP tool name, link or inspect command</label>
 <input id="quota-filter" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2048" placeholder="e.g. Douyin comments" aria-controls="quota-api">

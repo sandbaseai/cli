@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { preparePrices } from "./build-text-prices.mjs";
 import { gzipSync } from "node:zlib";
 
-const { generated_at, count, models } = JSON.parse(await readFile(process.argv[2], "utf8"));
+const { generated_at, count, models, free_quota } = JSON.parse(await readFile(process.argv[2], "utf8"));
 if (!/^\d{4}-\d{2}-\d{2}T/.test(generated_at) || !Number.isFinite(Date.parse(generated_at)) || !Array.isArray(models) || !models.length || models.length !== count) {
   throw new Error("Expected a complete SandBase catalog snapshot");
 }
@@ -133,7 +133,22 @@ for (const zh of [false, true]) {
     vendors: quotaRows.map(row => row.vendor), ambiguousTools: [...ambiguousTools] })
     .replaceAll("<", "\\u003c");
   lines.push("</nav>", '<script type="application/json" id="quota-eligibility">' + eligibility + '</script>');
-  outputs.set(url, template.replace(block, () => "<!-- quota platforms -->\n" + lines.join("\n") + "\n<!-- end quota platforms -->"));
+  const daily = free_quota?.daily_calls_per_org;
+  const allowance = Number.isSafeInteger(daily) && daily > 0
+    ? (zh ? `每个组织每天共享 ${daily} 次免费调用。` : `Each organization shares ${daily} free calls per day.`)
+    : (zh ? "每个组织共享每日免费额度。" : "Each organization shares one daily allowance.");
+  const summary = zh
+    ? `${count}列入共享额度快照（${generated_at.slice(0, 10)}）。${allowance}超额可能收费。下面两条命令只查资格和剩余次数，不会调用数据 API。`
+    : `The ${generated_at.slice(0, 10)} snapshot lists ${count}. ${allowance} Extra calls may be billed. Both commands below are read-only.`;
+  const description = zh
+    ? `按平台搜索 SandBase 共享免费额度清单中的 ${quotaRows.length} 个数据 API。用 CLI 核实接口资格、组织剩余次数和重置时间，避免超额收费。`
+    : `Search ${quotaRows.length} data APIs listed for shared free quota across ${vendorCounts.size} platforms. Check eligibility, remaining calls and reset time with SandBase CLI.`;
+  const meta = /(<meta (?:name="(?:twitter:)?description"|property="og:description") content=")[^"]*"/g;
+  const intro = /<p id="quota-summary">.*?<\/p>/;
+  if (!intro.test(template) || template.match(meta)?.length !== 3) throw new Error("Missing quota summary in " + url);
+  outputs.set(url, template.replace(meta, (_, prefix) => prefix + description + '"')
+    .replace(intro, () => `<p id="quota-summary">${summary}</p>`)
+    .replace(block, () => "<!-- quota platforms -->\n" + lines.join("\n") + "\n<!-- end quota platforms -->"));
 }
 const quotaJson = JSON.stringify(quotaRows).replaceAll("<", "\\u003c");
 const embeddingJson = JSON.stringify(summaries.filter(row => row.type === "embedding")).replaceAll("<", "\\u003c");

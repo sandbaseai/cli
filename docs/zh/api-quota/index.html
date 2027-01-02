@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>如何查询数据 API 免费额度和重置时间 | SandBase CLI</title>
-<meta name="description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
+<meta name="description" content="按平台搜索 SandBase 共享免费额度清单中的 203 个数据 API。用 CLI 核实接口资格、组织剩余次数和重置时间，避免超额收费。">
 <link rel="canonical" href="https://sandbaseai.github.io/cli/zh/api-quota/">
 <link rel="alternate" hreflang="en" href="https://sandbaseai.github.io/cli/api-quota/">
 <link rel="alternate" hreflang="zh-CN" href="https://sandbaseai.github.io/cli/zh/api-quota/">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
-<meta property="og:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
+<meta property="og:description" content="按平台搜索 SandBase 共享免费额度清单中的 203 个数据 API。用 CLI 核实接口资格、组织剩余次数和重置时间，避免超额收费。">
 <meta property="og:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
-<meta name="twitter:description" content="用 SandBase CLI 只读查询数据 API 是否适用免费额度、组织今日剩余次数和重置时间。了解额度用完后如何避免意外扣费。">
+<meta name="twitter:description" content="按平台搜索 SandBase 共享免费额度清单中的 203 个数据 API。用 CLI 核实接口资格、组织剩余次数和重置时间，避免超额收费。">
 <meta name="twitter:image" content="https://sandbaseai.github.io/cli/assets/social/zh-api-quota.png">
 <meta name="twitter:image:alt" content="如何查询数据 API 免费额度和重置时间 | SandBase CLI">
 <link rel="stylesheet" href="../../assets/quota.css?v=ebcce0f11214">
@@ -40,7 +40,7 @@
 <p class="label">SandBase CLI</p>
 <h1>查询数据 API 免费次数和重置时间</h1>
 <p id="quota-status" hidden><strong></strong> <small></small><span></span></p>
-<p>SandBase 每个组织每天有 100 次免费调用机会，适用的数据 API 共用这份额度。调用前先查接口资格，再查组织剩余次数。下面两条命令都不会执行数据 API。</p>
+<p id="quota-summary">27 个平台，共 203 个接口列入共享额度快照（2027-01-01）。每个组织每天共享 100 次免费调用。超额可能收费。下面两条命令只查资格和剩余次数，不会调用数据 API。</p>
 <form id="quota-picker" hidden>
 <label for="quota-filter">搜索平台，或粘贴 API ID、MCP 工具名、链接或查价命令</label>
 <input id="quota-filter" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2048" placeholder="例如：抖音评论、Bilibili 或 video" aria-controls="quota-api">
