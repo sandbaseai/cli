@@ -451,7 +451,18 @@
       } catch { /* Keep the switch usable without storage. */ }
       render();
     };
-    restore();
+    // A catalog preview can open in a new tab without the original runner preference.
+    if (client && params.getAll("client").length === 1 && knownClients.has(params.get("client")) &&
+        params.getAll("runner").length === 1 && params.get("runner") === "npx") {
+      toggle.checked = true;
+      toggle.onchange();
+      // Consume the hint so a later manual switch survives a reload.
+      const url = new URL(location.href);
+      url.searchParams.delete("runner");
+      if (url.protocol === "https:" || url.protocol === "http:") history.replaceState(history.state, "", url);
+    } else {
+      restore();
+    }
     window.addEventListener("pageshow", event => {
       if (event.persisted) restore();
     });
