@@ -569,6 +569,7 @@ test("homepage derives inspection commands from public links without copying oth
     onclick = () => {};
     append(...parts: Block[]) {
       if (this.id !== "client-preview") return;
+      previewPanel = this;
       const last = parts.at(-1);
       if (last?.className === "preview-npx") switchPreview = last.onclick;
       else previewCommand = last?.textContent;
@@ -595,6 +596,7 @@ test("homepage derives inspection commands from public links without copying oth
   const queryReset = { disabled: true, onclick() {} };
   const queryJson = new Block();
   let switchPreview: (() => void) | undefined;
+  let previewPanel: Block | undefined;
   let previewCommand: string | undefined;
   let notice = "";
   let scrolled = false;
@@ -734,6 +736,14 @@ test("homepage derives inspection commands from public links without copying oth
   Object.assign(picker, { selectedOptions: [{ value: "codex", dataset: { delivery: "adapter" } }] });
   restore();
   assert.equal(previewCommand, "sandbase catalog --client codex");
+  assert.ok(previewPanel);
+  const panel = previewPanel as Block & { open: boolean; ontoggle(): void };
+  panel.open = true;
+  panel.ontoggle();
+  assert.equal(location.hash, "#client-preview");
+  panel.open = false;
+  panel.ontoggle();
+  assert.equal(location.hash, "#connect");
   assert.ok(switchPreview);
   switchPreview();
   assert.equal(location.searchParams.get("runner"), "npx");

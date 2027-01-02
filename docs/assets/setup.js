@@ -415,6 +415,22 @@
     if (toggles.length) window.addEventListener("popstate", syncQuotaShell);
   }
 
+  function trackClientPreview(panel, fallback, sync) {
+    if (!panel) return;
+    // Rebuilding the launcher can recreate an already open preview.
+    let previous = panel.open;
+    panel.ontoggle = () => {
+      if (panel.isConnected === false || previous === panel.open) return;
+      previous = panel.open;
+      if (panel.open === (location.hash === "#client-preview")) return;
+      const url = new URL(location.href);
+      if (!/^https?:$/.test(url.protocol)) return;
+      url.hash = panel.open ? "#client-preview" : fallback;
+      history.replaceState(history.state, "", url);
+      sync();
+    };
+  }
+
   const alternate = !client && document.querySelector("header a[lang]");
   if (alternate) {
     if (windows) {
@@ -427,6 +443,7 @@
       if (section?.id === "model-provider" || section?.id === "client-preview") section.open = true;
       alternate.hash = section?.matches("h2, h3, details#trace-reader, details#model-provider, details#client-preview") ? location.hash : "";
     }
+    trackClientPreview(document.querySelector("#client-preview"), "#compatibility", syncSection);
     window.addEventListener("hashchange", syncSection);
     syncSection();
   }
@@ -715,6 +732,7 @@
     preview.id = "client-preview";
     preview.className = "compat";
     preview.open = Boolean(previewOpen);
+    trackClientPreview(preview, "#connect", syncLanguageLinks);
     const summary = document.createElement("summary");
     summary.textContent = id
       ? t("Preview setup without signing in", "预览接入步骤（无需登录）")
