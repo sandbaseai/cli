@@ -70,7 +70,7 @@ sandbase catalog --client minimax-code
 sandbase connect --client minimax-code
 ```
 
-**Ou configure automaticamente os clientes compatíveis detectados**
+**A configuração automática** pode configurar vários clientes detectados e instalar Skills locais antes do login no navegador. Para configurar apenas um cliente, use `--client`.
 
 ```sh
 sandbase connect

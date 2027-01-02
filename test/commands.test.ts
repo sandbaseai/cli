@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -56,11 +56,23 @@ test("unregister uses the packaged sandbase entry point for every client", async
   }
 });
 
-test("connect without --client enters auto mode instead of selecting one client", { skip: process.platform === "darwin" }, async () => {
+test("connect without --client enters auto mode instead of selecting one client", async t => {
   const root = await mkdtemp(join(tmpdir(), "sandbase-connect-auto-cli-"));
-  const result = spawnSync(process.execPath, [cli, "connect"], {
+  t.after(() => rm(root, { recursive: true, force: true }));
+  // A temporary HOME and PATH do not hide system-wide macOS applications.
+  const preload = join(root, "empty-applications.cjs");
+  await writeFile(preload, `
+    const fs = require("node:fs");
+    const exists = fs.existsSync;
+    fs.existsSync = path => !String(path).startsWith("/Applications/") && exists(path);
+    require("node:module").syncBuiltinESMExports();
+  `);
+  const result = spawnSync(process.execPath, ["--require", preload, cli, "connect"], {
     encoding: "utf8",
-    env: { ...process.env, HOME: root, SANDBASE_HOME: join(root, ".sandbase"), PATH: "" },
+    timeout: 15000,
+    cwd: root,
+    env: { HOME: root, USERPROFILE: root, SANDBASE_HOME: join(root, ".sandbase"), PATH: root,
+      SANDBASE_API_URL: "http://127.0.0.1:1" },
   });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /No installed compatible clients support automatic MCP configuration/);

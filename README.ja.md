@@ -70,7 +70,7 @@ sandbase catalog --client minimax-code
 sandbase connect --client minimax-code
 ```
 
-**検出した対応クライアントを自動設定する場合はこちら**
+**自動設定**では、検出された複数のクライアントが設定され、ブラウザでのログイン前にローカルに Skill がインストールされる場合があります。1 つだけ設定するには `--client` を使ってください。
 
 ```sh
 sandbase connect
