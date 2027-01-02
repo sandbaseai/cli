@@ -72,6 +72,12 @@
 <p>低于 v0.3.30？运行 <code>sandbase catalog --json</code>，查找 <code>"id": "hermes"</code>。若找不到，请通过原安装渠道升级 CLI。</p>
 </details>
 <aside class="install-help"><strong>安装排错</strong><a data-model-link href="../../windows/?client=hermes">Windows PowerShell</a><a data-model-link href="../../?client=hermes#resume">macOS 和 Linux</a></aside>
+<details class="compat" id="model-provider">
+<summary>想在 Hermes 中使用 SandBase 模型？</summary>
+<p>MCP 登录只连接工具。使用 CLI v0.3.51 或更新版本预览模型和配置路径，无需密钥，不会改动配置或调用模型。</p>
+<pre data-copy="复制模型配置预览命令"><code>sandbase llm hermes --dry-run</code></pre>
+<p>保存配置需要工作区密钥。<a href="https://github.com/sandbaseai/cli/blob/main/README.zh-CN.md#将编程助手接入-sandbase-模型">选择模型、保存或撤销配置</a></p>
+</details>
 <h2 id="sign-in">2. 只连接 Hermes</h2>
 <pre data-copy="复制连接命令"><code>sandbase connect --client hermes</code></pre>
 <p>请本人在浏览器中确认授权。若终端无法启动浏览器，保持命令运行，在可信设备上打开终端显示的链接。不要转发授权链接。</p>

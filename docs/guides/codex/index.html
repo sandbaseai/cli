@@ -68,6 +68,12 @@
 <p>Before v0.3.30, run <code>sandbase catalog --json</code> and look for <code>"id": "codex"</code>. If missing, upgrade the CLI using your original installation method.</p>
 </details>
 <aside class="install-help"><strong>Installation help</strong><a data-model-link href="../../windows/?client=codex">Windows PowerShell</a><a data-model-link href="../../?client=codex#resume">macOS and Linux</a></aside>
+<details class="compat" id="model-provider">
+<summary>Use SandBase as the model provider for Codex</summary>
+<p>MCP sign-in connects tools only. Preview the model and configuration paths with CLI v0.3.51 or later. This needs no key, makes no model calls and leaves your configuration unchanged.</p>
+<pre data-copy="Copy model configuration preview"><code>sandbase llm codex --dry-run</code></pre>
+<p>Saving requires a workspace key. <a href="https://github.com/sandbaseai/cli/#use-sandbase-as-your-agents-model-provider">Choose a model, save changes or undo them</a></p>
+</details>
 <h2 id="sign-in">2. Sign in for Codex</h2>
 <pre data-copy="Copy sign-in command"><code>sandbase connect --client codex</code></pre>
 <p>Approve the browser request yourself. On a headless host, open the printed URL on a trusted device and leave the terminal running. Keep the authorization URL private.</p>
