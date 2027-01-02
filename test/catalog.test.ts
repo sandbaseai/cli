@@ -1096,6 +1096,8 @@ test("localized guide inspection keeps one model ID on local links only", async 
       const panel = { hidden: true };
       const quota = { textContent: "original" };
       const balance = { textContent: "npx -y @sandbaseai/cli@latest balance --json" };
+      const recent = { textContent: "npx -y @sandbaseai/cli@latest runs list" };
+      const statusCheck = { textContent: "npx -y @sandbaseai/cli@latest runs get -r RUN_ID" };
       const example = { hidden: false };
       const prompt = { textContent: "original" };
       const back = { hidden: true };
@@ -1108,7 +1110,7 @@ test("localized guide inspection keeps one model ID on local links only", async 
           s === "#quota-guide-return" ? guideReturn : s === "#quota-command" ? quota : s === "#quota-example" ? example :
           s === "#inspection-prompt" ? prompt : s === "#return-to-price" ? back : null,
         querySelectorAll: (s: string) => s === "a[data-model-link]" ? links :
-          s.includes(".quota-guide") ? [quota, balance] : [],
+          s.includes(".quota-guide") ? [quota, balance, recent, statusCheck] : [],
       };
       runInNewContext(script, { document, URL, URLSearchParams, location: new URL("https://example.org/" + search) });
       const valid = search.startsWith("?model=deepseek");
@@ -1119,6 +1121,8 @@ test("localized guide inspection keeps one model ID on local links only", async 
       assert.equal(guideUrl.pathname + guideUrl.hash, suffix ? "/guides/cursor/#verify" : "/guides/");
       assert.equal(guideUrl.searchParams.get("model"), valid ? "deepseek/chat:free" : null);
       assert.equal(balance.textContent, launcher + " -y @sandbaseai/cli@latest balance --json" + suffix);
+      assert.equal(recent.textContent, launcher + " -y @sandbaseai/cli@latest runs list" + suffix);
+      assert.equal(statusCheck.textContent, launcher + " -y @sandbaseai/cli@latest runs get -r RUN_ID" + suffix);
       assert.equal(example.hidden, valid);
       assert.equal(panel.hidden, !valid);
       assert.equal(entry.hash, valid ? "filters=q=deepseek%2Fchat%3Afree" : "");
@@ -3847,6 +3851,8 @@ test("data API quota guides distinguish eligibility from remaining calls without
     assert.deepEqual([...guide.matchAll(/<pre data-copy="[^"]+"><code(?: id="quota-command")?>(.*?)<\/code>/g)].map(m => m[1]), [
       "npx -y @sandbaseai/cli@latest inspect app-store/search --json",
       "npx -y @sandbaseai/cli@latest balance --json",
+      "npx -y @sandbaseai/cli@latest runs list",
+      "npx -y @sandbaseai/cli@latest runs get -r RUN_ID",
     ]);
     assert.ok(guide.includes('<form id="quota-picker" hidden>'));
     assert.ok(guide.includes('<label for="quota-api">'));
@@ -3862,14 +3868,14 @@ test("data API quota guides distinguish eligibility from remaining calls without
     }
     assert.ok(guide.includes('data-model-link href="../?return=quota#install"'));
     assert.ok(guide.includes('<main class="quota-guide" id="main" tabindex="-1">'));
-    assert.equal(guide.match(/<label class="quota-shell" hidden>.*?<\/label>\s*<pre data-copy=/g)?.length, 2);
+    assert.equal(guide.match(/<label class="quota-shell" hidden>.*?<\/label>\s*<pre data-copy=/g)?.length, 3);
     const checks = guide.split('<nav class="quota-checks"')[1]!.split("</nav>")[0]!;
     assert.deepEqual([...checks.matchAll(/href="#([^"]+)"/g)].map(match => match[1]), ["eligibility", "remaining"]);
     for (const anchor of ["eligibility", "remaining", "exhausted", "examples", "chat"]) {
       assert.ok(guide.includes('<h2 id="' + anchor + '">'));
     }
     const recovery = guide.split('<h2 id="http-503">')[1]!.split("<h2")[0]!;
-    for (const text of ["upstream_error", "inspect", "sandbase runs list", "sandbase runs get -r RUN_ID", "UTC", "upstream_trace", 'id="trace-reader" hidden', 'id="trace-paste"', 'id="trace-result" hidden']) {
+    for (const text of ["upstream_error", "inspect", "run_id", "request_id", "SANDBASE_API_KEY", "UTC", "upstream_trace", 'id="trace-reader" hidden', 'id="trace-paste"', 'id="trace-result" hidden']) {
       assert.ok(recovery.includes(text), text);
     }
     const sdkExamples = (html: string) => [...html.split('id="trace-help"')[1]!.split('<label for="trace-paste">')[0]!
