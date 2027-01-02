@@ -319,12 +319,22 @@
         const query = new URLSearchParams(link.hash.slice("#filters=".length)).get("q");
         if (query?.endsWith(" free API")) labels.set(query.slice(0, -" free API".length), link.firstChild.textContent.trim());
       }
+      // Accept the same platform and allowance wording on either language page.
+      const aliases = {
+        今日头条: "toutiao", 头条: "toutiao", 皮皮虾: "pipixia", 西瓜视频: "xigua",
+        苹果应用商店: "app store", 苹果商店: "app store", 谷歌应用商店: "google play",
+        谷歌商店: "google play", 必应地图: "bing maps", 抖音: "douyin", 微博: "weibo",
+        知乎: "zhihu", 快手: "kuaishou", 哔哩哔哩: "bilibili", b站: "bilibili",
+        油管: "youtube", 推特: "twitter", 豆瓣: "douban"
+      };
       function showOptions() {
         const raw = filter.value.trim();
         const ref = raw && inspectionId(raw);
         const query = raw.toLowerCase();
-        const terms = query
-          .replaceAll("评论", " comment ").replaceAll("视频", " video ").replaceAll("搜索", " search ")
+        let words = query.replace(/\bfree\s+(?:data\s+)?apis?\b(?:\s+(?:quota|allowance)\b)?|免费\s*(?:api|接口|额度|配额)(?:额度|配额)?/g, " ");
+        for (const [alias, vendor] of Object.entries(aliases)) words = words.replaceAll(alias, " " + vendor + " ");
+        const terms = words.replace(/\bcomments?\b|评论/g, " comment ")
+          .replaceAll("热搜", " hot-search ").replaceAll("视频", " video ").replaceAll("搜索", " search ")
           .split(/\s+/).filter(Boolean);
         const groups = new Map();
         const exact = tools.get(ref) || ids.find(id => id.toLowerCase() === (ref || raw).toLowerCase());
@@ -334,7 +344,7 @@
           if (!validId(id)) return;
           const vendor = vendors[i];
           const label = labels.get(vendor) || vendor;
-          const text = (id + " " + vendor + " " + label).toLowerCase();
+          const text = (id + " " + vendor + " " + label).toLowerCase().replace("/trending", "/trending hot-search");
           if (exact ? id !== exact : strict || !terms.every(term => text.includes(term))) return;
           if (!groups.has(vendor)) {
             const group = document.createElement("optgroup");
@@ -351,7 +361,7 @@
         recovery.hidden = count > 0;
         // Keep arbitrary input out of links. Only carry a parsed reference in the fragment.
         recovery.hash = !count && ref ? "filters=" + new URLSearchParams({ q: ref }) : "";
-        matches.textContent = !terms.length ? "" : count ? t(count + " matching APIs", "匹配 " + count + " 个接口")
+        matches.textContent = !raw ? "" : count ? t(count + " matching APIs", "匹配 " + count + " 个接口")
           : ref ? t("No match on the shared quota list. Check the catalog and current price before calling.",
               "共享额度清单中未找到匹配项。调用前请查阅完整目录，核对实时价格。")
           : strict ? t("Could not read this reference. Paste one API ID or inspect command.",
