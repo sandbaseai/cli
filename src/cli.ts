@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { connect, doctor, setup, unregister } from "./commands.js";
+import { connect, doctor, previewAutoConnect, setup, unregister } from "./commands.js";
 import { clientList } from "./clients.js";
 import { bridgeClients, isBridgeClient, isClient, type BridgeClient, type ConnectClient } from "./types.js";
 import { catalogRunner, clientCatalog, readableCatalog, stableCatalog } from "./catalog.js";
@@ -16,7 +16,7 @@ const usage = `Usage:
   sandbase llm [list | <agent>]               Connect a coding agent to SandBase models
   sandbase catalog [--client <id>]             List supported clients or preview setup offline
   sandbase catalog --json                      Export the full client list as JSON
-  sandbase connect [--client <client>|auto]     Sign in once in the browser and configure your AI clients
+  sandbase connect [--client <id>] [--dry-run]  Preview or configure your AI clients
   sandbase setup [--client <client>]            Refresh the local MCP bridge and SandBase Skill after an update, then test connectivity
   sandbase doctor [--client <client>]           Check local configuration and make one real round trip to SandBase
   sandbase unregister [--client <client>]       Remove SandBase-managed local state
@@ -37,7 +37,7 @@ if (!command || command === "--help" || command === "-h" || command === "help") 
 const commandHelp = new Map([
   ["catalog", "sandbase catalog [--client <id> | --json]\nExample: sandbase catalog --client codex\nYou can also preview an exact display name, such as sandbase catalog --client \"MiniMax Code\".\nList supported AI clients offline. Browse models without signing in at https://sandbaseai.github.io/cli/catalog/\nAfter sign-in, use sandbase search \"web search\"."],
   ["setup", "sandbase setup [--client <id>]\nRefresh the shared MCP bridge, update managed Skills and test connected clients. To sign in, use sandbase connect."],
-  ["connect", "sandbase connect [--client <id>]\nSign in through the browser. Choose one client with --client or omit it for automatic setup."],
+  ["connect", "sandbase connect [--client <id>] [--dry-run]\nUse --dry-run to detect automatic setup candidates or preview one client with --client.\nAutomatic detection runs client commands. Actual setup may install Skills before browser sign-in."],
   ["doctor", "sandbase doctor [--client <id>]\nCheck configuration and connectivity. Example: sandbase doctor --client codex"],
   ["unregister", "sandbase unregister [--client <id>]\nRemove SandBase-managed local state. Specify --client to limit removal to one client."],
 ]);
@@ -49,6 +49,8 @@ if (commandHelp.has(command) && args.some(arg => arg === "--help" || arg === "-h
 if (command === "llm") { process.exitCode = await (await import("./llm/command.js")).runLLM(args); }
 else if (isAgentCommand(command)) { process.exitCode = await runAgentCommand(command, args); }
 else {
+  const preview = command === "connect" && args.includes("--dry-run");
+  if (preview) args.splice(args.indexOf("--dry-run"), 1);
   if (["catalog", "connect", "doctor", "unregister"].includes(command) && args[0]?.startsWith("--client=")) {
     args.splice(0, 1, "--client", args[0].slice("--client=".length));
   }
@@ -118,6 +120,10 @@ else {
       const runtime = await import(new URL("../assets/mcp-bridge.mjs", import.meta.url).href) as { runMCPBridge(options: { client: BridgeClient; signal: AbortSignal }): Promise<void> };
       await runtime.runMCPBridge({ client: bridgeClient!, signal: controller.signal });
     } else if (command === "setup") { if (!(await setup(undefined, undefined, setupTarget))) process.exitCode = 1; }
+    else if (preview) {
+      if (client === "auto") await previewAutoConnect();
+      else process.stdout.write(readableCatalog(client));
+    }
     else if (command === "connect") await connect(client, { signal: controller.signal });
     else if (command === "doctor") { if (!(await doctor(client))) process.exitCode = 1; }
     else await unregister(client);

@@ -113,6 +113,8 @@ sandbase connect --client minimax-code
 
 **自动接入**可能配置多个已检测到的客户端，并在浏览器登录前安装本地 Skill。只想接入一个客户端时，请用上面的 `--client` 命令。
 
+CLI v0.3.52 起，可先用 `sandbase connect --dry-run` 查看候选客户端。它会运行客户端检测命令，不登录、不安装 Skill，也不写入 SandBase 配置。
+
 ```sh
 sandbase connect
 ```

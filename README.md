@@ -119,6 +119,8 @@ sandbase connect --client minimax-code
 
 **Automatic setup** can configure multiple detected clients and install local Skills before browser sign-in. Use `--client` to target just one client.
 
+With CLI v0.3.52+, run `sandbase connect --dry-run` first to see candidates. It runs client detection commands without signing in, installing Skills or writing SandBase configuration.
+
 ```sh
 sandbase connect
 ```
