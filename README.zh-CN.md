@@ -34,6 +34,8 @@
 
 CLI v0.3.53 起，运行 `sandbase docs --zh` 可在终端列出中文指南链接。无需登录，不会打开浏览器。
 
+配置 MCP 前，可运行 `sandbase help mcp`（CLI v0.3.54 起）查看客户端预览命令和[接入指南](https://sandbaseai.github.io/cli/zh/guides/)。
+
 **免费试用** · 使用 [DeepSeek 免费模型](https://sandbaseai.github.io/cli/zh/free-models/) 时，请保留模型 ID 末尾的 `:free`。使用数据 API 前，可[查看哪些接口共享组织的免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)。
 
 <details>
