@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -77,6 +77,42 @@ test("connect without --client enters auto mode instead of selecting one client"
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /No installed compatible clients support automatic MCP configuration/);
   assert.doesNotMatch(result.stdout, /Open this URL to authorize/);
+});
+
+test("connect dry run lists detected candidates without authorization or setup", async t => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-preview-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const preload = join(root, "probes.cjs");
+  await writeFile(preload, `
+    const fs = require("node:fs");
+    const exists = fs.existsSync;
+    fs.existsSync = path => !String(path).startsWith("/Applications/") && exists(path);
+    require("node:child_process").spawnSync = (name) => ({
+      status: ["codex", "openclaw"].includes(name) ? 0 : 1, stdout: "private probe output"
+    });
+    global.fetch = () => { throw new Error("unexpected authorization"); };
+    require("node:module").syncBuiltinESMExports();
+  `);
+  const run = (...args: string[]) => spawnSync(process.execPath, ["--require", preload, cli, "connect", ...args], {
+    cwd: root, timeout: 10000, encoding: "utf8", env: { HOME: root, USERPROFILE: root, PATH: root },
+  });
+  for (const args of [["--dry-run"], ["--client=auto", "--dry-run"]]) {
+    const result = run(...args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Codex .*MCP/);
+    assert.match(result.stdout, /OpenClaw .*ClawHub/);
+    assert.doesNotMatch(result.stdout, /private probe output|authorize|https:/);
+  }
+  for (const args of [["--dry-run", "--client=codex"], ["--client", "codex", "--dry-run"]]) {
+    const result = run(...args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /doctor --client codex/);
+    assert.doesNotMatch(result.stdout, /OpenClaw/);
+  }
+  for (const args of [["--dry-run"], ["--client"], ["--client", "unknown"], ["--apply"]]) {
+    assert.equal(run("--dry-run", ...args).status, 2);
+  }
+  assert.deepEqual(await readdir(root), ["probes.cjs"]);
 });
 
 test("default doctor and unregister only act on installed automatic adapters", async () => {

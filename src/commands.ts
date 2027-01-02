@@ -59,6 +59,21 @@ function successMessage(client: Client, bridgePath: string): string {
 }
 
 function plannedAutoClients(detect: (client: Client) => Detection): Client[] { return autoClients().filter(client => detect(client).installed); }
+export async function previewAutoConnect(detect = detectClient, log: (line: string) => void = console.log): Promise<void> {
+  log("Preview only. Running client detection commands. SandBase will not sign in, install Skills or write configuration.");
+  const detected = plannedAutoClients(detect).filter(client => client !== "openclaw");
+  const targets = await resolveAutoSharedSlots(detected, () => {});
+  const shared = detected.filter(client => !targets.includes(client));
+  if (detect("openclaw").installed) targets.push("openclaw");
+  for (const client of targets) {
+    const skill = client === "openclaw" ? " + ClawHub Skill prerequisite" : skillsAgentRegistry[client] ? " + local Skill" : "";
+    log(clientProfiles[client].label + " (" + client + "): MCP" + skill);
+  }
+  for (const skipped of shared) log(skipped + ": skipped because another client shares its configuration slot.");
+  if (!targets.length) log("No automatic setup candidates detected. Run sandbase catalog to see supported clients.");
+  else log("Candidates only. Setup checks may still fail. To choose one client, run sandbase connect --client <id>.");
+}
+
 function logDetectedActionRequired(detect: (client: Client) => Detection, log: (message: string) => void): void {
   for (const client of clients) {
     const capability = nativeCapabilities[client];
