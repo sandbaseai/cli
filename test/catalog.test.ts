@@ -2081,6 +2081,26 @@ test("catalog searches stay local, preserve IDs and exclude paid lookalikes", as
   assert.match(fieldText(otherFields[0]!), /默认值 5.*允许值.*10.*Seconds/);
   assert.match(fieldText(otherFields[5]!), /生成音频.*默认值 false.*Toggle audio/);
   assert.match(fieldText(otherFields[6]!), /resolution.*enum.*分辨率.*默认值 "720p".*1080p/);
+  {
+    const name = "google-hotels/search";
+    const required = ["check_in_date", "check_out_date"];
+    const properties = { check_in_date: { example: "2020-01-01" }, check_out_date: { example: "2020-01-02" } };
+    class FixedDate extends Date {
+      constructor(value?: number) { super(value ?? new Date(2027, 11, 18, 23).getTime()); }
+    }
+    runInNewContext(script, { ...context, Date: FixedDate, fetch: async (url: string) => Response.json(url.endsWith("/index.json")
+      ? { generated_at: "now", models: [{ ...items[0], name, required_inputs: required, record: "catalog/models/google-hotels/search.json" }] }
+      : { name, input_schema: { required, properties } }) });
+    query.value = name;
+    await lookup.onsubmit({ preventDefault() {} });
+    const panel: Element[] = results.children[0]!.children.at(-1)!.children;
+    await Reflect.get(panel[1]!, "onclick")();
+    const rows: Element[] = panel[2]!.children[1]!.children;
+    await Reflect.get(rows[0]!.children.at(-1)!, "onclick")();
+    assert.equal(copied.at(-1), '{"check_in_date":"2028-01-01","check_out_date":"2028-01-04"}');
+    await Reflect.get(rows[1]!.children.at(-2)!.children.at(-1)!, "onclick")();
+    assert.equal(copied.at(-1), '{"check_in_date":"2028-01-01"}');
+  }
   for (const second of ["limit", "cookie", "missing"]) {
     const name = "demo/combined";
     const required = ["tags", second];

@@ -581,6 +581,20 @@
     "omio/search": ["376217", "376946", t("Omio place ID", "Omio 地点 ID")]
   };
 
+  function travelDates(name) {
+    let keys;
+    if (Object.hasOwn(travelRoutes, name)) keys = ["outbound_date", "return_date"];
+    else if (["google-hotels/search", "skyscanner/hotels"].includes(name)) keys = ["check_in_date", "check_out_date"];
+    else if (name === "google-hotels/price-calendar") keys = ["start_date", "end_date"];
+    else if (["sofitel-accor/hotel-prices", "sofitel-accor/hotels-best-offers"].includes(name)) keys = ["date_in", "date_out"];
+    else return {};
+    // Do calendar arithmetic on the visitor's local date without DST or UTC offsets.
+    const today = new Date();
+    const future = days => new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + days))
+      .toISOString().slice(0, 10);
+    return { [keys[0]]: future(14), [keys[1]]: future(17) };
+  }
+
   function fieldFilter(keys, lines, item, initial, required) {
     const name = item.name;
     const launcher = lookupLauncher(item);
@@ -710,8 +724,10 @@
           : item.name === "channel3-catalog/products-search-by-image" ? "base64_image" : "";
         const pair = alternative && !schema.required.length && schema.properties?.image_url && schema.properties[alternative]
           ? ["image_url", alternative] : [];
+        const dates = travelDates(item.name);
+        const exampleValue = key => Object.hasOwn(dates, key) ? dates[key] : schema.properties[key].example;
         const hasExample = key => {
-          const value = schema.properties[key].example;
+          const value = exampleValue(key);
           return value != null && JSON.stringify(value).length <= 256 &&
             !/cookie|password|secret|token|authorization|api[_-]?key/i.test(key);
         };
@@ -725,6 +741,10 @@
           const body = element("p", "");
           body.append(code);
           example.append(title);
+          if (Object.keys(values).some(k => Object.hasOwn(dates, k))) {
+            example.append(element("p", t("Sample dates are relative to today. Replace them with your travel dates.",
+              "示例日期根据今天自动生成，请替换为实际行程日期。")));
+          }
           if (!key) example.append(element("p", t("Replace sample values and check conditional fields before use.",
             "使用前请替换示例值，并核对条件必填项。")));
           example.append(body, copyButton(t("Copy JSON example", "复制 JSON 示例"), code, context));
@@ -834,14 +854,14 @@
             if (!choice && (mediaOption || source)) note.lang = "en";
             line.append(note);
           }
-          if (hasExample(key)) line.append(jsonExample({ [key]: field.example }, key));
+          if (hasExample(key)) line.append(jsonExample({ [key]: exampleValue(key) }, key));
           line.append(copy);
           return line;
         };
         const rows = schema.required.map(renderField);
         if (rows.length > 1 && !item.input_rules?.length && !Object.hasOwn(travelRoutes, item.name) &&
             schema.required.every(hasExample)) {
-          rows.unshift(jsonExample(Object.fromEntries(schema.required.map(key => [key, schema.properties[key].example]))));
+          rows.unshift(jsonExample(Object.fromEntries(schema.required.map(key => [key, exampleValue(key)]))));
         }
         const others = pair.concat(Object.keys(schema.properties ?? {}).filter(key => !schema.required.includes(key) && !pair.includes(key)));
         const initial = matchesReference(pastedField, item) ? pastedField.query : "";
