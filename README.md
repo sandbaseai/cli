@@ -32,6 +32,8 @@
 
 [Connect one client](https://github.com/sandbaseai/cli/blob/main/handbook/first-client.md) · [Check pricing and troubleshoot](https://github.com/sandbaseai/cli/blob/main/handbook/price-check.md) · [Choose a media model](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/media-selection.md) · [Build semantic search](https://github.com/sandbaseai/sandbase/blob/main/docs/guides/semantic-search.md)
 
+Run `sandbase docs` (CLI v0.3.53+) to list installation, MCP, catalog and SDK links in your terminal without signing in or opening a browser. Use `--zh` for Chinese.
+
 **Free access** · [Find a free DeepSeek model](https://sandbaseai.github.io/cli/free-models/) and keep the `:free` suffix in its ID. For data APIs, [check which endpoints share your organization’s free quota](https://sandbaseai.github.io/cli/api-quota/).
 
 <details>

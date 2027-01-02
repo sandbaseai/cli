@@ -456,7 +456,7 @@ test("first-time login and models guesses give safe next steps without running c
 });
 
 test("help topics match --help and discard trailing arguments", () => {
-  for (const topic of ["search", "inspect", "run", "keys", "connect", "unregister", "catalog"]) {
+  for (const topic of ["search", "inspect", "run", "keys", "connect", "unregister", "catalog", "docs"]) {
     const expected = spawnSync(process.execPath, [cli, topic, "--help"], { encoding: "utf8" });
     const result = spawnSync(process.execPath, [cli, "help", topic, "ignored"], { encoding: "utf8" });
     assert.equal(result.status, 0);
@@ -480,5 +480,34 @@ test("guest recovery uses the invoking launcher for sign-in and key storage", as
     const scoped = spawnSync(process.execPath, [cli, "balance", "--client", "codex", "--json"], { encoding: "utf8", env });
     assert.equal(scoped.status, 1);
     assert.ok(JSON.parse(scoped.stdout).error.hint.includes("`" + runner + " connect --client codex`"));
+  }
+});
+
+test("docs links directly to existing localized pages without client state", async () => {
+  const root = await mkdtemp(join(tmpdir(), "sandbase-docs-"));
+  try {
+    const env = { HOME: root, SANDBASE_HOME: root };
+    const manifest = JSON.parse(await readFile("package.json", "utf8"));
+    assert.equal(manifest.homepage, "https://sandbaseai.github.io/cli/");
+    for (const locale of ["", "zh/"]) {
+      const args = locale ? ["docs", "--zh"] : ["docs"];
+      const result = spawnSync(process.execPath, [cli, ...args], { env, encoding: "utf8" });
+      assert.equal(result.status, 0);
+      assert.equal(result.stderr, "");
+      assert.ok(result.stdout.includes(locale ? "安装与升级" : "Install or upgrade"));
+      const paths = ["#install", "windows/", "guides/", "catalog/", "sdk-offline/"];
+      assert.deepEqual(result.stdout.match(/https:\/\/\S+/g), paths.map(path => manifest.homepage + locale + path));
+      for (const path of paths) {
+        const html = await readFile("docs/" + locale + path.split("#")[0] + "index.html", "utf8");
+        if (path === "#install") assert.ok(html.includes('id="install"'));
+      }
+    }
+    const invalid = spawnSync(process.execPath, [cli, "docs", "private-value"], { env, encoding: "utf8" });
+    assert.equal(invalid.status, 2);
+    assert.equal(invalid.stdout, "");
+    assert.doesNotMatch(invalid.stderr, /private-value/);
+    assert.deepEqual(await readdir(root), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
