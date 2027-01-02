@@ -63,17 +63,14 @@
 set up https://www.sandbase.ai/SKILL.md
 ```
 
-手动安装时，选择 npm 或 Homebrew 即可。
+**先预览接入步骤**（Node.js 20+）。首次运行可能下载 CLI，无需全局安装，不会登录或修改配置。
 
 ```sh
-npm install -g @sandbaseai/cli@latest
-sandbase --version
+npx -y @sandbaseai/cli@latest catalog --client codex
 ```
 
 <details>
 <summary>Windows PowerShell · 无需全局安装，预览 Codex 接入</summary>
-
-首次运行可能下载 CLI。只显示接入命令，不会登录或修改配置。
 
 ```powershell
 npx.cmd -y @sandbaseai/cli@latest catalog --client codex
@@ -82,6 +79,15 @@ npx.cmd -y @sandbaseai/cli@latest catalog --client codex
 如果 PowerShell 拦截了 `npx.ps1`，请使用 `npx.cmd`。[检查 Node.js 和安装权限](https://sandbaseai.github.io/cli/zh/windows/?client=codex#try)
 
 </details>
+
+使用其他客户端时，把 `codex` 换成完整名称，例如 `"Claude Code"`。连接时请复制预览中的命令，其中已填好客户端 ID。
+
+如需全局安装，选择 npm 或 Homebrew 即可。
+
+```sh
+npm install -g @sandbaseai/cli@latest
+sandbase --version
+```
 
 如果镜像下载 CLI 压缩包时返回 `E404`，且允许使用 npm 官方源，可运行 `npm install -g --registry=https://registry.npmjs.org @sandbaseai/cli@latest` 临时切换来源，成功后运行 `sandbase --version`。
 
